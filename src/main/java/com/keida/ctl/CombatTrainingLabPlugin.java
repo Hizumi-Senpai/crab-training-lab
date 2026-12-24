@@ -26,7 +26,7 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.util.ImageUtil;
 
-@PluginDescriptor(name = "Crab Training Lab", internalName = "crab-training-lab", enabledByDefault = false, description = "Plan Gemstone Crab melee XP and equipment upgrade costs", tags = {"combat", "training", "xp", "gear"})
+@PluginDescriptor(name = "Crab Training Lab", internalName = "crab-training-lab", description = "Plan Gemstone Crab melee XP and equipment upgrade costs", tags = {"combat", "training", "xp", "gear"})
 public class CombatTrainingLabPlugin extends Plugin {
     @Inject private Client client;
     @Inject private ClientToolbar toolbar;
