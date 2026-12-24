@@ -1,0 +1,70 @@
+/* Derived from Best DPS by Noid (2026), BSD-2-Clause. Full notice: META-INF/licenses/best-dps.txt. Pinned source 1ee5b22ba1475ce31cd671e4c08bf83ab16a9c56. */
+package com.bestdps.data;
+
+public final class MonsterDefences
+{
+	public static final MonsterDefences ZERO = new MonsterDefences(0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+	private final int stab;
+	private final int slash;
+	private final int crush;
+	private final int magic;
+	private final int ranged;
+	private final int flatArmour;
+	private final int light;
+	private final int standard;
+	private final int heavy;
+
+	public MonsterDefences(int stab, int slash, int crush, int magic, int ranged, int light, int standard, int heavy)
+	{
+		this(stab, slash, crush, magic, ranged, 0, light, standard, heavy);
+	}
+
+	public MonsterDefences(int stab, int slash, int crush, int magic, int ranged, int flatArmour, int light, int standard, int heavy)
+	{
+		this.stab = stab;
+		this.slash = slash;
+		this.crush = crush;
+		this.magic = magic;
+		this.ranged = ranged;
+		this.flatArmour = flatArmour;
+		this.light = light;
+		this.standard = standard;
+		this.heavy = heavy;
+	}
+
+	public int get(String type)
+	{
+		switch (type)
+		{
+			case "stab":
+				return stab;
+			case "slash":
+				return slash;
+			case "crush":
+				return crush;
+			case "magic":
+				return magic;
+			case "ranged":
+				return ranged;
+			case "light":
+				return light;
+			case "standard":
+				return standard;
+			case "heavy":
+				return heavy;
+			default:
+				return 0;
+		}
+	}
+
+	public int getFlatArmour()
+	{
+		return flatArmour;
+	}
+
+	public MonsterDefences withMagic(int magicBonus)
+	{
+		return new MonsterDefences(stab, slash, crush, magicBonus, ranged, flatArmour, light, standard, heavy);
+	}
+}

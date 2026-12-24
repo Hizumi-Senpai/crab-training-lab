@@ -1,0 +1,22 @@
+import { test } from '@jest/globals';
+import { getTestMonsterById, getTestPlayer, findEquipmentById } from '@/tests/utils/TestUtils';
+import PlayerVsNPCCalc from '@/lib/PlayerVsNPCCalc';
+import { getCombatStylesForCategory } from '@/utils';
+import { EquipmentCategory } from '@/enums/EquipmentCategory';
+import fs from 'fs';
+test('Generated CTL melee catalog reference sweep',()=>{
+  const ids=[28338,33335];
+  const monster=getTestMonsterById(14779);
+  const rows:any[]=[];
+  for(const id of ids) {
+    const weapon=findEquipmentById(id);
+    for(const style of getCombatStylesForCategory(weapon.category as EquipmentCategory)){
+      if(!['stab','slash','crush'].includes(style.type||''))continue;
+      const player=getTestPlayer(monster,{skills:{atk:99,str:99,def:99,hp:99},style,equipment:{weapon},buffs:{soulreaperStacks:5}});
+      const calc=new PlayerVsNPCCalc(player,monster);
+      rows.push({ids:[id],style,level:99,defenceRoll:calc.getNPCDefenceRoll(),accuracy:calc.getHitChance(),max:calc.getDistribution().getMax(),dps:calc.getDps(),expected:calc.getExpectedDamage(),ticks:calc.getExpectedAttackSpeed(),items:[{id,stab:weapon.offensive.stab,slash:weapon.offensive.slash,crush:weapon.offensive.crush,str:weapon.bonuses.str}]});
+    }
+  }
+  fs.writeFileSync('/tmp/ctl-wiki-soulreaper.json',JSON.stringify(rows));
+  console.log('Generated weapon stance vectors:',rows.length);
+});

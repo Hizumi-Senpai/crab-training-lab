@@ -1,0 +1,8 @@
+# Third-party notices
+## Code
+Crab Training Lab source code: BSD-2-Clause (LICENSE). Best DPS source: BSD-2-Clause, Noid, 2026; original notice in src/main/resources/META-INF/licenses/best-dps.txt. RuneLite example-plugin template is BSD-2-Clause. Retain original notices. Wiki calculator implementation is not included; test reference scripts execute it separately.
+
+## Data
+The equipment metadata TSVs under src/main/resources/com/keida/ctl and numerical Wiki reference fixtures under src/test/resources/com/keida/ctl contain or derive from factual equipment data and computed values from OSRS Wiki contributors, distributed via Best DPS and the OSRS Wiki DPS calculator. To the extent licensed Wiki content is included, the adapted data is offered under Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (https://creativecommons.org/licenses/by-nc-sa/3.0/); the BSD code license does not relicense these data files. Credit OSRS Wiki contributors (https://oldschool.runescape.wiki/) and see source revisions, links and modifications in src/main/resources/META-INF/licenses/ctl-catalog-attribution.txt and docs/WIKI-VERIFICATION.md. Changes include selection, normalized columns, filtered equivalences, corrections and numerical fixture conversion. No Wiki article prose, sprites or original game art is included. This is intended to be free, noncommercial distribution; applicability and compatibility with Plugin Hub distribution are requested for reviewer confirmation. The underlying Wiki copyright page could not be retrieved during this release check; no definitive licensing clearance is claimed.
+
+RuneScape and Old School RuneScape are trademarks of Jagex Limited. Independent fan project, no endorsement.

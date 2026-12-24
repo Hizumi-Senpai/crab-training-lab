@@ -1,0 +1,94 @@
+package com.keida.ctl;
+
+import java.awt.*;
+import java.util.*;
+import java.util.function.Consumer;
+import javax.swing.*;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.ui.ColorScheme;
+import static com.keida.ctl.GearCatalog.Slot;
+
+/** Equipment silhouette; buttons only inspect hypothetical swaps, never equip items. */
+final class EquipmentGrid extends JPanel {
+    private final Map<Slot,JButton> buttons=new EnumMap<>(Slot.class);
+    private final ItemManager images;
+    static final Color OWNED=new Color(0x70b978), PURCHASE=new Color(0xd5a64b), UNKNOWN=new Color(0x969696), LOCKED=new Color(0xc97575);
+    private final Map<Slot,javax.swing.border.Border> defaultBorders=new EnumMap<>(Slot.class);
+    private GearCatalog.Levels levels;
+    private Map<Integer,String> locks=Map.of();
+    void requirements(GearCatalog.Levels lv,Map<Integer,String> reasons){levels=lv;locks=Map.copyOf(reasons);}
+    private final JButton ammoButton=new JButton("Ammo");
+    EquipmentGrid(ItemManager images,Consumer<Slot> select) {
+        this.images=images;
+        setLayout(new GridLayout(5,3,3,3));
+        Slot[] layout={null,Slot.HEAD,null,Slot.CAPE,Slot.NECK,null,Slot.WEAPON,Slot.BODY,Slot.SHIELD,
+            null,Slot.LEGS,null,Slot.HANDS,Slot.FEET,Slot.RING};
+        for(int i=0;i<layout.length;i++){
+            Slot slot=layout[i];
+            if(i==5){ammoButton.setName("Worn ammo");ammoButton.setEnabled(false);ammoButton.setVisible(false);add(ammoButton);continue;}
+            if(slot==null){add(new JPanel());continue;}
+            JButton b=new JButton(shortName(slot));
+            b.setName("Gear slot "+slot.name());b.setMargin(new Insets(1,1,1,1));
+            b.setPreferredSize(new Dimension(46,38));b.setFocusable(false);
+            b.setFont(b.getFont().deriveFont(10f));b.setEnabled(false);
+            b.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+            b.addActionListener(e->select.accept(slot));buttons.put(slot,b);defaultBorders.put(slot,b.getBorder());add(b);
+        }
+        setMaximumSize(new Dimension(180,202));setAlignmentX(Component.LEFT_ALIGNMENT);
+    }
+    private static String shortName(Slot slot){
+        switch(slot){
+            case WEAPON:return "Wep";
+            case SHIELD:return "Off";
+            case HANDS:return "Glove";
+            default:return slot.name().charAt(0)+slot.name().substring(1).toLowerCase(Locale.ROOT);
+        }
+    }
+    void showKit(CrabOptimizer.Result result){showKit(result,EquipmentSnapshot.empty(),java.util.List.of());}
+    void showKit(CrabOptimizer.Result result,EquipmentSnapshot snapshot,java.util.List<UpgradePlanner.Quote> purchases){
+        Map<Slot,CrabOptimizer.Gear> kit=new EnumMap<>(Slot.class);
+        if(result!=null)for(var g:result.gear)kit.put(g.entry.slot,g);
+        ammoButton.setVisible(false);
+        for(var e:buttons.entrySet()){
+            Slot slot=e.getKey();JButton b=e.getValue();var g=kit.get(slot);
+            b.setBorder(defaultBorders.get(slot));b.getAccessibleContext().setAccessibleDescription(null);
+            b.setIcon(null);b.setDisabledIcon(null);b.setText(shortName(slot));
+            boolean blocked=result!=null&&slot==Slot.SHIELD&&result.gear.get(0).entry.twoHanded;
+            b.setEnabled(result!=null&&!blocked);
+            b.setToolTipText(blocked?"Two-handed weapon":g==null?slot.name()+" — inspect alternatives":g.entry.name+" — inspect alternatives");
+            if(g!=null){
+                String source=GearExplanation.source(g.entry.id,snapshot,purchases);
+                Color color=source.startsWith("Purchase")?PURCHASE:source.startsWith("Unknown")?UNKNOWN:OWNED;
+                if(locks.containsKey(g.entry.id)||levels!=null&&!levels.permits(g.entry))color=LOCKED;
+                b.setBorder(BorderFactory.createLineBorder(color,1));
+                b.setToolTipText(GearExplanation.tooltip(g.entry,snapshot,purchases,levels,locks));
+                b.getAccessibleContext().setAccessibleDescription(g.entry.name+" — "+source);
+            }
+            if(g!=null&&images!=null){
+                final int id=g.entry.id;
+                var icon=images.getImage(id);
+                b.setText("");b.setIcon(new ImageIcon(icon));
+                icon.onLoaded(()->SwingUtilities.invokeLater(b::repaint));
+            }else if(g!=null){b.setText(shortName(slot));}
+        }
+    }
+    void showWorn(EquipmentSnapshot snapshot,CrabOptimizer.Result estimate){
+        showKit(estimate,snapshot,java.util.List.of());
+        for(var entry:snapshot.wornSlots.entrySet()){
+            JButton button=buttons.get(entry.getKey());
+            int id=entry.getValue();
+            if(estimate==null||estimate.gear.stream().noneMatch(g->g.entry.id==id)){
+                button.setText(shortName(entry.getKey()));
+                button.setToolTipText("Equipped item "+id+" (not modeled in this estimate)");
+                if(images!=null){var icon=images.getImage(id);button.setText("");button.setIcon(new ImageIcon(icon));button.setDisabledIcon(new ImageIcon(icon));icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}
+                button.setBorder(BorderFactory.createLineBorder(UNKNOWN,1));
+                button.getAccessibleContext().setAccessibleDescription("Equipped; not modeled");
+                button.setEnabled(false);
+            }
+        }
+        ammoButton.setVisible(snapshot.ammo>0);
+        ammoButton.setToolTipText(snapshot.ammo==20235?"Ancient blessing (+1 Prayer); no direct melee DPS bonus":"Equipped ammunition; not part of melee optimization");
+        ammoButton.setIcon(null);ammoButton.setDisabledIcon(null);ammoButton.setText("Ammo");
+        if(snapshot.ammo>0&&images!=null){var icon=images.getImage(snapshot.ammo);ammoButton.setText("");ammoButton.setIcon(new ImageIcon(icon));ammoButton.setDisabledIcon(new ImageIcon(icon));icon.onLoaded(()->SwingUtilities.invokeLater(ammoButton::repaint));}
+    }
+}
