@@ -52,7 +52,7 @@ caps and exactness proofs differ between XP, economics, AFK and routes.
 
 P2.2 implemented an exact Magic winner search; unlimited all-spell Magic now
 completes. P2.3 moved that search into a shared engine and applied it to
-melee. Next: Ranged, with its own projection and every-item model test.
+melee. P2.4 added Ranged and retired the exhaustive searches to the tests.
 
 Re-profile after P1; preserve current guard thresholds until evidence
 supports change. Main remaining bottleneck is unrestricted Magic

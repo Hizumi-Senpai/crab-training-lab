@@ -46,9 +46,7 @@ final class AfkGearDialog {
             protected void done(){
                 if(!dialog.isDisplayable())return;
                 try{text.setText(describe(get()));text.setCaretPosition(0);}
-                catch(java.util.concurrent.CancellationException ex){text.setText("Cancelled.");}
-                catch(InterruptedException ex){Thread.currentThread().interrupt();text.setText("Interrupted.");}
-                catch(java.util.concurrent.ExecutionException ex){text.setText("Search failed; check scenario inputs.");}
+                catch(java.util.concurrent.CancellationException|InterruptedException|java.util.concurrent.ExecutionException ex){text.setText(Ui.problem(ex,"Search failed; check scenario inputs."));}
             }
         };
         close.addActionListener(e->dialog.dispose());

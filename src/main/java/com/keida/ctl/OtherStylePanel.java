@@ -11,6 +11,7 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
+import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import net.runelite.client.game.ItemManager;
 
@@ -175,7 +176,7 @@ final class OtherStylePanel extends JPanel {
                 selectedSpell=chosen;
             }schedule();});
         var caveat=new JLabel(Text.of("supported-model-only"));caveat.setToolTipText(Text.of("supported-gear-spells"));add(caveat);
-        for(var c:getComponents())if(c instanceof JComponent)((JComponent)c).setAlignmentX(Component.LEFT_ALIGNMENT);
+        Ui.alignLeft(this);
         render();
     }
     void setFuture(boolean value){if(future.isSelected()!=value){future.setSelected(value);schedule();}}
@@ -184,6 +185,9 @@ final class OtherStylePanel extends JPanel {
         return defenceTraining(OtherStyleOptimizer.chinDistance(godScenario(upkeepScenario(skillCapeRecoveryScenario(OtherStyleOptimizer.atlatlBoost(levels,range&&atlatlBoost.isSelected()),skillCapeVorkath.isSelected()),new int[]{0,72,80}[quiverRecovery.getSelectedIndex()],((Number)crystalHits.getValue()).intValue()),godSara.isSelected(),godGuthix.isSelected(),godZam.isSelected(),godCharge.isSelected()),((Number)chinDistance.getValue()).intValue()),defensive);
     }
     private Levels previewLevels(){return futureLevels(scenarioLevels(),future.isSelected()&&view==2);}
+    private PrayerBonuses boosts(GearCatalog.Levels lv){
+        return OtherStyleOptimizer.prayers(range,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+    }
     void updateBudget(){budgetText.setText(BudgetScale.label(cap));exact.setVisible(cap!=Long.MAX_VALUE);}
     void mode(boolean ranged){mode(ranged,false);}
     void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){range=ranged;defensive=defence;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;potion.setSelected(false);prayer.setSelected(false);atlatlBoost.setSelected(false);}atlatlBoost.setVisible(range);upkeepScenarios.setVisible(range);godScenarios.setVisible(!range);potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();schedule();}
@@ -260,7 +264,7 @@ final class OtherStylePanel extends JPanel {
         final double u=uptime;
         final long inspectBudget=v==1?0:cap;
         final var spellChoice=selectedSpell;
-        final var bonuses=OtherStyleOptimizer.prayers(r,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        final var bonuses=boosts(lv);
         var ownedIds=Set.copyOf(snap.owned());
         var ownedQuery=new StyleQuery(r,lv,ownedIds,quotes,false,p,bonuses,u,ammoChoice,spellChoice,false);
         var inspectQuery=v==1?ownedQuery:new StyleQuery(r,hypothetical,ownedIds,quotes,inspectBudget>0,
@@ -343,7 +347,7 @@ final class OtherStylePanel extends JPanel {
         final var quotes=prices;final long budgetLimit=preview?cap:0;
         final var spell=selectedSpell;final int ammo=selectedAmmo,points=prayerLevel;
         final double active=uptime;
-        final var boosts=OtherStyleOptimizer.prayers(r,points,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        final var boosts=boosts(lv);
         final int drain=PrayerSupply.styleDrain(r,boosts);
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         economicWorker.start(new SwingWorker<>(){
@@ -352,27 +356,8 @@ final class OtherStylePanel extends JPanel {
             }
             protected void done(){
                 if(!economicWorker.finish(this))return;economicButton.setEnabled(true);economicWeaponOnly.setEnabled(true);economicExtended.setEnabled(true);economicResults.removeAll();
-                try{
-                    var result=get();
-                    if(!result.complete){
-                        economicResults.add(new JLabel("<html>Comparison stopped: "+result.limitReason+Text.of("try-extended-comparison")));
-                    }else if(result.empty){
-                        economicResults.add(new JLabel("No supported positive-XP kits."));
-                    }else{
-                        economicResults.add(new JLabel(Text.of("best-eligible-modeled-kits")+scopeLabel+(extended?" (extended)":"")+Text.of("includes-ideal-prayer")));
-                        addEconomicOption("Maximum XP",result.best(Order.XP),drain);
-                        addEconomicOption("Lowest known GP/hr",result.best(Order.UPKEEP),drain);
-                        addEconomicOption("Lowest known GP/1m XP",result.best(Order.GP_PER_XP),drain);
-                        if(drain>0)addEconomicOption("Longest prayer duration",result.longestPrayer(),drain);
-                    }
-                }catch(java.util.concurrent.CancellationException ex){
-                    economicResults.add(new JLabel("Comparison cancelled."));
-                }catch(InterruptedException ex){
-                    Thread.currentThread().interrupt();economicResults.add(new JLabel("Comparison interrupted."));
-                }catch(java.util.concurrent.ExecutionException ex){
-                    economicResults.add(new JLabel("Comparison failed."));
-                }
-                economicResults.revalidate();economicResults.repaint();
+                Ui.comparison(economicResults,this,Text.of("try-extended-comparison"),
+                    "Scope: "+scopeLabel+(extended?" (extended)":"")+Text.of("includes-ideal-prayer"),drain>0,(title,kit)->addEconomicOption(title,kit,drain));
             }
         });
     }
@@ -471,7 +456,7 @@ final class OtherStylePanel extends JPanel {
         pulse.stop();hints.clear();pulseFrame=0;
         if(displayed!=null&&levels!=null){
             var lv=previewLevels();long limit=view==1?0:cap;
-            var boosts=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+            var boosts=boosts(levels);
             for(var slot:List.of(GearSlot.CAPE,GearSlot.AMMO,GearSlot.WEAPON)){
                 if(inspected.contains(slot)||!range&&slot==GearSlot.AMMO||slot==GearSlot.AMMO&&freeAmmoSlot(displayed,range)||slot==GearSlot.WEAPON&&!internalAmmo(displayed))continue;
                 var choices=slotAlternatives(displayed,slot==GearSlot.WEAPON?GearSlot.AMMO:slot,range,lv,snapshot.owned(),prices,limit,potion.isSelected(),boosts,uptime,view==2);
@@ -518,12 +503,12 @@ final class OtherStylePanel extends JPanel {
         return PrayerSupply.inventoryBoost(snapshot.inventory)||p.kit.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.id));
     }
     private double modeledUpkeep(Plan p,int blessing){
-        var prayers=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var prayers=boosts(levels);
         return p.upkeep+PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerLevel,PrayerSupply.styleDrain(range,prayers),prayerBonus(p,blessing),restoreBoost(p));
     }
     private void openCashflow(){
         var p=displayed;if(p==null||levels==null)return;
-        var prayers=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var prayers=boosts(levels);
         int blessing=physicalAmmo();
         double restoration=PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerLevel,PrayerSupply.styleDrain(range,prayers),prayerBonus(p,blessing),restoreBoost(p));
         var projection=xp<0||manualCape(p,snapshot.owned())?null:LevelProjection.style(p,xp,goal,scenarioLevels(),range,potion.isSelected(),prayers,uptime,prices,restoration);
@@ -538,7 +523,7 @@ final class OtherStylePanel extends JPanel {
         var select=new JComboBox<String>(names);
         if(SessionDialogs.confirm(this,new Object[]{"Select a spell to cast manually (not AFK).",select},"Manual casting",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
         int i=select.getSelectedIndex();if(i<0||levels==null)return;
-        var pr=OtherStyleOptimizer.prayers(false,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var pr=boosts(lv);
         var result=ManualMagicPreview.compare(snapshot,lv,potion.isSelected(),pr,uptime,choices.get(i),prices);
         var text=new JTextArea(ManualMagicPreview.describe(result),15,40);Ui.readOnly(text);text.setCaretPosition(0);
         SessionDialogs.message(this,new JScrollPane(text),"Experimental manual staff casting estimate",JOptionPane.INFORMATION_MESSAGE);
@@ -547,14 +532,14 @@ final class OtherStylePanel extends JPanel {
         if(levels==null)return;
         var lv=scenarioLevels();var owned=Set.copyOf(snapshot.owned());var quotes=Map.copyOf(prices);var direct=Map.copyOf(directPrices);
         boolean r=range,p=potion.isSelected();int ammo=selectedAmmo;var spell=selectedSpell;
-        var pr=OtherStyleOptimizer.prayers(r,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var pr=boosts(lv);
         AfkGearDialog.open(this,prayerLevel,snapshot,(inputs,target,budget)->
             AfkGearSearch.style(owned,lv,r,p,pr,quotes,ammo,spell,inputs,target,AfkGearSearch.LIMIT,direct,budget));
     }
     private void openAfk(){
         var p=displayed;if(p==null||levels==null||manualCape(p,snapshot.owned()))return;
         var lv=scenarioLevels();
-        var pr=OtherStyleOptimizer.prayers(range,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var pr=boosts(lv);
         AfkDialog.open(this,AfkTraining.style(p,lv,range,potion.isSelected(),pr,blessingPrayer(physicalAmmo()),prices),snapshot,prayerLevel);
     }
     private void openProgression(){
@@ -564,7 +549,7 @@ final class OtherStylePanel extends JPanel {
         final boolean r=range,p=potion.isSelected(),inventoryBoost=PrayerSupply.inventoryBoost(snap.inventory);
         final double active=uptime;
         final var spell=selectedSpell;
-        final var boosts=OtherStyleOptimizer.prayers(r,points,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        final var boosts=boosts(lv);
         ProgressionDialog.open(this,current,target,cap==Long.MAX_VALUE?0:cap,snap.bankLabel(),(cash,buy,credit,sell,loaded)->
             ProgressionPreview.style(current,target,lv,r,snap,raw,raw,cash,buy,credit,p,boosts,active,ammo,spell,points,
                 inventoryBoost,ProgressionPreview.GENERATION_LIMIT,ProgressionPreview.ROUTE_LIMIT,sell,loaded));
@@ -590,7 +575,7 @@ final class OtherStylePanel extends JPanel {
             (!range&&p.spell!=null&&p.spell.manualCast(p.kit.get(GearSlot.WEAPON))?"<br>Manual casting required":"")+
             (modelNote.isEmpty()?"":Text.of("unverified")+modelNote)+
             (failure!=null?"<br>"+failure:"")+(!snapshot.bankScanned?"<br>Open bank to scan.":"")+((manualCape(p,snapshot.owned())||p.kit.values().stream().anyMatch(i->!i.eligible(levels,range)))?Text.of("future-setup-unlocks-needed"):""));
-        var selectedPrayers=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var selectedPrayers=boosts(levels);
         int drain=PrayerSupply.styleDrain(range,selectedPrayers);
         int prayerBonus=p.kit.values().stream().mapToInt(i->i.gear.getBonuses().getPrayer()).sum();
         prayerBonus+=blessingPrayer(physicalAmmo());
@@ -647,7 +632,7 @@ final class OtherStylePanel extends JPanel {
         var heading=new JLabel(dartInspect&&internal?"Loaded dart alternatives":selectedSlot.name()+" alternatives");alternatives.add(heading);
         var desc=new JLabel(comparisonSlot==GearSlot.WEAPON?Text.of("each-weapon-gets"):Text.of("compare-one-slot"));alternatives.add(desc);
         var lv=previewLevels();long budgetLimit=view==1?0:cap;
-        var bonuses=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+        var bonuses=boosts(levels);
         var choices=comparisonSlot==GearSlot.WEAPON?inspectionPlans:slotAlternatives(displayed,comparisonSlot,range,lv,snapshot.owned(),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view==2);
         var current=displayed;int count=0,total=0;
         if(selectedSlot==GearSlot.CAPE){
@@ -688,7 +673,7 @@ final class OtherStylePanel extends JPanel {
             }
             body.add(new JLabel("Max hit "+candidate.result.getMaxHit()+" · "+String.format(Locale.US,"%.2f DPS",candidate.result.getDps())));
             var bar=new JProgressBar(0,1000);bar.setValue((int)Math.round(1000*Math.min(1,candidate.xp/Math.max(candidate.xp,current.xp))));Ui.height(bar,5);bar.setPreferredSize(new Dimension(100,5));bar.setToolTipText("XP/hr relative to the better of these two setups");body.add(bar);
-            if(candidate.kit.values().stream().anyMatch(x->!x.eligible(levels,range))){var lock=new JLabel("<html>Future kit · unlocks needed"+(!item.eligible(levels,range)?"<br>"+item.missingRequirements(levels):"")+"</html>");lock.setForeground(EquipmentGrid.LOCKED);body.add(lock);}
+            if(candidate.kit.values().stream().anyMatch(x->!x.eligible(levels,range))){var lock=Ui.label("<html>Future kit · unlocks needed"+(!item.eligible(levels,range)?"<br>"+item.missingRequirements(levels):"")+"</html>",EquipmentGrid.LOCKED);body.add(lock);}
             var preview=new JButton("Preview swap");preview.setName("Style preview "+item.id);preview.setToolTipText(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels));preview.addActionListener(e->{displayed=candidate;manualBlessing=null;render();});body.add(preview);
             card.add(body,BorderLayout.CENTER);alternatives.add(card);
         }
@@ -701,7 +686,7 @@ final class OtherStylePanel extends JPanel {
             for(var item:ITEMS.values())if(item.matches(range)&&item.slot==selectedSlot&&!item.previewEligible(lv,range,view==2)&&(view!=1&&prices.containsKey(item.id)&&prices.get(item.id)<=budgetLimit||notableLocked(item)))locked.add(item);
             locked.sort(Comparator.comparingInt((Item q)->notableLocked(q)?0:1).thenComparing(Comparator.comparingLong((Item q)->prices.getOrDefault(q.id,0L)).reversed()));
             if(!locked.isEmpty())alternatives.add(new JLabel("Future equipment"));
-            for(var item:locked){if(shown++>=8)break;var label=new JLabel("<html>"+item.gear.getName()+"<br>"+item.missingRequirements(levels)+"<br>"+(prices.containsKey(item.id)?num(prices.get(item.id))+" GP":"Acquisition price unavailable")+"</html>");label.setForeground(EquipmentGrid.LOCKED);alternatives.add(label);}
+            for(var item:locked){if(shown++>=8)break;var label=Ui.label("<html>"+item.gear.getName()+"<br>"+item.missingRequirements(levels)+"<br>"+(prices.containsKey(item.id)?num(prices.get(item.id))+" GP":"Acquisition price unavailable")+"</html>",EquipmentGrid.LOCKED);alternatives.add(label);}
         }
         if(selectedSlot==GearSlot.NECK||selectedSlot==GearSlot.WEAPON){
             for(var item:ITEMS.values()){
@@ -713,14 +698,13 @@ final class OtherStylePanel extends JPanel {
             for(int id:new int[]{9756,9762,10498,10499,22109,21791}){
                 var cape=ITEMS.get(id);
                 if(cape!=null&&!cape.previewEligible(lv,range,view==2)){
-                    var lockedCape=new JLabel("<html>"+cape.gear.getName()+" · "+cape.requirements()+"</html>");
-                    lockedCape.setForeground(EquipmentGrid.LOCKED);alternatives.add(lockedCape);
+                    var lockedCape=Ui.label("<html>"+cape.gear.getName()+" · "+cape.requirements()+"</html>",EquipmentGrid.LOCKED);alternatives.add(lockedCape);
                 }
             }
             var locks=new JLabel(Text.of("unowned-rewards-are"));
             alternatives.add(locks);
         }
-        for(var child:alternatives.getComponents())if(child instanceof JComponent)((JComponent)child).setAlignmentX(Component.LEFT_ALIGNMENT);
+        Ui.alignLeft(alternatives);
         revalidate();repaint();
     }
 }

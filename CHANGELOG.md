@@ -8,7 +8,7 @@
 - Separate progression resource settlement, inventory transitions and
   retained routes from route searching; results and work counts unchanged.
 - Faster whole-kit Ranged/Magic economic comparisons with identical results.
-- New exact Magic and melee whole-kit comparisons: separate searches for
+- New exact Ranged, Magic and melee whole-kit comparisons: separate searches for
   the four displayed winners. Unlimited budgets now finish.
 - Equal-cost winners no longer lose XP to floating-point rounding noise.
 - Smaller source: the bundled Best DPS calculator now holds only Gemstone

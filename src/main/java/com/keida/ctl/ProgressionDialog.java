@@ -41,9 +41,7 @@ final class ProgressionDialog {
             protected void done(){
                 if(!dialog.isDisplayable())return;
                 try{text.setText(describe(get()));text.setCaretPosition(0);}
-                catch(java.util.concurrent.CancellationException e){text.setText("Cancelled.");}
-                catch(InterruptedException e){Thread.currentThread().interrupt();text.setText("Interrupted.");}
-                catch(java.util.concurrent.ExecutionException e){text.setText(Text.of("unable-calculate-check"));}
+                catch(java.util.concurrent.CancellationException|InterruptedException|java.util.concurrent.ExecutionException e){text.setText(Ui.problem(e,Text.of("unable-calculate-check")));}
             }
         };
         button.addActionListener(e->dialog.dispose());

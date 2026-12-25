@@ -350,7 +350,11 @@ ProgressionSearch owns route inputs, results, stage offers and acquisition-varia
 
 ### v1.7 whole-kit winner search
 
-WinnerSearch finds only the four sidebar winners (XP, GP/hr, GP per XP, prayer time). EconomicSearch and MeleeEconomicSearch remain the full frontiers and references; EconomicSearch is still the Ranged implementation. On the Gemstone Crab, XP for a fixed attack is a function of a few accessory totals and effect flags; capital, prayer and repairs are additive. An Attack fixes everything else. Attacks are ordered by their best conceivable key and skipped once none can improve; within an attack, slots are added one at a time with dominance over only the totals that goal uses. Bounds use exact remaining offence and prayer/capital frontiers, so results are exact, not heuristic. A restore boost and the most prayer may need the same slot, so running cost is bounded with and without the boost separately. Keys are rounded to 1e-6 so floating-point noise cannot outrank XP; equal winners prefer lower running cost. Work, memory and cancellation limits publish no winner. Each winner is rescored in full; a disagreement falls back to the reference through WholeKitWinners.
+WinnerSearch finds only the four sidebar winners (XP, GP/hr, GP per XP, prayer time) for every style. A result that fails full rescoring is reported as unfinished, never shown. EconomicSearch, MeleeEconomicSearch and their frontier helpers are the exhaustive references and now live in the test sources only.
+
+StyleWinnerSearch: what Ranged and Magic share (candidates, Void sets, additive totals, prices, final check).
+
+RangedWinnerSearch: an attack is weapon, projectile, Rapid/Accurate, Void set, cape behaviour (ammo saving, quiver bonus and splinters), Hopper, and which crystal pieces are crafted. Crafted crystal pieces are priced together because they share shards and seeds.
 
 MagicWinnerSearch: an attack is weapon, spell, set bonus, tome and Charge. Gloves and boots are one jointly priced choice because they share demon tears.
 

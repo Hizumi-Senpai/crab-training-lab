@@ -5,7 +5,6 @@ import java.util.*;
 import com.bestdps.data.GearSlot;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import static com.keida.ctl.OtherStyleOptimizer.tomeRune;
-import static com.keida.ctl.OtherStyleOptimizer.tomePage;
 
 /** Shared ownership and equipment-capital policy for Ranged/Magic.
  * Raw GE quotes and transformed recipe quotes remain distinct. Legacy

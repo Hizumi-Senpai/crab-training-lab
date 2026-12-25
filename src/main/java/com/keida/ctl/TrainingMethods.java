@@ -3,7 +3,7 @@ package com.keida.ctl;
 import java.util.*;
 import static com.keida.ctl.TrainingMath.*;
 
-/** Initial locations share the exact same modeled melee defence roll.
+/** The Gemstone Crab guide and its XP multiplier.
  * Realization is a user-set scenario, combining downtime and overkill. */
 final class TrainingMethods {
     enum Access { AVAILABLE, LOCKED, UNKNOWN }
@@ -11,19 +11,7 @@ final class TrainingMethods {
         GEM("Gemstone Crab",.875,90,"Children of the Sun","Varlamore: Tal Teklan / Kastori",
             Text.of("take-varlamore-route"),
             Text.of("melee-loadout-food"),
-            "Gemstone_Crab/Strategies"),
-        AMMONITE("Ammonite Crab",1,80,"Bone Voyage","Fossil Island beaches",
-            Text.of("travel-fossil-island"),
-            Text.of("melee-loadout-food-if"),
-            "Ammonite_Crab"),
-        SAND("Sand Crab",1,75,"None for Hosidius","Southern Hosidius coast",
-            Text.of("travel-hosidius-choose"),
-            "Melee loadout; food if needed; optional boosts.",
-            "Sand_Crab"),
-        ROCK("Rock Crab",1,70,"None for Rellekka coast","North of Rellekka",
-            Text.of("travel-northern-rellekka"),
-            "Melee loadout; food if needed; optional boosts.",
-            "Rock_Crab");
+            "Gemstone_Crab/Strategies");
         final String label,requirement,location,steps,supplies,wiki;
         final double xpMultiplier;final int defaultRealization;
         Method(String name,double xp,int r,String req,String loc,String instructions,String supplies,String wiki){
@@ -36,12 +24,8 @@ final class TrainingMethods {
     }
     static Map<Method,Access> unknownAccess(){
         var map=new EnumMap<Method,Access>(Method.class);
-        for(var m:Method.values())map.put(m, m==Method.SAND||m==Method.ROCK?Access.AVAILABLE:Access.UNKNOWN);
+        for(var m:Method.values())map.put(m, Access.UNKNOWN);
         return map;
-    }
-    static final class Projection {
-        final Method method;final Access access;final double xp,hours;
-        Projection(Method m,Access a,double xp,double h){method=m;access=a;this.xp=xp;hours=h;}
     }
     private TrainingMethods(){}
 }

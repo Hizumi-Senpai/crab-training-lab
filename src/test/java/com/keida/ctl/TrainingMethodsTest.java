@@ -5,7 +5,6 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.TrainingMath.*;
 import static com.keida.ctl.TrainingMethods.*;
-import static com.keida.ctl.TrainingMethodsCalls.*;
 
 public class TrainingMethodsTest {
     @Test public void budgetEndpointsAreDistinctAndUnlimited() {
@@ -33,23 +32,6 @@ public class TrainingMethodsTest {
     }
     @Test public void crabXpRatesRespectMultiplierAndRealization() {
         assertEquals(126000,Method.GEM.rate(Skill.STRENGTH,Stance.AGGRESSIVE,10,100),1e-9);
-        assertEquals(144000,Method.AMMONITE.rate(Skill.STRENGTH,Stance.AGGRESSIVE,10,100),1e-9);
-        assertEquals(115200,Method.AMMONITE.rate(Skill.STRENGTH,Stance.AGGRESSIVE,10,80),1e-9);
-        assertEquals(0,Method.SAND.rate(Skill.STRENGTH,Stance.ACCURATE,10,100),0);
-        assertEquals(48000,Method.ROCK.rate(Skill.STRENGTH,Stance.CONTROLLED,10,100),1e-9);
-    }
-    @Test public void rankingRespectsAccessAndTargetXp() {
-        var access=unknownAccess();
-        access.put(Method.GEM,Access.LOCKED);
-        access.put(Method.AMMONITE,Access.AVAILABLE);
-        var realized=Map.of(Method.GEM,100,Method.AMMONITE,80,Method.SAND,75,Method.ROCK,70);
-        var ranked=compare(Skill.STRENGTH,Stance.AGGRESSIVE,10,realized,access,5_000_000L);
-        assertEquals(Method.AMMONITE,ranked.get(0).method);
-        assertEquals(5_000_000.0/115200,ranked.get(0).hours,1e-9);
-        assertEquals(Access.LOCKED,ranked.get(3).access);
-        assertEquals(126000,ranked.get(3).xp,1e-9);
-        var noXp=compare(Skill.STRENGTH,Stance.AGGRESSIVE,10,realized,access,null);
-        assertTrue(Double.isNaN(noXp.get(0).hours));
     }
     @Test public void unlimitedCanConsiderPriceAboveIntegerLimit() {
         var owned=List.of(UpgradePlannerTest.SCIM);

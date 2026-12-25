@@ -5,7 +5,6 @@ import com.keida.ctl.WholeKitWinners.MeleeKit;
 import com.keida.ctl.UpgradePlanner.Quote;
 import com.keida.ctl.TrainingMethods.Method;
 import com.keida.ctl.TrainingMethods.Access;
-import com.keida.ctl.TrainingEconomics.Order;
 import com.keida.ctl.SlotAlternatives.Option;
 import com.keida.ctl.SavedState.Preferences;
 import com.keida.ctl.GearCatalog.Slot;
@@ -269,7 +268,7 @@ final class TrainingPanel extends PluginPanel {
         JLabel ownedLegend=new JLabel("Owned"),buyLegend=new JLabel("Buy / charge"),unknownLegend=new JLabel("Unknown");
         ownedLegend.setForeground(EquipmentGrid.OWNED);buyLegend.setForeground(EquipmentGrid.PURCHASE);unknownLegend.setForeground(EquipmentGrid.UNKNOWN);
         for(var l:new JLabel[]{ownedLegend,buyLegend,unknownLegend})legend.add(l);
-        JLabel lockedLegend=new JLabel("Locked");lockedLegend.setForeground(EquipmentGrid.LOCKED);legend.add(lockedLegend);
+        var lockedLegend=Ui.label("Locked",EquipmentGrid.LOCKED);legend.add(lockedLegend);
         Ui.height(legend,42);legend.setBorder(BorderFactory.createEmptyBorder(2,0,3,0));add(legend);
         comparison.setName("Automatic upgrade comparison");comparison.setVisible(false);add(comparison);
         buildInsights();upkeepStatus.setBorder(BorderFactory.createEmptyBorder(5,0,0,0));add(upkeepStatus);
@@ -690,8 +689,7 @@ final class TrainingPanel extends PluginPanel {
                 if(count==0)slotCards.add(new JLabel("Future equipment (not currently usable)"));
                 String reason=String.join(", ",GearExplanation.missingLevels(e,levels));
                 if(questLocks.containsKey(e.id))reason+=(reason.isEmpty()?"":"; ")+questLocks.get(e.id);
-                JLabel row=new JLabel("<html>"+e.name+"<br>"+reason+"<br>"+rate(q.price)+" GP</html>");
-                row.setForeground(EquipmentGrid.LOCKED);slotCards.add(row);shown.add(e.name);
+                var row=Ui.label("<html>"+e.name+"<br>"+reason+"<br>"+rate(q.price)+" GP</html>",EquipmentGrid.LOCKED);slotCards.add(row);shown.add(e.name);
                 if(++count>=4)break;
             }
             if(!query.isEmpty()&&options.isEmpty())for(var e:GearCatalog.ITEMS.values()){
@@ -701,7 +699,7 @@ final class TrainingPanel extends PluginPanel {
                     quotes.stream().anyMatch(q->q.gear.entry.id==e.id&&q.price>budgetLimit)?"Above current budget":
                     e.styles.stream().noneMatch(st->st.stance.share((Skill)skill.getSelectedItem())>0&&(shared.isSelected()||st.stance!=Stance.CONTROLLED))&&slot==Slot.WEAPON?"No eligible training stance":
                     eligibility.getOrDefault(e.id,"No eligible priced or owned candidate; or dominated equivalent.");
-                JLabel unavailable=new JLabel("<html>"+e.name+"<br>"+why+"</html>");unavailable.setForeground(EquipmentGrid.LOCKED);slotCards.add(unavailable);
+                var unavailable=Ui.label("<html>"+e.name+"<br>"+why+"</html>",EquipmentGrid.LOCKED);slotCards.add(unavailable);
                 if(++count>=8)break;
             }
         }
@@ -725,7 +723,7 @@ final class TrainingPanel extends PluginPanel {
             JLabel price=new JLabel(o.reward?"Reward preview · not owned":o.cost==0?(o.purchases.stream().anyMatch(q->q.assembly)?"Craft · 0 GP":"Owned"):rate(o.cost)+" GP"+(o.fullSetup?" total":""));
             price.setForeground(o.reward?EquipmentGrid.LOCKED:o.cost==0&&o.purchases.stream().noneMatch(q->q.assembly)?EquipmentGrid.OWNED:EquipmentGrid.PURCHASE);text.add(price);
             if(o.reward)text.add(new JLabel(o.item.entry.id==21295?"Complete the Inferno":"Complete the Fight Caves"));
-            if(!futureNotice(o.result).isEmpty()){JLabel future=new JLabel("Future kit · unlocks needed");future.setForeground(EquipmentGrid.LOCKED);text.add(future);}
+            if(!futureNotice(o.result).isEmpty()){var future=Ui.label("Future kit · unlocks needed",EquipmentGrid.LOCKED);text.add(future);}
             text.add(new JLabel("Str "+GearExplanation.signed(o.item.str)+" · "+o.result.style.damage+" "+GearExplanation.signed(o.item.attack(o.result.style.damage))));
             if(GearCatalog.soulreaper(o.item.entry))text.add(new JLabel(GearCatalog.soulreaperStacks(levels)+" stacks assumed"));
             if(GearCatalog.chargedObligator(o.item.entry))text.add(new JLabel("Thrust uses charges; Smash is free"));
@@ -865,21 +863,8 @@ final class TrainingPanel extends PluginPanel {
             }
             protected void done(){
                 if(!meleeEconomicWorker.finish(this))return;meleeEconomicButton.setEnabled(true);meleeEconomicResults.removeAll();
-                try{
-                    var result=get();
-                    if(!result.complete)meleeEconomicResults.add(new JLabel(Text.of("comparison-limit-reached")));
-                    else if(result.empty)meleeEconomicResults.add(new JLabel("No supported positive-XP kits."));
-                    else{
-                        meleeEconomicResults.add(new JLabel(Text.of("best-eligible-modeled")));
-                        addMeleeEconomicOption("Maximum XP",result.best(Order.XP),base);
-                        addMeleeEconomicOption("Lowest known GP/hr",result.best(Order.UPKEEP),base);
-                        addMeleeEconomicOption("Lowest known GP/1m XP",result.best(Order.GP_PER_XP),base);
-                        if(scenario.prayer())addMeleeEconomicOption("Longest prayer duration",result.longestPrayer(),base);
-                    }
-                }catch(CancellationException ex){meleeEconomicResults.add(new JLabel("Comparison cancelled."));}
-                catch(InterruptedException ex){Thread.currentThread().interrupt();meleeEconomicResults.add(new JLabel("Comparison interrupted."));}
-                catch(java.util.concurrent.ExecutionException ex){meleeEconomicResults.add(new JLabel("Comparison failed."));}
-                meleeEconomicResults.revalidate();meleeEconomicResults.repaint();
+                Ui.comparison(meleeEconomicResults,this,". Narrow the budget. No optimal result claimed.",
+                    Text.of("modeled-charges-repairs"),scenario.prayer(),(title,kit)->addMeleeEconomicOption(title,kit,base));
             }
         });
     }
@@ -940,7 +925,7 @@ final class TrainingPanel extends PluginPanel {
         projectionStatus.setName("Level-aware projection");insights.add(projectionStatus);
         projectionStatus.setToolTipText(Text.of("integrates-xp-needed"));
         upkeepStatus.setToolTipText(Text.of("partial-running-costs"));
-        for(var child:insights.getComponents())if(child instanceof JComponent)((JComponent)child).setAlignmentX(Component.LEFT_ALIGNMENT);
+        Ui.alignLeft(insights);
         insights.setAlignmentX(Component.LEFT_ALIGNMENT);insightsToggle.setAlignmentX(Component.LEFT_ALIGNMENT);
         upkeepStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
         sessionStatus.setToolTipText(Text.of("session-average-includes"));

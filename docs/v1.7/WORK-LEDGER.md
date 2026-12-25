@@ -232,3 +232,35 @@ rows unchanged.
 Fixture melee bonuses are invented because RuneLite supplies real ones at
 runtime, so timings with real gear still need checking in the client.
 Agreement is with the project's scorer, not live play. Next: Ranged.
+
+## P2.4 — review size, Ranged winner search and source reduction
+
+Rollback 9c954aa. The Hub bot reported 256k tokens for v1.6.0; automatic
+review stops at 200k. v1.7 had grown to about 273k. It is now about 187k to
+194k by five different estimates, all scaled to the bot's 256k. The Hub's own
+count for v1.7 is unknown until it runs. scripts/test_review_size.py fails if
+the estimate passes 196k.
+
+Removed or moved, with no sidebar feature dropped:
+- com.bestdps holds only Gemstone Crab rules. The full calculator is in the
+  test sources; CrabCalculatorParityTest needs exact equality for every
+  catalog weapon.
+- New RangedWinnerSearch. All three styles use WinnerSearch, so the
+  exhaustive economic searches moved to the tests. There is no longer a
+  production fallback: a winner that fails its final check is reported as
+  unfinished.
+- CrabOptimizer.rank uses BudgetOptimizer. The previous implementation is
+  OwnedReference in the tests; same XP and as many pieces for 3,171 weapons.
+- Hand-reviewed gear rows, combat styles, ammunition compatibility, item
+  lists and longer sidebar text are data files.
+- Test-only overloads moved to *Calls classes. Unused guides for other crabs
+  were removed.
+
+Evidence: Ranged 8,000 random banks and shops against the uncompressed
+reference, 20,970 winners, no difference; every Ranged and Magic item against
+the scorer; planted defects detected, after adding two missing test cases.
+Unlimited Ranged finishes in about 1 s headless; it used to stop at its work
+limit. 1,500 random progression cases give byte-identical routes to 9c954aa.
+Fifteen painted sidebar states are pixel-identical to 9c954aa except the
+Ranged comparison, which now shows winners. 505 Java tests / 97 suites; 149
+benchmark rows unchanged. Live QA outstanding. Submitted v1.6.0 untouched.

@@ -19,8 +19,6 @@ no-listed-alternative	<html>No listed alternative improves this setup under thes
 bank-ownership-not	<html>Bank ownership not confirmed.</html>
 equipped-gear-shown	Equipped gear shown; estimate unavailable (unsupported item or stance).
 charged-thrust-2	<br>Charged Thrust · 2 rolls assumed (live validation pending)
-comparison-limit-reached	<html>Comparison limit reached. Narrow the budget. No optimal result claimed.</html>
-best-eligible-modeled	<html><b>Best eligible modeled kits</b><br>Modeled charges/repairs and prayer restoration; supply quantities unverified.</html>
 estimated-no-estimate	<html>Estimated<br>No estimate</html>
 estimated-xp-hr	Estimated XP/hr for the displayed kit and selected boost scenario, including configured uptime.
 future-setup-unlocks	<b>Future setup — unlocks needed</b><br>
@@ -71,9 +69,8 @@ bounded-training-route	Bounded training route from a frozen snapshot. Direct-pri
 supported-model-only	<html>Supported model only · some effects unverified · supplies assumed.</html>
 supported-gear-spells	Supported gear and spells only. Budget may preview level-locked gear at current stats; red borders indicate requirements. Spell unlocks still apply. Ongoing supplies are separate. Minimum starter charges included for modeled purchases; darts are separate. Some reward gear is owned-only.
 narrow-budget-or	. Narrow the budget or select ammo/spell. No optimal result claimed.
-try-extended-comparison	. Try extended comparison, one weapon, a smaller budget or specific ammunition/spell. No optimal result claimed.</html>
-best-eligible-modeled-kits	<html><b>Best eligible modeled kits</b><br>Scope: 
-includes-ideal-prayer	<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>
+try-extended-comparison	. Try extended comparison, one weapon, a smaller budget or specific ammunition/spell. No optimal result claimed.
+includes-ideal-prayer	<br>Includes ideal prayer-potion restoration; supply quantities unverified.
 shared-shard-balance	 · Shared shard balance; inactive owned items require one shard to recharge
 direct-ge-or	 · Direct GE or staff + component assembly; owned parts credited
 missing-base-upgrade	 · Missing base/upgrade boots + demon tears; shared tears and installed upgrades credited; 80 Magic/60 Runecraft to assemble
@@ -135,10 +132,6 @@ experimental-compare-interruption	<html><b>Experimental: compare interruption-fr
 starting-prayer-points	Starting Prayer points (-1 unknown; base level prefilled)
 take-varlamore-route	Take a Varlamore route to the crab's current nest. Attack using your selected legal stance. When it burrows, use a nearby cave to follow it.
 melee-loadout-food	Melee loadout; food if needed; optional boosts and gem sack.
-travel-fossil-island	Travel to Fossil Island and find a free cluster. Stand near crabs and train. When they stop being aggressive, leave the area and return.
-melee-loadout-food-if	Melee loadout; food if needed; optional boosts and space for fossils.
-travel-hosidius-choose	Travel to Hosidius, choose an unoccupied cluster, and train. Leave the area and return to reset aggression when needed.
-travel-northern-rellekka	Travel to the northern Rellekka coast. Stand near a cluster and train. Reset aggression by moving away and returning.
 manual-casting-only	Manual casting only — actively select each spell.\nFive-tick casts; normal rune costs; no built-in spell or weapon-charge credit.\nWorn supported accessories only; no bank accessory optimization.\nDirect-hit estimates; live manual casting/charge behavior still needs verification.\n\n
 no-eligible-owned	No eligible owned supported uncharged staff for this spell.\n
 normal-attacks-only-no	Normal attacks only; no vampyre affinity or Seeking Lunge credit at Gemstone Crab.
@@ -148,3 +141,4 @@ compatible-tar-required	<br>Compatible tar required (one per attack); supply qua
 one-revenant-ether-per	<br>One revenant ether per attack; no Wilderness bonus at crab
 nblood-moon-pieces	\nBlood Moon pieces may enable the full-set effect.
 ancient-blessing-1	Ancient blessing (+1 Prayer); no direct melee DPS bonus
+modeled-charges-repairs	Modeled charges/repairs and prayer restoration; supply quantities unverified.
