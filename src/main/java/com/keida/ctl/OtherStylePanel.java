@@ -26,7 +26,7 @@ final class OtherStylePanel extends JPanel {
     private final JButton progressionButton=new JButton("Progression (experimental)");
     private final JButton cashflowButton=new JButton("Training costs & supplies");
     private final JPanel economicResults=new JPanel();
-    private final SearchWorkerSlot<EconomicSearch.Result> economicWorker=new SearchWorkerSlot<>();
+    private final SearchWorkerSlot<WholeKitWinners> economicWorker=new SearchWorkerSlot<>();
     private final JButton exitPreview=new JButton("Return to best setup");
     private WornEvaluator worn;
     private String failure;
@@ -144,7 +144,7 @@ final class OtherStylePanel extends JPanel {
         economicWeaponOnly.setName("Style economic weapon scope");economicWeaponOnly.setVisible(false);
         economicWeaponOnly.setToolTipText("Keep the currently displayed weapon fixed; search eligible armour and accessories.");add(economicWeaponOnly);
         economicExtended.setName("Style economic extended");economicExtended.setVisible(false);
-        economicExtended.setToolTipText("Allow up to one million work visits; may take longer or still hit a limit.");add(economicExtended);
+        economicExtended.setToolTipText("Allow a larger search; may take longer or still hit a limit.");add(economicExtended);
         economicButton.setVisible(false);economicButton.addActionListener(e->compareEconomics());add(economicButton);cashflowButton.setName("Style cashflow scenario");cashflowButton.setVisible(false);
         cashflowButton.addActionListener(e->openCashflow());add(cashflowButton);
         progressionButton.setName("Style progression preview");progressionButton.setVisible(false);
@@ -340,8 +340,8 @@ final class OtherStylePanel extends JPanel {
         final int drain=PrayerSupply.styleDrain(r,boosts);
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         economicWorker.start(new SwingWorker<>(){
-            protected EconomicSearch.Result doInBackground(){
-                return EconomicSearch.search(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,extended?EconomicSearch.EXTENDED_LIMIT:EconomicSearch.DEFAULT_LIMIT,true,true,restoreBoost,weaponScope);
+            protected WholeKitWinners doInBackground(){
+                return WholeKitWinners.search(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,extended,restoreBoost,weaponScope);
             }
             protected void done(){
                 if(!economicWorker.finish(this))return;economicButton.setEnabled(true);economicWeaponOnly.setEnabled(true);economicExtended.setEnabled(true);economicResults.removeAll();
@@ -349,10 +349,10 @@ final class OtherStylePanel extends JPanel {
                     var result=get();
                     if(!result.complete){
                         economicResults.add(new JLabel("<html>Comparison stopped: "+result.limitReason+". Try extended comparison, one weapon, a smaller budget or specific ammunition/spell. No optimal result claimed.</html>"));
-                    }else if(result.options.isEmpty()){
+                    }else if(result.empty){
                         economicResults.add(new JLabel("No supported positive-XP kits."));
                     }else{
-                        economicResults.add(new JLabel("<html><b>Compared "+num(result.scored)+" modeled kits</b><br>Scope: "+scopeLabel+(extended?" (extended)":"")+"<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>"));
+                        economicResults.add(new JLabel("<html><b>"+result.summary+"</b><br>Scope: "+scopeLabel+(extended?" (extended)":"")+"<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>"));
                         addEconomicOption("Maximum XP",result.best(TrainingEconomics.Order.XP),drain);
                         addEconomicOption("Lowest known GP/hr",result.best(TrainingEconomics.Order.UPKEEP),drain);
                         addEconomicOption("Lowest known GP/1m XP",result.best(TrainingEconomics.Order.GP_PER_XP),drain);

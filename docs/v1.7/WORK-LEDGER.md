@@ -165,3 +165,40 @@ rather than 1,725,239 visits there with the same XP and cost, and
 completed 33 of 36 test scenarios against 24. It is not implemented here:
 each displayed objective needs its own projection, bounds and tie proof
 (the frontier implicitly breaks equal XP/cost ties by lower upkeep).
+
+## P2.2 — exact Magic winner search
+
+Rollback c8d6147. The sidebar shows four winners but Magic built the full
+four-axis frontier. MagicWinnerSearch solves each displayed goal directly
+(see ARCHITECTURE). WholeKitWinners selects it for Magic and keeps
+EconomicSearch for Ranged and as the fallback. EconomicSearch, its limits
+and its API are unchanged. Winner search has its own work unit and limits
+(1m normal, 10m extended, 65,536 live kits); the largest measured fixture
+used about 331k.
+
+An independent review of the prototype found that an uncharged god-spell
+case could rank a Charge cape without its rune cost, giving 870,942.857
+instead of 864,000 GP/hr. Reproduced, fixed and kept as a regression.
+The rewrite also draws effect representatives only from the player's own
+eligible items, breaks equal XP and prayer ties by running cost, and
+rescores each winner. That rescoring exposed one tie-pass defect during
+development, before release.
+
+Headless, warm, all four winners versus EconomicSearch: fixed spell
+unlimited about 6.6 s before; all spells 10m about 3.9 s before, 0.36 s
+after; all spells unlimited previously stopped at every limit, 0.33 s after.
+Reference values for that last fixture come from EconomicSearch run
+without production limits: 78,147,148 visits, same four XP and capital
+values.
+
+Verification against EconomicSearch: 8,000 winner comparisons with
+compression disabled (4,586 had no eligible winner in either), plus 1,644
+with it enabled, including Void, Ahrim, Charge, shared tears, budgets,
+low levels and missing quotes: no difference. MagicWinnerModelTest checks
+every Magic catalog item against the scorer. Eleven planted defects, one
+per effect or accounting rule, are each detected by the new tests.
+487 Java tests / 92 suites; 149 benchmark rows unchanged.
+
+This proves agreement with the project's scorer, not with live play.
+Equal XP and capital can still select different equal gear than the
+frontier would. Ranged and melee are unchanged. Live QA outstanding.

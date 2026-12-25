@@ -50,6 +50,10 @@ caps and exactness proofs differ between XP, economics, AFK and routes.
 
 ### P2 — Performance
 
+P2.2 implemented an exact Magic winner search; unlimited all-spell Magic now
+completes. Next: apply the same approach to Ranged, then melee, with
+style-specific projections and their own every-item model tests.
+
 Re-profile after P1; preserve current guard thresholds until evidence
 supports change. Main remaining bottleneck is unrestricted Magic
 economic search: all spells 10m still beyond 1m production work cap;
