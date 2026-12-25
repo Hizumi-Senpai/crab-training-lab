@@ -12,7 +12,7 @@ public class MeleeWinnerSearchTest {
             TrainingUpkeep.Prices prices,double fixed,boolean auto,boolean wrench,long limit,int live){
         return new MeleeWinnerSearch(f.owned,f.ids,f.quotes,lv,skill,shared,.9,boost,budget,budget>0,prices,fixed,limit,live,auto,wrench);
     }
-    private static Map<Goal,MeleeEconomicSearch.Option> compare(MeleeFixture f,Levels lv,TrainingMath.Skill skill,boolean shared,CrabOptimizer.Boost boost,long budget,
+    private static Map<Goal,WholeKitWinners.MeleeKit> compare(MeleeFixture f,Levels lv,TrainingMath.Skill skill,boolean shared,CrabOptimizer.Boost boost,long budget,
             TrainingUpkeep.Prices prices,double fixed,boolean auto,boolean wrench){
         var want=MeleeEconomicSearch.search(f.owned,f.ids,f.quotes,lv,skill,shared,.9,boost,budget,budget>0,prices,fixed,3_000_000,false,auto,wrench);
         String label=f.ids+" "+budget+" "+skill+" "+boost+" "+lv.extra.get("dharok_hp");
@@ -40,7 +40,7 @@ public class MeleeWinnerSearchTest {
     private static Set<Integer> named(String prefix){
         var out=new TreeSet<Integer>();for(var e:ITEMS.values())if(e.name.toLowerCase(Locale.ROOT).startsWith(prefix)&&e.slot!=Slot.WEAPON)out.add(e.id);return out;
     }
-    private static boolean wears(MeleeEconomicSearch.Option o,MeleeWinnerSearch.SetBonus set){
+    private static boolean wears(WholeKitWinners.MeleeKit o,MeleeWinnerSearch.SetBonus set){
         return set.pieces.keySet().stream().allMatch(s->o.plan.result.gear.stream().anyMatch(g->g.entry.slot==s&&set.has(g.entry)));
     }
     private static MeleeFixture small(long seed,Set<Integer> must){return new MeleeFixture(seed,.0015,.0025,must);}

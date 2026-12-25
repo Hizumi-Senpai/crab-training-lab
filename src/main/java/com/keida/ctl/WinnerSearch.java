@@ -32,8 +32,10 @@ abstract class WinnerSearch<I,W> {
     /** Flag: larger prayer potion doses. Lower bits are style-specific
      * effects that can only raise XP. */
     static final int RESTORE=1<<16,XP_FLAGS=RESTORE-1;
-    /** Added to repair units when the kit's running cost cannot be priced. */
-    static final int UNPRICED=1<<29;
+    /** Repair totals are thousandths of a GP per 45 active hours. */
+    static final long UNIT=1000;static final double HOURS=45*UNIT;
+    /** Added to repair when the kit's running cost cannot be priced. */
+    static final long UNPRICED=1L<<58;
 
     /** Which totals can still matter; fewer totals means stronger pruning. */
     private enum Totals {
@@ -50,21 +52,21 @@ abstract class WinnerSearch<I,W> {
     }
     /** Accessory totals. guard is any extra stat an attack turns into damage. */
     static class Sum {
-        final long cost;final int accuracy,damage,guard,prayer,repair,flags;
-        Sum(long cost,int accuracy,int damage,int guard,int prayer,int repair,int flags){
+        final long cost,repair;final int accuracy,damage,guard,prayer,flags;
+        Sum(long cost,int accuracy,int damage,int guard,int prayer,long repair,int flags){
             this.cost=cost;this.accuracy=accuracy;this.damage=damage;this.guard=guard;this.prayer=prayer;this.repair=repair;this.flags=flags;
         }
     }
     /** One slot choice; second is set only for slots that are priced together. */
     static final class Choice<I> extends Sum {
         final I first,second;
-        Choice(I first,I second,long cost,int accuracy,int damage,int guard,int prayer,int repair,int flags){
+        Choice(I first,I second,long cost,int accuracy,int damage,int guard,int prayer,long repair,int flags){
             super(cost,accuracy,damage,guard,prayer,repair,flags);this.first=first;this.second=second;
         }
     }
     static final class Partial<I> extends Sum {
         private final Partial<I> previous;private final Choice<I> choice;private double[] bound;
-        private Partial(Partial<I> previous,Choice<I> choice,long cost,int accuracy,int damage,int guard,int prayer,int repair,int flags){
+        private Partial(Partial<I> previous,Choice<I> choice,long cost,int accuracy,int damage,int guard,int prayer,long repair,int flags){
             super(cost,accuracy,damage,guard,prayer,repair,flags);this.previous=previous;this.choice=choice;
         }
         static <I> Partial<I> empty(){return new Partial<>(null,null,0,0,0,0,0,0,0);}
@@ -83,7 +85,7 @@ abstract class WinnerSearch<I,W> {
         List<List<Choice<I>>> choices;
         Partial<I>[][] offence;     // best offensive completions, ignoring budget
         Prayer[] prayer,restoring;  // any completion; only those with a restore boost
-        int[] leastRepair,leastAccuracy,leastDamage,mostAccuracy,mostDamage,mostGuard,effects;
+        long[] leastRepair;int[] leastAccuracy,leastDamage,mostAccuracy,mostDamage,mostGuard,effects;
     }
     /** Most prayer bonus obtainable for at most a given capital. */
     private static final class Prayer {
@@ -118,7 +120,7 @@ abstract class WinnerSearch<I,W> {
         abstract double xp(int flags,int accuracy,int damage,int guard);
         /** GP/hr, or infinity when any part cannot be priced. Offence and XP
          * flags matter only when offenceCosts; more must never cost less. */
-        abstract double upkeep(int repair,int prayer,int flags,int accuracy,int damage);
+        abstract double upkeep(long repair,int prayer,int flags,int accuracy,int damage);
         abstract double minutes(int prayer);
         /** True when every effect flag can be scored at once, so one score of
          * the best separate totals safely overstates any completion. */
@@ -196,11 +198,11 @@ abstract class WinnerSearch<I,W> {
         s.offence=array(n+1);s.offence[n]=row(List.of(Partial.<I>empty()));
         s.prayer=new Prayer[n+1];s.prayer[n]=new Prayer(new long[]{0},new int[]{0});
         s.restoring=new Prayer[n+1];s.restoring[n]=new Prayer(new long[0],new int[0]);
-        s.leastRepair=new int[n+1];s.leastAccuracy=new int[n+1];s.leastDamage=new int[n+1];
+        s.leastRepair=new long[n+1];s.leastAccuracy=new int[n+1];s.leastDamage=new int[n+1];
         s.mostAccuracy=new int[n+1];s.mostDamage=new int[n+1];s.mostGuard=new int[n+1];s.effects=new int[n+1];
         for(int depth=n-1;depth>=0;depth--){
             var next=new ArrayList<Partial<I>>();var prayer=new TreeMap<Long,Integer>();var restoring=new TreeMap<Long,Integer>();
-            int repair=Integer.MAX_VALUE,accuracy=Integer.MAX_VALUE,damage=Integer.MAX_VALUE;
+            long repair=Long.MAX_VALUE;int accuracy=Integer.MAX_VALUE,damage=Integer.MAX_VALUE;
             for(var c:s.choices.get(depth)){
                 work(1+s.offence[depth+1].length);
                 for(var tail:s.offence[depth+1])next.add(tail.with(c));
@@ -305,7 +307,7 @@ abstract class WinnerSearch<I,W> {
         if(ties||totals(goal)==Totals.ALL){
             // The most prayer and a restore boost may need the same slot, so
             // price completions with and without the boost separately.
-            int repair=Math.min(UNPRICED,kit.repair+s.leastRepair[depth]),accuracy=kit.accuracy+s.leastAccuracy[depth],damage=kit.damage+s.leastDamage[depth];
+            long repair=Math.min(UNPRICED,kit.repair+s.leastRepair[depth]);int accuracy=kit.accuracy+s.leastAccuracy[depth],damage=kit.damage+s.leastDamage[depth];
             double cheapest=attack.upkeep(repair,kit.prayer+more,kit.flags,accuracy,damage);
             int boosted=s.restoring[depth].within(left);
             if((kit.flags&RESTORE)==0&&boosted!=Integer.MIN_VALUE)

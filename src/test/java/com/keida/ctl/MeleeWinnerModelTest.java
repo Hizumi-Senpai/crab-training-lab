@@ -12,7 +12,7 @@ import static com.keida.ctl.GearCatalog.*;
 public class MeleeWinnerModelTest {
     private static boolean near(double a,double b){return Double.isNaN(a)&&Double.isNaN(b)||WinnerSearch.near(a,b);}
     private static final class Kit {
-        final List<BudgetOptimizer.Choice> items=new ArrayList<>();long cost;int accuracy,damage,guard,prayer,repair,flags;
+        final List<BudgetOptimizer.Choice> items=new ArrayList<>();long cost,repair;int accuracy,damage,guard,prayer,flags;
         Kit(MeleeWinnerSearch.Swing s){items.add(s.weapon);cost=s.cost;}
         void add(WinnerSearch.Choice<BudgetOptimizer.Choice> c){
             cost+=c.cost;accuracy+=c.accuracy;damage+=c.damage;guard+=c.guard;prayer+=c.prayer;repair+=c.repair;flags|=c.flags;

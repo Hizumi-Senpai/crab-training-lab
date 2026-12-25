@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import java.util.*;
 import com.bestdps.calc.DpsCalculator;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.calc.RollMath;
@@ -19,6 +20,26 @@ final class SpellCeiling {
     private final String amulet;
     private final boolean bolt,smoke,defensive;
     private final double uptime;
+
+    private static final Set<Integer> STAFF=Set.of(1379,1381,1383,1385,1387,1389,1391,1393,1395,1397,1399,
+        1401,1403,1405,1407,3053,3054,6562,6563,6603,11787,11789,12795,12796,20730,20733,20736,20739,21198,21200,
+        // Ordinary direct-hit standard casting on the crab, even where
+        // the weapon has a special attack or another target/spell effect.
+        4675,6908,6910,6912,6914,9084,10440,10442,10444,12199,12263,12275,
+        11791,11998,12000,12422,12902,21006,22296,22368,23342,23363,24144,
+        24422,24423,24424,24425,30634,27624,28260,28262,28264,28266,28988,29594,30070);
+    // Explicit reviewed direct-hit autocast contexts. Secondary effects
+    // (freeze, poison, healing, debuffs, grasp) do not enter this economic
+    // XP model. Keep spellbooks separate for Virtus and staff modifiers.
+    private static final Set<Integer> ANCIENT=Set.of(4675,6914,21006,24422,24424,24425,27624,28988,30070);
+    private static final Set<Integer> ARCEUUS=Set.of(9013,21276,28988,11791,12902,29594,6914,21006,24422,24424,24425);
+    static boolean ordinary(Item w,Spell spell,GearCatalog.Levels lv){
+        if(spell==null||spell.manualSupply()||!w.eligible(lv,false)||!spell.unlocked(lv))return false;
+        int id=w.gear.getId();
+        if(spell.ancient())return ANCIENT.contains(id)&&spell.allowed(w,lv,Map.of());
+        if(spell.arceuus())return ARCEUUS.contains(id)&&spell.allowed(w,lv,Map.of());
+        return STAFF.contains(id)&&!spell.stats.getElement().isEmpty();
+    }
 
     static SpellCeiling create(Item weapon, Spell spell, GearCatalog.Levels lv,
                                boolean potion, PrayerBonuses prayers, double uptime){

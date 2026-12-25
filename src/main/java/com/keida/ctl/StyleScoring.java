@@ -43,11 +43,10 @@ final class StyleScoring {
         if(kit.values().stream().anyMatch(i->!i.previewEligible(lv,range,allowLevels)||!supportsWeapon(i,w,range)))return null;
         if((range||w.salamander())&&(w.selfAmmo()?kit.containsKey(GearSlot.AMMO):!compatibleAmmo(kit.get(GearSlot.AMMO),w)))return null;
         if(!range&&!manual&&spell!=null&&!spell.allowed(w,lv,kit))return null;
-        Map<GearSlot,GearItem> gear=new EnumMap<>(GearSlot.class);kit.forEach((k,v)->gear.put(k,v.gear));
         int rl=lv.ranged+(potion?4+lv.ranged/10:0),ml=lv.magic+(potion?4:0);
         var req=new AttackRequest(new PlayerLevels(lv.attack,lv.strength+(w.atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0?5+lv.strength*15/100:0),rl,ml),prayers,spell==null?null:effectiveSpell(spell,lv,kit),
             new CombatContext(lv.extra.getOrDefault("ctl_ruby_low_hp",0)>0?Math.min(9,lv.hp):lv.hp,lv.hp,0,lv.extra.getOrDefault("kandarin_hard",0)>0,lv.extra.getOrDefault("ctl_chin_distance",1)));
-        var loadout=new Loadout(gear);
+        var loadout=loadout(kit);
         boolean defensive=defenceTraining(lv);
         if(defensive&&(w.salamander()||spell!=null&&spell.manualCast(w)))return null;
         var result=styleResult(ENGINE,req,loadout,range,defensive,stance);
@@ -55,6 +54,9 @@ final class StyleScoring {
         double upkeep=TrainingResources.styleCost(kit,range,lv,potion,uptime,result.getAttackSpeed(),spell,prices,loadout);
         double xpDps=(range&&barrowsSet(kit,"karil's")&&damned(kit)||!range&&w.gear.getId()==30634)?styleResult(XP_ENGINE,req,loadout,range,defensive,stance).getDps():result.getDps();
         return new Plan(kit,result,spell,defensive?defenceRate(range,xpDps,uptime):rate(range,xpDps,result.getAttackSpeed(),spell==null?0:spell.baseXp,uptime),upkeep,cost);
+    }
+    static Loadout loadout(Map<GearSlot,Item> kit){
+        Map<GearSlot,GearItem> gear=new EnumMap<>(GearSlot.class);kit.forEach((k,v)->gear.put(k,v.gear));return new Loadout(gear);
     }
     private static DpsResult styleResult(DpsCalculator engine,AttackRequest req,Loadout loadout,boolean range,boolean defensive,RangedStance stance){
         if(defensive)return range?engine.rangedLongrange(req,loadout):engine.magicDefensive(req,loadout);

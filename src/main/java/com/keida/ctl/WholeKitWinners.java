@@ -4,51 +4,36 @@ import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
 /** The sidebar's whole-kit comparison: at most four winners, or a stated
- * reason why no winner is claimed. Magic and melee use the winner search;
- * Ranged, and any result that fails its final check, use the full reference. */
+ * reason why no winner is claimed. */
 final class WholeKitWinners<W> {
     /** The melee panel has no extended option, so it gets more headroom. */
     static final long MELEE_LIMIT=3_000_000;
-    final boolean complete,empty;final String limitReason,summary;
-    private final Map<TrainingEconomics.Order,W> best=new EnumMap<>(TrainingEconomics.Order.class);
-    private final W prayer;
-
-    private WholeKitWinners(boolean complete,String limitReason,String summary,Optional<W> xp,Optional<W> upkeep,Optional<W> perXp,Optional<W> prayer){
-        this.complete=complete;this.limitReason=limitReason;this.summary=summary;
-        xp.ifPresent(o->best.put(TrainingEconomics.Order.XP,o));upkeep.ifPresent(o->best.put(TrainingEconomics.Order.UPKEEP,o));
-        perXp.ifPresent(o->best.put(TrainingEconomics.Order.GP_PER_XP,o));this.prayer=prayer.orElse(null);
-        empty=best.isEmpty()&&this.prayer==null;
+    static final class StyleKit {
+        final StyleScoring.Plan plan;final double prayerMinutes,upkeep;
+        StyleKit(StyleScoring.Plan plan,double prayerMinutes,double upkeep){this.plan=plan;this.prayerMinutes=prayerMinutes;this.upkeep=upkeep;}
     }
-    Optional<W> best(TrainingEconomics.Order order){return Optional.ofNullable(best.get(order));}
-    Optional<W> longestPrayer(){return Optional.ofNullable(prayer);}
+    static final class MeleeKit {
+        final BudgetOptimizer.Plan plan;final double upkeep,prayerMinutes;
+        MeleeKit(BudgetOptimizer.Plan plan,double upkeep,double prayerMinutes){this.plan=plan;this.upkeep=upkeep;this.prayerMinutes=prayerMinutes;}
+    }
+    final boolean complete,empty;final String limitReason;
+    private final Map<WinnerSearch.Goal,W> winners;
 
-    static WholeKitWinners<EconomicSearch.Option> style(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,
+    private WholeKitWinners(WinnerSearch.Result<W> r){complete=r.complete;limitReason=r.limitReason;winners=r.winners;empty=winners.isEmpty();}
+    Optional<W> best(TrainingEconomics.Order order){return Optional.ofNullable(winners.get(WinnerSearch.Goal.values()[order.ordinal()]));}
+    Optional<W> longestPrayer(){return Optional.ofNullable(winners.get(WinnerSearch.Goal.PRAYER));}
+
+    static WholeKitWinners<StyleKit> style(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,
             boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,
             int prayerPoints,int drain,boolean extended,boolean inventoryRestore,int selectedWeapon){
-        if(!range){
-            var r=new MagicWinnerSearch(lv,owned,prices,budget,potion,prayers,uptime,selectedSpell,allowLevels,prayerPoints,drain,
-                extended?WinnerSearch.EXTENDED_LIMIT:WinnerSearch.DEFAULT_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS,true,inventoryRestore,selectedWeapon).run();
-            if(r.verified)return of(r);
-        }
-        var r=EconomicSearch.search(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,allowLevels,prayerPoints,drain,
-            extended?EconomicSearch.EXTENDED_LIMIT:EconomicSearch.DEFAULT_LIMIT,true,true,inventoryRestore,selectedWeapon);
-        return new WholeKitWinners<>(r.complete,r.limitReason,compared(r.scored),
-            r.best(TrainingEconomics.Order.XP),r.best(TrainingEconomics.Order.UPKEEP),r.best(TrainingEconomics.Order.GP_PER_XP),r.longestPrayer());
+        return of(new StyleWinnerSearch.Query(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,allowLevels,prayerPoints,drain,true,inventoryRestore,selectedWeapon)
+            .search(extended?WinnerSearch.EXTENDED_LIMIT:WinnerSearch.DEFAULT_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS).run());
     }
-    static WholeKitWinners<MeleeEconomicSearch.Option> melee(List<CrabOptimizer.Gear> owned,Set<Integer> ids,List<UpgradePlanner.Quote> quotes,
+    static WholeKitWinners<MeleeKit> melee(List<CrabOptimizer.Gear> owned,Set<Integer> ids,List<UpgradePlanner.Quote> quotes,
             GearCatalog.Levels lv,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean future,
             TrainingUpkeep.Prices prices,double fixedUpkeep,boolean autoPrayer,boolean inventoryRestore){
-        var w=new MeleeWinnerSearch(owned,ids,quotes,lv,skill,shared,uptime,boost,budget,future,prices,fixedUpkeep,
-            MELEE_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS,autoPrayer,inventoryRestore).run();
-        if(w.verified)return of(w);
-        var r=MeleeEconomicSearch.search(owned,ids,quotes,lv,skill,shared,uptime,boost,budget,future,prices,fixedUpkeep,
-            EconomicSearch.DEFAULT_LIMIT,true,autoPrayer,inventoryRestore);
-        return new WholeKitWinners<>(r.complete,r.complete?"":"work limit",compared(r.scored),
-            r.best(TrainingEconomics.Order.XP),r.best(TrainingEconomics.Order.UPKEEP),r.best(TrainingEconomics.Order.GP_PER_XP),r.longestPrayer());
+        return of(new MeleeWinnerSearch(owned,ids,quotes,lv,skill,shared,uptime,boost,budget,future,prices,fixedUpkeep,
+            MELEE_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS,autoPrayer,inventoryRestore).run());
     }
-    private static String compared(long kits){return String.format(Locale.US,"Compared %,d modeled kits",kits);}
-    static <W> WholeKitWinners<W> of(WinnerSearch.Result<W> r){
-        return new WholeKitWinners<>(r.complete,r.limitReason,"Best eligible modeled kits",r.winner(WinnerSearch.Goal.XP),
-            r.winner(WinnerSearch.Goal.UPKEEP),r.winner(WinnerSearch.Goal.GP_PER_XP),r.winner(WinnerSearch.Goal.PRAYER));
-    }
+    static <W> WholeKitWinners<W> of(WinnerSearch.Result<W> r){return new WholeKitWinners<>(r);}
 }

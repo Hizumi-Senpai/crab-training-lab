@@ -91,7 +91,7 @@ final class TrainingPanel extends PluginPanel {
     private final JButton meleeProgressionButton=new JButton("Progression (experimental)");
     private final JButton meleeCashflowButton=new JButton("Training costs & supplies");
     private final JPanel meleeEconomicResults=new JPanel();
-    private final SearchWorkerSlot<WholeKitWinners<MeleeEconomicSearch.Option>> meleeEconomicWorker=new SearchWorkerSlot<>();
+    private final SearchWorkerSlot<WholeKitWinners<WholeKitWinners.MeleeKit>> meleeEconomicWorker=new SearchWorkerSlot<>();
     private final JLabel liveBoostStatus=new JLabel(),upkeepStatus=new JLabel();
     private final JComboBox<String> potionType=new JComboBox<>(new String[]{"Divine super combat","Regular super combat"});
     private final JSpinner potionDoses=new JSpinner(new SpinnerNumberModel(12.0,0.0,60.0,1.0));
@@ -845,7 +845,7 @@ final class TrainingPanel extends PluginPanel {
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         final double fixed=(potion.isSelected()?TrainingUpkeep.doses(potionType.getSelectedIndex()==0?p.divine:p.superCombat,potionType.getSelectedIndex()==0?12:number(potionDoses)):0)+TrainingUpkeep.doses(p.prayer,number(restoreDoses));
         meleeEconomicWorker.start(new SwingWorker<>(){
-            protected WholeKitWinners<MeleeEconomicSearch.Option> doInBackground(){
+            protected WholeKitWinners<WholeKitWinners.MeleeKit> doInBackground(){
                 return WholeKitWinners.melee(owned,ids,priced,lv,goal,allow,active,scenario,limit,budgetView&&limit>0,p,fixed,autoPrayer,restoreBoost);
             }
             protected void done(){
@@ -855,7 +855,7 @@ final class TrainingPanel extends PluginPanel {
                     if(!result.complete)meleeEconomicResults.add(new JLabel("<html>Comparison limit reached. Narrow the budget. No optimal result claimed.</html>"));
                     else if(result.empty)meleeEconomicResults.add(new JLabel("No supported positive-XP kits."));
                     else{
-                        meleeEconomicResults.add(new JLabel("<html><b>"+result.summary+"</b><br>Modeled charges/repairs and prayer restoration; supply quantities unverified.</html>"));
+                        meleeEconomicResults.add(new JLabel("<html><b>Best eligible modeled kits</b><br>Modeled charges/repairs and prayer restoration; supply quantities unverified.</html>"));
                         addMeleeEconomicOption("Maximum XP",result.best(TrainingEconomics.Order.XP),base);
                         addMeleeEconomicOption("Lowest known GP/hr",result.best(TrainingEconomics.Order.UPKEEP),base);
                         addMeleeEconomicOption("Lowest known GP/1m XP",result.best(TrainingEconomics.Order.GP_PER_XP),base);
@@ -868,7 +868,7 @@ final class TrainingPanel extends PluginPanel {
             }
         });
     }
-    private void addMeleeEconomicOption(String title,java.util.Optional<MeleeEconomicSearch.Option> candidate,CrabOptimizer.Result base){
+    private void addMeleeEconomicOption(String title,java.util.Optional<WholeKitWinners.MeleeKit> candidate,CrabOptimizer.Result base){
         if(candidate.isEmpty()){meleeEconomicResults.add(new JLabel(title+": unavailable"));return;}
         var o=candidate.get();var p=o.plan;
         String cost=Double.isFinite(o.upkeep)?rate(o.upkeep)+" GP/hr · "+rate(TrainingEconomics.costPerMillion(p.result.xp,o.upkeep))+" GP/1m XP":"Supply price unavailable";

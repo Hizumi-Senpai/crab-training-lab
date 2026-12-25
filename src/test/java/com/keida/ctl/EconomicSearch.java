@@ -17,28 +17,23 @@ final class EconomicSearch {
     static final long DEFAULT_LIMIT=100_000, EXTENDED_LIMIT=1_000_000;
     static final int DEFAULT_LIVE_PREFIXES=4096;
     static final int DEFAULT_FRONTIER=16384;
-    static final class Option {
-        final Plan plan;
-        final double prayerMinutes,upkeep;
-        Option(Plan p,double duration,double upkeep){plan=p;prayerMinutes=duration;this.upkeep=upkeep;}
-    }
     static final class Result {
         final boolean complete;
         final long visited,scored,compactRejected,branchRejected;
         final int peakPrefixes,frontierBuilds,sharedWeapons;final String limitReason;
-        final List<Option> options;
-        Result(boolean complete,long visited,long scored,List<Option> options,int peakPrefixes,String limitReason,int frontierBuilds,int sharedWeapons,long compactRejected,long branchRejected){
+        final List<WholeKitWinners.StyleKit> options;
+        Result(boolean complete,long visited,long scored,List<WholeKitWinners.StyleKit> options,int peakPrefixes,String limitReason,int frontierBuilds,int sharedWeapons,long compactRejected,long branchRejected){
             this.complete=complete;this.visited=visited;this.scored=scored;this.peakPrefixes=peakPrefixes;this.limitReason=limitReason;this.frontierBuilds=frontierBuilds;this.sharedWeapons=sharedWeapons;
             this.options=List.copyOf(options);this.compactRejected=compactRejected;this.branchRejected=branchRejected;
         }
-        Optional<Option> best(TrainingEconomics.Order order){
+        Optional<WholeKitWinners.StyleKit> best(TrainingEconomics.Order order){
             if(!complete)return Optional.empty();
             return EconomicFrontier.best(options,order,o->o.plan.xp,o->o.plan.cost,o->o.upkeep);
         }
-        Optional<Option> longestPrayer(){
+        Optional<WholeKitWinners.StyleKit> longestPrayer(){
             if(!complete)return Optional.empty();
             return options.stream().filter(o->!Double.isNaN(o.prayerMinutes)).max(
-                Comparator.comparingDouble((Option o)->o.prayerMinutes).thenComparingDouble(o->o.plan.xp).thenComparingLong(o->-o.plan.cost));
+                Comparator.comparingDouble((WholeKitWinners.StyleKit o)->o.prayerMinutes).thenComparingDouble(o->o.plan.xp).thenComparingLong(o->-o.plan.cost));
         }
     }
     private final boolean range,potion,allowLevels;
@@ -53,7 +48,7 @@ final class EconomicSearch {
     private final boolean autoPrayer,inventoryPrayerBoost,compress;
     private final StyleCandidates.Candidates candidates;
     private final StyleIndex index;
-    private final EconomicFrontier<Option> frontier=new EconomicFrontier<>(o->o.plan.xp,o->o.plan.cost,o->o.upkeep,o->o.prayerMinutes);
+    private final EconomicFrontier<WholeKitWinners.StyleKit> frontier=new EconomicFrontier<>(o->o.plan.xp,o->o.plan.cost,o->o.upkeep,o->o.prayerMinutes);
     private long visited,scored,compactRejected,branchRejected;
     private final Map<Item,Map<Spell,SpellCeiling>> ceilings=new HashMap<>();
     private final SpellCeiling.Roll scratch=new SpellCeiling.Roll();
@@ -653,7 +648,7 @@ final class EconomicSearch {
         if(freeAmmoSlot(p,range))bonus+=blessing;
         boolean restoreBoost=inventoryPrayerBoost||p.kit.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.gear.getId()));
         double restore=autoPrayer?PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerPoints,drain,bonus,restoreBoost):0;
-        frontier.add(new Option(p,PrayerSustain.minutes(prayerPoints,drain,bonus),p.upkeep+restore));
+        frontier.add(new WholeKitWinners.StyleKit(p,PrayerSustain.minutes(prayerPoints,drain,bonus),p.upkeep+restore));
         if(frontier.size()>frontierLimit){exhausted=true;limitReason="result frontier memory limit";}
     }
 }

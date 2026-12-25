@@ -8,7 +8,7 @@ import static com.keida.ctl.GearCatalog.*;
  * bulwark only) and a few effects. MeleeWinnerModelTest compares this
  * projection with the authoritative scorer for every catalog item; a new
  * effect must be represented here. */
-final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,MeleeEconomicSearch.Option> {
+final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeKitWinners.MeleeKit> {
     // Inquisitor's pieces help crush only; the necklace obsidian weapons only.
     static final int INQUISITOR_HELM=1,INQUISITOR_BODY=2,INQUISITOR_LEGS=4,BERSERKER=8;
     private static final int EFFECTS=15;
@@ -93,12 +93,12 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,MeleeE
             return known;
         }
         @Override double xp(int flags,int accuracy,int damage,int guard){return result(flags,accuracy,damage,guard).xp;}
-        @Override double upkeep(int repair,int extraPrayer,int flags,int accuracy,int damage){
+        @Override double upkeep(long repair,int extraPrayer,int flags,int accuracy,int damage){
             if(!Double.isFinite(upkeep))return Double.POSITIVE_INFINITY;
             double use=offenceCosts?TrainingResources.meleeWeaponCost(result(flags,accuracy,damage,0),uptime,prices):0;
             double restore=!autoPrayer?0:PrayerSupply.gpPerHour(prices.prayer,points,drain,prayer+extraPrayer,
                 inventoryRestore||(flags&RESTORE)!=0||PrayerSupply.equippedBoost(weapon.gear.entry.id));
-            double total=upkeep+use+repair/45.0*uptime+restore;
+            double total=upkeep+use+repair/HOURS*uptime+restore;
             return Double.isFinite(total)?total:Double.POSITIVE_INFINITY;
         }
         @Override double minutes(int extraPrayer){return PrayerSustain.minutes(points,drain,prayer+extraPrayer);}
@@ -164,11 +164,10 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,MeleeE
         int at=VOID_ORDER.indexOf(slot)+1;
         return !swing.set.pieces.containsKey(slot)&&(at==0||at>=swing.voidGap);
     }
-    /** Repair units: GP per 45 active hours. */
-    private static int repair(Entry e){
-        if(e.moon)return 1_500_000;
+    private static long repair(Entry e){
+        if(e.moon)return 1_500_000*UNIT;
         if(barrows(e))switch(e.slot){
-            case HEAD:return 180_000;case BODY:return 270_000;case LEGS:return 240_000;default:return 0;
+            case HEAD:return 180_000*UNIT;case BODY:return 270_000*UNIT;case LEGS:return 240_000*UNIT;default:return 0;
         }
         return 0;
     }
@@ -198,7 +197,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,MeleeE
     }
 
     /** Full scoring and settlement of the winner, or null on disagreement. */
-    @Override MeleeEconomicSearch.Option confirm(Goal goal,Best<BudgetOptimizer.Choice> best){
+    @Override WholeKitWinners.MeleeKit confirm(Goal goal,Best<BudgetOptimizer.Choice> best){
         var swing=(Swing)best.attack;
         var kit=new ArrayList<BudgetOptimizer.Choice>();kit.add(swing.weapon);
         best.accessories.stream().sorted(Comparator.comparing(c->c.gear.entry.slot)).forEach(kit::add);
@@ -214,6 +213,6 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,MeleeE
             +(autoPrayer?PrayerSupply.gpPerHour(prices.prayer,points,drain,prayer,restore):0);
         double minutes=PrayerSustain.minutes(points,drain,prayer);
         if(!confirms(goal,best,result.xp,cost,upkeep,minutes))return null;
-        return new MeleeEconomicSearch.Option(new BudgetOptimizer.Plan(result,cost,buys),upkeep,minutes);
+        return new WholeKitWinners.MeleeKit(new BudgetOptimizer.Plan(result,cost,buys),upkeep,minutes);
     }
 }

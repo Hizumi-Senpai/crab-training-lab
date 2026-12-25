@@ -26,7 +26,7 @@ final class OtherStylePanel extends JPanel {
     private final JButton progressionButton=new JButton("Progression (experimental)");
     private final JButton cashflowButton=new JButton("Training costs & supplies");
     private final JPanel economicResults=new JPanel();
-    private final SearchWorkerSlot<WholeKitWinners<EconomicSearch.Option>> economicWorker=new SearchWorkerSlot<>();
+    private final SearchWorkerSlot<WholeKitWinners<WholeKitWinners.StyleKit>> economicWorker=new SearchWorkerSlot<>();
     private final JButton exitPreview=new JButton("Return to best setup");
     private WornEvaluator worn;
     private String failure;
@@ -340,7 +340,7 @@ final class OtherStylePanel extends JPanel {
         final int drain=PrayerSupply.styleDrain(r,boosts);
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         economicWorker.start(new SwingWorker<>(){
-            protected WholeKitWinners<EconomicSearch.Option> doInBackground(){
+            protected WholeKitWinners<WholeKitWinners.StyleKit> doInBackground(){
                 return WholeKitWinners.style(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,extended,restoreBoost,weaponScope);
             }
             protected void done(){
@@ -352,7 +352,7 @@ final class OtherStylePanel extends JPanel {
                     }else if(result.empty){
                         economicResults.add(new JLabel("No supported positive-XP kits."));
                     }else{
-                        economicResults.add(new JLabel("<html><b>"+result.summary+"</b><br>Scope: "+scopeLabel+(extended?" (extended)":"")+"<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>"));
+                        economicResults.add(new JLabel("<html><b>Best eligible modeled kits</b><br>Scope: "+scopeLabel+(extended?" (extended)":"")+"<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>"));
                         addEconomicOption("Maximum XP",result.best(TrainingEconomics.Order.XP),drain);
                         addEconomicOption("Lowest known GP/hr",result.best(TrainingEconomics.Order.UPKEEP),drain);
                         addEconomicOption("Lowest known GP/1m XP",result.best(TrainingEconomics.Order.GP_PER_XP),drain);
@@ -369,7 +369,7 @@ final class OtherStylePanel extends JPanel {
             }
         });
     }
-    private void addEconomicOption(String title,Optional<EconomicSearch.Option> candidate,int drain){
+    private void addEconomicOption(String title,Optional<WholeKitWinners.StyleKit> candidate,int drain){
         if(candidate.isEmpty()){
             economicResults.add(new JLabel(title+": unavailable"));return;
         }

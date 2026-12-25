@@ -10,10 +10,10 @@ import static com.keida.ctl.WinnerSearch.Goal;
 /** Every winner is compared with EconomicSearch, compression disabled. */
 public class MagicWinnerSearchTest {
     private static final Spell[] GOD={Spell.SARADOMIN_STRIKE,Spell.CLAWS_OF_GUTHIX,Spell.FLAMES_OF_ZAMORAK};
-    private static MagicWinnerSearch search(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,boolean allow,int drain,long limit,int live,int weapon){
-        return new MagicWinnerSearch(lv,owned,prices,budget,false,PrayerBonuses.NONE,.9,spell,allow,99,drain,limit,live,true,false,weapon);
+    private static StyleWinnerSearch search(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,boolean allow,int drain,long limit,int live,int weapon){
+        return new StyleWinnerSearch.Query(false,lv,owned,prices,budget,false,PrayerBonuses.NONE,.9,0,spell,allow,99,drain,true,false,weapon).search(limit,live);
     }
-    private static WinnerSearch.Result<EconomicSearch.Option> run(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,int drain){
+    private static WinnerSearch.Result<WholeKitWinners.StyleKit> run(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,int drain){
         return search(lv,owned,prices,budget,spell,false,drain,WinnerSearch.DEFAULT_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS,0).run();
     }
     /** Returns how many goals had a winner. */
@@ -141,7 +141,7 @@ public class MagicWinnerSearchTest {
         assertFalse(memory.complete);assertEquals("partial-kit memory limit",memory.limitReason);assertTrue(memory.winners.isEmpty());
         assertFalse(WholeKitWinners.of(work).complete);assertTrue(WholeKitWinners.of(work).best(TrainingEconomics.Order.XP).isEmpty());
     }
-    @Test public void sidebarUsesWinnerSearchForMagicAndReferenceForRanged(){
+    @Test public void sidebarWinnersMatchReference(){
         var lv=XpBenchmark.MAX;var q=XpBenchmark.quotes();
         for(boolean range:new boolean[]{false,true}){
             var owned=range?Set.of(861):Set.of(1387);
@@ -150,7 +150,6 @@ public class MagicWinnerSearchTest {
             assertTrue(ref.complete&&got.complete&&!got.empty);
             for(var order:TrainingEconomics.Order.values())assertEquals(ref.best(order).orElseThrow().plan.xp,got.best(order).orElseThrow().plan.xp,1e-6);
             assertEquals(ref.longestPrayer().orElseThrow().prayerMinutes,got.longestPrayer().orElseThrow().prayerMinutes,1e-9);
-            assertEquals(range,got.summary.startsWith("Compared "));
         }
         var none=WholeKitWinners.style(false,new GearCatalog.Levels(1,1,1,1,1,1,Map.of()),Set.of(),Map.of(),0,false,PrayerBonuses.NONE,.9,0,null,false,1,0,false,false,0);
         assertTrue(none.complete&&none.empty);

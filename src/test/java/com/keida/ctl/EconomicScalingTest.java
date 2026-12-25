@@ -244,7 +244,7 @@ public class EconomicScalingTest {
             for(var y:b.options)assertTrue("oracle "+n,a.options.stream().anyMatch(x->covers(x,y)));
         }
     }
-    private static boolean covers(EconomicSearch.Option a,EconomicSearch.Option b){
+    private static boolean covers(WholeKitWinners.StyleKit a,WholeKitWinners.StyleKit b){
         return a.plan.cost<=b.plan.cost&&a.plan.xp+1e-8>=b.plan.xp&&a.prayerMinutes+1e-8>=b.prayerMinutes&&
             (Double.isNaN(b.upkeep)?Double.isNaN(a.upkeep):a.upkeep<=b.upkeep+1e-7);
     }

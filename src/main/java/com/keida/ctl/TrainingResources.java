@@ -2,7 +2,6 @@ package com.keida.ctl;
 
 import java.util.*;
 import com.bestdps.data.GearSlot;
-import com.bestdps.data.GearItem;
 import com.bestdps.calc.DpsCalculator;
 import com.bestdps.calc.Loadout;
 import static com.keida.ctl.OtherStyleOptimizer.*;
@@ -40,8 +39,7 @@ final class TrainingResources {
     }
     static ResourceLedger style(Plan p,boolean range,GearCatalog.Levels lv,boolean potion,double uptime,Map<Integer,Long> prices){
         var out=new ResourceLedger();
-        var gear=new EnumMap<GearSlot,GearItem>(GearSlot.class);p.kit.forEach((k,v)->gear.put(k,v.gear));
-        style(out,p.kit,range,lv,potion,uptime,p.result.getAttackSpeed(),p.spell,prices,new Loadout(gear));
+        style(out,p.kit,range,lv,potion,uptime,p.result.getAttackSpeed(),p.spell,prices,loadout(p.kit));
         String note=ReleaseModelNotes.style(p);
         if(!note.isEmpty())out.caveat("Unverified: "+note);
         return out;

@@ -6,23 +6,18 @@ import static com.keida.ctl.GearCatalog.*;
 /** Bounded full-kit melee oracle for modeled XP, capital, consumption and prayer.
  * Every supported stance is scored; no XP-only weapon or accessory dominance. */
 final class MeleeEconomicSearch {
-    static final class Option {
-        final BudgetOptimizer.Plan plan;
-        final double upkeep,prayerMinutes;
-        Option(BudgetOptimizer.Plan p,double u,double s){plan=p;upkeep=u;prayerMinutes=s;}
-    }
     static final class Result {
         final boolean complete;
         final long visited,scored;
         final int sharedWeapons,peakPrefixes;
-        final List<Option> options;
-        Result(boolean c,long v,long s,List<Option> o,int reuse,int peak){complete=c;visited=v;scored=s;options=List.copyOf(o);sharedWeapons=reuse;peakPrefixes=peak;}
-        Optional<Option> best(TrainingEconomics.Order order){
+        final List<WholeKitWinners.MeleeKit> options;
+        Result(boolean c,long v,long s,List<WholeKitWinners.MeleeKit> o,int reuse,int peak){complete=c;visited=v;scored=s;options=List.copyOf(o);sharedWeapons=reuse;peakPrefixes=peak;}
+        Optional<WholeKitWinners.MeleeKit> best(TrainingEconomics.Order order){
             return complete?EconomicFrontier.best(options,order,o->o.plan.result.xp,o->o.plan.cost,o->o.upkeep):Optional.empty();
         }
-        Optional<Option> longestPrayer(){
+        Optional<WholeKitWinners.MeleeKit> longestPrayer(){
             return complete?options.stream().filter(o->!Double.isNaN(o.prayerMinutes)).max(
-                Comparator.comparingDouble((Option o)->o.prayerMinutes).thenComparingDouble(o->o.plan.result.xp).thenComparingLong(o->-o.plan.cost)):Optional.empty();
+                Comparator.comparingDouble((WholeKitWinners.MeleeKit o)->o.prayerMinutes).thenComparingDouble(o->o.plan.result.xp).thenComparingLong(o->-o.plan.cost)):Optional.empty();
         }
     }
     private Map<Slot,List<BudgetOptimizer.Choice>> by;
@@ -36,7 +31,7 @@ final class MeleeEconomicSearch {
     private final int blessing;
     private final boolean autoPrayer,inventoryPrayerBoost,compress;
     private boolean damageDependent;
-    private final EconomicFrontier<Option> frontier=new EconomicFrontier<>(o->o.plan.result.xp,o->o.plan.cost,o->o.upkeep,o->o.prayerMinutes);
+    private final EconomicFrontier<WholeKitWinners.MeleeKit> frontier=new EconomicFrontier<>(o->o.plan.result.xp,o->o.plan.cost,o->o.upkeep,o->o.prayerMinutes);
     private long visited,scored;
     private int sharedWeapons,peakPrefixes;
     private boolean exhausted;
@@ -211,7 +206,7 @@ final class MeleeEconomicSearch {
             if(!Double.isFinite(r.xp)||r.xp<=0)continue;
             scored++;
             double costPerHour=TrainingUpkeep.melee(r,prices,uptime).total()+fixedUpkeep+restore;
-            frontier.add(new Option(new BudgetOptimizer.Plan(r,cost,buys),costPerHour,sustain));
+            frontier.add(new WholeKitWinners.MeleeKit(new BudgetOptimizer.Plan(r,cost,buys),costPerHour,sustain));
             if(frontier.size()>EconomicSearch.DEFAULT_FRONTIER){exhausted=true;return;}
         }
     }
