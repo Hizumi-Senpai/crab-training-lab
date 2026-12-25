@@ -342,25 +342,25 @@ public class CombatTrainingLabPlugin extends Plugin {
         Map<Integer,Long> stylePrices=new HashMap<>(),directStylePrices=new HashMap<>();
         var styleIds=new HashSet<>(OtherStyleOptimizer.ITEMS.keySet());styleIds.addAll(OtherStyleOptimizer.SUPPLIES);styleIds.addAll(OtherStyleOptimizer.THROWN.keySet());styleIds.addAll(Set.of(23997,25862,31088,31111,13239,13237,13235,23956,25859,20716,25576,30066));
         for(int id:styleIds){
-            var comp=itemManager.getItemComposition(OtherStyleOptimizer.purchaseId(id));
+            var comp=itemManager.getItemComposition(StyleAcquisition.purchaseId(id));
             if(comp!=null&&comp.isGeTradeable()){
-                long price=itemManager.getItemPrice(OtherStyleOptimizer.purchaseId(id));
+                long price=itemManager.getItemPrice(StyleAcquisition.purchaseId(id));
                 if(price>0){
                     stylePrices.put(id,price);
                     if(comp.getNote()==-1&&comp.getPlaceholderTemplateId()==-1)
-                        directStylePrices.put(OtherStyleOptimizer.purchaseId(id),price);
+                        directStylePrices.put(StyleAcquisition.purchaseId(id),price);
                 }
             }
         }
         for(int id:List.of(25865,23971,23975,23979)){
-            long cost=OtherStyleOptimizer.crystalAcquisition(id,stylePrices,lv,equipment.owned());if(cost>0)stylePrices.put(id,cost);
+            long cost=StyleAcquisition.crystalAcquisition(id,stylePrices,lv,equipment.owned());if(cost>0)stylePrices.put(id,cost);
         }
         for(int id:List.of(24423,24424,24425)){
-            long cost=OtherStyleOptimizer.nightmareAcquisition(id,stylePrices,equipment.owned());if(cost>=0)stylePrices.put(id,cost);else stylePrices.remove(id);
+            long cost=StyleAcquisition.nightmareAcquisition(id,stylePrices,equipment.owned());if(cost>=0)stylePrices.put(id,cost);else stylePrices.remove(id);
         }
-        for(int id=31091;id<=31097;id++){long cost=OtherStyleOptimizer.treadsAcquisition(id,stylePrices,lv,equipment.owned());if(cost>0)stylePrices.put(id,cost);}
+        for(int id=31091;id<=31097;id++){long cost=StyleAcquisition.treadsAcquisition(id,stylePrices,lv,equipment.owned());if(cost>0)stylePrices.put(id,cost);}
         for(int id:List.of(20714,25574,30064)){
-            int base=OtherStyleOptimizer.purchaseId(id);
+            int base=StyleAcquisition.purchaseId(id);
             long book=equipment.owned().contains(base)?0:CraftingLedger.buy(stylePrices,base,1);
             long cost=CraftingLedger.add(book,StarterCharges.materials(Map.of(OtherStyleOptimizer.tomePage(id),1),stylePrices,lv));
             if(cost!=Long.MAX_VALUE)stylePrices.put(id,cost);else stylePrices.remove(id);

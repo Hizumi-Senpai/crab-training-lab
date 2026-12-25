@@ -4,7 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import com.bestdps.data.GearSlot;
 import com.bestdps.calc.PrayerBonuses;
-import static com.keida.ctl.OtherStyleOptimizer.Spell.*;
+import static com.keida.ctl.Spell.*;
 
 public class GodSpellAndRechargeTest {
     static final GearCatalog.Levels MAX=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("prayer",99,"elves",1,"agility",99,"crafting",99,"smithing",99));
@@ -16,8 +16,8 @@ public class GodSpellAndRechargeTest {
         if(shield>0)k.put(GearSlot.SHIELD,item(shield));
         return k;
     }
-    static OtherStyleOptimizer.Plan score(int staff,int cape,int shield,OtherStyleOptimizer.Spell spell,GearCatalog.Levels lv,Map<Integer,Long> price){
-        return OtherStyleOptimizer.score(kit(staff,cape,shield),false,lv,false,PrayerBonuses.NONE,1,spell,0,price);
+    static StyleScoring.Plan score(int staff,int cape,int shield,Spell spell,GearCatalog.Levels lv,Map<Integer,Long> price){
+        return StyleScoring.score(kit(staff,cape,shield),false,lv,false,PrayerBonuses.NONE,1,spell,0,price);
     }
     @Test public void godUnlockAndMatchingStaffAreRequired(){
         var lv=OtherStyleOptimizer.godScenario(MAX,true,false,false,true);
@@ -71,13 +71,13 @@ public class GodSpellAndRechargeTest {
         var ex=new HashMap<>(MAX.extra);ex.put(CraftingLedger.ACTIVE,1);ex.put(CraftingLedger.key(23962),2);
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,ex);
         var price=Map.of(23959,150000L);
-        for(var i:gear.values())assertEquals(0,OtherStyleOptimizer.acquisition(i,owned,price,lv));
-        assertEquals(1000,OtherStyleOptimizer.kitCost(gear,owned,price,lv));
-        assertEquals(Long.MAX_VALUE,OtherStyleOptimizer.kitCost(gear,owned,Map.of(),lv));
-        assertFalse(OtherStyleOptimizer.owns(owned,25865));
+        for(var i:gear.values())assertEquals(0,StyleAcquisition.acquisition(i,owned,price,lv));
+        assertEquals(1000,StyleAcquisition.kitCost(gear,owned,price,lv));
+        assertEquals(Long.MAX_VALUE,StyleAcquisition.kitCost(gear,owned,Map.of(),lv));
+        assertFalse(StyleAcquisition.owns(owned,25865));
         ex.put(CraftingLedger.key(23962),3);
         lv=new GearCatalog.Levels(99,99,99,99,99,99,ex);
-        assertEquals(0,OtherStyleOptimizer.kitCost(gear,owned,Map.of(),lv));
+        assertEquals(0,StyleAcquisition.kitCost(gear,owned,Map.of(),lv));
         var plans=OtherStyleOptimizer.search(true,lv,owned,Map.of(),1,false,PrayerBonuses.NONE,1);
         assertEquals(25865,plans.get(0).kit.get(GearSlot.WEAPON).gear.getId());
         assertEquals(0,plans.get(0).cost);

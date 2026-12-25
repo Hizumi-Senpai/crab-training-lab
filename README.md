@@ -4,7 +4,7 @@
 
 Crab Training Lab is a free, independent RuneLite plugin for choosing gear to train at Gemstone Crab. It compares supported setups for your selected skill, levels, owned gear and GP budget.
 
-> **v1.6.0 draft candidate:** Not yet accepted or available through RuneLite Plugin Hub. See [draft submission #23031](https://github.com/runelite/plugin-hub/pull/23031) and [validation and limitations](docs/V1.6-DRAFT.md).
+> **Development branch — v1.7.0-dev.** Unreleased, unsupported development snapshots. The frozen v1.6.0 [Plugin Hub submission](https://github.com/runelite/plugin-hub/pull/23031) is ready for review; live QA and data distribution confirmation remain open. See [v1.7 engineering plan](docs/v1.7/README.md) and [development workflow](docs/DEVELOPMENT.md).
 
 ## Why XP-first?
 

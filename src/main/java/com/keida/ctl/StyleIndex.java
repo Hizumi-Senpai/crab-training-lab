@@ -3,6 +3,7 @@ package com.keida.ctl;
 import com.bestdps.data.GearSlot;
 import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /**
  * Immutable v1 adapter over the two checksummed style tables. Item contains the

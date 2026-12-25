@@ -13,7 +13,7 @@ repositories {
 	mavenCentral()
 }
 
-def runeLiteVersion = 'latest.release'
+def runeLiteVersion = '1.13.10'
 def pluginMainClass = 'com.keida.ctl.CombatTrainingLabPluginTest'
 
 dependencies {
@@ -28,7 +28,7 @@ dependencies {
 }
 
 group = 'com.keida.ctl'
-version = '1.6.0'
+version = '1.7.0-dev'
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'

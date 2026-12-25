@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 public class EconomicAttackFrontTest {
     private static final GearCatalog.Levels MAX=XpBenchmark.MAX;

@@ -91,7 +91,7 @@ final class TrainingPanel extends PluginPanel {
     private final JButton meleeProgressionButton=new JButton("Progression (experimental)");
     private final JButton meleeCashflowButton=new JButton("Training costs & supplies");
     private final JPanel meleeEconomicResults=new JPanel();
-    private SwingWorker<MeleeEconomicSearch.Result,Void> meleeEconomicWorker;
+    private final SearchWorkerSlot<MeleeEconomicSearch.Result> meleeEconomicWorker=new SearchWorkerSlot<>();
     private final JLabel liveBoostStatus=new JLabel(),upkeepStatus=new JLabel();
     private final JComboBox<String> potionType=new JComboBox<>(new String[]{"Divine super combat","Regular super combat"});
     private final JSpinner potionDoses=new JSpinner(new SpinnerNumberModel(12.0,0.0,60.0,1.0));
@@ -101,9 +101,9 @@ final class TrainingPanel extends PluginPanel {
     private final JButton usePurchase=new JButton("Show highest-XP result");
     private UpgradePlanner.Option fastestPurchase;
     private BudgetOptimizer.Plan fastestSet;
-    private SwingWorker<BudgetOptimizer.SearchResult,Void> setSearch;
+    private final SearchWorkerSlot<BudgetOptimizer.SearchResult> setSearch=new SearchWorkerSlot<>();
     private List<BudgetOptimizer.Plan> cachedWeaponPlans;
-    private SwingWorker<List<UpgradePlanner.Option>,Void> upgradeSearch;
+    private final SearchWorkerSlot<List<UpgradePlanner.Option>> upgradeSearch=new SearchWorkerSlot<>();
     private final JLabel equipmentStatus=new JLabel("Log in to scan equipment.");
     private final JLabel unsupportedWarning=new JLabel();
     private final JLabel equipmentAudit=new JLabel();
@@ -119,7 +119,7 @@ final class TrainingPanel extends PluginPanel {
     private final JComboBox<CrabOptimizer.Boost> boost=new JComboBox<>(CrabOptimizer.Boost.values());
     private final JTextArea recommendation=new JTextArea(6,20);
     private final JButton optimize=new JButton("Find best owned gear");
-    private SwingWorker<List<CrabOptimizer.Result>,Void> search;
+    private final SearchWorkerSlot<List<CrabOptimizer.Result>> search=new SearchWorkerSlot<>();
     private CrabOptimizer.Result best;
     private enum GearView { WORN, OWNED, AFFORDABLE }
     private GearView gearView=GearView.OWNED;
@@ -160,7 +160,7 @@ final class TrainingPanel extends PluginPanel {
     private final JLabel gearSummary=new JLabel("Calculate your owned setup.");
     private final JTextArea slotResults=new JTextArea(5,18);
     private final JLabel slotHeading=new JLabel("Select an equipment slot");
-    private SwingWorker<List<SlotAlternatives.Option>,Void> slotSearch;
+    private final SearchWorkerSlot<List<SlotAlternatives.Option>> slotSearch=new SearchWorkerSlot<>();
     TrainingPanel() {this(()->{},null);}
 
 
@@ -520,7 +520,7 @@ final class TrainingPanel extends PluginPanel {
         }
         if(priceChanged&&budgetWanted&&!quotes.isEmpty())budgetRefresh.restart();
         refreshPrices.setEnabled(levels!=null);
-        optimize.setEnabled(search==null&&levels!=null && !candidates.isEmpty());
+        optimize.setEnabled(!search.active()&&levels!=null && !candidates.isEmpty());
     }
     private void updateBudgetDisplay(){
         budgetLabel.setText(BudgetScale.label(budgetLimit));
@@ -568,16 +568,15 @@ final class TrainingPanel extends PluginPanel {
         return a==b||a!=null&&b!=null&&a.attack==b.attack&&a.strength==b.strength&&a.defence==b.defence&&a.ranged==b.ranged&&a.magic==b.magic&&a.hp==b.hp&&a.extra.equals(b.extra);
     }
     void dispose(){SessionDialogs.invalidate(this);SessionDialogs.invalidate(otherStyle);equipmentGrid.stopHints();otherStyle.cancel();sourceNoticeTimer.stop();clearSample();cancelSearch();}
-    void cancelSearch() {autoSearch.stop();budgetRefresh.stop();if(search!=null){search.cancel(true);search=null;} cancelUpgradeSearch();clearSlot();}
+    void cancelSearch() {autoSearch.stop();budgetRefresh.stop();search.cancel(); cancelUpgradeSearch();clearSlot();}
     private void clearMeleeEconomics(){
-        var old=meleeEconomicWorker;meleeEconomicWorker=null;
-        if(old!=null)old.cancel(true);
+        meleeEconomicWorker.cancel();
         meleeEconomicResults.removeAll();meleeEconomicResults.revalidate();meleeEconomicResults.repaint();
         meleeEconomicButton.setEnabled(true);
     }
     private void clearSlot(){
         clearMeleeEconomics();
-        if(slotSearch!=null){slotSearch.cancel(true);slotSearch=null;}
+        slotSearch.cancel();
         shownOptions=List.of();slotBase=null;inspectedSlot=null;slotLimit=8;slotFilter.setVisible(false);slotFilter.setText("");
         selectedSwap=null;selectedSwapBase=null;swapPreview.setVisible(false);exitPreview.setVisible(false);
         optimizeWeaponKit.setVisible(false);showSwapKit.setSelected(false);showSwapKit.setVisible(false);swapKitPane.setVisible(false);swapKit.setText("");
@@ -602,14 +601,13 @@ final class TrainingPanel extends PluginPanel {
         slotExplanation.setVisible(true);
         slotResults.setText("Comparing slot swaps...");
         slotCards.add(new JLabel("Comparing…"));slotCards.revalidate();
-        slotSearch=new SwingWorker<List<SlotAlternatives.Option>,Void>(){
+        slotSearch.start(new SwingWorker<List<SlotAlternatives.Option>,Void>(){
             protected List<SlotAlternatives.Option> doInBackground(){
                 return full?(cached!=null?SlotAlternatives.fromWeaponPlans(base,cached):SlotAlternatives.optimizedWeapons(base,owned,ids,priced,lv,goal,allow,active,scenario,limit,futureLevels)):
                     withCapeRewards(SlotAlternatives.compare(base,slot,owned,ids,priced,lv,goal,allow,active,scenario,limit,futureLevels),base,slot,ids,lv,goal,allow,active,scenario);
             }
             protected void done(){
-                if(slotSearch!=this)return;
-                slotSearch=null;
+                if(!slotSearch.finish(this))return;
                 try{
                     var options=get();
                     StringBuilder b=new StringBuilder(full?"Best complete kit per weapon.\n":"Same kit, one slot changed.\n");
@@ -637,7 +635,7 @@ final class TrainingPanel extends PluginPanel {
                     String msg=full?"Full-kit search unavailable; reduce budget or turn off full-kit mode.":"Unable to compare slot.";
                     slotResults.setText(msg);slotCards.removeAll();slotCards.add(new JLabel("<html>"+msg+"</html>"));slotCards.revalidate();}
             }
-        };slotSearch.execute();
+        });
     }
     private static List<SlotAlternatives.Option> withCapeRewards(List<SlotAlternatives.Option> options,CrabOptimizer.Result base,GearCatalog.Slot slot,Set<Integer> ids,GearCatalog.Levels lv,Skill goal,boolean shared,double active,CrabOptimizer.Boost boost){
         if(slot!=GearCatalog.Slot.CAPE)return options;
@@ -846,13 +844,12 @@ final class TrainingPanel extends PluginPanel {
         final boolean autoPrayer=number(restoreDoses)==0;
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         final double fixed=(potion.isSelected()?TrainingUpkeep.doses(potionType.getSelectedIndex()==0?p.divine:p.superCombat,potionType.getSelectedIndex()==0?12:number(potionDoses)):0)+TrainingUpkeep.doses(p.prayer,number(restoreDoses));
-        meleeEconomicWorker=new SwingWorker<>(){
+        meleeEconomicWorker.start(new SwingWorker<>(){
             protected MeleeEconomicSearch.Result doInBackground(){
                 return MeleeEconomicSearch.search(owned,ids,priced,lv,goal,allow,active,scenario,limit,budgetView&&limit>0,p,fixed,EconomicSearch.DEFAULT_LIMIT,true,autoPrayer,restoreBoost);
             }
             protected void done(){
-                if(meleeEconomicWorker!=this)return;
-                meleeEconomicWorker=null;meleeEconomicButton.setEnabled(true);meleeEconomicResults.removeAll();
+                if(!meleeEconomicWorker.finish(this))return;meleeEconomicButton.setEnabled(true);meleeEconomicResults.removeAll();
                 try{
                     var result=get();
                     if(!result.complete)meleeEconomicResults.add(new JLabel("<html>Comparison limit reached. Narrow the budget. No optimal result claimed.</html>"));
@@ -869,7 +866,7 @@ final class TrainingPanel extends PluginPanel {
                 catch(java.util.concurrent.ExecutionException ex){meleeEconomicResults.add(new JLabel("Comparison failed."));}
                 meleeEconomicResults.revalidate();meleeEconomicResults.repaint();
             }
-        };meleeEconomicWorker.execute();
+        });
     }
     private void addMeleeEconomicOption(String title,java.util.Optional<MeleeEconomicSearch.Option> candidate,CrabOptimizer.Result base){
         if(candidate.isEmpty()){meleeEconomicResults.add(new JLabel(title+": unavailable"));return;}
@@ -1180,9 +1177,9 @@ final class TrainingPanel extends PluginPanel {
         if(best==null||!budgetWanted)return;
         if(budgetLimit==0){purchases.setText("Owned / Free: "+rate(best.xp)+" XP/hr. No purchases considered.");renderView();restoreBudgetSlot();return;}
         if(quotes.isEmpty()){fetchPrices();return;}
-        if(setSearch==null&&upgradeSearch==null)runSets();
+        if(!setSearch.active()&&!upgradeSearch.active())runSets();
     }
-    private void cancelUpgradeSearch(){if(upgradeSearch!=null){upgradeSearch.cancel(true);upgradeSearch=null;}if(setSearch!=null){setSearch.cancel(true);setSearch=null;}}
+    private void cancelUpgradeSearch(){upgradeSearch.cancel();setSearch.cancel();}
     private void clearUpgrades() {
         valuePlans=List.of();valuePlan=null;refreshValue();
         boolean wasPreview=selectedSwap!=null;
@@ -1212,11 +1209,10 @@ final class TrainingPanel extends PluginPanel {
         boolean allow=shared.isSelected();double active=number(uptime)/100;
         var scenario=(CrabOptimizer.Boost)boost.getSelectedItem();
         optimize.setEnabled(false);recommendation.setText("Calculating supported owned sets...");
-        search=new SwingWorker<List<CrabOptimizer.Result>,Void>() {
+        search.start(new SwingWorker<List<CrabOptimizer.Result>,Void>(){
             protected List<CrabOptimizer.Result> doInBackground(){return CrabOptimizer.rank(gear,lv,goal,allow,active,scenario);}
             protected void done() {
-                if(search!=this)return;
-                search=null;optimize.setEnabled(levels!=null && !candidates.isEmpty());
+                if(!search.finish(this))return;optimize.setEnabled(levels!=null && !candidates.isEmpty());
                 try {
                     var ranked=get();
                     best=ranked.isEmpty()?null:ranked.get(0);
@@ -1237,8 +1233,7 @@ final class TrainingPanel extends PluginPanel {
                     if(budgetWanted)budgetRefresh.restart();
                 }catch(CancellationException ignored){}catch(Exception ex){recommendation.setText("Unable to calculate this set.");}
             }
-        };
-        search.execute();
+        });
     }
     private void runUpgrades() {
         if(best==null)return;
@@ -1252,13 +1247,12 @@ final class TrainingPanel extends PluginPanel {
         var baselineResult=best;boolean xpKnown=!live.isSelected()||liveXp!=null;
         long left=xpKnown?remaining(integer(current),integer(target)):0;
         findUpgrades.setEnabled(false);findSets.setEnabled(false);purchases.setText("Comparing eligible purchases...");
-        upgradeSearch=new SwingWorker<List<UpgradePlanner.Option>,Void>() {
+        upgradeSearch.start(new SwingWorker<List<UpgradePlanner.Option>,Void>(){
             protected List<UpgradePlanner.Option> doInBackground(){
                 return UpgradePlanner.purchases(owned,ownedIds,priced,lv,goal,allow,active,scenario,limit,baselineResult);
             }
             protected void done(){
-                if(upgradeSearch!=this)return;
-                upgradeSearch=null;findUpgrades.setEnabled(true);findSets.setEnabled(true);
+                if(!upgradeSearch.finish(this))return;findUpgrades.setEnabled(true);findSets.setEnabled(true);
                 try{
                     var options=get();
                     if(options.isEmpty()){purchases.setText("No supported single-item purchase improves your owned setup within this budget.");return;}
@@ -1274,7 +1268,7 @@ final class TrainingPanel extends PluginPanel {
                     purchases.setText(b.toString());purchases.setCaretPosition(0);
                 }catch(CancellationException ignored){}catch(Exception ex){purchases.setText("Unable to calculate purchase options.");}
             }
-        };upgradeSearch.execute();
+        });
     }
     private void runSets(){
         if(best==null)return;
@@ -1289,13 +1283,12 @@ final class TrainingPanel extends PluginPanel {
         long left=xpKnown?remaining(integer(current),integer(target)):0;
         findSets.setEnabled(false);findUpgrades.setEnabled(false);purchases.setText("Searching full equipment combinations...");
         if(gearView==GearView.AFFORDABLE)viewStatus.setText("Calculating budget setup…");
-        setSearch=new SwingWorker<BudgetOptimizer.SearchResult,Void>(){
+        setSearch.start(new SwingWorker<BudgetOptimizer.SearchResult,Void>(){
             protected BudgetOptimizer.SearchResult doInBackground(){
                 return BudgetOptimizer.detailed(owned,ids,priced,lv,goal,allow,active,scenario,limit,true);
             }
             protected void done(){
-                if(setSearch!=this)return;
-                setSearch=null;findSets.setEnabled(true);findUpgrades.setEnabled(true);
+                if(!setSearch.finish(this))return;findSets.setEnabled(true);findUpgrades.setEnabled(true);
                 try{
                     var results=get();
                     var plans=results.frontier;cachedWeaponPlans=results.weapons;valuePlans=plans;refreshValue();
@@ -1332,7 +1325,7 @@ final class TrainingPanel extends PluginPanel {
                 }catch(Exception ex){purchases.setText("Unable to calculate full setups.");}
                 finally{restoreBudgetSlot();}
             }
-        };setSearch.execute();
+        });
     }
     void updateAccess(Map<TrainingMethods.Method,TrainingMethods.Access> next) {
         access=Map.copyOf(next);refreshMethods();

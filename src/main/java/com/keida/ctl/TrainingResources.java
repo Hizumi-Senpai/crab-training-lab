@@ -6,6 +6,7 @@ import com.bestdps.data.GearItem;
 import com.bestdps.calc.DpsCalculator;
 import com.bestdps.calc.Loadout;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /** Defines the supported recurring cost assumptions; separate expected
  * replenishment quantities from ready-to-use internal charges.
@@ -99,21 +100,12 @@ final class TrainingResources {
                 .caveat("Free recharge trips and downtime are not modeled.");
         }else{
             out.pool("weapon","Remaining loaded casts",a);
-            switch(id){
-                case 11905:case 11907:case 22288:case 33326:case 33323:case 33322:
-                    runes(out,a,560,1,562,1,554,5);out.gp(a*10).caveat("Trident also requires 10 GP per cast.");break;
-                case 12899:case 22292:case 33318:case 33314:
-                    runes(out,a,560,1,562,1,554,5,12934,1);break;
-                case 22323:case 25731:runes(out,a,565,2);break;
-                case 27275:runes(out,a,566,2,562,5);break;
-                case 22555:case 27665:runes(out,a,21820,1);break;
-                case 28585:runes(out,a,562,2,557,5);break;
-                case 34725:runes(out,a,9075,3,561,2);break;
-                case 31113:
-                    ayak(out,a,prices);
-                    out.caveat("Eye uses the cheaper known charge recipe, not an inventory-optimized mixture.");break;
-                default:out.unknown("Powered weapon charge recipe is not modeled.");
-            }
+            var recipe=ChargeRecipes.powered(id);
+            if(recipe!=null)recipe.emit(out,a);
+            else if(id==31113){
+                ayak(out,a,prices);
+                out.caveat("Eye uses the cheaper known charge recipe, not an inventory-optimized mixture.");
+            }else out.unknown("Powered weapon charge recipe is not modeled.");
         }
         if(w.atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0)out.item(23685,"Divine super combat potion(4) equivalent",3);
         if(potion)out.item(range?23733:23745,range?"Divine ranging potion(4) equivalent":"Divine magic potion(4) equivalent",3);

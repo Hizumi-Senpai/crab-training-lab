@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.junit.Test;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 import static org.junit.Assert.*;
 
 public class P8eCoverageTest {

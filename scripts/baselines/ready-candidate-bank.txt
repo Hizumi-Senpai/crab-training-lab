@@ -1,0 +1,8 @@
+ready-bank AFK R run=0 compact=false complete=true visited=133006 scored=48000 best=35068.742303198720 longest=10.000000000000
+ready-bank route R run=0 compact=false complete=true visited=85006 kits=48000 route=COMPLETE routeVisits=202678 hours=12.403567021052 cash=9305400.246821078000
+ready-bank AFK R run=0 compact=true complete=true visited=45 scored=8 best=35068.742303198720 longest=10.000000000000
+ready-bank route R run=0 compact=true complete=true visited=37 kits=8 route=COMPLETE routeVisits=52 hours=12.403567021052 cash=9305400.246821078000
+ready-bank AFK M run=0 compact=false complete=true visited=181327 scored=50000 best=22229.575730156340 longest=10.000000000000
+ready-bank route M run=0 compact=false complete=true visited=131327 kits=50000 route=COMPLETE routeVisits=350006 hours=19.568333705592 cash=2837899.865986861300
+ready-bank AFK M run=0 compact=true complete=true visited=79 scored=16 best=22229.575730156340 longest=10.000000000000
+ready-bank route M run=0 compact=true complete=true visited=63 kits=16 route=COMPLETE routeVisits=100 hours=19.568333705592 cash=2837899.865986861300

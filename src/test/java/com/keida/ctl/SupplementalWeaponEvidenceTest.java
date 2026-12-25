@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /** Independent arithmetic against documented base stats/attack cycles.
  * These are supplemental source-based witnesses, NOT imported Wiki

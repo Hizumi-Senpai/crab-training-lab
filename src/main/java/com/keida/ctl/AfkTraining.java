@@ -90,16 +90,16 @@ final class AfkTraining {
         }
         return List.copyOf(out);
     }
-    static List<Profile> style(OtherStyleOptimizer.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
+    static List<Profile> style(StyleScoring.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
                                PrayerBonuses prayers,int blessing,Map<Integer,Long> prices){
-        return style(selected,lv,range,potion,prayers,blessing,prices,OtherStyleOptimizer.RangedStance.AUTO);
+        return style(selected,lv,range,potion,prayers,blessing,prices,StyleScoring.RangedStance.AUTO);
     }
-    static List<Profile> style(OtherStyleOptimizer.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
-                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,OtherStyleOptimizer.RangedStance stance){
+    static List<Profile> style(StyleScoring.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
+                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,StyleScoring.RangedStance stance){
         return style(selected,lv,range,potion,prayers,blessing,prices,stance,false);
     }
-    static List<Profile> style(OtherStyleOptimizer.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
-                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,OtherStyleOptimizer.RangedStance stance,boolean fullUptime){
+    static List<Profile> style(StyleScoring.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
+                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,StyleScoring.RangedStance stance,boolean fullUptime){
         var out=new ArrayList<Profile>();
         boolean atlatl=selected.kit.get(com.bestdps.data.GearSlot.WEAPON).atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0;
         boolean anyPotion=potion||atlatl;
@@ -108,7 +108,7 @@ final class AfkTraining {
             for(boolean usePrayer:prayer?new boolean[]{true,false}:new boolean[]{false}){
                 var scenario=OtherStyleOptimizer.atlatlBoost(lv,usePotion&&atlatl);
                 var pr=usePrayer?prayers:PrayerBonuses.NONE;
-                var p=fullUptime&&usePotion==anyPotion&&pr==prayers?selected:OtherStyleOptimizer.score(selected.kit,range,scenario,usePotion&&potion,pr,1,selected.spell,0,prices,false,stance);
+                var p=fullUptime&&usePotion==anyPotion&&pr==prayers?selected:StyleScoring.score(selected.kit,range,scenario,usePotion&&potion,pr,1,selected.spell,0,prices,false,stance);
                 if(p==null)continue;
                 double refresh=usePotion?5:Double.POSITIVE_INFINITY;
                 if(p.spell!=null&&p.spell.charge(scenario,p.kit))refresh=Math.min(refresh,7);

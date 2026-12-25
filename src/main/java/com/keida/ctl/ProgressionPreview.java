@@ -18,21 +18,21 @@ final class ProgressionPreview {
     static Result style(int xp,int target,GearCatalog.Levels lv,boolean range,EquipmentSnapshot snap,
                         Map<Integer,Long> directPrices,Map<Integer,Long> supplyPrices,long cash,
                         boolean buy,boolean creditCarried,boolean potion,PrayerBonuses prayers,
-                        double uptime,int ammo,OtherStyleOptimizer.Spell spell,int points,
+                        double uptime,int ammo,Spell spell,int points,
                         boolean inventoryBoost,long generationLimit,long routeLimit){
         return style(xp,target,lv,range,snap,directPrices,supplyPrices,cash,buy,creditCarried,potion,prayers,uptime,ammo,spell,points,inventoryBoost,generationLimit,routeLimit,false);
     }
     static Result style(int xp,int target,GearCatalog.Levels lv,boolean range,EquipmentSnapshot snap,
                         Map<Integer,Long> directPrices,Map<Integer,Long> supplyPrices,long cash,
                         boolean buy,boolean creditCarried,boolean potion,PrayerBonuses prayers,
-                        double uptime,int ammo,OtherStyleOptimizer.Spell spell,int points,
+                        double uptime,int ammo,Spell spell,int points,
                         boolean inventoryBoost,long generationLimit,long routeLimit,boolean sell){
         return style(xp,target,lv,range,snap,directPrices,supplyPrices,cash,buy,creditCarried,potion,prayers,uptime,ammo,spell,points,inventoryBoost,generationLimit,routeLimit,sell,Map.of());
     }
     static Result style(int xp,int target,GearCatalog.Levels lv,boolean range,EquipmentSnapshot snap,
                         Map<Integer,Long> directPrices,Map<Integer,Long> supplyPrices,long cash,
                         boolean buy,boolean creditCarried,boolean potion,PrayerBonuses prayers,
-                        double uptime,int ammo,OtherStyleOptimizer.Spell spell,int points,
+                        double uptime,int ammo,Spell spell,int points,
                         boolean inventoryBoost,long generationLimit,long routeLimit,boolean sell,Map<Integer,Double> loaded){
         if(sell&&!buy)throw new IllegalArgumentException("resale requires purchase preview");
         var skill=OtherStyleOptimizer.defenceTraining(lv)?TrainingMath.Skill.DEFENCE:range?TrainingMath.Skill.RANGED:TrainingMath.Skill.MAGIC;
@@ -91,7 +91,7 @@ final class ProgressionPreview {
             var recipe=buy?ProgressionAcquisition.melee(q,owned):null;
             if(buy&&ProgressionAcquisition.enhancedCrystal(id))recipe=ProgressionAcquisition.enhanced(id,rawMaterials,lv,owned);
             if(buy&&id==23987)recipe=ProgressionAcquisition.legacyCrystal(id,rawMaterials,lv,owned);
-            if(buy&&recipe==null&&OtherStyleOptimizer.treadsMask(id)>0)recipe=ProgressionAcquisition.shared(id,rawMaterials,lv,owned);
+            if(buy&&recipe==null&&StyleAcquisition.treadsMask(id)>0)recipe=ProgressionAcquisition.shared(id,rawMaterials,lv,owned);
             if(recipe!=null){pool.putIfAbsent(id,q.gear);quotes.put(id,recipe);continue;}
             if(q.price<=0||q.price==Long.MAX_VALUE||q.assembly||!ProgressionCandidates.directMelee(e,Set.of(id))||!buy&&!owned.contains(id))continue;
             pool.putIfAbsent(id,q.gear);quotes.put(id,marketQuote(q.price,sell));

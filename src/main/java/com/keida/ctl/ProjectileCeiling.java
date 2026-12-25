@@ -4,6 +4,7 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.calc.RollMath;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /** Perfect-accuracy ceiling for compatible ordinary projectile attacks only.
  * Omit nonlinear weapons and bolt procs. Never use rounded XP for pruning. */

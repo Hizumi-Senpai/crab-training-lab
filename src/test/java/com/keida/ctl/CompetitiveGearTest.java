@@ -6,6 +6,8 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 public class CompetitiveGearTest {
     @Test public void paintedBowMatchesOrdinaryShortbowAcrossLegalArrowsAndLevels(){

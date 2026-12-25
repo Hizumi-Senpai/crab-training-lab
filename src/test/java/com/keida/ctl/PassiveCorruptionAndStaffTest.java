@@ -7,6 +7,8 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 public class PassiveCorruptionAndStaffTest {
     static final int SHARDS=23962;

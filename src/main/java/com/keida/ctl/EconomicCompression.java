@@ -90,7 +90,7 @@ final class EconomicCompression {
         return range&&(w.atlatl()||w.gear.getNormalizedName().contains("hunter's spear"))?5:4;
     }
     static Projection projection(OtherStyleOptimizer.Item i,boolean range,OtherStyleOptimizer.Item w,
-                                  List<OtherStyleOptimizer.Spell> spells){
+                                  List<Spell> spells){
         int id=i.gear.getId();var slot=i.gear.getSlot();
         var ordinary=styleStats(i,range,w);
         if(ordinary!=null)return new Projection(Arrays.copyOf(ordinary,ordinary.length+1),0);
@@ -107,7 +107,7 @@ final class EconomicCompression {
         }else if(Set.of(2412,2413,2414,21791,21793,21795,21776,21784,21780).contains(id)){
             token=spells.stream().anyMatch(x->x.god()!=0)?-210000-OtherStyleOptimizer.godCape(i):0;
         }else if(Set.of(26241,26243,26245,30437,30439,30441).contains(id)){
-            token=spells.stream().anyMatch(OtherStyleOptimizer.Spell::ancient)?-220000:0;
+            token=spells.stream().anyMatch(Spell::ancient)?-220000:0;
         }else if(Set.of(4708,4712,4714,4732,4736,4738,4856,4857,4858,4859,
                    4868,4869,4870,4871,4874,4875,4876,4877,4928,4929,4930,4931,
                    4940,4941,4942,4943,4946,4947,4948,4949,30445,30447,30449,

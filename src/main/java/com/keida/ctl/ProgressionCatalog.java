@@ -4,6 +4,7 @@ import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /** Route-safe enumeration of the explicitly supported direct/owned pool.
  * Never collapse different gear identities using a single-level XP frontier.

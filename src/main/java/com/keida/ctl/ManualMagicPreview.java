@@ -4,6 +4,7 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /** Explicit active-casting comparison. Not a member of StyleIndex and
  * never exposed to the automatic, AFK or progression optimizers. */

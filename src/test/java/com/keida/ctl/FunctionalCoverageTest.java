@@ -18,9 +18,9 @@ public class FunctionalCoverageTest {
             assertNotNull(GearCatalog.ITEMS.get(id));assertTrue(item(id).matches(true));assertTrue(item(id).matches(false));
             assertTrue(item(id).gear.getBonuses().getPrayer()>0);
         }
-        var spell=OtherStyleOptimizer.Spell.STRIKE;
-        var base=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,item(1381)),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
-        var robe=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,item(1381),GearSlot.BODY,item(544)),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
+        var spell=Spell.STRIKE;
+        var base=StyleScoring.score(Map.of(GearSlot.WEAPON,item(1381)),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
+        var robe=StyleScoring.score(Map.of(GearSlot.WEAPON,item(1381),GearSlot.BODY,item(544)),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
         assertEquals(base.xp,robe.xp,1e-9);
         assertFalse(item(5574).eligible(MAX,true));
         var unlocked=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("prayer",99,"recruitment_drive",1,"slug_menace",1));
@@ -33,10 +33,10 @@ public class FunctionalCoverageTest {
         var base=item(882);var poison=item(883);var bow=item(841);
         assertTrue(OtherStyleOptimizer.compatibleAmmo(poison,bow));
         assertFalse(OtherStyleOptimizer.compatibleAmmo(poison,item(837)));
-        var a=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,bow,GearSlot.AMMO,base),true,lv,false,PrayerBonuses.NONE,1,null,0,Map.of(882,10L));
-        var b=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,bow,GearSlot.AMMO,poison),true,lv,false,PrayerBonuses.NONE,1,null,0,Map.of(883,20L));
+        var a=StyleScoring.score(Map.of(GearSlot.WEAPON,bow,GearSlot.AMMO,base),true,lv,false,PrayerBonuses.NONE,1,null,0,Map.of(882,10L));
+        var b=StyleScoring.score(Map.of(GearSlot.WEAPON,bow,GearSlot.AMMO,poison),true,lv,false,PrayerBonuses.NONE,1,null,0,Map.of(883,20L));
         assertNotNull(a);assertNotNull(b);assertEquals(a.xp,b.xp,1e-9);assertEquals(2*a.upkeep,b.upkeep,1e-9);
-        assertFalse(OtherStyleOptimizer.owns(Set.of(882),883));
+        assertFalse(StyleAcquisition.owns(Set.of(882),883));
         var dagger=GearCatalog.ITEMS.get(1215);var poisoned=GearCatalog.ITEMS.get(1231);
         assertNotNull(poisoned);assertEquals(dagger.ticks,poisoned.ticks);assertEquals(dagger.a,poisoned.a);
         assertNotNull(OtherStyleOptimizer.THROWN.get(812));
@@ -47,7 +47,7 @@ public class FunctionalCoverageTest {
     @Test public void darkBowUsesTwoArrowsAndActualUnlocks(){
         var lv=new GearCatalog.Levels(99,99,99,99,99,99);
         for(int id:new int[]{11235,12765,12766,12767,12768}){
-            var p=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,item(id),GearSlot.AMMO,item(11212)),true,lv,false,PrayerBonuses.NONE,1,null,0,Map.of(11212,100L));
+            var p=StyleScoring.score(Map.of(GearSlot.WEAPON,item(id),GearSlot.AMMO,item(11212)),true,lv,false,PrayerBonuses.NONE,1,null,0,Map.of(11212,100L));
             assertNotNull(p);assertEquals(6000.0/p.result.getAttackSpeed()*200,p.upkeep,1e-8);
         }
         var hasta=GearCatalog.ITEMS.get(11367);var lance=GearCatalog.ITEMS.get(22978);

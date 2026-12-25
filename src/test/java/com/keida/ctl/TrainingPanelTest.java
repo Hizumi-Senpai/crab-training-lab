@@ -812,7 +812,7 @@ public class TrainingPanelTest {
             var spell=field(p,"Magic spell selector",JComboBox.class);assertTrue(spell.isVisible());
             var lv=new GearCatalog.Levels(99,99,99,99,99,99,java.util.Map.of("ancient",1));
             p.updateOtherStyles(lv,EquipmentSnapshot.empty().bank(java.util.Set.of(4675)),java.util.Map.of(555,5L,560,200L,565,300L),70,false,false,false,false);
-            int ice=OtherStyleOptimizer.Spell.ICE_BARRAGE.ordinal()+1;
+            int ice=Spell.ICE_BARRAGE.ordinal()+1;
             assertEquals("Ancient: Ice Barrage",spell.getItemAt(ice));spell.setSelectedIndex(ice);assertEquals(ice,spell.getSelectedIndex());
             p.updateOtherStyles(UpgradePlannerTest.MAX,EquipmentSnapshot.empty(),java.util.Map.of(),70,false,false,false,false);
             assertTrue(spell.getItemAt(ice).toString().contains("Locked"));

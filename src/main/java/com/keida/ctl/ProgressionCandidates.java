@@ -4,6 +4,8 @@ import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 /** Adapters for explicit, curated complete kits; not a full-catalog generator.
  * Purchase IDs must be independently confirmed direct, tradeable gear.
@@ -36,7 +38,7 @@ final class ProgressionCandidates {
             !e.name.toLowerCase(Locale.ROOT).contains("abyssal tentacle");
     }
     static boolean acquirableMelee(GearCatalog.Entry e,Set<Integer> ids){
-        return directMelee(e,ids)||ids.contains(e.id)&&(GearCatalog.chargedScythe(e)||e.id==34715||ProgressionAcquisition.enhancedCrystal(e.id)||ProgressionAcquisition.legacyCrystalWeapon(e.id)||OtherStyleOptimizer.treadsMask(e.id)>0);
+        return directMelee(e,ids)||ids.contains(e.id)&&(GearCatalog.chargedScythe(e)||e.id==34715||ProgressionAcquisition.enhancedCrystal(e.id)||ProgressionAcquisition.legacyCrystalWeapon(e.id)||StyleAcquisition.treadsMask(e.id)>0);
     }
     static final class PrayerScenario {
         static final PrayerScenario NONE=new PrayerScenario(0,0,false);

@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 public class ProgressionPreviewTest {
     @Test public void frozenPreviewSeparatesOwnedSuppliesAndGearAndRendersRoute(){

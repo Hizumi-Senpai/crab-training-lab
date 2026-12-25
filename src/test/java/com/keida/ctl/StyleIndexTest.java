@@ -7,6 +7,7 @@ import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 public class StyleIndexTest {
     @Test public void preservesContextOrderAndAllProjectilePairs(){

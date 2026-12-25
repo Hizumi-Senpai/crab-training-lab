@@ -1,0 +1,6 @@
+scaling R ordinary-owned run=0 complete=true visited=61 scored=30 frontier=8
+scaling R ordinary-priced run=0 complete=true visited=1975 scored=658 frontier=484
+scaling R full-priced run=0 complete=false visited=100000 scored=85147 frontier=0
+scaling M ordinary-owned run=0 complete=true visited=93 scored=9 frontier=9
+scaling M ordinary-priced run=0 complete=true visited=2316 scored=375 frontier=269
+scaling M full-priced run=0 complete=false visited=100000 scored=9451 frontier=0

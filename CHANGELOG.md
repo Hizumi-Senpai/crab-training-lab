@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v1.7.0-dev
+
+- Separate acquisition, candidate, spell and fixed-kit scoring policies.
+- Share fixed charge recipes and Crystal/Treads crafting facts.
+- Unify seven sidebar search-worker lifecycles.
+- GitHub-backed development, pinned RuneLite dependency and CI.
+
 ## 1.6.0 — draft candidate (2026-12-25)
 
 - Add Ranged and Magic alongside melee XP optimization, defensive styles,

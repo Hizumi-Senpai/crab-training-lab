@@ -11,10 +11,10 @@ import static com.keida.ctl.TrainingMath.Skill.STRENGTH;
 public class EquipmentEconomicsTest {
     static final GearCatalog.Levels MAX=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("hunter",99,"monkey2",1,"elves",1,"roving",1,"agility",99));
     static OtherStyleOptimizer.Item item(int id){return OtherStyleOptimizer.ITEMS.get(id);}
-    static OtherStyleOptimizer.Plan ranged(int weapon,int ammo,Map<Integer,Long> prices){
+    static StyleScoring.Plan ranged(int weapon,int ammo,Map<Integer,Long> prices){
         var w=item(weapon);if(w==null)w=OtherStyleOptimizer.THROWN.get(weapon);
         var kit=new EnumMap<GearSlot,OtherStyleOptimizer.Item>(GearSlot.class);kit.put(GearSlot.WEAPON,w);if(ammo>0)kit.put(GearSlot.AMMO,item(ammo));
-        return OtherStyleOptimizer.score(kit,true,MAX,false,PrayerBonuses.NONE,1,null,0,prices);
+        return StyleScoring.score(kit,true,MAX,false,PrayerBonuses.NONE,1,null,0,prices);
     }
     @Test public void reusableChargedRangedWeapons(){
         var prices=Map.of(28924,100L,21820,200L,11212,100L,27616,50L,23959,150000L);
@@ -55,7 +55,7 @@ public class EquipmentEconomicsTest {
         counts.put(CraftingLedger.key(21820),1001);
         lv=new GearCatalog.Levels(99,99,99,99,99,99,counts);
         assertEquals(0,StarterCharges.quote(22550,Set.of(22547),Map.of(),lv));
-        assertFalse(OtherStyleOptimizer.owns(Set.of(22547),22550));
+        assertFalse(StyleAcquisition.owns(Set.of(22547),22550));
         assertTrue(OtherStyleOptimizer.search(true,lv,Set.of(22547),Map.of(22550,0L),0,false,PrayerBonuses.NONE,1).isEmpty());
         var plans=OtherStyleOptimizer.search(true,lv,Set.of(22547),Map.of(22550,0L),1,false,PrayerBonuses.NONE,1);
         assertEquals(0,plans.get(0).cost);

@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 public class EconomicScalingTest {
     static Set<Integer> ordinaryBank(boolean range){

@@ -25,7 +25,7 @@ final class PrepaidCharges {
         return key(id,page);
     }
     static boolean crystal(int id){
-        return id==23995||id==23987||OtherStyleOptimizer.inactiveCrystal(id)>0;
+        return id==23995||id==23987||StyleAcquisition.inactiveCrystal(id)>0;
     }
     // Negative keys encode an exact pipe ID and physical material ID,
     // never an inventory item ID. Existing positive fixed-charge keys stay compatible.
@@ -55,18 +55,13 @@ final class PrepaidCharges {
         if(tome(id))return Map.of(OtherStyleOptimizer.tomePage(id),.05);
         if(crystal(id))return Map.of(CraftingLedger.SHARDS,.01);
         switch(id){
-            case 11905:case 11907:case 22288:case 33326:case 33323:case 33322:return Map.of(560,1.0,562,1.0,554,5.0);
-            case 12899:case 22292:case 33318:case 33314:return Map.of(560,1.0,562,1.0,554,5.0,12934,1.0);
-            case 22323:case 25731:return Map.of(565,2.0);
-            case 27275:return Map.of(566,2.0,562,5.0);
-            case 28585:return Map.of(562,2.0,557,5.0);
-            case 34725:return Map.of(9075,3.0,561,2.0);
-            case 22555:case 27665:case 22550:case 27655:case 22545:case 27660:case 27788:case 27679:return Map.of(21820,1.0);
-            case 27610:case 30434:return Map.of(27616,1.0);
-            case 28922:return Map.of(28924,1.0);
             case 22325:case 25736:case 25739:return Map.of(565,2.0,22446,.01);
             case 34715:return Map.of(34669,1.0/30,561,2.0,560,2.0);
-            default:return null;
+            // Pipes have independently keyed scale/dart pools.
+            case 12926:return null;
+            default:
+                var recipe=ChargeRecipes.fixed(id);
+                return recipe==null?null:recipe.quantities;
         }
     }
     static ProgressionSearch.ChargeUse use(int id,ResourceLedger ledger){
@@ -83,7 +78,7 @@ final class PrepaidCharges {
         return new ProgressionSearch.ChargeUse(id,pool.rate,recipe,gp(id));
     }
     static double gp(int id){
-        return Set.of(11905,11907,22288,33326,33323,33322).contains(id)?10:0;
+        var recipe=ChargeRecipes.fixed(id);return recipe==null?0:recipe.gp;
     }
     /** An exact fixed-recipe starter batch. Reserved activation deposits
      * are deliberately excluded. Do not credit partial or mixed recipes. */

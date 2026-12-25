@@ -47,10 +47,10 @@ public class BulkCatalogTest {
                 assertEquals(base.gear.getName()+": "+ammo.gear.getName(),OtherStyleOptimizer.compatibleAmmo(ammo,base),OtherStyleOptimizer.compatibleAmmo(ammo,variant));
             var ammo=item(9144);
             var prices=Map.of(9144,100L);
-            var a=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,base,GearSlot.AMMO,ammo),true,MAX,false,PrayerBonuses.NONE,1,null,0,prices);
-            var b=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,variant,GearSlot.AMMO,ammo),true,MAX,false,PrayerBonuses.NONE,1,null,0,prices);
+            var a=StyleScoring.score(Map.of(GearSlot.WEAPON,base,GearSlot.AMMO,ammo),true,MAX,false,PrayerBonuses.NONE,1,null,0,prices);
+            var b=StyleScoring.score(Map.of(GearSlot.WEAPON,variant,GearSlot.AMMO,ammo),true,MAX,false,PrayerBonuses.NONE,1,null,0,prices);
             assertNotNull(a);assertNotNull(b);assertEquals(a.xp,b.xp,1e-9);assertEquals(a.upkeep,b.upkeep,1e-9);
-            assertFalse(OtherStyleOptimizer.owns(Set.of(pair[0]),pair[1]));
+            assertFalse(StyleAcquisition.owns(Set.of(pair[0]),pair[1]));
         }
     }
 

@@ -7,6 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.AfkTraining.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 public class AfkTrainingTest {
     private static Inputs inputs(Map<String,Long> ready){return new Inputs(10,60,10,true,ready);}

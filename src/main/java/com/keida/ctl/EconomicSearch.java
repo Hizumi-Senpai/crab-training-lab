@@ -4,6 +4,8 @@ import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 /** Exact bounded reference search over eligible R/M kits. No XP-only
  * dominance, including across weapons, ammo, spells or partial sets.
@@ -49,7 +51,7 @@ final class EconomicSearch {
     private final int selectedAmmo,prayerPoints,drain,selectedWeapon,blessing;
     private final Spell selectedSpell;
     private final boolean autoPrayer,inventoryPrayerBoost,compress;
-    private final Candidates candidates;
+    private final StyleCandidates.Candidates candidates;
     private final StyleIndex index;
     private final EconomicFrontier<Option> frontier=new EconomicFrontier<>(o->o.plan.xp,o->o.plan.cost,o->o.upkeep,o->o.prayerMinutes);
     private long visited,scored,compactRejected,branchRejected;
@@ -69,7 +71,7 @@ final class EconomicSearch {
         this.budget=budget;this.potion=potion;this.prayers=prayers;this.uptime=uptime;this.selectedAmmo=selectedAmmo;
         this.blessing=blessingPrayer(bestBlessing(this.owned,0));
         this.selectedSpell=selectedSpell;this.allowLevels=allowLevels;this.prayerPoints=prayerPoints;this.drain=drain;this.limit=limit;
-        index=StyleIndex.of(range);candidates=eligibleCandidates(range,lv,this.owned,this.prices,budget,allowLevels);
+        index=StyleIndex.of(range);candidates=StyleCandidates.eligibleCandidates(range,lv,this.owned,this.prices,budget,allowLevels);
         if(compress){
             candidates.by.replaceAll((slot,rows)->EconomicCompression.equivalent(rows,
                 i->{

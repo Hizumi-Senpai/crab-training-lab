@@ -9,13 +9,13 @@ import static org.junit.Assert.*;
 public class RangeUpkeepTest {
     static final GearCatalog.Levels MAX=MaxCapeMechanicsTest.maxed(Map.of("elves",1,"roving",1));
     static OtherStyleOptimizer.Item item(int id){return OtherStyleOptimizer.ITEMS.get(id);}
-    static OtherStyleOptimizer.Plan score(int weapon,int ammo,int cape,int body,int recovery,int hits,Map<Integer,Long> prices){
+    static StyleScoring.Plan score(int weapon,int ammo,int cape,int body,int recovery,int hits,Map<Integer,Long> prices){
         var kit=new EnumMap<GearSlot,OtherStyleOptimizer.Item>(GearSlot.class);
         kit.put(GearSlot.WEAPON,item(weapon));
         if(ammo!=0)kit.put(GearSlot.AMMO,item(ammo));
         if(cape!=0)kit.put(GearSlot.CAPE,item(cape));
         if(body!=0)kit.put(GearSlot.BODY,item(body));
-        return OtherStyleOptimizer.score(kit,true,OtherStyleOptimizer.upkeepScenario(MAX,recovery,hits),false,PrayerBonuses.NONE,1,null,0,prices);
+        return StyleScoring.score(kit,true,OtherStyleOptimizer.upkeepScenario(MAX,recovery,hits),false,PrayerBonuses.NONE,1,null,0,prices);
     }
     @Test public void woodPipesRespectEveryDartTierAndNoScales(){
         int[] pipes={31575,31579,31583},limits={809,810,811};
@@ -28,7 +28,7 @@ public class RangeUpkeepTest {
             var p=score(pipes[i],limits[i],22109,0,0,-1,Map.of(limits[i],100L));
             assertNotNull(p);assertEquals(2,p.result.getAttackSpeed());assertEquals(60000,p.upkeep,1e-8);
             assertTrue(OtherStyleOptimizer.internalAmmo(p));
-            assertTrue(OtherStyleOptimizer.owns(Set.of(OtherStyleOptimizer.purchaseId(pipes[i])),pipes[i]));
+            assertTrue(StyleAcquisition.owns(Set.of(StyleAcquisition.purchaseId(pipes[i])),pipes[i]));
         }
     }
     @Test public void quiverChargesAndRecoveryAreDistinct(){

@@ -4,6 +4,7 @@ import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /** Exhaustive within currently eligible owned/direct-price pool, with explicit cap.
  * No XP-only dominance: slower gear can have longer ready-supply duration.

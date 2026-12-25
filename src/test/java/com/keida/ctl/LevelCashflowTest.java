@@ -4,6 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.TrainingMath.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 public class LevelCashflowTest {

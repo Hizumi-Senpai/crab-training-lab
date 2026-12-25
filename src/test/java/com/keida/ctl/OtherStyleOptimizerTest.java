@@ -7,9 +7,9 @@ import com.bestdps.data.GearSlot;
 public class OtherStyleOptimizerTest {
     static final GearCatalog.Levels MAX=new GearCatalog.Levels(99,99,99,99,99,99);
     @Test public void distinctExperienceFormulas(){
-        assertEquals(126000,OtherStyleOptimizer.rate(true,10,2,0,1),1e-8);
-        assertEquals(63000,OtherStyleOptimizer.rate(false,10,4,0,1),1e-8);
-        assertEquals(63000+44.5*1200,OtherStyleOptimizer.rate(false,10,5,44.5,1),1e-8);
+        assertEquals(126000,StyleScoring.rate(true,10,2,0,1),1e-8);
+        assertEquals(63000,StyleScoring.rate(false,10,4,0,1),1e-8);
+        assertEquals(63000+44.5*1200,StyleScoring.rate(false,10,5,44.5,1),1e-8);
         assertEquals(0,TrainingMath.Stance.CONTROLLED.share(TrainingMath.Skill.RANGED),0);
         assertEquals(0,TrainingMath.Stance.CONTROLLED.share(TrainingMath.Skill.MAGIC),0);
     }
@@ -29,10 +29,10 @@ public class OtherStyleOptimizerTest {
         var owned=Set.of(1381,11905,12002,19544);
         var low=new GearCatalog.Levels(1,1,1,1,10,10);
         var p=OtherStyleOptimizer.search(false,low,owned,Map.of(558,10L),0,false,PrayerBonuses.NONE,1).get(0);
-        assertEquals(OtherStyleOptimizer.Spell.EARTH_STRIKE,p.spell);assertEquals(1381,p.kit.get(GearSlot.WEAPON).gear.getId());
-        assertEquals(12000,OtherStyleOptimizer.rate(false,0,5,10,1),.0001);
-        var high=OtherStyleOptimizer.search(false,MAX,owned,Map.of(21880,100L),0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.SURGE).get(0);
-        assertEquals(OtherStyleOptimizer.Spell.SURGE,high.spell);
+        assertEquals(Spell.EARTH_STRIKE,p.spell);assertEquals(1381,p.kit.get(GearSlot.WEAPON).gear.getId());
+        assertEquals(12000,StyleScoring.rate(false,0,5,10,1),.0001);
+        var high=OtherStyleOptimizer.search(false,MAX,owned,Map.of(21880,100L),0,false,PrayerBonuses.NONE,1,0,Spell.SURGE).get(0);
+        assertEquals(Spell.SURGE,high.spell);
         assertEquals(1381,high.kit.get(GearSlot.WEAPON).gear.getId());
     }
     @Test public void budgetAndWeaponCompatibility(){
@@ -58,8 +58,8 @@ public class OtherStyleOptimizerTest {
         assertFalse(OtherStyleOptimizer.ITEMS.get(26235).eligible(new GearCatalog.Levels(82,91,44,82,81,89),true));
     }
     @Test public void chargedWeaponsCanBePurchasedAndOwnedBaseIsRecognized(){
-        assertEquals(12924,OtherStyleOptimizer.purchaseId(12926));assertEquals(27277,OtherStyleOptimizer.purchaseId(27275));
-        assertFalse(OtherStyleOptimizer.owns(Set.of(27277),27275));
+        assertEquals(12924,StyleAcquisition.purchaseId(12926));assertEquals(27277,StyleAcquisition.purchaseId(27275));
+        assertFalse(StyleAcquisition.owns(Set.of(27277),27275));
         var prices=Map.of(27275,1_200_000_000L,566,100L,562,100L);
         var high=OtherStyleOptimizer.search(false,MAX,Set.of(1381),prices,Long.MAX_VALUE,false,PrayerBonuses.NONE,1);
         assertTrue(high.stream().anyMatch(p->p.kit.get(GearSlot.WEAPON).gear.getId()==27275&&p.cost==1_200_000_000L));
@@ -121,7 +121,7 @@ public class OtherStyleOptimizerTest {
         var locked=new GearCatalog.Levels(99,99,99,99,99,99);
         var prices=Map.of(555,5L,560,200L,565,300L,21880,100L,556,5L);
         var owned=Set.of(1381,21006,26241,26243,26245);
-        var spell=OtherStyleOptimizer.Spell.ICE_BARRAGE;
+        var spell=Spell.ICE_BARRAGE;
         var plans=OtherStyleOptimizer.search(false,lv,owned,prices,0,false,PrayerBonuses.NONE,1,0,spell);
         assertFalse(plans.isEmpty());
         var plan=plans.get(0);
@@ -203,15 +203,15 @@ public class OtherStyleOptimizerTest {
         assertTrue(capped.stream().allMatch(q->q.cost<=199_999_999L));
         assertFalse(capped.stream().anyMatch(q->q.kit.get(GearSlot.WEAPON).gear.getId()==34681));
         var higher=new GearCatalog.Levels(82,91,80,85,85,90);
-        var scored=OtherStyleOptimizer.score(bow.kit,true,higher,false,PrayerBonuses.NONE,1,null,bow.cost,quotes);
+        var scored=StyleScoring.score(bow.kit,true,higher,false,PrayerBonuses.NONE,1,null,bow.cost,quotes);
         assertTrue(scored.xp>bow.xp);
-        assertNull(OtherStyleOptimizer.score(bow.kit,true,lv,false,PrayerBonuses.NONE,1,null,bow.cost,quotes));
+        assertNull(StyleScoring.score(bow.kit,true,lv,false,PrayerBonuses.NONE,1,null,bow.cost,quotes));
         var neck=OtherStyleOptimizer.slotAlternatives(actual.get(0),GearSlot.NECK,true,lv,owned,quotes,Long.MAX_VALUE,false,PrayerBonuses.NONE,1,true);
         assertTrue(neck.stream().anyMatch(q->q.kit.get(GearSlot.NECK).gear.getId()==33639));
         var magic=OtherStyleOptimizer.search(false,lv,owned,quotes,Long.MAX_VALUE,false,PrayerBonuses.NONE,1,0,null,true);
         var shadow=magic.stream().filter(q->q.kit.get(GearSlot.WEAPON).gear.getId()==27275).findFirst().orElseThrow();
         assertEquals("85 Magic (you: 81)",shadow.kit.get(GearSlot.WEAPON).missingRequirements(lv));
-        assertTrue(OtherStyleOptimizer.search(false,lv,owned,quotes,Long.MAX_VALUE,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.ICE_BARRAGE,true).isEmpty());
+        assertTrue(OtherStyleOptimizer.search(false,lv,owned,quotes,Long.MAX_VALUE,false,PrayerBonuses.NONE,1,0,Spell.ICE_BARRAGE,true).isEmpty());
     }
     @Test public void blessingsDoNotReplaceInternalProjectileAndCapeSavingsCount(){
         var lv=MAX;
@@ -238,7 +238,7 @@ public class OtherStyleOptimizerTest {
         assertTrue(OtherStyleOptimizer.ITEMS.get(27624).eligible(lv,false));
         assertFalse(OtherStyleOptimizer.ITEMS.get(27624).eligible(MAX,false));
         var prices=Map.of(555,5L,560,200L,565,300L,31106,1000000L);
-        var plan=OtherStyleOptimizer.search(false,lv,Set.of(27624),prices,Long.MAX_VALUE,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.ICE_BARRAGE).get(0);
+        var plan=OtherStyleOptimizer.search(false,lv,Set.of(27624),prices,Long.MAX_VALUE,false,PrayerBonuses.NONE,1,0,Spell.ICE_BARRAGE).get(0);
         assertEquals(27624,plan.kit.get(GearSlot.WEAPON).gear.getId());
         assertEquals(31106,plan.kit.get(GearSlot.HANDS).gear.getId());
         assertTrue(OtherStyleOptimizer.ITEMS.get(27374).rewardCape());
@@ -249,10 +249,10 @@ public class OtherStyleOptimizerTest {
     @Test public void crystalSelfAmmoAndSetBonusAndComponentCosts(){
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("agility",99,"elves",1,"roving",1,"smithing",82,"crafting",82));
         var prices=Map.of(25859,100_000_000L,23956,5_000_000L,23959,3_000_000L);
-        assertEquals(102_000_000L,OtherStyleOptimizer.crystalAcquisition(25865,prices,lv));
-        assertEquals(18_000_000L,OtherStyleOptimizer.crystalAcquisition(23975,prices,lv));
-        assertEquals(103_000_000L,OtherStyleOptimizer.crystalAcquisition(25865,prices,MAX));
-        assertEquals(0,OtherStyleOptimizer.crystalAcquisition(25865,Map.of(25859,100L),lv));
+        assertEquals(102_000_000L,StyleAcquisition.crystalAcquisition(25865,prices,lv));
+        assertEquals(18_000_000L,StyleAcquisition.crystalAcquisition(23975,prices,lv));
+        assertEquals(103_000_000L,StyleAcquisition.crystalAcquisition(25865,prices,MAX));
+        assertEquals(0,StyleAcquisition.crystalAcquisition(25865,Map.of(25859,100L),lv));
         var base=OtherStyleOptimizer.search(true,lv,Set.of(25867),prices,0,false,PrayerBonuses.NONE,1).get(0);
         var owned=Set.of(25867,23971,23975,23979,27235,27238,27241);
         var plan=OtherStyleOptimizer.search(true,lv,owned,prices,0,false,PrayerBonuses.NONE,1).get(0);
@@ -266,7 +266,7 @@ public class OtherStyleOptimizerTest {
         assertTrue(OtherStyleOptimizer.search(true,lv,owned,prices,0,false,PrayerBonuses.NONE,1,11212,null).isEmpty());
         assertFalse(OtherStyleOptimizer.ITEMS.get(25867).eligible(MAX,true));
         var costs=new HashMap<Integer,Long>(prices);
-        for(int id:new int[]{25865,23971,23975,23979})costs.put(id,OtherStyleOptimizer.crystalAcquisition(id,prices,lv));
+        for(int id:new int[]{25865,23971,23975,23979})costs.put(id,StyleAcquisition.crystalAcquisition(id,prices,lv));
         var paid=OtherStyleOptimizer.search(true,lv,Set.of(),costs,Long.MAX_VALUE,false,PrayerBonuses.NONE,1).get(0);
         assertEquals(138_000_000L,paid.cost);
     }
@@ -293,11 +293,11 @@ public class OtherStyleOptimizerTest {
         var end=OtherStyleOptimizer.search(false,MAX,Set.of(34725),prices,0,false,PrayerBonuses.NONE,1).get(0);
         assertEquals(18*115/100,start.result.getMaxHit());assertEquals(23*115/100,end.result.getMaxHit());
         assertEquals(3,end.result.getAttackSpeed());assertNull(end.spell);assertTrue(Double.isNaN(end.upkeep));
-        assertEquals(34727,OtherStyleOptimizer.purchaseId(34725));
-        assertEquals(420_000_000L,OtherStyleOptimizer.nightmareAcquisition(24423,prices));
-        assertEquals(70_000_000L,OtherStyleOptimizer.nightmareAcquisition(24424,prices));
-        assertEquals(120_000_000L,OtherStyleOptimizer.nightmareAcquisition(24425,prices));
-        assertEquals(0,OtherStyleOptimizer.nightmareAcquisition(24423,Map.of(24422,10L)));
+        assertEquals(34727,StyleAcquisition.purchaseId(34725));
+        assertEquals(420_000_000L,StyleAcquisition.nightmareAcquisition(24423,prices));
+        assertEquals(70_000_000L,StyleAcquisition.nightmareAcquisition(24424,prices));
+        assertEquals(120_000_000L,StyleAcquisition.nightmareAcquisition(24425,prices));
+        assertEquals(0,StyleAcquisition.nightmareAcquisition(24423,Map.of(24422,10L)));
         assertFalse(OtherStyleOptimizer.ITEMS.get(24423).ownedOnly());
     }
     @Test public void voidSetsPreservedInRangedAndMagicSearch(){
@@ -307,7 +307,7 @@ public class OtherStyleOptimizerTest {
         var range=OtherStyleOptimizer.search(true,lv,Set.of(12926,11664,13072,13073,8842,2491),price,0,false,PrayerBonuses.NONE,1,11230,null).get(0);
         assertEquals(11664,range.kit.get(GearSlot.HEAD).gear.getId());assertEquals(8842,range.kit.get(GearSlot.HANDS).gear.getId());
         assertTrue(range.xp>rangeBase.xp);
-        var magic=OtherStyleOptimizer.search(false,lv,Set.of(1381,11663,13072,13073,8842),price,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.SURGE).get(0);
+        var magic=OtherStyleOptimizer.search(false,lv,Set.of(1381,11663,13072,13073,8842),price,0,false,PrayerBonuses.NONE,1,0,Spell.SURGE).get(0);
         assertEquals(11663,magic.kit.get(GearSlot.HEAD).gear.getId());
         assertEquals(13072,magic.kit.get(GearSlot.BODY).gear.getId());assertEquals(13073,magic.kit.get(GearSlot.LEGS).gear.getId());
         assertFalse(OtherStyleOptimizer.ITEMS.get(11664).eligible(MAX,true));
@@ -353,7 +353,7 @@ public class OtherStyleOptimizerTest {
         var enchanted=OtherStyleOptimizer.search(true,lv,Set.of(26374),quotes,0,false,PrayerBonuses.NONE,1,21946,null).get(0);
         assertEquals(21946,enchanted.kit.get(GearSlot.AMMO).gear.getId());
         assertTrue(OtherStyleOptimizer.search(true,lv,Set.of(34681),quotes,0,false,PrayerBonuses.NONE,1,21946,null).isEmpty());
-        var spell=OtherStyleOptimizer.Spell.BLOOD_BARRAGE;
+        var spell=Spell.BLOOD_BARRAGE;
         var blood=OtherStyleOptimizer.search(false,lv,Set.of(4675),quotes,0,false,PrayerBonuses.NONE,1,0,spell).get(0);
         assertEquals(29,blood.result.getMaxHit());assertEquals(5,blood.result.getAttackSpeed());
         assertEquals(blood.result.getDps()*2*.875*3600+51*1200,blood.xp,1e-8);
@@ -366,11 +366,11 @@ public class OtherStyleOptimizerTest {
         var kit=new EnumMap<GearSlot,OtherStyleOptimizer.Item>(GearSlot.class);
         for(int id:owned){var item=OtherStyleOptimizer.ITEMS.get(id);kit.put(item.gear.getSlot(),item);}
         kit.put(GearSlot.AMMO,OtherStyleOptimizer.ITEMS.get(4740));
-        var extra=OtherStyleOptimizer.score(kit,true,MAX,false,PrayerBonuses.NONE,1,null,0,quotes);
+        var extra=StyleScoring.score(kit,true,MAX,false,PrayerBonuses.NONE,1,null,0,quotes);
         assertNotNull(extra);
         assertTrue(extra.result.getDps()*4*.875*3600>extra.xp);
         kit.remove(GearSlot.NECK);
-        var base=OtherStyleOptimizer.score(kit,true,MAX,false,PrayerBonuses.NONE,1,null,0,quotes);
+        var base=StyleScoring.score(kit,true,MAX,false,PrayerBonuses.NONE,1,null,0,quotes);
         assertNotNull(base);
         assertEquals(base.result.getDps()*4*.875*3600,base.xp,1e-8);
         assertEquals(22000,OtherStyleOptimizer.barrowsRepair(kit,1),0);
@@ -382,21 +382,21 @@ public class OtherStyleOptimizerTest {
     @Test public void allAncientsAndGraspSpellGatesAndXp(){
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("ancient",1,"kingdom",1));
         var quotes=Map.of(556,5L,554,5L,565,300L,560,100L,566,200L);
-        var smoke=OtherStyleOptimizer.search(false,lv,Set.of(4675),quotes,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.SMOKE_BARRAGE).get(0);
+        var smoke=OtherStyleOptimizer.search(false,lv,Set.of(4675),quotes,0,false,PrayerBonuses.NONE,1,0,Spell.SMOKE_BARRAGE).get(0);
         assertEquals(27,smoke.result.getMaxHit());assertEquals(smoke.result.getDps()*2*.875*3600+48*1200,smoke.xp,1e-8);
-        var grasp=OtherStyleOptimizer.search(false,lv,Set.of(11791),quotes,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.UNDEAD_GRASP).get(0);
+        var grasp=OtherStyleOptimizer.search(false,lv,Set.of(11791),quotes,0,false,PrayerBonuses.NONE,1,0,Spell.UNDEAD_GRASP).get(0);
         assertEquals(grasp.result.getDps()*2*.875*3600+46.5*1200,grasp.xp,1e-8);
-        assertTrue(OtherStyleOptimizer.search(false,MAX,Set.of(11791),quotes,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.UNDEAD_GRASP).isEmpty());
-        assertTrue(OtherStyleOptimizer.search(false,lv,Set.of(1381),quotes,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.UNDEAD_GRASP).isEmpty());
-        assertTrue(OtherStyleOptimizer.search(false,lv,Set.of(4710),quotes,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.ICE_BARRAGE).isEmpty());
-        assertFalse(OtherStyleOptimizer.search(false,lv,Set.of(4710,4708,4712,4714,12851),quotes,0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.ICE_BARRAGE).isEmpty());
+        assertTrue(OtherStyleOptimizer.search(false,MAX,Set.of(11791),quotes,0,false,PrayerBonuses.NONE,1,0,Spell.UNDEAD_GRASP).isEmpty());
+        assertTrue(OtherStyleOptimizer.search(false,lv,Set.of(1381),quotes,0,false,PrayerBonuses.NONE,1,0,Spell.UNDEAD_GRASP).isEmpty());
+        assertTrue(OtherStyleOptimizer.search(false,lv,Set.of(4710),quotes,0,false,PrayerBonuses.NONE,1,0,Spell.ICE_BARRAGE).isEmpty());
+        assertFalse(OtherStyleOptimizer.search(false,lv,Set.of(4710,4708,4712,4714,12851),quotes,0,false,PrayerBonuses.NONE,1,0,Spell.ICE_BARRAGE).isEmpty());
     }
     @Test public void componentBootsAndAtlatlSpecificStrengthBoost(){
         var lv=new GearCatalog.Levels(99,90,99,99,99,99,Map.of("runecraft",60));
         var prices=Map.of(31088,100_000_000L,13239,10_000_000L,13237,20_000_000L,13235,5_000_000L,31111,200L,28991,100L,23685,20000L);
-        assertEquals(137_400_000L,OtherStyleOptimizer.treadsAcquisition(31097,prices,lv));
-        assertEquals(110_800_000L,OtherStyleOptimizer.treadsAcquisition(31091,prices,lv));
-        assertEquals(0,OtherStyleOptimizer.treadsAcquisition(31097,prices,MAX));
+        assertEquals(137_400_000L,StyleAcquisition.treadsAcquisition(31097,prices,lv));
+        assertEquals(110_800_000L,StyleAcquisition.treadsAcquisition(31091,prices,lv));
+        assertEquals(0,StyleAcquisition.treadsAcquisition(31097,prices,MAX));
         var normal=OtherStyleOptimizer.search(true,lv,Set.of(29000),prices,0,false,PrayerBonuses.NONE,1).get(0);
         var boost=OtherStyleOptimizer.search(true,OtherStyleOptimizer.atlatlBoost(lv,true),Set.of(29000),prices,0,false,PrayerBonuses.NONE,1).get(0);
         assertTrue(boost.xp>normal.xp);assertEquals(normal.upkeep+60000,boost.upkeep,1e-8);assertEquals(lv.strength,90);
@@ -407,11 +407,11 @@ public class OtherStyleOptimizerTest {
     @Test public void twinflameEchoIsDamageNotTrainingExperience(){
         var staff=OtherStyleOptimizer.ITEMS.get(30634);
         var kit=Map.of(GearSlot.WEAPON,staff);
-        var p=OtherStyleOptimizer.score(kit,false,MAX,false,PrayerBonuses.NONE,1,OtherStyleOptimizer.Spell.FIRE_WAVE,0,Map.of(565,100L,556,5L));
+        var p=StyleScoring.score(kit,false,MAX,false,PrayerBonuses.NONE,1,Spell.FIRE_WAVE,0,Map.of(565,100L,556,5L));
         assertNotNull(p);assertEquals(6,p.result.getAttackSpeed());assertEquals(125000,p.upkeep,1e-8);
         // 20 base hit + 10% = 22; successful main hits are clamped to at least one.
         double direct=p.result.getAccuracy()*(11.0+1.0/23)/3.6;
-        assertEquals(OtherStyleOptimizer.rate(false,direct,6,42.5,1),p.xp,1e-6);
+        assertEquals(StyleScoring.rate(false,direct,6,42.5,1),p.xp,1e-6);
         assertTrue(p.result.getDps()>direct);
     }
     @Test public void newPoweredWeaponChargesAndUnchargedOwnership(){
@@ -420,22 +420,22 @@ public class OtherStyleOptimizerTest {
         assertEquals(110,OtherStyleOptimizer.ayakCharge(Map.of(560,50L,562,10L)),0);
         assertTrue(Double.isNaN(OtherStyleOptimizer.ayakCharge(Map.of(560,50L))));
         for(int[] pair:new int[][]{{31113,31115,3,200},{28585,28583,4,145},{34725,34727,3,170}}){
-            assertFalse(OtherStyleOptimizer.owns(Set.of(pair[1]),pair[0]));
-            var p=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,OtherStyleOptimizer.ITEMS.get(pair[0])),false,MAX,false,PrayerBonuses.NONE,1,null,0,price);
+            assertFalse(StyleAcquisition.owns(Set.of(pair[1]),pair[0]));
+            var p=StyleScoring.score(Map.of(GearSlot.WEAPON,OtherStyleOptimizer.ITEMS.get(pair[0])),false,MAX,false,PrayerBonuses.NONE,1,null,0,price);
             assertNotNull(p);assertEquals(pair[2],p.result.getAttackSpeed());assertEquals(6000.0/pair[2]*pair[3],p.upkeep,1e-6);
         }
     }
     @Test public void elementalStaffRuneSavingsAndSpellGates(){
         var price=Map.of(556,5L,555,6L,554,7L,557,8L,560,100L);
-        assertEquals(100,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.WATER_BLAST,OtherStyleOptimizer.ITEMS.get(20730),price),0);
-        assertEquals(120,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.FIRE_BLAST,OtherStyleOptimizer.ITEMS.get(30634),price),0);
-        assertEquals(115,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.EARTH_BLAST,OtherStyleOptimizer.ITEMS.get(6562),price),0); // mud supplies earth, not air
-        assertFalse(OtherStyleOptimizer.Spell.FIRE_SURGE.unlocked(new GearCatalog.Levels(99,99,99,99,94,99)));
+        assertEquals(100,OtherStyleOptimizer.spellCost(Spell.WATER_BLAST,OtherStyleOptimizer.ITEMS.get(20730),price),0);
+        assertEquals(120,OtherStyleOptimizer.spellCost(Spell.FIRE_BLAST,OtherStyleOptimizer.ITEMS.get(30634),price),0);
+        assertEquals(115,OtherStyleOptimizer.spellCost(Spell.EARTH_BLAST,OtherStyleOptimizer.ITEMS.get(6562),price),0); // mud supplies earth, not air
+        assertFalse(Spell.FIRE_SURGE.unlocked(new GearCatalog.Levels(99,99,99,99,94,99)));
     }
 
     @Test public void elementalEffectsSurviveDominancePruning(){
         var owned=Set.of(30634,777,34428,12002,19544);
-        var p=OtherStyleOptimizer.search(false,MAX,owned,Map.of(),0,false,PrayerBonuses.NONE,1,0,OtherStyleOptimizer.Spell.FIRE_BOLT).get(0);
+        var p=OtherStyleOptimizer.search(false,MAX,owned,Map.of(),0,false,PrayerBonuses.NONE,1,0,Spell.FIRE_BOLT).get(0);
         assertEquals(777,p.kit.get(GearSlot.HANDS).gear.getId());
         assertEquals(34428,p.kit.get(GearSlot.NECK).gear.getId());
         assertFalse(OtherStyleOptimizer.ITEMS.get(34428).eligible(new GearCatalog.Levels(99,99,99,99,58,99),false));
@@ -443,10 +443,10 @@ public class OtherStyleOptimizerTest {
     }
     @Test public void nightmareComponentQuotesCreditOwnedParts(){
         var prices=Map.of(24422,20_000_000L,24511,400_000_000L);
-        assertEquals(400_000_000L,OtherStyleOptimizer.nightmareAcquisition(24423,prices,Set.of(24422)));
-        assertEquals(20_000_000L,OtherStyleOptimizer.nightmareAcquisition(24423,prices,Set.of(24511)));
-        assertEquals(0,OtherStyleOptimizer.nightmareAcquisition(24423,Map.of(),Set.of(24422,24511)));
-        assertEquals(-1,OtherStyleOptimizer.nightmareAcquisition(24423,Map.of(),Set.of(24422)));
+        assertEquals(400_000_000L,StyleAcquisition.nightmareAcquisition(24423,prices,Set.of(24422)));
+        assertEquals(20_000_000L,StyleAcquisition.nightmareAcquisition(24423,prices,Set.of(24511)));
+        assertEquals(0,StyleAcquisition.nightmareAcquisition(24423,Map.of(),Set.of(24422,24511)));
+        assertEquals(-1,StyleAcquisition.nightmareAcquisition(24423,Map.of(),Set.of(24422)));
         var quotes=Map.of(24423,0L);
         assertFalse(OtherStyleOptimizer.search(false,MAX,Set.of(24422,24511),quotes,0,false,PrayerBonuses.NONE,1).stream().anyMatch(p->p.kit.get(GearSlot.WEAPON).gear.getId()==24423));
         assertTrue(OtherStyleOptimizer.search(false,MAX,Set.of(24422,24511),quotes,1,false,PrayerBonuses.NONE,1).stream().anyMatch(p->p.kit.get(GearSlot.WEAPON).gear.getId()==24423&&p.cost==0));
@@ -459,45 +459,45 @@ public class OtherStyleOptimizerTest {
         var earth=OtherStyleOptimizer.ITEMS.get(30064);
         var empty=OtherStyleOptimizer.ITEMS.get(20716);
         var price=Map.of(556,5L,554,7L,555,6L,557,8L,560,100L,20718,400L,25578,600L,30068,800L,562,20L,565,100L);
-        assertEquals(140,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.FIRE_BLAST,staff,fire,price),0);
-        assertEquals(120,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.FIRE_BLAST,staff,empty,price),0);
-        assertEquals(145,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.WATER_BLAST,staff,water,price),0);
-        assertEquals(155,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.EARTH_BLAST,staff,earth,price),0);
+        assertEquals(140,OtherStyleOptimizer.spellCost(Spell.FIRE_BLAST,staff,fire,price),0);
+        assertEquals(120,OtherStyleOptimizer.spellCost(Spell.FIRE_BLAST,staff,empty,price),0);
+        assertEquals(145,OtherStyleOptimizer.spellCost(Spell.WATER_BLAST,staff,water,price),0);
+        assertEquals(155,OtherStyleOptimizer.spellCost(Spell.EARTH_BLAST,staff,earth,price),0);
         var air=OtherStyleOptimizer.ITEMS.get(1381);
-        assertEquals(600,OtherStyleOptimizer.spellCost(OtherStyleOptimizer.Spell.ICE_BARRAGE,air,water,price),0); // no page consumed
+        assertEquals(600,OtherStyleOptimizer.spellCost(Spell.ICE_BARRAGE,air,water,price),0); // no page consumed
     }
     @Test public void tomeStatesAndFragmentEffects(){
         var staff=OtherStyleOptimizer.ITEMS.get(1381);
         var charged=OtherStyleOptimizer.ITEMS.get(20714);var empty=OtherStyleOptimizer.ITEMS.get(20716);
-        var spell=OtherStyleOptimizer.Spell.FIRE_WAVE;
+        var spell=Spell.FIRE_WAVE;
         var unlocked=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("fragment_fire",1));
-        var a=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,staff,GearSlot.SHIELD,empty),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
-        var b=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,staff,GearSlot.SHIELD,charged),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
-        var c=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,staff,GearSlot.SHIELD,charged),false,unlocked,false,PrayerBonuses.NONE,1,spell,0,Map.of());
+        var a=StyleScoring.score(Map.of(GearSlot.WEAPON,staff,GearSlot.SHIELD,empty),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
+        var b=StyleScoring.score(Map.of(GearSlot.WEAPON,staff,GearSlot.SHIELD,charged),false,MAX,false,PrayerBonuses.NONE,1,spell,0,Map.of());
+        var c=StyleScoring.score(Map.of(GearSlot.WEAPON,staff,GearSlot.SHIELD,charged),false,unlocked,false,PrayerBonuses.NONE,1,spell,0,Map.of());
         assertEquals(20,a.result.getMaxHit());assertEquals(22,b.result.getMaxHit());assertEquals(24,c.result.getMaxHit());
         assertTrue(c.xp>b.xp&&b.xp>a.xp);
-        assertEquals(0,OtherStyleOptimizer.effectiveSpell(OtherStyleOptimizer.Spell.WAVE,unlocked).getElementalUnlockBonus());
-        assertFalse(OtherStyleOptimizer.owns(Set.of(20716),20714));
-        assertEquals(400,OtherStyleOptimizer.tomeAcquisition(20714,Map.of(20718,400L),Set.of(20716)));
-        assertEquals(1400,OtherStyleOptimizer.tomeAcquisition(20714,Map.of(20718,400L,20716,1000L),Set.of()));
-        assertEquals(-1,OtherStyleOptimizer.tomeAcquisition(20714,Map.of(20716,1000L),Set.of()));
+        assertEquals(0,StyleScoring.effectiveSpell(Spell.WAVE,unlocked).getElementalUnlockBonus());
+        assertFalse(StyleAcquisition.owns(Set.of(20716),20714));
+        assertEquals(400,StyleAcquisition.tomeAcquisition(20714,Map.of(20718,400L),Set.of(20716)));
+        assertEquals(1400,StyleAcquisition.tomeAcquisition(20714,Map.of(20718,400L,20716,1000L),Set.of()));
+        assertEquals(-1,StyleAcquisition.tomeAcquisition(20714,Map.of(20716,1000L),Set.of()));
         var best=OtherStyleOptimizer.search(false,MAX,Set.of(1381,20714,20716,6889),Map.of(),0,false,PrayerBonuses.NONE,1,0,spell).get(0);
         assertEquals(20714,best.kit.get(GearSlot.SHIELD).gear.getId());
     }
     @Test public void ownedRecipeComponentsAndConfliction(){
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("runecraft",99,"crafting",99,"smithing",99));
         var costs=Map.of(31088,1000L,31111,2L,13239,300L,13237,400L,13235,500L,31106,30000L,19544,1000L,25859,20000L,23959,1500L);
-        assertEquals(8000,OtherStyleOptimizer.treadsAcquisition(31091,costs,lv,Set.of(31088,13239)));
-        assertEquals(16500,OtherStyleOptimizer.treadsAcquisition(31097,costs,lv,Set.of(31091,13237)));
-        assertEquals(1000,OtherStyleOptimizer.crystalAcquisition(25865,costs,lv,Set.of(25859)));
-        assertEquals(30000,OtherStyleOptimizer.conflictionAcquisition(costs,lv,Set.of(19544)));
-        assertEquals(20000,OtherStyleOptimizer.conflictionAcquisition(costs,lv,Set.of(19544,31109)));
-        assertEquals(21000,OtherStyleOptimizer.conflictionAcquisition(costs,lv,Set.of(31109)));
+        assertEquals(8000,StyleAcquisition.treadsAcquisition(31091,costs,lv,Set.of(31088,13239)));
+        assertEquals(16500,StyleAcquisition.treadsAcquisition(31097,costs,lv,Set.of(31091,13237)));
+        assertEquals(1000,StyleAcquisition.crystalAcquisition(25865,costs,lv,Set.of(25859)));
+        assertEquals(30000,StyleAcquisition.conflictionAcquisition(costs,lv,Set.of(19544)));
+        assertEquals(20000,StyleAcquisition.conflictionAcquisition(costs,lv,Set.of(19544,31109)));
+        assertEquals(21000,StyleAcquisition.conflictionAcquisition(costs,lv,Set.of(31109)));
         var glove=OtherStyleOptimizer.ITEMS.get(31106);
         assertFalse(glove.eligible(new GearCatalog.Levels(99,99,99,99,99,89),false));
         var staff=OtherStyleOptimizer.ITEMS.get(1381);
-        var base=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,staff),false,lv,false,PrayerBonuses.NONE,1,OtherStyleOptimizer.Spell.WAVE,0,Map.of());
-        var with=OtherStyleOptimizer.score(Map.of(GearSlot.WEAPON,staff,GearSlot.HANDS,glove),false,lv,false,PrayerBonuses.NONE,1,OtherStyleOptimizer.Spell.WAVE,0,Map.of());
+        var base=StyleScoring.score(Map.of(GearSlot.WEAPON,staff),false,lv,false,PrayerBonuses.NONE,1,Spell.WAVE,0,Map.of());
+        var with=StyleScoring.score(Map.of(GearSlot.WEAPON,staff,GearSlot.HANDS,glove),false,lv,false,PrayerBonuses.NONE,1,Spell.WAVE,0,Map.of());
         assertTrue(with.xp>base.xp);
     }
 }

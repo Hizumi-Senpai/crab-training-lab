@@ -40,8 +40,8 @@ public class WikiAccessoryParityTest {
         }
         unlocked.put("prayer",99);
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,unlocked);
-        var p=OtherStyleOptimizer.score(kit,ranged,lv,false,PrayerBonuses.NONE,1,
-            ranged?null:OtherStyleOptimizer.Spell.FIRE_SURGE,0,Map.of());
+        var p=StyleScoring.score(kit,ranged,lv,false,PrayerBonuses.NONE,1,
+            ranged?null:Spell.FIRE_SURGE,0,Map.of());
         assertNotNull(Arrays.toString(ids),p);
         var r=p.result;
         return new double[]{r.getAccuracy(),r.getMaxHit(),r.getExpectedHit(),r.getAttackSpeed(),r.getDps(),p.xp};

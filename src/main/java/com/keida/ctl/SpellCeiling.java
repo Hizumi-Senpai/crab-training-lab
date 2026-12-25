@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.calc.RollMath;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 /**
  * Gemstone Crab only. An ordinary elemental hit with min 0 has maximum

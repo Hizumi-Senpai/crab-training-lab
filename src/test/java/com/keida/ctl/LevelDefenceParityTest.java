@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleScoring.*;
 
 public class LevelDefenceParityTest {
     @Test public void lowerLevelsAndExplicitDefensiveAttacksMatchReference() throws Exception {

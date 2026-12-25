@@ -2,6 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleAcquisition.*;
 
 /**
  * Valid only inside one query, which fixes prices, eligibility, budget and model.

@@ -79,9 +79,9 @@ public class ProgressionSearchTest {
         var gear=Map.of(com.bestdps.data.GearSlot.WEAPON,OtherStyleOptimizer.ITEMS.get(861),
             com.bestdps.data.GearSlot.AMMO,OtherStyleOptimizer.ITEMS.get(882));
         var prices=Map.of(882,10L);
-        var k=ProgressionCandidates.style("bow",gear,null,OtherStyleOptimizer.RangedStance.RAPID,base,true,false,
+        var k=ProgressionCandidates.style("bow",gear,null,StyleScoring.RangedStance.RAPID,base,true,false,
             com.bestdps.calc.PrayerBonuses.NONE,1,prices,Set.of(861),0);
-        var plan=OtherStyleOptimizer.score(gear,true,base,false,com.bestdps.calc.PrayerBonuses.NONE,1,null,0,prices,false,OtherStyleOptimizer.RangedStance.RAPID);
+        var plan=StyleScoring.score(gear,true,base,false,com.bestdps.calc.PrayerBonuses.NONE,1,null,0,prices,false,StyleScoring.RangedStance.RAPID);
         var rate=k.rateAt.apply(50);
         assertEquals(plan.xp,rate.xp,1e-9);
         assertEquals(plan.upkeep,rate.gpOnly+10*rate.physical.get(882),1e-8);

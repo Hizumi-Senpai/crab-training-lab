@@ -74,15 +74,15 @@ final class LevelProjection {
             return new Rate(r.xp,TrainingUpkeep.melee(r,prices,uptime).total()+fixedUpkeep);
         });
     }
-    static Projection style(OtherStyleOptimizer.Plan kit,int xp,int target,GearCatalog.Levels base,boolean range,boolean potion,
+    static Projection style(StyleScoring.Plan kit,int xp,int target,GearCatalog.Levels base,boolean range,boolean potion,
                             com.bestdps.calc.PrayerBonuses prayer,double uptime,Map<Integer,Long> prices,double restoration){
         Skill skill=OtherStyleOptimizer.defenceTraining(base)?Skill.DEFENCE:range?Skill.RANGED:Skill.MAGIC;
         String attack=kit.result.getAttackType();
-        var stance=!range||OtherStyleOptimizer.defenceTraining(base)?OtherStyleOptimizer.RangedStance.AUTO:
-            attack.equals("ranged accurate")||attack.equals("ranged short fuse")?OtherStyleOptimizer.RangedStance.ACCURATE:OtherStyleOptimizer.RangedStance.RAPID;
+        var stance=!range||OtherStyleOptimizer.defenceTraining(base)?StyleScoring.RangedStance.AUTO:
+            attack.equals("ranged accurate")||attack.equals("ranged short fuse")?StyleScoring.RangedStance.ACCURATE:StyleScoring.RangedStance.RAPID;
         return project(xp,target,base,skill,l->{
             var lv=at(base,skill,l);
-            var r=OtherStyleOptimizer.score(kit.kit,range,lv,potion,prayer,uptime,kit.spell,kit.cost,prices,false,stance);
+            var r=StyleScoring.score(kit.kit,range,lv,potion,prayer,uptime,kit.spell,kit.cost,prices,false,stance);
             return r==null?null:new Rate(r.xp,r.upkeep+restoration);
         });
     }
