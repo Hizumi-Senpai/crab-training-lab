@@ -26,7 +26,7 @@ final class StarterCharges {
     static long quote(int id,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
         int base=StyleAcquisition.purchaseId(id);
         long purchase=owned.contains(base)?0:CraftingLedger.buy(prices,id,1);
-        if(id==12899&&lv.extra.getOrDefault("crafting",0)>=59){
+        if(id==12899&&lv.get("crafting")>=59){
             long trident=owned.contains(11908)||owned.contains(11905)?0:CraftingLedger.buy(prices,11908,1);
             long fang=owned.contains(12932)?0:CraftingLedger.buy(prices,12932,1);
             purchase=Math.min(purchase,CraftingLedger.add(trident,fang));

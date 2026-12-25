@@ -13,7 +13,7 @@ final class TrainingCostDialog {
     private static String gp(double value){return Double.isFinite(value)?String.format(Locale.US,"%,.0f GP",value):"Unknown";}
     private static String time(double value){return Double.isNaN(value)?"Unknown":Double.isInfinite(value)?"No limit in this model":String.format(Locale.US,"%.2f hr",value);}
     static void open(Component parent,long xpLeft,double xp,double upkeep,long capital,int points,int drain,int bonus,boolean restoreBoost,double ticks,double uptime,long observedPrayerDoses,ResourceLedger ledger,EquipmentSnapshot snapshot,LevelProjection.Projection projection){
-        var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        var panel=new JPanel();Ui.column(panel);
         panel.add(new JLabel(Text.of("selected-kit-flat")+(capital==Long.MAX_VALUE?"Unknown":gp(capital))+"<br>Modeled replacement upkeep: "+gp(upkeep)+Text.of("hr-not-purchase")));
         if(projection!=null){
             String detail=projection.complete?"Time: "+time(projection.hours)+"<br>Replacement consumption: "+gp(projection.consumption):

@@ -13,7 +13,7 @@ final class ProgressionDialog {
     interface Calculate {Result run(long cash,boolean buy,boolean credit,boolean sell,Map<Integer,Double> loaded);}
     private ProgressionDialog(){}
     static void open(Component parent,int xp,int target,long suggestedCash,String source,Calculate calculation){
-        var input=new JPanel();input.setLayout(new BoxLayout(input,BoxLayout.Y_AXIS));
+        var input=new JPanel();Ui.column(input);
         var cash=new JSpinner(new SpinnerNumberModel(Math.max(0,Math.min(100_000_000_000L,suggestedCash)),0L,100_000_000_000L,100_000L));
         var buy=new JCheckBox("Include known purchases and supported recipes");
         var credit=new JCheckBox("Credit observed carried supplies");
@@ -33,7 +33,7 @@ final class ProgressionDialog {
         long budget=((Number)cash.getValue()).longValue();boolean purchases=buy.isSelected(),carried=credit.isSelected(),resale=sell.isSelected();
         var dialog=new JDialog(SwingUtilities.getWindowAncestor(parent),"Training progression preview",Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        var text=new JTextArea("Calculating modeled routes…",18,52);text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);
+        var text=new JTextArea("Calculating modeled routes…",18,52);Ui.readOnly(text);
         var button=new JButton("Close");
         dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(button,BorderLayout.SOUTH);
         var worker=new SwingWorker<Result,Void>(){

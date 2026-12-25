@@ -1,4 +1,9 @@
 package com.keida.ctl;
+import net.runelite.api.WorldType;
+import net.runelite.api.EquipmentInventorySlot;
+import net.runelite.api.Prayer;
+import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.ItemID;
 
 import javax.inject.Inject;
@@ -20,6 +25,7 @@ import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.ItemEquipmentStats;
 import net.runelite.client.game.ItemStats;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -29,6 +35,24 @@ import net.runelite.client.util.ImageUtil;
 
 @PluginDescriptor(name = "Crab Training Lab", internalName = "crab-training-lab", description = "Plan Gemstone Crab melee, Ranged and Magic XP and gear upgrades", tags = {"combat", "training", "xp", "gear"})
 public class CombatTrainingLabPlugin extends Plugin {
+    private static final Map<String,Quest> QUESTS=Map.ofEntries(Map.entry("final_dawn",Quest.THE_FINAL_DAWN),
+        Map.entry("elves",Quest.SONG_OF_THE_ELVES),
+        Map.entry("roving",Quest.ROVING_ELVES),
+        Map.entry("secrets",Quest.SECRETS_OF_THE_NORTH),
+        Map.entry("kingdom",Quest.A_KINGDOM_DIVIDED),
+        Map.entry("monkey2",Quest.MONKEY_MADNESS_II),
+        Map.entry("underground_pass",Quest.UNDERGROUND_PASS),
+        Map.entry("ancient",Quest.DESERT_TREASURE_I),
+        Map.entry("recruitment_drive",Quest.RECRUITMENT_DRIVE),
+        Map.entry("slug_menace",Quest.THE_SLUG_MENACE),
+        Map.entry("dragon_slayer",Quest.DRAGON_SLAYER_I),
+        Map.entry("while_guthix_sleeps",Quest.WHILE_GUTHIX_SLEEPS),
+        Map.entry("haunted_mine",Quest.HAUNTED_MINE),
+        Map.entry("desert_treasure_ii",Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE),
+        Map.entry("wanted",Quest.WANTED),
+        Map.entry("legends",Quest.LEGENDS_QUEST),
+        Map.entry("chompy",Quest.BIG_CHOMPY_BIRD_HUNTING),
+        Map.entry("zogre",Quest.ZOGRE_FLESH_EATERS));
     @Inject private Client client;
     @Inject private ClientToolbar toolbar;
     @Inject private ItemManager itemManager;
@@ -100,79 +124,59 @@ public class CombatTrainingLabPlugin extends Plugin {
             containersDirty.set(true);
         }
         int[] xp = {client.getSkillExperience(Skill.ATTACK), client.getSkillExperience(Skill.STRENGTH), client.getSkillExperience(Skill.DEFENCE),client.getSkillExperience(Skill.RANGED),client.getSkillExperience(Skill.MAGIC)};
-        if (!Arrays.equals(lastXp, xp)) {lastXp=xp;publish(xp);}
-        int[] levels={client.getRealSkillLevel(Skill.ATTACK),client.getRealSkillLevel(Skill.STRENGTH),client.getRealSkillLevel(Skill.DEFENCE),
-            client.getRealSkillLevel(Skill.RANGED),client.getRealSkillLevel(Skill.MAGIC),client.getRealSkillLevel(Skill.HITPOINTS)};
-        boolean members=client.getWorldType().contains(net.runelite.api.WorldType.MEMBERS);
-        boolean waves=client.getVarbitValue(net.runelite.api.gameval.VarbitID.KR_KNIGHTWAVES_STATE)==8;
-        boolean zeal=client.getVarbitValue(net.runelite.api.gameval.VarbitID.PRAYER_ZEAL_UNLOCKED)>0;
-        var prayer=AvailableBoosts.prayer(client.getRealSkillLevel(Skill.PRAYER),levels[2],levels[0],levels[1],waves,zeal,members);
+        if (!Arrays.equals(lastXp, xp)) {lastXp=xp;update(p->p.updateXp(xp));}
+        int[] levels={level(Skill.ATTACK),level(Skill.STRENGTH),level(Skill.DEFENCE),
+            level(Skill.RANGED),level(Skill.MAGIC),level(Skill.HITPOINTS)};
+        boolean members=client.getWorldType().contains(WorldType.MEMBERS);
+        boolean waves=client.getVarbitValue(VarbitID.KR_KNIGHTWAVES_STATE)==8;
+        boolean zeal=on(VarbitID.PRAYER_ZEAL_UNLOCKED);
+        var prayer=AvailableBoosts.prayer(level(Skill.PRAYER),levels[2],levels[0],levels[1],waves,zeal,members);
         if(prayer!=lastPrayer){
-            lastPrayer=prayer;TrainingPanel target=panel;
-            if(target!=null)postSession(()->{if(target==panel)target.updateAvailablePrayer(prayer);});
+            lastPrayer=prayer;update(p->p.updateAvailablePrayer(prayer));
         }
-        var activePrayers=EnumSet.noneOf(net.runelite.api.Prayer.class);
-        for(var p:new net.runelite.api.Prayer[]{net.runelite.api.Prayer.ZEAL,net.runelite.api.Prayer.PIETY,net.runelite.api.Prayer.CHIVALRY,
-            net.runelite.api.Prayer.INCREDIBLE_REFLEXES,net.runelite.api.Prayer.IMPROVED_REFLEXES,net.runelite.api.Prayer.CLARITY_OF_THOUGHT,
-            net.runelite.api.Prayer.ULTIMATE_STRENGTH,net.runelite.api.Prayer.SUPERHUMAN_STRENGTH,net.runelite.api.Prayer.BURST_OF_STRENGTH})
+        var activePrayers=EnumSet.noneOf(Prayer.class);
+        for(var p:new Prayer[]{Prayer.ZEAL,Prayer.PIETY,Prayer.CHIVALRY,
+            Prayer.INCREDIBLE_REFLEXES,Prayer.IMPROVED_REFLEXES,Prayer.CLARITY_OF_THOUGHT,
+            Prayer.ULTIMATE_STRENGTH,Prayer.SUPERHUMAN_STRENGTH,Prayer.BURST_OF_STRENGTH})
             if(client.isPrayerActive(p))activePrayers.add(p);
         var observed=LiveBoosts.read(client.getBoostedSkillLevel(Skill.ATTACK),client.getBoostedSkillLevel(Skill.STRENGTH),client.getBoostedSkillLevel(Skill.DEFENCE),activePrayers);
         if(!observed.equals(lastLiveBoosts)){
-            lastLiveBoosts=observed;TrainingPanel target=panel;
-            if(target!=null)postSession(()->{if(target==panel)target.updateLiveBoosts(observed);});
+            lastLiveBoosts=observed;update(p->p.updateLiveBoosts(observed));
         }
         var methodAccess=TrainingMethods.unknownAccess();
-        if(client.getWorldType().contains(net.runelite.api.WorldType.MEMBERS)) {
+        if(client.getWorldType().contains(WorldType.MEMBERS)) {
             methodAccess.put(TrainingMethods.Method.GEM,questAccess(Quest.CHILDREN_OF_THE_SUN));
         } else methodAccess.put(TrainingMethods.Method.GEM,TrainingMethods.Access.LOCKED);
         if(!methodAccess.equals(lastAccess)){
-            lastAccess=Map.copyOf(methodAccess);TrainingPanel target=panel;
-            if(target!=null)postSession(()->{if(target==panel)target.updateAccess(methodAccess);});
+            lastAccess=Map.copyOf(methodAccess);update(p->p.updateAccess(methodAccess));
         }
         Map<String,Integer> extraLevels=new HashMap<>();
-        for(Skill skill:Skill.values())if(skill!=Skill.OVERALL)extraLevels.put(skill.name().toLowerCase(Locale.ROOT),client.getRealSkillLevel(skill));
+        for(Skill skill:Skill.values())if(skill!=Skill.OVERALL)extraLevels.put(skill.name().toLowerCase(Locale.ROOT),level(skill));
         extraLevels.put("collection_rank",members?CollectionRank.rank(
-            client.getVarpValue(net.runelite.api.gameval.VarPlayerID.COLLECTION_COUNT),
-            client.getVarpValue(net.runelite.api.gameval.VarPlayerID.COLLECTION_COUNT_MAX)):0);
-        extraLevels.put("rfd_equip_stage",kitchenEquipStage(client));
-        extraLevels.put("final_dawn",Quest.THE_FINAL_DAWN.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("elves",Quest.SONG_OF_THE_ELVES.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("western_hard",client.getVarbitValue(net.runelite.api.gameval.VarbitID.WESTERN_DIARY_HARD_COMPLETE)>0?1:0);
-        extraLevels.put("roving",Quest.ROVING_ELVES.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("secrets",Quest.SECRETS_OF_THE_NORTH.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("kingdom",Quest.A_KINGDOM_DIVIDED.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("monkey2",Quest.MONKEY_MADNESS_II.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("underground_pass",Quest.UNDERGROUND_PASS.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("ancient",Quest.DESERT_TREASURE_I.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("recruitment_drive",Quest.RECRUITMENT_DRIVE.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("slug_menace",Quest.THE_SLUG_MENACE.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("dragon_slayer",Quest.DRAGON_SLAYER_I.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("while_guthix_sleeps",Quest.WHILE_GUTHIX_SLEEPS.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("haunted_mine",Quest.HAUNTED_MINE.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("desert_treasure_ii",Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("wanted",Quest.WANTED.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("legends",Quest.LEGENDS_QUEST.getState(client)==QuestState.FINISHED?1:0);
+            client.getVarpValue(VarPlayerID.COLLECTION_COUNT),
+            client.getVarpValue(VarPlayerID.COLLECTION_COUNT_MAX)):0);
+        extraLevels.put("rfd_equip_stage",kitchenEquipStage());
+        QUESTS.forEach((key,quest)->extraLevels.put(key,done(quest)?1:0));
+        extraLevels.put("western_hard",on(VarbitID.WESTERN_DIARY_HARD_COMPLETE)?1:0);
         // Full miniquest or worn weapon is conservative evidence; partial Smithing
         // varbit semantics remain unverified, so never guess a numeric threshold.
-        int actualWeapon=itemAt(client.getItemContainer(InventoryID.WORN),net.runelite.api.EquipmentInventorySlot.WEAPON);
+        int actualWeapon=itemAt(worn(),EquipmentInventorySlot.WEAPON);
         // Do not infer early quest progression from ownership.
-        int offhand=itemAt(client.getItemContainer(InventoryID.WORN),net.runelite.api.EquipmentInventorySlot.SHIELD);
+        int offhand=itemAt(worn(),EquipmentInventorySlot.SHIELD);
         // Exact live CA status encoding still needs verification. Worn reward
         // proves the current equip gate; unknown bank-only tier stays locked.
         extraLevels.put("ghommal_master",offhand==27550||offhand==27552?1:0);
         extraLevels.put("ghommal_grandmaster",offhand==27552?1:0);
         extraLevels.put("ward_access",extraLevels.get("dragon_slayer")==1||offhand==ItemID.DRAGONFIRE_WARD||offhand==ItemID.DRAGONFIRE_WARD_UNCHARGED?1:0);
         var actualEntry=GearCatalog.ITEMS.get(actualWeapon);
-        extraLevels.put("barbarian_smithing",Quest.BARBARIAN_TRAINING.getState(client)==QuestState.FINISHED||actualEntry!=null&&actualEntry.extra.containsKey("barbarian_smithing")?1:0);
-        extraLevels.put("chompy",Quest.BIG_CHOMPY_BIRD_HUNTING.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("zogre",Quest.ZOGRE_FLESH_EATERS.getState(client)==QuestState.FINISHED?1:0);
-        extraLevels.put("leviathan",client.getVarpValue(net.runelite.api.gameval.VarPlayerID.TOTAL_LEVIATHAN_KILLS)>0?1:0);
-        extraLevels.put("duke",client.getVarpValue(net.runelite.api.gameval.VarPlayerID.TOTAL_DUKE_SUCELLUS_KILLS)>0?1:0);
-        extraLevels.put("fragment_air",client.getVarbitValue(net.runelite.api.gameval.VarbitID.TFA_MOTE_AIR_UNLOCKED)>0?1:0);
-        extraLevels.put("fragment_water",client.getVarbitValue(net.runelite.api.gameval.VarbitID.TFA_MOTE_WATER_UNLOCKED)>0?1:0);
-        extraLevels.put("fragment_earth",client.getVarbitValue(net.runelite.api.gameval.VarbitID.TFA_MOTE_EARTH_UNLOCKED)>0?1:0);
-        extraLevels.put("fragment_fire",client.getVarbitValue(net.runelite.api.gameval.VarbitID.TFA_MOTE_FIRE_UNLOCKED)>0?1:0);
-        extraLevels.put("kandarin_hard",client.getVarbitValue(net.runelite.api.gameval.VarbitID.KANDARIN_HARD_REWARD)>0?1:0);
+        extraLevels.put("barbarian_smithing",done(Quest.BARBARIAN_TRAINING)||actualEntry!=null&&actualEntry.extra.containsKey("barbarian_smithing")?1:0);
+        extraLevels.put("leviathan",client.getVarpValue(VarPlayerID.TOTAL_LEVIATHAN_KILLS)>0?1:0);
+        extraLevels.put("duke",client.getVarpValue(VarPlayerID.TOTAL_DUKE_SUCELLUS_KILLS)>0?1:0);
+        extraLevels.put("fragment_air",on(VarbitID.TFA_MOTE_AIR_UNLOCKED)?1:0);
+        extraLevels.put("fragment_water",on(VarbitID.TFA_MOTE_WATER_UNLOCKED)?1:0);
+        extraLevels.put("fragment_earth",on(VarbitID.TFA_MOTE_EARTH_UNLOCKED)?1:0);
+        extraLevels.put("fragment_fire",on(VarbitID.TFA_MOTE_FIRE_UNLOCKED)?1:0);
+        extraLevels.put("kandarin_hard",on(VarbitID.KANDARIN_HARD_REWARD)?1:0);
         extraLevels.put("ctl_ruby_low_hp",client.getBoostedSkillLevel(Skill.HITPOINTS)<10?1:0);
         var quiverAmmo=client.getItemContainer(InventoryID.DIZANAS_QUIVER_AMMO);
         if(quiverAmmo!=null)for(Item item:quiverAmmo.getItems()){
@@ -183,11 +187,11 @@ public class CombatTrainingLabPlugin extends Plugin {
         var inv=client.getItemContainer(InventoryID.INV);
         var liveStock=observeLiveSupplies(inv,quiverAmmo);
         boolean suppliesChanged=!equipment.observations.sameLive(liveStock);
-        int prayerLevel=client.getRealSkillLevel(Skill.PRAYER);
-        boolean rigour=members&&client.getVarbitValue(net.runelite.api.gameval.VarbitID.PRAYER_RIGOUR_UNLOCKED)>0;
-        boolean augury=members&&client.getVarbitValue(net.runelite.api.gameval.VarbitID.PRAYER_AUGURY_UNLOCKED)>0;
-        boolean deadeye=members&&client.getVarbitValue(net.runelite.api.gameval.VarbitID.PRAYER_DEADEYE_UNLOCKED)>0;
-        boolean vigour=members&&client.getVarbitValue(net.runelite.api.gameval.VarbitID.PRAYER_MYSTIC_VIGOUR_UNLOCKED)>0;
+        int prayerLevel=level(Skill.PRAYER);
+        boolean rigour=members&&on(VarbitID.PRAYER_RIGOUR_UNLOCKED);
+        boolean augury=members&&on(VarbitID.PRAYER_AUGURY_UNLOCKED);
+        boolean deadeye=members&&on(VarbitID.PRAYER_DEADEYE_UNLOCKED);
+        boolean vigour=members&&on(VarbitID.PRAYER_MYSTIC_VIGOUR_UNLOCKED);
         extraLevels.put("ctl_rigour",rigour?1:0);
         extraLevels.put("ctl_augury",augury?1:0);
         extraLevels.put("ctl_deadeye",deadeye?1:0);
@@ -216,16 +220,15 @@ public class CombatTrainingLabPlugin extends Plugin {
         if(!dirty&&!changed&&!priceScan&&!forget&&!lockChanged&&bankAction==BankVisit.Action.NONE){
             if(suppliesChanged){
                 equipment=equipment.withObservations(liveStock);
-                var target=panel;var snap=equipment;
-                if(target!=null)postSession(()->{if(target==panel)target.updateSupplyObservations(snap);});
+                var snap=equipment;update(p->p.updateSupplyObservations(snap));
             }
             return;
         }
         var oldOwned=equipment.owned();
         boolean ownedUncharged=oldOwned.contains(22486);
         boolean ownedObligator=equipment.owned().contains(34717);
-        var worn=client.getItemContainer(InventoryID.WORN);
-        int ammo=itemAt(worn,net.runelite.api.EquipmentInventorySlot.AMMO);
+        var worn=worn();
+        int ammo=itemAt(worn,EquipmentInventorySlot.AMMO);
         var ammoStats=ammo>0?itemManager.getItemStats(ammo):null;
         // Ammo is outside the melee optimizer. Only ignore it for worn scoring if
         // known stats prove zero melee attack/strength contribution.
@@ -258,7 +261,7 @@ public class CombatTrainingLabPlugin extends Plugin {
                 if(GearCatalog.DISCOVERED.contains(id)){
                     var stats=itemManager.getItemStats(id);
                     var equip=stats==null?null:stats.getEquipment();
-                    if(equip!=null&&stats.isEquipable()&&equip.getSlot()!=net.runelite.api.EquipmentInventorySlot.AMMO.getSlotIdx()
+                    if(equip!=null&&stats.isEquipable()&&equip.getSlot()!=EquipmentInventorySlot.AMMO.getSlotIdx()
                         &&(equip.getAstab()!=0||equip.getAslash()!=0||equip.getAcrush()!=0||equip.getStr()!=0||equip.getPrayer()!=0)){
                         deferred++;
                         deferredNames.add(itemManager.getItemComposition(id).getName()+" — "+GearExplanation.catalogReason(GearCatalog.DISCOVERY_REASONS.getOrDefault(id,"not modeled")));
@@ -270,7 +273,7 @@ public class CombatTrainingLabPlugin extends Plugin {
             ItemStats stats=itemManager.getItemStats(id);
             if(stats==null || stats.getEquipment()==null || !stats.isEquipable()){missing++;continue;}
             var g=stats.getEquipment();
-            (questLocked?futureOwned:supported).add(new CrabOptimizer.Gear(e,g.getAstab(),g.getAslash(),g.getAcrush(),g.getStr(),g.getDstab(),g.getDslash(),g.getDcrush(),g.getDrange(),g.getPrayer()));
+            (questLocked?futureOwned:supported).add(gear(e,g));
         }
         var previousMaterials=materialCounts;
         materialCounts=materialSnapshot.update(bankAction!=BankVisit.Action.NONE?materialQuantities(bank):Map.of(),
@@ -293,12 +296,11 @@ public class CombatTrainingLabPlugin extends Plugin {
                     if(entry.id==23995||entry.id==24551||entry.id==23987){
                         // Progression-only recipe candidate, never a direct GE
                         // purchase of a charged/corrupted item.
-                        if(ProgressionAcquisition.shared(entry.id,Map.of(25859,(long)itemManager.getItemPrice(25859),
-                            23997,(long)itemManager.getItemPrice(23997),4207,(long)itemManager.getItemPrice(4207)),lv,equipment.owned())!=null){
+                        if(ProgressionAcquisition.shared(entry.id,prices(25859,23997,4207),lv,equipment.owned())!=null){
                             var stats=itemManager.getItemStats(entry.id);
                             if(stats!=null&&stats.isEquipable()&&stats.getEquipment()!=null){
                                 var g=stats.getEquipment();
-                                collected.add(new UpgradePlanner.Quote(new CrabOptimizer.Gear(entry,g.getAstab(),g.getAslash(),g.getAcrush(),g.getStr(),g.getDstab(),g.getDslash(),g.getDcrush(),g.getDrange(),g.getPrayer()),Long.MAX_VALUE,true,0));
+                                collected.add(new UpgradePlanner.Quote(gear(entry,g),Long.MAX_VALUE,true,0));
                             }
                         }
                         continue;
@@ -314,17 +316,13 @@ public class CombatTrainingLabPlugin extends Plugin {
                     long price=itemManager.getItemPrice(purchaseId);
                     long rawBasePrice=price;
                     if(treads){
-                        var materials=new HashMap<Integer,Long>();
-                        for(int id:List.of(31088,31111,13239,13237,13235))materials.put(id,(long)itemManager.getItemPrice(id));
-                        price=CraftingLedger.treads(entry.id,equipment.owned(),materials,lv,CraftingLedger.count(lv,CraftingLedger.TEARS));
+                        price=CraftingLedger.treads(entry.id,equipment.owned(),prices(31088,31111,13239,13237,13235),lv,CraftingLedger.count(lv,CraftingLedger.TEARS));
                         if(price==Long.MAX_VALUE){reasons.put(entry.id,"Missing crafting material quote or requirement.");continue;}
                     }
                     boolean charged=GearCatalog.chargedScythe(entry)||GearCatalog.chargedObligator(entry);
                     if(charged){
                         var requirements=GearCatalog.chargedScythe(entry)?Map.of(565,200,22446,1):Map.of(34669,1,561,60,560,60);
-                        var materials=new HashMap<Integer,Long>();
-                        for(int id:requirements.keySet())materials.put(id,(long)itemManager.getItemPrice(id));
-                        long charge=StarterCharges.materials(requirements,materials,lv);
+                        long charge=StarterCharges.materials(requirements,prices(requirements.keySet().stream().mapToInt(Integer::intValue).toArray()),lv);
                         if(equipment.owned().contains(purchaseId))price=0;
                         else if(price<=0){reasons.put(entry.id,"No cached GE price.");continue;}
                         price=CraftingLedger.add(price,charge);
@@ -333,7 +331,7 @@ public class CombatTrainingLabPlugin extends Plugin {
                     ItemStats stats=itemManager.getItemStats(entry.id);
                     if(stats==null || stats.getEquipment()==null || !stats.isEquipable()){reasons.put(entry.id,"Equipment stats unavailable.");continue;}
                     var g=stats.getEquipment();
-                    collected.add(new UpgradePlanner.Quote(new CrabOptimizer.Gear(entry,g.getAstab(),g.getAslash(),g.getAcrush(),g.getStr(),g.getDstab(),g.getDslash(),g.getDcrush(),g.getDrange(),g.getPrayer()),price,(treads||charged)&&price==0,rawBasePrice));
+                    collected.add(new UpgradePlanner.Quote(gear(entry,g),price,(treads||charged)&&price==0,rawBasePrice));
                 }
                 quotes=List.copyOf(collected);priceReasons=Map.copyOf(reasons);
                 note+="Cached price snapshot read. ";
@@ -377,8 +375,7 @@ public class CombatTrainingLabPlugin extends Plugin {
         final var styleQuotes=Map.copyOf(stylePrices);
         final var directStyleQuotes=Map.copyOf(directStylePrices);
         var supplyPrices=new TrainingUpkeep.Prices(itemManager.getItemPrice(12695),itemManager.getItemPrice(23685),itemManager.getItemPrice(2434),
-            itemManager.getItemPrice(565),itemManager.getItemPrice(22446),itemManager.getItemPrice(4151),itemManager.getItemPrice(34669),itemManager.getItemPrice(561),itemManager.getItemPrice(560),itemManager.getItemPrice(21820),Map.of(23959,(long)itemManager.getItemPrice(23959),23956,(long)itemManager.getItemPrice(23956),4207,(long)itemManager.getItemPrice(4207),25859,(long)itemManager.getItemPrice(25859),10142,(long)itemManager.getItemPrice(10142),10143,(long)itemManager.getItemPrice(10143),10144,(long)itemManager.getItemPrice(10144),10145,(long)itemManager.getItemPrice(10145),28837,(long)itemManager.getItemPrice(28837)));
-        TrainingPanel target=panel;
+            itemManager.getItemPrice(565),itemManager.getItemPrice(22446),itemManager.getItemPrice(4151),itemManager.getItemPrice(34669),itemManager.getItemPrice(561),itemManager.getItemPrice(560),itemManager.getItemPrice(21820),prices(23959,23956,4207,25859,10142,10143,10144,10145,28837));
         String message=note+(equipment.bankScanned?equipment.bankLabel()+" + worn/inventory. ":"Open your bank to scan automatically. Worn/inventory only. ")+supported.size()+" supported items."
             +(missing>0?" "+missing+" missing stat records.":"")+(locked>0?" "+locked+" quest locked.":"")+(deferred>0?" "+deferred+" melee items not supported.":"")
             +(irrelevant>0?" "+irrelevant+" other equipment IDs excluded from melee estimates.":"");
@@ -398,33 +395,33 @@ public class CombatTrainingLabPlugin extends Plugin {
             if(composition!=null)equippedNames.put(id,composition.getName());
         }
         final var equippedNameSnapshot=Map.copyOf(equippedNames);
-        if(target!=null) postSession(()->{if(target==panel){target.updateSupplyPrices(supplyPrices);target.updateWornNames(equippedNameSnapshot);target.updateEligibility(reasonSnapshot);target.updateFutureGear(locks,future);target.updateEquipment(immutable,lv,statusMessage,snapshot,priced);target.updateCatalogAudit(catalogAudit);target.updateOtherStyles(lv,snapshot,styleQuotes,directStyleQuotes,prayerLevel,rigour,augury,deadeye,vigour);}});
+        update(target->{target.updateSupplyPrices(supplyPrices);target.updateWornNames(equippedNameSnapshot);target.updateEligibility(reasonSnapshot);target.updateFutureGear(locks,future);target.updateEquipment(immutable,lv,statusMessage,snapshot,priced);target.updateCatalogAudit(catalogAudit);target.updateOtherStyles(lv,snapshot,styleQuotes,directStyleQuotes,prayerLevel,rigour,augury,deadeye,vigour);});
     }
     private TrainingMethods.Access questAccess(Quest quest){
-        return quest.getState(client)==QuestState.FINISHED?TrainingMethods.Access.AVAILABLE:TrainingMethods.Access.LOCKED;
+        return done(quest)?TrainingMethods.Access.AVAILABLE:TrainingMethods.Access.LOCKED;
     }
     /** Do not count the pure-account alternate Awowogei completion as
      * equipment eligibility. Final battle proves full reward access.
      * Until the exact normal/alternate state is distinguished, count the
      * other seven subquests only; this is deliberately conservative. */
-    static int kitchenEquipStage(net.runelite.api.Client client){
-        if(Quest.RECIPE_FOR_DISASTER__CULINAROMANCER.getState(client)==QuestState.FINISHED)return 9;
+    private int kitchenEquipStage(){
+        if(done(Quest.RECIPE_FOR_DISASTER__CULINAROMANCER))return 9;
         int count=0;
         for(Quest q:List.of(Quest.RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,
             Quest.RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,Quest.RECIPE_FOR_DISASTER__PIRATE_PETE,
             Quest.RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,Quest.RECIPE_FOR_DISASTER__EVIL_DAVE,
             Quest.RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,Quest.RECIPE_FOR_DISASTER__SIR_AMIK_VARZE))
-            if(q.getState(client)==QuestState.FINISHED)count++;
+            if(done(q))count++;
         return count;
     }
     private String questLock(GearCatalog.Entry e,Map<Quest,Boolean> completed) {
-        if(e.name.equals("Ultor ring"))return client.getVarpValue(net.runelite.api.gameval.VarPlayerID.TOTAL_VARDORVIS_KILLS)>0||itemAt(client.getItemContainer(InventoryID.WORN),net.runelite.api.EquipmentInventorySlot.RING)==e.id?null:"Defeat Vardorvis (Desert Treasure II); kill not confirmed";
-        if(e.name.equals("Bellator ring"))return client.getVarpValue(net.runelite.api.gameval.VarPlayerID.TOTAL_WHISPERER_KILLS)>0||itemAt(client.getItemContainer(InventoryID.WORN),net.runelite.api.EquipmentInventorySlot.RING)==e.id?null:"Defeat the Whisperer (Desert Treasure II); kill not confirmed";
+        if(e.name.equals("Ultor ring"))return client.getVarpValue(VarPlayerID.TOTAL_VARDORVIS_KILLS)>0||itemAt(worn(),EquipmentInventorySlot.RING)==e.id?null:"Defeat Vardorvis (Desert Treasure II); kill not confirmed";
+        if(e.name.equals("Bellator ring"))return client.getVarpValue(VarPlayerID.TOTAL_WHISPERER_KILLS)>0||itemAt(worn(),EquipmentInventorySlot.RING)==e.id?null:"Defeat the Whisperer (Desert Treasure II); kill not confirmed";
         for(Quest q:GearExplanation.requiredQuests(e))
-            if(!completed.computeIfAbsent(q,key->key.getState(client)==QuestState.FINISHED))return q.getName();
+            if(!completed.computeIfAbsent(q,key->done(key)))return q.getName();
         return null;
     }
-    private static int itemAt(ItemContainer container,net.runelite.api.EquipmentInventorySlot slot){
+    private static int itemAt(ItemContainer container,EquipmentInventorySlot slot){
         if(container==null)return 0;
         Item item=container.getItem(slot.getSlotIdx());
         return item==null||item.getId()<=0||item.getQuantity()<=0?0:item.getId();
@@ -432,15 +429,15 @@ public class CombatTrainingLabPlugin extends Plugin {
     static Map<GearCatalog.Slot,Integer> wornSlots(ItemContainer container){
         Map<GearCatalog.Slot,Integer> result=new EnumMap<>(GearCatalog.Slot.class);
         for(var slot:GearCatalog.Slot.values()){
-            var source=net.runelite.api.EquipmentInventorySlot.valueOf(slot==GearCatalog.Slot.NECK?"AMULET":slot==GearCatalog.Slot.HANDS?"GLOVES":slot==GearCatalog.Slot.FEET?"BOOTS":slot.name());
+            var source=EquipmentInventorySlot.valueOf(slot==GearCatalog.Slot.NECK?"AMULET":slot==GearCatalog.Slot.HANDS?"GLOVES":slot==GearCatalog.Slot.FEET?"BOOTS":slot.name());
             int id=itemAt(container,source);if(id>0)result.put(slot,id);
         }
         return result;
     }
-    private static final int[] POUCH_TYPES={net.runelite.api.gameval.VarbitID.RUNE_POUCH_TYPE_1,net.runelite.api.gameval.VarbitID.RUNE_POUCH_TYPE_2,
-        net.runelite.api.gameval.VarbitID.RUNE_POUCH_TYPE_3,net.runelite.api.gameval.VarbitID.RUNE_POUCH_TYPE_4,net.runelite.api.gameval.VarbitID.RUNE_POUCH_TYPE_5,net.runelite.api.gameval.VarbitID.RUNE_POUCH_TYPE_6};
-    private static final int[] POUCH_AMOUNTS={net.runelite.api.gameval.VarbitID.RUNE_POUCH_QUANTITY_1,net.runelite.api.gameval.VarbitID.RUNE_POUCH_QUANTITY_2,
-        net.runelite.api.gameval.VarbitID.RUNE_POUCH_QUANTITY_3,net.runelite.api.gameval.VarbitID.RUNE_POUCH_QUANTITY_4,net.runelite.api.gameval.VarbitID.RUNE_POUCH_QUANTITY_5,net.runelite.api.gameval.VarbitID.RUNE_POUCH_QUANTITY_6};
+    private static final int[] POUCH_TYPES={VarbitID.RUNE_POUCH_TYPE_1,VarbitID.RUNE_POUCH_TYPE_2,
+        VarbitID.RUNE_POUCH_TYPE_3,VarbitID.RUNE_POUCH_TYPE_4,VarbitID.RUNE_POUCH_TYPE_5,VarbitID.RUNE_POUCH_TYPE_6};
+    private static final int[] POUCH_AMOUNTS={VarbitID.RUNE_POUCH_QUANTITY_1,VarbitID.RUNE_POUCH_QUANTITY_2,
+        VarbitID.RUNE_POUCH_QUANTITY_3,VarbitID.RUNE_POUCH_QUANTITY_4,VarbitID.RUNE_POUCH_QUANTITY_5,VarbitID.RUNE_POUCH_QUANTITY_6};
     private SupplyObservations observeLiveSupplies(ItemContainer inv,ItemContainer quiver){
         boolean hasPouch=false;
         if(inv!=null)for(var item:inv.getItems())if(item!=null&&item.getQuantity()>0&&(item.getId()==12791||item.getId()==24416||item.getId()==27281||item.getId()==27509)){hasPouch=true;break;}
@@ -512,8 +509,7 @@ public class CombatTrainingLabPlugin extends Plugin {
         return result;
     }
     @Subscribe public void onProfileChanged(net.runelite.client.events.ProfileChanged event){
-        TrainingPanel target=panel;
-        if(target!=null)postSession(()->{if(target==panel)target.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS)));});
+        update(p->p.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS))));
     }
     @Subscribe public void onRuneScapeProfileChanged(net.runelite.client.events.RuneScapeProfileChanged event){reset();}
     @Subscribe public void onAccountHashChanged(AccountHashChanged event) {reset();}
@@ -522,19 +518,27 @@ public class CombatTrainingLabPlugin extends Plugin {
             || event.getGameState()==GameState.LOGGING_IN || event.getGameState()==GameState.HOPPING
             || event.getGameState()==GameState.CONNECTION_LOST) reset();
     }
-    private void postSession(Runnable update){SwingUtilities.invokeLater(uiSession.guarded(update));}
+    /** Runs on the Swing thread, unless the panel or login session has changed. */
+    private void update(java.util.function.Consumer<TrainingPanel> change){
+        var target=panel;
+        if(target!=null)SwingUtilities.invokeLater(uiSession.guarded(()->{if(target==panel)change.accept(target);}));
+    }
+    private boolean done(Quest quest){return quest.getState(client)==QuestState.FINISHED;}
+    private boolean on(int varbit){return client.getVarbitValue(varbit)>0;}
+    private int level(Skill skill){return client.getRealSkillLevel(skill);}
+    private ItemContainer worn(){return client.getItemContainer(InventoryID.WORN);}
+    private long price(int id){return itemManager.getItemPrice(id);}
+    private Map<Integer,Long> prices(int... ids){
+        var out=new HashMap<Integer,Long>();for(int id:ids)out.put(id,price(id));return out;
+    }
+    private static CrabOptimizer.Gear gear(GearCatalog.Entry e,ItemEquipmentStats g){
+        return new CrabOptimizer.Gear(e,g.getAstab(),g.getAslash(),g.getAcrush(),g.getStr(),g.getDstab(),g.getDslash(),g.getDcrush(),g.getDrange(),g.getPrayer());
+    }
     private void reset() {
         uiSession.invalidate();
         bankProfile=null;forgetRequested.set(false);
         lastLiveBoosts=null;lastPrayer=null;lastXp=null;lastLevels=null;lastExtraLevels=Map.of();lastAccess=null;equipment=EquipmentSnapshot.empty();
         bankVisit.reset();materialSnapshot.reset();materialCounts=Map.of();pricesRequested.set(false);quotes=List.of();pricesRead=false;priceReasons=Map.of();lastQuestLocks=Map.of();lockPoll=0;containersDirty.set(true);
-        TrainingPanel target=panel;
-        if(target!=null)postSession(()->{if(target==panel){target.resetSession();}});
-    }
-    private void publish(int[] xp) {
-        TrainingPanel target = panel;
-        if (target != null) postSession(() -> {
-            if (target == panel) target.updateXp(xp);
-        });
+        update(TrainingPanel::resetSession);
     }
 }

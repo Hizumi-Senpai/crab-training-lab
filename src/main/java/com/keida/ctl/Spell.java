@@ -63,18 +63,18 @@ enum Spell {
     Spell(String n,int level,int hit,double xp,Map<Integer,Integer> runes,String book){stats=new SpellStats(n,hit,level,book,"");baseXp=xp;rune=0;air=0;ancientRunes=runes;}
     Spell(Spell original,int supply){stats=original.stats;baseXp=original.baseXp;rune=original.rune;air=original.air;ancientRunes=original.ancientRunes;fireSupply=supply;}
     boolean manualSupply(){return fireSupply!=0;}
-    boolean manualCast(Item staff){return staff.powered()||god()!=0&&Set.of(2415,2416,2417).contains(staff.gear.getId());}
+    boolean manualCast(Item staff){return staff.powered()||god()!=0&&Set.of(2415,2416,2417).contains(staff.id);}
     int god(){return this==SARADOMIN_STRIKE?1:this==CLAWS_OF_GUTHIX?2:this==FLAMES_OF_ZAMORAK?3:0;}
-    boolean charge(Levels lv,Map<GearSlot,Item> kit){return god()!=0&&lv.magic>=80&&lv.extra.getOrDefault("ctl_god_charge",0)>0&&godCape(kit.get(GearSlot.CAPE))==god();}
+    boolean charge(Levels lv,Map<GearSlot,Item> kit){return god()!=0&&lv.magic>=80&&lv.has("ctl_god_charge")&&godCape(kit.get(GearSlot.CAPE))==god();}
     String displayName(){return stats.getName()+(fireSupply==1?" (searing pages)":fireSupply==2?" (sunfire runes)":"");}
     boolean ancient(){return stats.getSpellbook().equals("ancient");}
     boolean arceuus(){return stats.getSpellbook().equals("arceuus");}
-    boolean unlocked(Levels lv){return lv.magic>=stats.getMagicLevel()&&(god()==0||lv.extra.getOrDefault("ctl_god_"+god(),0)>0)&&(this!=IBAN_BLAST||lv.extra.getOrDefault("underground_pass",0)>0)&&(this!=MAGIC_DART||lv.extra.getOrDefault("slayer",0)>=55)&&(!ancient()||lv.extra.getOrDefault("ancient",0)>0)&&(!arceuus()||this==GHOSTLY_GRASP||lv.extra.getOrDefault("kingdom",0)>0);}
+    boolean unlocked(Levels lv){return lv.magic>=stats.getMagicLevel()&&(god()==0||lv.has("ctl_god_"+god()))&&(this!=IBAN_BLAST||lv.has("underground_pass"))&&(this!=MAGIC_DART||lv.get("slayer")>=55)&&(!ancient()||lv.has("ancient"))&&(!arceuus()||this==GHOSTLY_GRASP||lv.has("kingdom"));}
     String bookLabel(){return ancient()?"Ancient":arceuus()?"Arceuus":"Standard";}
 
     boolean allowed(Item staff,Levels lv,Map<GearSlot,Item> kit){
         if(!unlocked(lv))return false;
-        int id=staff.gear.getId();
+        int id=staff.id;
         if(fireSupply==1&&tomeRune(kit.get(GearSlot.SHIELD))!=554)return false;
         if(god()==1)return Set.of(2415,22296).contains(id);
         if(god()==2)return Set.of(2416,8841,24144).contains(id);
@@ -83,7 +83,7 @@ enum Spell {
         if(this==MAGIC_DART)return Set.of(4170,21255,11791,12902,12904,22296,24144).contains(id);
         boolean ahrim=barrowsSet(kit,"ahrim's")&&damned(kit);
         if(ancient())return staff.ancientStaff()||ahrim;
-        if(arceuus())return ahrim||Set.of(9013,21276,28988,11791,12902,12904,29594,6914,21006,24422,24424,24425).contains(staff.gear.getId());
+        if(arceuus())return ahrim||Set.of(9013,21276,28988,11791,12902,12904,29594,6914,21006,24422,24424,24425).contains(staff.id);
         return id!=9013&&id!=21276; // sceptres only autocast Arceuus
     }
 

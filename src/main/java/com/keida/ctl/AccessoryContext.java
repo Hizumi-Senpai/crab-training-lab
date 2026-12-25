@@ -20,11 +20,11 @@ final class AccessoryContext {
     AccessoryContext(Item w,boolean range,boolean ledger,Set<Integer> owned){
         basis=!range?Basis.MAGIC:w.atlatl()?Basis.STRENGTH:Basis.RANGED;
         twoHanded=w.gear.isTwoHanded();
-        String name=w.gear.getNormalizedName();
+        String name=w.plainName;
         family=godStaff(w)?Family.GOD:name.startsWith("ahrim's ")?Family.AHRIM:
             name.startsWith("karil's ")?Family.KARIL:
             name.startsWith("crystal bow")||name.startsWith("bow of faerdhinen")?Family.CRYSTAL:Family.ORDINARY;
-        int id=w.gear.getId();
+        int id=w.id;
         recipeWeapon=ledger&&CraftingLedger.recipe(id)&&!owns(owned,id)?id:0;
     }
     @Override public boolean equals(Object o){

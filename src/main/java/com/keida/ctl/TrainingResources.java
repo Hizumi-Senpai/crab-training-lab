@@ -50,7 +50,7 @@ final class TrainingResources {
     private static void style(Sink out,Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,
                               double uptime,int ticks,Spell spell,Map<Integer,Long> prices,Loadout loadout){
         var w=kit.get(GearSlot.WEAPON);
-        int id=w.gear.getId();
+        int id=w.id;
         double a=TrainingUpkeep.attacks(ticks,uptime);
         if(range){
             var ammo=kit.get(GearSlot.AMMO);var cape=kit.get(GearSlot.CAPE);
@@ -62,17 +62,17 @@ final class TrainingResources {
                     .caveat("Crystal seed quantity is a prorated exchange valuation, not directly usable ammunition.");
                 else if(id!=28919&&id!=25867&&!w.corruptedBow())out.unknown("Weapon resource consumption is not modeled.");
             }else if(ammo!=null){
-                double loss=ammo.gear.getId()==4740||w.salamander()?1:recovery(cape,lv);
+                double loss=ammo.id==4740||w.salamander()?1:recovery(cape,lv);
                 boolean hopper=hopperApplies(kit);
-                double shots=a*(w.gear.getNormalizedName().equals("dark bow")?2:hopper?1+DpsCalculator.HOPPER_CHANCE:1);
-                out.item(ammo.gear.getId(),ammo.gear.getName(),shots*loss);
+                double shots=a*(w.plainName.equals("dark bow")?2:hopper?1+DpsCalculator.HOPPER_CHANCE:1);
+                out.item(ammo.id,ammo.gear.getName(),shots*loss);
                 if(hopper)out.caveat("Hopper: estimated extra-shot damage/accuracy rounding and one additional bolt per proc; AFK budgets two bolts per cycle. Live verification pending.");
                 if(w.blowpipe())out.pool("darts","Loaded darts (expected losses)",a*loss).readyPool("darts","Loaded darts (no recovery credit)",shots);
-                else out.ready(ammo.gear.getId(),ammo.gear.getName(),hopper?2*a:shots);
+                else out.ready(ammo.id,ammo.gear.getName(),hopper?2*a:shots);
                 if(w.blowpipe()&&!w.woodenPipe())out.item(12934,"Zulrah's scales",a*2/3).pool("scales","Loaded scales (expected use)",a*2/3)
                     .readyPool("scales","Loaded scales (no random savings credited)",a);
                 if(id==27610||id==30434)out.item(27616,"Ancient essence",a).pool("weapon","Loaded weapon charges",a);
-                if(cape!=null&&cape.gear.getId()==28951&&!w.venator()){
+                if(cape!=null&&cape.id==28951&&!w.venator()){
                     if(DpsCalculator.quiverApplies(loadout)){double rate=hopper?shots/3:a/3;out.item(28924,"Sunfire splinters",rate).pool("quiver","Loaded quiver splinters",rate);if(hopper)out.readyPool("quiver","Hopper quiver splinters (conservative)",2*a);}
                 }
             }
@@ -83,21 +83,21 @@ final class TrainingResources {
                     out.item(23959,"Enhanced crystal teleport seed equivalent",pieces*hits*uptime/15000)
                         .caveat("Crystal armour charge expenditure uses assumed incoming hits; remaining charge pools are separate.");
                     if(hits>0&&uptime>0)for(var piece:kit.values()){
-                        String name=piece.gear.getNormalizedName();
+                        String name=piece.plainName;
                         if(name.startsWith("crystal helm")||name.startsWith("crystal body")||name.startsWith("crystal legs"))
-                            out.readyPool("crystal:"+piece.gear.getId(),piece.gear.getName()+" remaining charges (assumed hit rate)",hits*uptime);
+                            out.readyPool("crystal:"+piece.id,piece.gear.getName()+" remaining charges (assumed hit rate)",hits*uptime);
                     }
                 }
             }
             if(skillCapeRecovery(cape))out.caveat("Ranging / Max cape ammo recovery uses manually selected Vorkath head upgrade (72% default, 80% upgraded).");
             out.caveat("Ammo rates are expected losses after assumed recovery, not guaranteed shot counts. Hidden quiver/blowpipe contents are not counted.");
         }else if(w.salamander()){
-            var ammo=kit.get(GearSlot.AMMO);out.item(ammo.gear.getId(),ammo.gear.getName(),a).ready(ammo.gear.getId(),ammo.gear.getName(),a);
+            var ammo=kit.get(GearSlot.AMMO);out.item(ammo.id,ammo.gear.getName(),a).ready(ammo.id,ammo.gear.getName(),a);
         }else if(spell!=null){
             spell(out,spell,w,kit.get(GearSlot.SHIELD),a);
             if(spell.charge(lv,kit))charge(out,w,kit.get(GearSlot.SHIELD),3600.0/420*uptime);
             if(id==12904)out.item(12934,"Zulrah's scales",600*uptime);
-            if(w.gear.getNormalizedName().startsWith("iban's staff"))out.pool("weapon","Remaining Iban Blast charges",a)
+            if(w.plainName.startsWith("iban's staff"))out.pool("weapon","Remaining Iban Blast charges",a)
                 .caveat("Free recharge trips and downtime are not modeled.");
         }else{
             out.pool("weapon","Remaining loaded casts",a);
@@ -108,9 +108,9 @@ final class TrainingResources {
                 out.caveat("Eye uses the cheaper known charge recipe, not an inventory-optimized mixture.");
             }else out.unknown("Powered weapon charge recipe is not modeled.");
         }
-        if(w.atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0)out.item(23685,"Divine super combat potion(4) equivalent",3);
+        if(w.atlatl()&&lv.has("ctl_atlatl_boost"))out.item(23685,"Divine super combat potion(4) equivalent",3);
         if(potion)out.item(range?23733:23745,range?"Divine ranging potion(4) equivalent":"Divine magic potion(4) equivalent",3);
-        out.gp(kit.values().stream().filter(i->i.gear.getNormalizedName().startsWith(range?"eclipse moon ":"blue moon ")).filter(i->i.gear.getSlot()!=GearSlot.WEAPON).count()*1500000.0/45*uptime);
+        out.gp(kit.values().stream().filter(i->i.plainName.startsWith(range?"eclipse moon ":"blue moon ")).filter(i->i.slot!=GearSlot.WEAPON).count()*1500000.0/45*uptime);
         out.gp(barrowsRepair(kit,uptime));
         if(damned(kit))out.unknown("Amulet of the damned degradation is unknown.");
         out.caveat("Replacement materials and loaded charge pools are alternative views, not additive attack capacity. Repairs and other GP-only costs remain in upkeep.");
@@ -125,7 +125,7 @@ final class TrainingResources {
         else runes(out,casts,31111,1).caveat("No charge quotes: tear recipe used as a physical-demand fallback; rune alternative not optimized.");
     }
     static void spell(Sink out,Spell spell,Item staff,Item shield,double casts){
-        int supplied=tomeRune(shield),id=staff.gear.getId();
+        int supplied=tomeRune(shield),id=staff.id;
         double consume=id==21006?.85:Set.of(11791,12902,12904,22296,24144).contains(id)?.875:1;
         for(var e:spell.runes().entrySet()){
             int rune=e.getKey();
@@ -135,7 +135,7 @@ final class TrainingResources {
         if(id==27788||id==27679)out.item(21820,"Revenant ether",casts).pool("weapon","Loaded weapon charges",casts);
         String element=spell.stats.getElement();
         if(supplied!=0&&(supplied==554&&element.equals("fire")||supplied==555&&element.equals("water")||supplied==557&&element.equals("earth")))
-            out.item(spell.fireSupply==1?28931:tomePage(shield.gear.getId()),"Tome pages",casts/20).pool("tome","Loaded tome charges",casts);
+            out.item(spell.fireSupply==1?28931:tomePage(shield.id),"Tome pages",casts/20).pool("tome","Loaded tome charges",casts);
     }
     static ResourceLedger melee(Result p,double uptime,boolean potion,boolean divine,double doses){
         var out=new ResourceLedger();meleeWeapon(out,p,uptime);

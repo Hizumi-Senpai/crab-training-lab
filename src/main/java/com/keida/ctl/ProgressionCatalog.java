@@ -71,7 +71,7 @@ final class ProgressionCatalog {
             if(i.mode.equals("A")||i.mode.equals("AM"))return null;
             stats=EconomicCompression.styleStats(i,true);
         }
-        return routeStats(i.gear.getId(),stats);
+        return routeStats(i.id,stats);
     }
     private boolean visit(){
         checkCancelled();
@@ -114,13 +114,13 @@ final class ProgressionCatalog {
         var slots=new EnumMap<GearSlot,List<Item>>(GearSlot.class);
         for(var i:index.ordered){
             if(!i.eligible(end,range)||i.thrown())continue;
-            int id=i.gear.getId();
-            if(i.gear.getSlot()==GearSlot.AMMO){
+            int id=i.id;
+            if(i.slot==GearSlot.AMMO){
                 if(OWNED_QUEST_PROJECTILES.contains(id)&&!owned.contains(id))continue;
                 // Supply prices may be unknown or stock may be prepaid.
             }else if(s.price(id,ProgressionCandidates.acquirableStyle(i,s.direct))==Long.MAX_VALUE||
                 s.price(id,ProgressionCandidates.acquirableStyle(i,s.direct))>capital)continue;
-            slots.computeIfAbsent(i.gear.getSlot(),k->new ArrayList<>()).add(i);
+            slots.computeIfAbsent(i.slot,k->new ArrayList<>()).add(i);
         }
         boolean prune=compress&&s.irreversible;
         var first=new HashMap<Item,Integer>();
@@ -136,7 +136,7 @@ final class ProgressionCatalog {
             var ammo=new ArrayList<Item>();
             if(range&&!w.selfAmmo()||w.salamander()){
                 for(var a:index.projectiles(w))if(slots.getOrDefault(GearSlot.AMMO,List.of()).contains(a)&&
-                    (!range||selectedAmmo==0||selectedAmmo==a.gear.getId()))ammo.add(a);
+                    (!range||selectedAmmo==0||selectedAmmo==a.id))ammo.add(a);
                 if(ammo.isEmpty())continue;
             }
             var spells=range?List.<Spell>of():StyleIndex.casts(w,end,selectedSpell);
@@ -151,10 +151,10 @@ final class ProgressionCatalog {
                 var rows=new ArrayList<Item>();
                 for(var i:slots.get(slot))if(supportsWeapon(i,w,range))rows.add(i);
                 local.put(slot,ReadyCandidateFront.choices(rows,i->s.routeStyleStats(i,w,range),
-                    first::get,start,i->s.price(i.gear.getId(),ProgressionCandidates.acquirableStyle(i,s.direct)),i->i.gear.getId(),prune));
+                    first::get,start,i->s.price(i.id,ProgressionCandidates.acquirableStyle(i,s.direct)),i->i.id,prune));
             }
             s.styleWalk(base,range,potion,prayers,uptime,prices,extraGp,end,w,local,order,0,kit,
-                s.price(w.gear.getId(),ProgressionCandidates.acquirableStyle(w,s.direct)),ammo,spells);
+                s.price(w.id,ProgressionCandidates.acquirableStyle(w,s.direct)),ammo,spells);
             if(s.exhausted)break;
         }
         return s.result();
@@ -175,7 +175,7 @@ final class ProgressionCatalog {
         for(var i:slots.get(slot)){
             if(exhausted)break;
             if(i==null){kit.remove(slot);styleWalk(base,range,potion,prayers,uptime,prices,extraGp,end,w,slots,order,depth+1,kit,cost,ammo,spells);continue;}
-            long next=CraftingLedger.add(cost,price(i.gear.getId(),ProgressionCandidates.acquirableStyle(i,direct)));
+            long next=CraftingLedger.add(cost,price(i.id,ProgressionCandidates.acquirableStyle(i,direct)));
             if(next==Long.MAX_VALUE||next>capital)continue;
             kit.put(slot,i);
             styleWalk(base,range,potion,prayers,uptime,prices,extraGp,end,w,slots,order,depth+1,kit,next,ammo,spells);
@@ -193,7 +193,7 @@ final class ProgressionCatalog {
             // actual combination without dropping unknown upkeep.
             var p=score(kit,range,end,potion,prayers,uptime,spell,0,prices,false,stance);
             if(p==null)continue;
-            var ids=new TreeMap<String,Integer>();kit.forEach((slot,i)->ids.put(slot.name(),i.gear.getId()));
+            var ids=new TreeMap<String,Integer>();kit.forEach((slot,i)->ids.put(slot.name(),i.id));
             kits.add(ProgressionCandidates.style(ids+" "+spell+" "+stance,kit,spell,stance,base,range,potion,prayers,uptime,prices,direct,extraGp,restoration));
         }
     }

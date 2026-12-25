@@ -19,8 +19,8 @@ final class StyleAcquisition {
     static long kitCost(Map<GearSlot,Item> kit,Set<Integer> owned,Map<Integer,Long> prices){
         long total=0;
         for(var i:kit.values()){
-            int id=i.gear.getId();
-            if(i.gear.getSlot()==GearSlot.AMMO||i.thrown()||owns(owned,id))continue;
+            int id=i.id;
+            if(i.slot==GearSlot.AMMO||i.thrown()||owns(owned,id))continue;
             long cost=prices.getOrDefault(id,0L);
             if(i.ownedOnly()||!prices.containsKey(id)||cost<0||cost==0&&!knownZero(id)||Long.MAX_VALUE-total<cost)return Long.MAX_VALUE;
             total+=cost;
@@ -31,7 +31,7 @@ final class StyleAcquisition {
         return CraftingLedger.active(lv)?CraftingLedger.cost(kit,owned,prices,lv):kitCost(kit,owned,prices);
     }
     static long acquisition(Item item,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
-        return kitCost(Map.of(item.gear.getSlot(),item),owned,prices,lv);
+        return kitCost(Map.of(item.slot,item),owned,prices,lv);
     }
     static int inactiveCrystal(int id){
         switch(id){case 25865:return 25862;case 23971:return 23973;case 23975:return 23977;case 23979:return 23981;case 23983:return 23985;default:

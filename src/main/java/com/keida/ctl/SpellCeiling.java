@@ -31,7 +31,7 @@ final class SpellCeiling {
     private static final Set<Integer> ARCEUUS=Tables.ids("direct-arceuus-staves");
     static boolean ordinary(Item w,Spell spell,Levels lv){
         if(spell==null||spell.manualSupply()||!w.eligible(lv,false)||!spell.unlocked(lv))return false;
-        int id=w.gear.getId();
+        int id=w.id;
         if(spell.ancient())return ANCIENT.contains(id)&&spell.allowed(w,lv,Map.of());
         if(spell.arceuus())return ARCEUUS.contains(id)&&spell.allowed(w,lv,Map.of());
         return STAFF.contains(id)&&!spell.stats.getElement().isEmpty();
@@ -39,9 +39,9 @@ final class SpellCeiling {
 
     static SpellCeiling create(Item weapon, Spell spell, Levels lv,
                                boolean potion, PrayerBonuses prayers, double uptime){
-        String name=weapon.gear.getNormalizedName();
+        String name=weapon.plainName;
         if(spell.manualSupply()||(spell.stats.getElement().isEmpty()&&!spell.ancient()&&!spell.arceuus())||uptime<=0||
-            (name.contains("twinflame")&&weapon.gear.getId()!=30634)||name.contains("sanguinesti")||name.contains("dawnbringer"))return null;
+            (name.contains("twinflame")&&weapon.id!=30634)||name.contains("sanguinesti")||name.contains("dawnbringer"))return null;
         return new SpellCeiling(name,spell,lv,potion,prayers,uptime);
     }
 
@@ -75,7 +75,7 @@ final class SpellCeiling {
     private static int id(State s,GearSlot slot){
         var item=s.kit.get(slot);
         if(item==null)return 0;
-        int id=item.gear.getId();switch(id){case 26463:return 8839;case 26465:return 8840;case 26467:return 8842;case 26469:return 13072;case 26471:return 13073;case 26473:return 11663;case 30437:return 26241;case 30439:return 26243;case 30441:return 26245;default:return id;}
+        int id=item.id;switch(id){case 26463:return 8839;case 26465:return 8840;case 26467:return 8842;case 26469:return 13072;case 26471:return 13073;case 26473:return 11663;case 30437:return 26241;case 30439:return 26243;case 30441:return 26245;default:return id;}
     }
     // A finite result with scratch is the ordinary direct-hit XP. Full scoring
     // remains authoritative for winners, ties, repairs and special effects.
@@ -85,8 +85,8 @@ final class SpellCeiling {
         var hands=kit.get(GearSlot.HANDS);
         if(neck!=null&&damned(kit)&&barrowsSet(kit,"ahrim's"))return Double.POSITIVE_INFINITY;
         int hit=base;
-        if(bolt&&hands!=null&&hands.gear.getId()==777)hit+=3;
-        if(neck!=null&&!spell.stats.getElement().isEmpty()&&(neck.gear.getNormalizedName().equals(amulet)||neck.gear.getId()==34428))hit+=2;
+        if(bolt&&hands!=null&&hands.id==777)hit+=3;
+        if(neck!=null&&!spell.stats.getElement().isEmpty()&&(neck.plainName.equals(amulet)||neck.id==34428))hit+=2;
         boolean gloves=id(state,GearSlot.HANDS)==8842;
         boolean mageVoid=gloves&&id(state,GearSlot.HEAD)==11663&&
             (id(state,GearSlot.BODY)==8839||id(state,GearSlot.BODY)==13072)&&

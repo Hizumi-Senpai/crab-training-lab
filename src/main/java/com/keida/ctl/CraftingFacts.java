@@ -12,9 +12,9 @@ final class CraftingFacts {
     static int treadsMask(int id){return id==BASE_TREADS?0:id>=31091&&id<=31097?MASKS[id-31091]:-1;}
     static int componentBoot(int bit){return BOOTS[bit];}
     static int tears(int missing){return TEARS_PER_BOOT*Integer.bitCount(missing);}
-    static boolean canUpgradeTreads(Levels lv){return lv.magic>=80&&lv.extra.getOrDefault("runecraft",0)>=60;}
-    static boolean canCraftGloves(Levels lv){return lv.extra.getOrDefault("crafting",0)>=83&&lv.extra.getOrDefault("smithing",0)>=70;}
-    static boolean canSing(Levels lv,int tier){return lv.extra.getOrDefault("smithing",0)>=tier&&lv.extra.getOrDefault("crafting",0)>=tier;}
+    static boolean canUpgradeTreads(Levels lv){return lv.magic>=80&&lv.get("runecraft")>=60;}
+    static boolean canCraftGloves(Levels lv){return lv.get("crafting")>=83&&lv.get("smithing")>=70;}
+    static boolean canSing(Levels lv,int tier){return lv.get("smithing")>=tier&&lv.get("crafting")>=tier;}
     enum Crystal {
         BOW(25865,25859,1,82,100,50,10000),
         HELM(23971,23956,1,70,50,60,2500),

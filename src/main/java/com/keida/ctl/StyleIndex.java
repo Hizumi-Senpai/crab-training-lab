@@ -26,7 +26,7 @@ final class StyleIndex {
         rows.removeIf(i->!i.matches(range));
         ordered=List.copyOf(rows);
         var groups=new EnumMap<GearSlot,List<Item>>(GearSlot.class);
-        for(var row:rows)groups.computeIfAbsent(row.gear.getSlot(),k->new ArrayList<>()).add(row);
+        for(var row:rows)groups.computeIfAbsent(row.slot,k->new ArrayList<>()).add(row);
         groups.replaceAll((s,list)->List.copyOf(list));
         slots=Collections.unmodifiableMap(groups);
         var edges=new HashMap<Item,List<Item>>();
@@ -48,7 +48,7 @@ final class StyleIndex {
         var spells=new ArrayList<Spell>();
         for(var spell:Spell.values()){
             if(spell.manualSupply()||spell.manualCast(weapon)||!spell.unlocked(lv))continue;
-            if(spell.ancient()&&!weapon.ancientStaff()&&!weapon.gear.getNormalizedName().startsWith("ahrim's "))continue;
+            if(spell.ancient()&&!weapon.ancientStaff()&&!weapon.plainName.startsWith("ahrim's "))continue;
             spells.add(spell);
         }
         return List.copyOf(spells);

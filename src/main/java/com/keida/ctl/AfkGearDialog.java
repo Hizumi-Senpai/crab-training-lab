@@ -12,7 +12,7 @@ final class AfkGearDialog {
     interface Calculate {Result run(AfkTraining.Inputs inputs,double target,long budget);}
     private AfkGearDialog(){}
     static void open(Component parent,int prayer,EquipmentSnapshot snapshot,Calculate calculate){
-        var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        var panel=new JPanel();Ui.column(panel);
         panel.add(new JLabel(Text.of("experimental-search-afk")+snapshot.bankLabel()+Text.of("currently-legal-gear")));
         var reset=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
         var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
@@ -27,7 +27,7 @@ final class AfkGearDialog {
         panel.add(new JLabel("Health / durability / other limit in minutes"));panel.add(other);panel.add(confirmed);
         panel.add(new JLabel(Text.of("ready-quantities-one")));
         var ready=new JTextArea(5,32);panel.add(new JScrollPane(ready));
-        var hint=new JTextArea(observed(snapshot),4,32);hint.setEditable(false);hint.setLineWrap(true);hint.setWrapStyleWord(true);
+        var hint=new JTextArea(observed(snapshot),4,32);Ui.readOnly(hint);
         panel.add(new JLabel(Text.of("observed-quantities-reference")));panel.add(new JScrollPane(hint));
         var scroll=new JScrollPane(panel);scroll.setPreferredSize(new Dimension(460,580));
         if(SessionDialogs.confirm(parent,scroll,"AFK gear search",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
@@ -38,7 +38,7 @@ final class AfkGearDialog {
         double goal=((Number)target.getValue()).doubleValue();long cap=((Number)budget.getValue()).longValue();
         var dialog=new JDialog(SwingUtilities.getWindowAncestor(parent),"AFK gear search",Dialog.ModalityType.APPLICATION_MODAL);
         var text=new JTextArea("Evaluating bounded equipment combinations…",18,48);
-        text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);
+        Ui.readOnly(text);
         var close=new JButton("Close");dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(close,BorderLayout.SOUTH);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         var worker=new SwingWorker<Result,Void>(){
@@ -61,7 +61,7 @@ final class AfkGearDialog {
             var ids=new TreeSet<>(snap.carriedSupplies.keySet());
             for(int id:ids){
                 var item=OtherStyleOptimizer.ITEMS.get(id);
-                if(OtherStyleOptimizer.SUPPLIES.contains(id)||item!=null&&item.gear.getSlot()==com.bestdps.data.GearSlot.AMMO)
+                if(OtherStyleOptimizer.SUPPLIES.contains(id)||item!=null&&item.slot==com.bestdps.data.GearSlot.AMMO)
                     lines.add("Carried item:"+id+"="+snap.carriedSupplies.get(id));
             }
         }

@@ -14,7 +14,7 @@ final class CollectionRank {
         return rank;
     }
     static boolean permits(GearCatalog.Levels lv,GearCatalog.Entry e){
-        return lv.extra.getOrDefault("collection_rank",0)>=e.extra.getOrDefault("collection_rank",0);
+        return lv.get("collection_rank")>=e.extra.getOrDefault("collection_rank",0);
     }
     static String requirement(int rank){
         return rank>=1&&rank<=9?"Current "+NAMES[rank-1]+" collection rank"+(rank==9?" (90% of total rounded down to 25)":" ("+FIXED[rank-1]+" logged)"):"Current collection rank";

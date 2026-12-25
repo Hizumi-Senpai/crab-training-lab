@@ -19,7 +19,7 @@ final class EquipmentRequirements {
             case "ranged":return l.ranged;
             case "magic":return l.magic;
             case "hitpoints":return l.hp;
-            default:return l.extra.getOrDefault(key,0);
+            default:return l.get(key);
         }
     }
     static boolean permits(GearCatalog.Levels l,int a,int s,int d,int r,int m,int h,Map<String,Integer> extra,boolean preview){

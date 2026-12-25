@@ -16,7 +16,7 @@ final class WornEvaluator {
     }
     private static Item observedAccessory(int id,GearSlot slot){
         var item=Raw.ACCESSORIES.get(id);
-        return item!=null&&(slot==null||item.gear.getSlot()==slot)?item:null;
+        return item!=null&&(slot==null||item.slot==slot)?item:null;
     }
     final Status status;
     final Plan plan;
@@ -39,12 +39,12 @@ final class WornEvaluator {
                 var item=ITEMS.get(id);
                 if(item==null||!item.eligible(lv,range)){
                     var raw=observedAccessory(id,null);
-                    if(raw!=null){kit.put(raw.gear.getSlot(),raw);omitted.add("direct stats only #"+id);}
+                    if(raw!=null){kit.put(raw.slot,raw);omitted.add("direct stats only #"+id);}
                     else if(!BLESSINGS.containsKey(id))omitted.add("omitted #"+id);
                     continue;
                 }
-                if(item.gear.getSlot()==GearSlot.AMMO){if(primary==0)primary=id;continue;}
-                if(item.eligible(lv,range))kit.put(item.gear.getSlot(),item);
+                if(item.slot==GearSlot.AMMO){if(primary==0)primary=id;continue;}
+                if(item.eligible(lv,range))kit.put(item.slot,item);
                 else omitted.add("#"+id);
             }
         }else{
@@ -52,7 +52,7 @@ final class WornEvaluator {
                 var slot=GearSlot.valueOf(entry.getKey().name());
                 int id=entry.getValue();
                 var item=range&&slot==GearSlot.WEAPON?THROWN.getOrDefault(id,ITEMS.get(id)):ITEMS.get(id);
-                if(item!=null&&item.gear.getSlot()==slot&&item.eligible(lv,range))kit.put(slot,item);
+                if(item!=null&&item.slot==slot&&item.eligible(lv,range))kit.put(slot,item);
                 else {
                     var raw=observedAccessory(id,slot);
                     if(raw!=null){kit.put(slot,raw);omitted.add("direct stats only #"+id);}
@@ -65,21 +65,21 @@ final class WornEvaluator {
         for(var slot:new ArrayList<>(kit.keySet())){
             var item=kit.get(slot);
             if(supportsWeapon(item,w,range))continue;
-            var raw=observedAccessory(item.gear.getId(),slot);
-            if(raw!=null){kit.put(slot,raw);omitted.add("direct stats only #"+item.gear.getId());}
-            else{kit.remove(slot);omitted.add("omitted "+slot+" #"+item.gear.getId());}
+            var raw=observedAccessory(item.id,slot);
+            if(raw!=null){kit.put(slot,raw);omitted.add("direct stats only #"+item.id);}
+            else{kit.remove(slot);omitted.add("omitted "+slot+" #"+item.id);}
         }
         String supply="";
         if(range&&w.blowpipe()){
             var dart=choice==0?ITEMS.values().stream()
-                .filter(a->a.gear.getSlot()==GearSlot.AMMO&&a.eligible(lv,true)&&compatibleAmmo(a,w))
+                .filter(a->a.slot==GearSlot.AMMO&&a.eligible(lv,true)&&compatibleAmmo(a,w))
                 .max(Comparator.comparingInt(a->a.gear.getBonuses().getRangedStrength())).orElse(null):ITEMS.get(choice);
             if(dart==null||!compatibleAmmo(dart,w))return new WornEvaluator(null,omitted,"No compatible dart");
             kit.put(GearSlot.AMMO,dart);supply="<br>Assumed loaded darts";
         }else if((range||w.salamander())&&!w.selfAmmo()){
-            var ammo=wornProjectile(w,kit.get(GearSlot.CAPE),primary,lv.extra.getOrDefault("ctl_quiver_ammo_id",0),choice);
+            var ammo=wornProjectile(w,kit.get(GearSlot.CAPE),primary,lv.get("ctl_quiver_ammo_id"),choice);
             if(ammo==null)return new WornEvaluator(null,omitted,"Check worn ammo or fuel");
-            kit.put(GearSlot.AMMO,ammo);supply=ammo.gear.getId()==primary?"<br>Equipped projectile":"<br>Quiver secondary ammo";
+            kit.put(GearSlot.AMMO,ammo);supply=ammo.id==primary?"<br>Equipped projectile":"<br>Quiver secondary ammo";
         }
         if(primary!=0&&!BLESSINGS.containsKey(primary)&&!kit.containsKey(GearSlot.AMMO))omitted.add("AMMO #"+primary);
         Plan best=null;
@@ -94,6 +94,6 @@ final class WornEvaluator {
             }
         }
         return new WornEvaluator(best,omitted,best==null?"No legal worn setup for selection":
-            "Worn · modeled estimate"+supply+(potion||prayers!=PrayerBonuses.NONE||lv.extra.getOrDefault("ctl_atlatl_boost",0)>0?"<br>Assumed boosts":""));
+            "Worn · modeled estimate"+supply+(potion||prayers!=PrayerBonuses.NONE||lv.has("ctl_atlatl_boost")?"<br>Assumed boosts":""));
     }
 }

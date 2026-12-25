@@ -30,12 +30,12 @@ final class ProgressionCandidates {
         return new ProgressionSearch.Rate(xp,ledger.gpOnlyRate()+extraGp,physical,PrepaidCharges.use(weaponId,ledger));
     }
     static boolean directStyle(Item item,Set<Integer> ids){
-        int id=item.gear.getId();
+        int id=item.id;
         return ids.contains(id)&&!item.ownedOnly()&&!CraftingLedger.recipe(id)&&
             (!knownZero(id)||StaffRecipes.supported(id))&&!chargeable(id)&&!etherSceptre(id);
     }
     static boolean acquirableStyle(Item item,Set<Integer> ids){
-        return directStyle(item,ids)||ids.contains(item.gear.getId())&&(ProgressionAcquisition.starter(item.gear.getId())!=null||PrepaidCharges.tome(item.gear.getId())||ProgressionAcquisition.sharedRecipe(item.gear.getId()));
+        return directStyle(item,ids)||ids.contains(item.id)&&(ProgressionAcquisition.starter(item.id)!=null||PrepaidCharges.tome(item.id)||ProgressionAcquisition.sharedRecipe(item.id));
     }
     static boolean directMelee(GearCatalog.Entry e,Set<Integer> ids){
         return ids.contains(e.id)&&!ProgressionAcquisition.enhancedCrystal(e.id)&&!ProgressionAcquisition.legacyCrystalWeapon(e.id)&&purchaseId(e)==e.id&&voidPiece(e)==0&&
@@ -69,15 +69,15 @@ final class ProgressionCandidates {
         if(w==null||w.thrown())throw new IllegalArgumentException("missing weapon or consumable weapon");
         var gear=new HashSet<Integer>();var required=new HashSet<Integer>();
         for(var e:frozen.entrySet()){
-            var item=e.getValue();int itemId=item.gear.getId();
-            if(item.gear.getSlot()!=e.getKey())throw new IllegalArgumentException("invalid slot");
+            var item=e.getValue();int itemId=item.id;
+            if(item.slot!=e.getKey())throw new IllegalArgumentException("invalid slot");
             if(e.getKey()==GearSlot.AMMO)continue;
             gear.add(itemId);
             if(!acquirableStyle(item,directPurchaseIds))required.add(itemId);
         }
         var skill=defenceTraining(base)?Skill.DEFENCE:range?Skill.RANGED:Skill.MAGIC;
-        var starter=w.gear.getId()==12926&&frozen.containsKey(GearSlot.AMMO)?
-            Map.of(w.gear.getId(),Map.of(frozen.get(GearSlot.AMMO).gear.getId(),1.0)):
+        var starter=w.id==12926&&frozen.containsKey(GearSlot.AMMO)?
+            Map.of(w.id,Map.of(frozen.get(GearSlot.AMMO).id,1.0)):
             Map.<Integer,Map<Integer,Double>>of();
         return new ProgressionSearch.Kit(id,gear,required,level->{
             var lv=LevelProjection.at(base,skill,level);
@@ -85,27 +85,27 @@ final class ProgressionCandidates {
             if(plan==null)return null;
             var ledger=TrainingResources.style(plan,range,lv,potion,uptime,quotes);
             int bonus=frozen.values().stream().mapToInt(i->i.gear.getBonuses().getPrayer()).sum();
-            restoration.add(ledger,bonus,frozen.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.gear.getId())));
+            restoration.add(ledger,bonus,frozen.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.id)));
             return styleRate(plan,ledger,lv,range,uptime,extraGp);
 
         },starter);
     }
     static Rate styleRate(Plan plan,ResourceLedger ledger,Levels lv,boolean range,double uptime,double extraGp){
-        int id=plan.kit.get(GearSlot.WEAPON).gear.getId();
+        int id=plan.kit.get(GearSlot.WEAPON).id;
         var base=resourceRate(plan.xp,ledger,extraGp,PrepaidCharges.crystal(id)?0:id);
         if(!base.known())return base;
         var physical=new HashMap<>(base.physical);var uses=new ArrayList<ProgressionSearch.ChargeUse>();
         if(range&&PrepaidCharges.pipe(id)){
             var ammo=plan.kit.get(GearSlot.AMMO);
             for(var line:ledger.lines())if(line.key.equals("pool:scales")||line.key.equals("pool:darts")){
-                int material=line.key.equals("pool:scales")?12934:ammo.gear.getId();
+                int material=line.key.equals("pool:scales")?12934:ammo.id;
                 if(line.rate>0)uses.add(new ProgressionSearch.ChargeUse(id,PrepaidCharges.key(id,material),line.rate,Map.of(material,1.0),0));
             }
         }
         if(!range){
             var shield=plan.kit.get(GearSlot.SHIELD);
-            if(shield!=null&&PrepaidCharges.tome(shield.gear.getId())){
-                int tome=shield.gear.getId();
+            if(shield!=null&&PrepaidCharges.tome(shield.id)){
+                int tome=shield.id;
                 int page=plan.spell!=null&&plan.spell.fireSupply==1?28931:tomePage(tome);
                 for(var line:ledger.lines())if(line.key.equals("pool:tome")&&line.rate>0)
                     uses.add(new ProgressionSearch.ChargeUse(tome,PrepaidCharges.tomeKey(tome,page),line.rate,Map.of(page,.05),0));
@@ -115,11 +115,11 @@ final class ProgressionCandidates {
             double attacks=TrainingUpkeep.attacks(plan.result.getAttackSpeed(),uptime);
             int hits=lv.extra.getOrDefault("ctl_crystal_hits",-1);
             double shards=0;
-            for(var i:plan.kit.values())if(PrepaidCharges.crystal(i.gear.getId())){
-                if(lv.extra.getOrDefault("elves",0)<=0)return new ProgressionSearch.Rate(plan.xp,Double.NaN,Map.of());
-                double rate=i.gear.getSlot()==GearSlot.WEAPON?attacks:hits*uptime;
+            for(var i:plan.kit.values())if(PrepaidCharges.crystal(i.id)){
+                if(lv.get("elves")<=0)return new ProgressionSearch.Rate(plan.xp,Double.NaN,Map.of());
+                double rate=i.slot==GearSlot.WEAPON?attacks:hits*uptime;
                 if(rate<0)return new ProgressionSearch.Rate(plan.xp,Double.NaN,Map.of());
-                if(rate>0){uses.add(new ProgressionSearch.ChargeUse(i.gear.getId(),rate,Map.of(CraftingLedger.SHARDS,.01),0));shards+=rate/100;}
+                if(rate>0){uses.add(new ProgressionSearch.ChargeUse(i.id,rate,Map.of(CraftingLedger.SHARDS,.01),0));shards+=rate/100;}
             }
             // Replace the economic seed-equivalent valuation with real
             // physical shard demand. No fractional seed exchange assumed.
@@ -154,7 +154,7 @@ final class ProgressionCandidates {
             var ledger=TrainingResources.melee(result,uptime,boost.potion,divine,potionDoses);
             restoration.add(ledger,frozen.stream().mapToInt(g->g.prayer).sum(),frozen.stream().anyMatch(g->PrayerSupply.equippedBoost(g.entry.id)));
             if(chargedSaeldor(weapon)||weapon.id==23987){
-                if(weapon.id==23987&&lv.extra.getOrDefault("elves",0)<=0)return new ProgressionSearch.Rate(result.xp,Double.NaN,Map.of());
+                if(weapon.id==23987&&lv.get("elves")<=0)return new ProgressionSearch.Rate(result.xp,Double.NaN,Map.of());
                 var baseRate=resourceRate(result.xp,ledger,extraGp+repairs,0);
                 var physical=new HashMap<>(baseRate.physical);
                 double attacks=TrainingUpkeep.attacks(result.ticks,uptime);

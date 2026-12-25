@@ -19,6 +19,10 @@ final class GearCatalog {
         final Map<String,Integer> extra;
         Levels(int a,int s,int d,int r,int m,int h) {this(a,s,d,r,m,h,Map.of());}
         Levels(int a,int s,int d,int r,int m,int h,Map<String,Integer> extra) {attack=a;strength=s;defence=d;ranged=r;magic=m;hp=h;this.extra=Map.copyOf(extra);}
+        Levels with(Map<String,Integer> extra) {return new Levels(attack,strength,defence,ranged,magic,hp,extra);}
+        /** Other skills, unlocks and scenario settings; zero when unknown. */
+        int get(String key) {return extra.getOrDefault(key,0);}
+        boolean has(String key) {return get(key)>0;}
         boolean permits(Entry e) {return EquipmentRequirements.permits(this,e.a,e.s,e.d,e.r,e.m,e.h,e.extra,false);}
     }
     static final class Entry {
@@ -91,7 +95,7 @@ final class GearCatalog {
     static int dharokHp(Levels l){int assumed=l.extra.getOrDefault("dharok_hp",0);return assumed<=0?l.hp:Math.max(1,Math.min(l.hp,assumed));}
     static Levels withDharokHp(Levels l,int hp){
         if(l==null)return null;var extra=new HashMap<>(l.extra);if(hp>0)extra.put("dharok_hp",hp);else extra.remove("dharok_hp");
-        return new Levels(l.attack,l.strength,l.defence,l.ranged,l.magic,l.hp,extra);
+        return l.with(extra);
     }
     static int voidPiece(Entry e){
         switch(e.id){case 11665:case 26477:return 1;case 26463:case 8839:case 13072:case 26469:return 2;case 26465:case 8840:case 13073:case 26471:return 4;case 26467:case 8842:return 8;default:return 0;}
@@ -99,7 +103,7 @@ final class GearCatalog {
     static int soulreaperStacks(Levels lv){return Math.max(0,Math.min(5,lv.extra.getOrDefault("ctl_soulreaper_stacks",5)));}
     static Levels withSoulreaperStacks(Levels lv,int stacks){
         if(lv==null)return null;var extra=new HashMap<>(lv.extra);extra.put("ctl_soulreaper_stacks",Math.max(0,Math.min(5,stacks)));
-        return new Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+        return lv.with(extra);
     }
     static boolean soulreaper(Entry e){return e.id==28338||e.id==33335;}
     static boolean bulwark(Entry e){return e.id==21015||e.id==28682;}

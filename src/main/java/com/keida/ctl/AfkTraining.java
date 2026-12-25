@@ -105,7 +105,7 @@ final class AfkTraining {
     static List<Profile> style(Plan selected,Levels lv,boolean range,boolean potion,
                                PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,RangedStance stance,boolean fullUptime){
         var out=new ArrayList<Profile>();
-        boolean atlatl=selected.kit.get(com.bestdps.data.GearSlot.WEAPON).atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0;
+        boolean atlatl=selected.kit.get(com.bestdps.data.GearSlot.WEAPON).atlatl()&&lv.has("ctl_atlatl_boost");
         boolean anyPotion=potion||atlatl;
         boolean prayer=PrayerSupply.styleDrain(range,prayers)>0;
         for(boolean usePotion:anyPotion?new boolean[]{true,false}:new boolean[]{false})

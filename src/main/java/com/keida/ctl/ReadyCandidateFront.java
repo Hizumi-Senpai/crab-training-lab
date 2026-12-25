@@ -13,8 +13,8 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
 final class ReadyCandidateFront {
     private ReadyCandidateFront(){}
     static int[] style(Item i,Item w,boolean range,boolean afk){
-        if(i.gear.getSlot()==GearSlot.CAPE||i.gear.getSlot()==GearSlot.SHIELD||
-            PrayerSupply.equippedBoost(i.gear.getId()))return null;
+        if(i.slot==GearSlot.CAPE||i.slot==GearSlot.SHIELD||
+            PrayerSupply.equippedBoost(i.id))return null;
         var v=EconomicCompression.styleStats(i,range,w);
         if(v==null||!afk)return v;
         var d=i.gear.getDefensive();

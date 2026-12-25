@@ -17,12 +17,12 @@ final class RateLayout {
         right.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0,1,0,0,new Color(0x505050)),BorderFactory.createEmptyBorder(0,6,0,0)));
         row.add(left);row.add(right);
         int h=estimated.getFontMetrics(estimated.getFont()).getHeight();
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE,h*4+8));
+        Ui.height(row,h*4+8);
         row.setBorder(BorderFactory.createEmptyBorder(3,0,3,0));
         return row;
     }
     private static JPanel column(JLabel rate,JLabel time,JLabel detail){
-        JPanel p=new JPanel();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));
+        JPanel p=new JPanel();Ui.column(p);
         int h=rate.getFontMetrics(rate.getFont()).getHeight();
         for(JLabel label:new JLabel[]{rate,time,detail}){
             label.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -30,7 +30,7 @@ final class RateLayout {
             int height=label==rate?h*2+2:h+1;
             label.setMinimumSize(new Dimension(0,height));
             label.setPreferredSize(new Dimension(0,height));
-            label.setMaximumSize(new Dimension(Integer.MAX_VALUE,height));
+            Ui.height(label,height);
             p.add(label);
         }
         return p;
@@ -40,12 +40,12 @@ final class RateLayout {
         panel.setName("Centered equipment");
         grid.setPreferredSize(new Dimension(180,202));
         panel.add(grid);
-        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE,202));
+        Ui.height(panel,202);
         return panel;
     }
     static void setupHeading(JLabel label,String text){
         label.setHorizontalAlignment(SwingConstants.CENTER);
-        label.setMaximumSize(new Dimension(Integer.MAX_VALUE,Short.MAX_VALUE));
+        Ui.height(label,Short.MAX_VALUE);
         label.setText("<html><div style='text-align:center'>"+text+"</div></html>");
     }
     static String timeToGoal(int xp,int target,double rate){

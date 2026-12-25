@@ -198,7 +198,7 @@ final class TrainingPanel extends PluginPanel {
         int advancedStart=getComponentCount();
         live.setName("Use live skill XP"); add(live); row("Current XP", current); add(status);
         row("Combat uptime (%)", uptime);
-        advanced.setLayout(new BoxLayout(advanced,BoxLayout.Y_AXIS));
+        Ui.column(advanced);
         while(getComponentCount()>advancedStart){
             Component c=getComponent(advancedStart);remove(c);advanced.add(c);
         }
@@ -218,8 +218,8 @@ final class TrainingPanel extends PluginPanel {
         add(reportIssue);
         equipmentAudit.setName("Equipment audit");advanced.add(equipmentAudit);
         catalogDetails.setName("Unmodeled gear");catalogDetails.setToolTipText("Items excluded by CTL, not necessarily unusable in game");catalogDetails.setVisible(false);
-        catalogText.setName("Unmodeled gear details");catalogText.setEditable(false);catalogText.setLineWrap(true);catalogText.setWrapStyleWord(true);
-        catalogPane.setPreferredSize(new Dimension(180,110));catalogPane.setMaximumSize(new Dimension(Integer.MAX_VALUE,150));catalogPane.setVisible(false);
+        catalogText.setName("Unmodeled gear details");Ui.readOnly(catalogText);
+        catalogPane.setPreferredSize(new Dimension(180,110));Ui.height(catalogPane,150);catalogPane.setVisible(false);
         catalogDetails.addActionListener(e->{catalogPane.setVisible(catalogDetails.isSelected());revalidate();});
         advanced.add(catalogDetails);advanced.add(catalogPane);
         optimize.setName("Find best supported gear");
@@ -243,7 +243,7 @@ final class TrainingPanel extends PluginPanel {
         potion.addActionListener(e->{applyAvailableBoost();savePreferences();});
         prayer.addActionListener(e->{applyAvailableBoost();savePreferences();});
         optimize.setEnabled(false); optimize.addActionListener(e->runSearch());advanced.add(optimize);
-        recommendation.setEditable(false);recommendation.setLineWrap(true);recommendation.setWrapStyleWord(true);
+        Ui.readOnly(recommendation);
         recommendation.setName("Recommendation");
         JPanel views=new JPanel(new java.awt.GridLayout(1,3,2,0));
         ButtonGroup group=new ButtonGroup();
@@ -252,7 +252,7 @@ final class TrainingPanel extends PluginPanel {
             b.setName("Gear view "+v.name());b.setMargin(new java.awt.Insets(2,1,2,1));
             b.addActionListener(e->selectView(v));viewButtons.put(v,b);group.add(b);views.add(b);
         }
-        views.setMaximumSize(new Dimension(Integer.MAX_VALUE,26));add(views);
+        Ui.height(views,26);add(views);
         gearSummary.setName("Gear summary");gearSummary.setForeground(new Color(0xe2b85e));
         actualRate.setName("Actual XP rate");actualRate.setForeground(EquipmentGrid.OWNED);
         actualTime.setName("Actual time to target");gearTime.setName("Gear time to target");
@@ -270,7 +270,7 @@ final class TrainingPanel extends PluginPanel {
         ownedLegend.setForeground(EquipmentGrid.OWNED);buyLegend.setForeground(EquipmentGrid.PURCHASE);unknownLegend.setForeground(EquipmentGrid.UNKNOWN);
         for(var l:new JLabel[]{ownedLegend,buyLegend,unknownLegend})legend.add(l);
         JLabel lockedLegend=new JLabel("Locked");lockedLegend.setForeground(EquipmentGrid.LOCKED);legend.add(lockedLegend);
-        legend.setMaximumSize(new Dimension(Integer.MAX_VALUE,42));legend.setBorder(BorderFactory.createEmptyBorder(2,0,3,0));add(legend);
+        Ui.height(legend,42);legend.setBorder(BorderFactory.createEmptyBorder(2,0,3,0));add(legend);
         comparison.setName("Automatic upgrade comparison");comparison.setVisible(false);add(comparison);
         buildInsights();upkeepStatus.setBorder(BorderFactory.createEmptyBorder(5,0,0,0));add(upkeepStatus);
         meleeEconomicButton.setName("Melee economic comparison");meleeEconomicButton.setVisible(false);
@@ -281,19 +281,19 @@ final class TrainingPanel extends PluginPanel {
         meleeProgressionButton.addActionListener(e->openMeleeProgression());add(meleeProgressionButton);
         meleeAfkButton.setName("Melee AFK preview");meleeAfkButton.setVisible(false);meleeAfkButton.addActionListener(e->openMeleeAfk());add(meleeAfkButton);
         meleeAfkGearButton.setVisible(false);meleeAfkGearButton.setName("Melee owned AFK search");meleeAfkGearButton.addActionListener(e->openMeleeAfkGear());add(meleeAfkGearButton);
-        meleeEconomicResults.setName("Melee economic results");meleeEconomicResults.setLayout(new BoxLayout(meleeEconomicResults,BoxLayout.Y_AXIS));add(meleeEconomicResults);
+        meleeEconomicResults.setName("Melee economic results");Ui.column(meleeEconomicResults);add(meleeEconomicResults);
         advanced.add(insightsToggle);advanced.add(insights);
         slotExplanation.setName("Selected equipment explanation");slotExplanation.setVisible(false);add(slotExplanation);
         slotHeading.setVisible(false);add(slotHeading);
-        slotResults.setName("Slot alternatives");slotResults.setEditable(false);slotResults.setLineWrap(true);slotResults.setWrapStyleWord(true);
+        slotResults.setName("Slot alternatives");Ui.readOnly(slotResults);
         // Retain accessible text equivalent for testing and screen-reader details.
         slotResults.setRows(3);
         JScrollPane slotPane=new JScrollPane(slotResults);
-        slotPane.setPreferredSize(new Dimension(180,56));slotPane.setMaximumSize(new Dimension(Integer.MAX_VALUE,70));
+        slotPane.setPreferredSize(new Dimension(180,56));Ui.height(slotPane,70);
         slotPane.setVisible(false);add(slotPane);
-        slotCards.setName("Visual slot alternatives");slotCards.setLayout(new BoxLayout(slotCards,BoxLayout.Y_AXIS));
+        slotCards.setName("Visual slot alternatives");Ui.column(slotCards);
         slotFilter.setName("Search slot alternatives");slotFilter.setToolTipText("Search all eligible slot alternatives");
-        slotFilter.setMaximumSize(new Dimension(Integer.MAX_VALUE,26));slotFilter.setVisible(false);
+        Ui.height(slotFilter,26);slotFilter.setVisible(false);
         slotFilter.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
             public void insertUpdate(javax.swing.event.DocumentEvent e){filterSlots();}
             public void removeUpdate(javax.swing.event.DocumentEvent e){filterSlots();}
@@ -304,13 +304,13 @@ final class TrainingPanel extends PluginPanel {
         optimizeWeaponKit.addActionListener(e->inspectSlot(Slot.WEAPON,false));
         add(optimizeWeaponKit);add(slotFilter);
         swapPreview.setName("Swap preview");swapPreview.setVisible(false);advanced.add(swapPreview);
-        swapKit.setName("Preview equipment");swapKit.setEditable(false);swapKit.setLineWrap(true);swapKit.setWrapStyleWord(true);
-        swapKitPane.setPreferredSize(new Dimension(180,130));swapKitPane.setMaximumSize(new Dimension(Integer.MAX_VALUE,150));swapKitPane.setVisible(false);
+        swapKit.setName("Preview equipment");Ui.readOnly(swapKit);
+        swapKitPane.setPreferredSize(new Dimension(180,130));Ui.height(swapKitPane,150);swapKitPane.setVisible(false);
         showSwapKit.setName("Show preview equipment");showSwapKit.setVisible(false);
         showSwapKit.addActionListener(e->{swapKitPane.setVisible(showSwapKit.isSelected());revalidate();});
         advanced.add(showSwapKit);advanced.add(swapKitPane);add(slotCards);
         JScrollPane details=new JScrollPane(recommendation);
-        details.setPreferredSize(new Dimension(180,125));details.setMaximumSize(new Dimension(Integer.MAX_VALUE,160));
+        details.setPreferredSize(new Dimension(180,125));Ui.height(details,160);
         details.setVisible(false);
         JToggleButton detailToggle=new JToggleButton("Show gear details");
         detailToggle.addActionListener(e->{details.setVisible(detailToggle.isSelected());detailToggle.setText(detailToggle.isSelected()?"Hide gear details":"Show gear details");revalidate();});
@@ -324,18 +324,18 @@ final class TrainingPanel extends PluginPanel {
             dot.setForeground(i==BudgetScale.last()?EquipmentGrid.PURCHASE:Color.GRAY);ends.put(i,dot);
         }
         budgetSlider.setLabelTable(ends);budgetSlider.setPaintLabels(true);budgetSlider.setSnapToTicks(true);
-        budgetSlider.setMajorTickSpacing(1);budgetSlider.setMaximumSize(new Dimension(Integer.MAX_VALUE,36));
+        budgetSlider.setMajorTickSpacing(1);Ui.height(budgetSlider,36);
         budgetSlider.setToolTipText(Text.of("50m-gp-steps"));
         add(budgetSlider);
         JPanel budgetCaption=new JPanel(new java.awt.BorderLayout());
         JLabel free=new JLabel("Free"),unlimited=new JLabel("No limit");
         budgetCaption.add(free,java.awt.BorderLayout.WEST);budgetCaption.add(unlimited,java.awt.BorderLayout.EAST);
-        budgetCaption.setMaximumSize(new Dimension(Integer.MAX_VALUE,18));add(budgetCaption);
+        Ui.height(budgetCaption,18);add(budgetCaption);
         // One authoritative visible amount; exact input for finite values, text for unlimited.
         exactBudgetRow=new JPanel(new java.awt.BorderLayout());budget.setName("Purchase budget GP");
         exactBudgetRow.add(budget,java.awt.BorderLayout.CENTER);
         exactBudgetRow.add(budgetLabel,java.awt.BorderLayout.NORTH);
-        exactBudgetRow.setMaximumSize(new Dimension(Integer.MAX_VALUE,28));add(exactBudgetRow);
+        Ui.height(exactBudgetRow,28);add(exactBudgetRow);
         updateBudgetDisplay();
         budgetSlider.addChangeListener(e->{
             if(budgetSync)return;
@@ -351,8 +351,8 @@ final class TrainingPanel extends PluginPanel {
         findSets.addActionListener(e->runSets());add(findSets);
         findUpgrades.setName("Find single-item upgrades");findUpgrades.setEnabled(false);
         findUpgrades.addActionListener(e->runUpgrades());add(findUpgrades);
-        purchases.setName("Purchase results");purchases.setEditable(false);purchases.setLineWrap(true);purchases.setWrapStyleWord(true);
-        JScrollPane purchasePane=new JScrollPane(purchases);purchasePane.setMaximumSize(new Dimension(Integer.MAX_VALUE,260));add(purchasePane);
+        purchases.setName("Purchase results");Ui.readOnly(purchases);
+        JScrollPane purchasePane=new JScrollPane(purchases);Ui.height(purchasePane,260);add(purchasePane);
         usePurchase.setName("Preview fastest purchase");usePurchase.setToolTipText(Text.of("show-highest-xp"));usePurchase.setEnabled(false);
         usePurchase.addActionListener(e->{
             if(best==null||fastestPurchase==null&&fastestSet==null)return;
@@ -375,10 +375,10 @@ final class TrainingPanel extends PluginPanel {
         add(Box.createVerticalStrut(8));
         add(new JLabel("Gemstone Crab guide"));
         add(new JLabel(Text.of("all-estimates-use")));
-        methodResults.setName("Training comparison");methodResults.setEditable(false);methodResults.setLineWrap(true);methodResults.setWrapStyleWord(true);
-        JScrollPane methodPane=new JScrollPane(methodResults);methodPane.setPreferredSize(new Dimension(180,72));methodPane.setMaximumSize(new Dimension(Integer.MAX_VALUE,95));add(methodPane);
-        methodGuide.setName("Training guide");methodGuide.setEditable(false);methodGuide.setLineWrap(true);methodGuide.setWrapStyleWord(true);
-        JScrollPane guidePane=new JScrollPane(methodGuide);guidePane.setPreferredSize(new Dimension(180,110));guidePane.setMaximumSize(new Dimension(Integer.MAX_VALUE,150));add(guidePane);
+        methodResults.setName("Training comparison");Ui.readOnly(methodResults);
+        JScrollPane methodPane=new JScrollPane(methodResults);methodPane.setPreferredSize(new Dimension(180,72));Ui.height(methodPane,95);add(methodPane);
+        methodGuide.setName("Training guide");Ui.readOnly(methodGuide);
+        JScrollPane guidePane=new JScrollPane(methodGuide);guidePane.setPreferredSize(new Dimension(180,110));Ui.height(guidePane,150);add(guidePane);
         JButton guide=new JButton("Open Wiki guide");
         guide.addActionListener(e->LinkBrowser.browse("https://oldschool.runescape.wiki/w/"+Method.GEM.wiki));add(guide);
         skill.addActionListener(e -> {clearSample();switchMode();refresh();});
@@ -407,10 +407,10 @@ final class TrainingPanel extends PluginPanel {
     }
     private void organizePanel(int gearStart,int budgetStart,int plannerStart){
         Component[] components=getComponents();
-        JPanel gear=new JPanel();gear.setLayout(new BoxLayout(gear,BoxLayout.Y_AXIS));
-        manualPanel.setLayout(new BoxLayout(manualPanel,BoxLayout.Y_AXIS));manualPanel.setName("Manual calculator panel");
-        JPanel budgetControls=new JPanel();budgetControls.setLayout(new BoxLayout(budgetControls,BoxLayout.Y_AXIS));
-        purchaseDetails.setLayout(new BoxLayout(purchaseDetails,BoxLayout.Y_AXIS));
+        JPanel gear=new JPanel();Ui.column(gear);
+        Ui.column(manualPanel);manualPanel.setName("Manual calculator panel");
+        JPanel budgetControls=new JPanel();Ui.column(budgetControls);
+        Ui.column(purchaseDetails);
         // The first four Budget components are heading, slider, current amount and exact input.
         for(int j=budgetStart;j<plannerStart;j++){
             Component c=components[j];remove(c);
@@ -715,7 +715,7 @@ final class TrainingPanel extends PluginPanel {
             if(images!=null){
                 JLabel icon=new JLabel();images.getImage(o.item.entry.id).addTo(icon);card.add(icon,java.awt.BorderLayout.WEST);
             }
-            JPanel text=new JPanel();text.setOpaque(false);text.setLayout(new BoxLayout(text,BoxLayout.Y_AXIS));
+            JPanel text=new JPanel();text.setOpaque(false);Ui.column(text);
             JLabel name=new JLabel("<html><body style='width:125px'>"+o.item.entry.name+"</body></html>");name.setToolTipText(o.item.entry.name);
             text.add(name);
             double delta=o.result.xp-base.xp;
@@ -741,7 +741,7 @@ final class TrainingPanel extends PluginPanel {
             if(slot==Slot.WEAPON){
                 JProgressBar bar=new JProgressBar(0,100);bar.setValue((int)Math.round(o.result.xp/max*100));bar.setPreferredSize(new Dimension(90,6));text.add(bar);
             }
-            card.add(text,java.awt.BorderLayout.CENTER);card.setMaximumSize(new Dimension(Integer.MAX_VALUE,slot==Slot.WEAPON?164:144));
+            card.add(text,java.awt.BorderLayout.CENTER);Ui.height(card,slot==Slot.WEAPON?164:144);
             card.setAlignmentX(Component.LEFT_ALIGNMENT);slotCards.add(card);slotCards.add(Box.createVerticalStrut(2));
         }
         String hint=quotes.isEmpty()?"Read GE prices for purchase alternatives.":budgetLimit==0?"Owned / Free selected.":slot==Slot.WEAPON&&optimizeWeaponKit.isSelected()?"Full kits within total GP budget.":"Swap price only; not a full-set budget.";
@@ -909,7 +909,7 @@ final class TrainingPanel extends PluginPanel {
         refreshComparison(visible,known);refreshValue();refreshSession();refreshUpkeep();refreshLiveBoosts();refreshProjection();
     }
     private void buildInsights(){
-        insights.setLayout(new BoxLayout(insights,BoxLayout.Y_AXIS));insights.setVisible(false);
+        Ui.column(insights);insights.setVisible(false);
         insightsToggle.setName("Training insights");insightsToggle.addActionListener(e->{insights.setVisible(insightsToggle.isSelected());refreshSession();refreshValue();refreshLiveBoosts();refreshUpkeep();refreshProjection();revalidate();});
         sessionStatus.setName("Session XP comparison");valueStatus.setName("Best value comparison");valuePreview.setName("Preview best value");
         sessionReset.setName("Reset XP session");
@@ -997,7 +997,7 @@ final class TrainingPanel extends PluginPanel {
         var selected=(Skill)skill.getSelectedItem();var b=(Boost)boost.getSelectedItem();
         boolean allow=shared.isSelected(),divine=potionType.getSelectedIndex()==0;
         double doses=divine?12:number(potionDoses);
-        AfkGearDialog.open(this,lv.extra.getOrDefault("prayer",0),snapshot,(inputs,target,budget)->
+        AfkGearDialog.open(this,lv.get("prayer"),snapshot,(inputs,target,budget)->
             AfkGearSearch.melee(pool,owned,lv,selected,allow,b,divine,doses,inputs,target,AfkGearSearch.LIMIT,priced,budget));
     }
     private void openMeleeAfk(){
@@ -1005,7 +1005,7 @@ final class TrainingPanel extends PluginPanel {
         if(otherMode()||p==null||levels==null||!futureNotice(p).isEmpty())return;
         int blessing=GearCatalog.fuel(p.gear.get(0).entry)==0?blessingPrayer(gearView==GearView.WORN&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0)):0;
         boolean divine=potionType.getSelectedIndex()==0;
-        AfkDialog.open(this,AfkTraining.melee(p,levels,(Skill)skill.getSelectedItem(),(Boost)boost.getSelectedItem(),divine,divine?12:number(potionDoses),blessing),snapshot,levels.extra.getOrDefault("prayer",0));
+        AfkDialog.open(this,AfkTraining.melee(p,levels,(Skill)skill.getSelectedItem(),(Boost)boost.getSelectedItem(),divine,divine?12:number(potionDoses),blessing),snapshot,levels.get("prayer"));
     }
     private void openMeleeProgression(){
         if(otherMode()||levels==null||supplyPrices==null||live.isSelected()&&liveXp==null)return;
@@ -1026,7 +1026,7 @@ final class TrainingPanel extends PluginPanel {
         var kit=selectedSwap==null?displayed:selectedSwap.result;
         if(kit==null||supplyPrices==null||levels==null)return;
         var p=supplyPrices;double active=number(uptime)/100;
-        int points=levels.extra.getOrDefault("prayer",0),drain=PrayerSustain.meleeDrain((Boost)boost.getSelectedItem());
+        int points=levels.get("prayer"),drain=PrayerSustain.meleeDrain((Boost)boost.getSelectedItem());
         int bonus=kit.gear.stream().mapToInt(g->g.prayer).sum();
         if(GearCatalog.fuel(kit.gear.get(0).entry)==0)bonus+=blessingPrayer(gearView==GearView.WORN&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0));
         boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory)||kit.gear.stream().anyMatch(g->PrayerSupply.equippedBoost(g.entry.id));
@@ -1048,7 +1048,7 @@ final class TrainingPanel extends PluginPanel {
         var p=supplyPrices;double active=number(uptime)/100;
         double pot=potion.isSelected()?TrainingUpkeep.doses(potionType.getSelectedIndex()==0?p.divine:p.superCombat,potionType.getSelectedIndex()==0?12:number(potionDoses)):0;
         var w=kit.gear.get(0).entry;
-        int points=levels==null?0:levels.extra.getOrDefault("prayer",0);
+        int points=levels==null?0:levels.get("prayer");
         int drain=PrayerSustain.meleeDrain((Boost)boost.getSelectedItem());
         int bonus=kit.gear.stream().mapToInt(g->g.prayer).sum();
         if(GearCatalog.fuel(w)==0)bonus+=blessingPrayer(gearView==GearView.WORN&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0));
@@ -1361,11 +1361,11 @@ final class TrainingPanel extends PluginPanel {
     }
     private void row(String label, JComponent field) {
         field.setName(label);
-        JPanel p = new JPanel();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));
+        JPanel p = new JPanel();Ui.column(p);
         JLabel caption=new JLabel(label);caption.setAlignmentX(Component.LEFT_ALIGNMENT);
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(caption);p.add(field);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE,caption.getPreferredSize().height+field.getPreferredSize().height+4));
+        Ui.height(p,caption.getPreferredSize().height+field.getPreferredSize().height+4);
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(p);
     }

@@ -112,7 +112,7 @@ final class ProgressionAcquisition {
         return CraftingLedger.buy(raw,id,1)!=Long.MAX_VALUE||owned.contains(id)||CraftingLedger.count(lv,id)>0;
     }
     static Quote enhanced(int id,Map<Integer,Long> raw,Levels lv,Set<Integer> owned){
-        if(!enhancedCrystal(id)||lv.extra.getOrDefault("elves",0)<=0)return null;
+        if(!enhancedCrystal(id)||lv.get("elves")<=0)return null;
         int source=corruptionBase(id);
         boolean skilled=canSing(lv,82);
         int create=CraftingFacts.Crystal.BOW.shards(lv);
@@ -167,8 +167,8 @@ final class ProgressionAcquisition {
     }
     static boolean legacyCrystalWeapon(int id){return id==23983||id==23987;}
     static Quote legacyCrystal(int id,Map<Integer,Long> raw,Levels lv,Set<Integer> owned){
-        if(!legacyCrystalWeapon(id)||lv.extra.getOrDefault("elves",0)<=0||
-            id==23987&&lv.extra.getOrDefault("western_hard",0)<=0)return null;
+        if(!legacyCrystalWeapon(id)||lv.get("elves")<=0||
+            id==23987&&lv.get("western_hard")<=0)return null;
         int inactive=id==23983?23985:23989;
         Quote q=null;
         if(owned.contains(inactive))q=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.SHARDS,1.0),
@@ -214,9 +214,9 @@ final class ProgressionAcquisition {
         }
         if(!PrepaidCharges.crystal(id))return null;
         int inactive=inactiveCrystal(id);
-        var recharge=lv.extra.getOrDefault("elves",0)>0&&owned.contains(inactive)?new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.SHARDS,1.0),
+        var recharge=lv.has("elves")&&owned.contains(inactive)?new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.SHARDS,1.0),
             "Reactivate retained inactive crystal equipment with one shard",0,0).requiring(inactive).initialCharges(100):null;
-        if(!baseCrystalRecipe(id)||lv.extra.getOrDefault("elves",0)<=0)return recharge;
+        if(!baseCrystalRecipe(id)||lv.get("elves")<=0)return recharge;
         var recipe=CraftingFacts.Crystal.of(id);
         var fresh=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(recipe.seed,(double)recipe.seeds,CraftingLedger.SHARDS,(double)recipe.shards(lv)),
             "Create crystal equipment from shared seed and shard stock; no shard purchase assumed",0,0)
@@ -240,7 +240,7 @@ final class ProgressionAcquisition {
         if(!StaffRecipes.supported(id))return null;
         long direct=CraftingLedger.buy(raw,id,1);
         int component=id==12902?12932:13256;
-        var crafted=id!=12902||lv.extra.getOrDefault("crafting",0)>=59?
+        var crafted=id!=12902||lv.get("crafting")>=59?
             assembly(Set.of(11791,component),raw,owned,Map.of(),"Combine staff and component ("+component+")"):null;
         var market=direct==Long.MAX_VALUE?null:ProgressionPreview.marketQuote(direct,resale);
         if(crafted==null)return market;

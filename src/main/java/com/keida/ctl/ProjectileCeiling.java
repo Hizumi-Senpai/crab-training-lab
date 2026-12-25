@@ -14,7 +14,7 @@ final class ProjectileCeiling {
     private final boolean defensive;
 
     static ProjectileCeiling create(Item w,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayer,double uptime){
-        String name=w.gear.getNormalizedName();
+        String name=w.plainName;
         if(w.selfAmmo()||w.atlatl()||w.salamander()||w.ralos()||name.contains("dark bow")||
             name.contains("twisted bow")||name.contains("ogre bow")||name.contains("karil's")||
             name.contains("crystal bow")||name.contains("bow of faerdhinen"))return null;
@@ -30,12 +30,12 @@ final class ProjectileCeiling {
         this.defensive=defenceTraining(lv);
     }
     double upper(State state,Item ammo){
-        String name=ammo.gear.getNormalizedName();
+        String name=ammo.plainName;
         if(hopperApplies(state.kit)||name.endsWith("(e)"))return Double.POSITIVE_INFINITY;
         int strength=state.damage+ammo.gear.getBonuses().getRangedStrength()+pipe;
         if(quiver(state.kit.get(GearSlot.CAPE)))strength++;
         var hands=state.kit.get(GearSlot.HANDS);
-        boolean gloves=hands!=null&&(hands.gear.getId()==8842||hands.gear.getId()==26467);
+        boolean gloves=hands!=null&&(hands.id==8842||hands.id==26467);
         int minimum=name.startsWith("seeking ")?3:1;
         if(defensive)return ceiling(rapid,strength,gloves,minimum,speed);
         int ticks=Math.max(1,speed-1);

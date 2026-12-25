@@ -40,20 +40,20 @@ final class StyleScoring {
         var w=kit.get(GearSlot.WEAPON);
         if(w==null||!w.previewEligible(lv,range,allowLevels)||(!range&&!manual&&w.powered()!=(spell==null))||w.gear.isTwoHanded()&&kit.containsKey(GearSlot.SHIELD))return null;
         if(manual&&(!ManualMagicPreview.supports(w,spell,lv)||defenceTraining(lv)))return null;
-        if(!manual&&ManualMagicPreview.WEAPONS.containsKey(w.gear.getId()))return null;
+        if(!manual&&ManualMagicPreview.WEAPONS.containsKey(w.id))return null;
         if(kit.values().stream().anyMatch(i->!i.previewEligible(lv,range,allowLevels)||!supportsWeapon(i,w,range)))return null;
         if((range||w.salamander())&&(w.selfAmmo()?kit.containsKey(GearSlot.AMMO):!compatibleAmmo(kit.get(GearSlot.AMMO),w)))return null;
         if(!range&&!manual&&spell!=null&&!spell.allowed(w,lv,kit))return null;
         int rl=lv.ranged+(potion?4+lv.ranged/10:0),ml=lv.magic+(potion?4:0);
-        var req=new AttackRequest(new PlayerLevels(lv.attack,lv.strength+(w.atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0?5+lv.strength*15/100:0),rl,ml),prayers,spell==null?null:effectiveSpell(spell,lv,kit),
-            new CombatContext(lv.extra.getOrDefault("ctl_ruby_low_hp",0)>0?Math.min(9,lv.hp):lv.hp,lv.hp,0,lv.extra.getOrDefault("kandarin_hard",0)>0,lv.extra.getOrDefault("ctl_chin_distance",1)));
+        var req=new AttackRequest(new PlayerLevels(lv.attack,lv.strength+(w.atlatl()&&lv.has("ctl_atlatl_boost")?5+lv.strength*15/100:0),rl,ml),prayers,spell==null?null:effectiveSpell(spell,lv,kit),
+            new CombatContext(lv.has("ctl_ruby_low_hp")?Math.min(9,lv.hp):lv.hp,lv.hp,0,lv.has("kandarin_hard"),lv.extra.getOrDefault("ctl_chin_distance",1)));
         var loadout=loadout(kit);
         boolean defensive=defenceTraining(lv);
         if(defensive&&(w.salamander()||spell!=null&&spell.manualCast(w)))return null;
         var result=styleResult(ENGINE,req,loadout,range,defensive,stance);
         if(result.getAttackSpeed()<=0||result.getDps()<=0&&(range||spell==null||spell.baseXp<=0||result.getSpellName().isEmpty()))return null;
         double upkeep=TrainingResources.styleCost(kit,range,lv,potion,uptime,result.getAttackSpeed(),spell,prices,loadout);
-        double xpDps=(range&&barrowsSet(kit,"karil's")&&damned(kit)||!range&&w.gear.getId()==30634)?styleResult(XP_ENGINE,req,loadout,range,defensive,stance).getDps():result.getDps();
+        double xpDps=(range&&barrowsSet(kit,"karil's")&&damned(kit)||!range&&w.id==30634)?styleResult(XP_ENGINE,req,loadout,range,defensive,stance).getDps():result.getDps();
         return new Plan(kit,result,spell,defensive?defenceRate(range,xpDps,uptime):rate(range,xpDps,result.getAttackSpeed(),spell==null?0:spell.baseXp,uptime),upkeep,cost);
     }
     static Loadout loadout(Map<GearSlot,Item> kit){
@@ -65,7 +65,7 @@ final class StyleScoring {
         return range?engine.ranged(req,loadout):engine.magic(req,loadout);
     }
     static SpellStats effectiveSpell(Spell spell,Levels lv){
-        var s=spell.stats;int bonus=!s.getElement().isEmpty()&&lv.extra.getOrDefault("fragment_"+s.getElement(),0)>0?2:0;
+        var s=spell.stats;int bonus=!s.getElement().isEmpty()&&lv.has("fragment_"+s.getElement())?2:0;
         return bonus==0&&!spell.manualSupply()?s:new SpellStats(s.getName(),s.getMaxHit(),s.getMagicLevel(),s.getSpellbook(),s.getElement(),bonus,spell.manualSupply());
     }
     static SpellStats effectiveSpell(Spell spell,Levels lv,Map<GearSlot,Item> kit){

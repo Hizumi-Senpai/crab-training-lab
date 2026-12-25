@@ -48,7 +48,7 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
             return kit;
         }
         @Override List<Object> slotKey(){
-            return Arrays.asList(twoHanded,set,tomeRune(tome),spell==null?0:spell.god(),charged,element(),bolt(),ancient(),q.ledger&&weapon.gear.getId()==31113);
+            return Arrays.asList(twoHanded,set,tomeRune(tome),spell==null?0:spell.god(),charged,element(),bolt(),ancient(),q.ledger&&weapon.id==31113);
         }
         @Override List<List<Choice<Item>>> choices(){return MagicWinnerSearch.this.choices(this);}
     }
@@ -69,7 +69,7 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
                 ammo=new ArrayList<>(StyleIndex.of(false).projectiles(weapon));ammo.removeIf(a->!candidates.costs.containsKey(a));
             }
             for(var a:ammo)for(var spell:spells)for(var set:sets.entrySet()){
-                if(set.getKey()==SetBonus.AHRIM&&!weapon.gear.getNormalizedName().startsWith("ahrim's "))continue;
+                if(set.getKey()==SetBonus.AHRIM&&!weapon.plainName.startsWith("ahrim's "))continue;
                 work(1);
                 for(var tome:tomes){
                     if(tome!=null&&weapon.gear.isTwoHanded())continue;
@@ -91,9 +91,9 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
     private boolean charges(Spell spell,Item cape){return spell!=null&&spell.charge(q.lv,Map.of(GearSlot.CAPE,cape));}
 
     private int flags(Item i,Cast attack){
-        int id=i.gear.getId(),f=PrayerSupply.equippedBoost(id)?RESTORE:0;
+        int id=i.id,f=PrayerSupply.equippedBoost(id)?RESTORE:0;
         String element=attack.element();
-        if(!element.isEmpty()&&i.gear.getSlot()==GearSlot.NECK&&(id==34428||i.gear.getNormalizedName().equals("amulet of "+element)))f|=ELEMENT;
+        if(!element.isEmpty()&&i.slot==GearSlot.NECK&&(id==34428||i.plainName.equals("amulet of "+element)))f|=ELEMENT;
         if(id==777&&attack.bolt())f|=CHAOS;
         if(id==31106&&!attack.twoHanded)f|=CONFLICTION;
         if(id==22975)f|=BRIMSTONE;
@@ -110,7 +110,7 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
         return new Choice<>(first,second,cost,a,d,0,p,r,f);
     }
     private static boolean virtus(Item i){
-        String n=i.gear.getNormalizedName();return n.contains("virtus mask")||n.contains("virtus robe top")||n.contains("virtus robe bottom");
+        String n=i.plainName;return n.contains("virtus mask")||n.contains("virtus robe top")||n.contains("virtus robe bottom");
     }
     private boolean fits(Item i,GearSlot slot,Cast attack){
         if(!inSet(i,attack.set,false))return false;
@@ -133,12 +133,12 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
         }
         // Confliction gauntlets, Avernic treads and Eye of Ayak can share
         // demon tears. Price them together, never as independent discounts.
-        boolean eye=q.ledger&&attack.weapon.gear.getId()==31113;long weapon=eye?attack.cost:0;
+        boolean eye=q.ledger&&attack.weapon.id==31113;long weapon=eye?attack.cost:0;
         var row=new ArrayList<Choice<Item>>();
         for(var h:pair.get(GearSlot.HANDS))for(var f:pair.get(GearSlot.FEET)){
             long c;
             if(eye){c=capital(List.of(attack.weapon,h==null?attack.weapon:h,f==null?attack.weapon:f));if(c!=Long.MAX_VALUE)c-=weapon;}
-            else if(q.ledger&&h!=null&&f!=null&&CraftingLedger.recipe(h.gear.getId())&&CraftingLedger.recipe(f.gear.getId()))c=capital(pair(h,f));
+            else if(q.ledger&&h!=null&&f!=null&&CraftingLedger.recipe(h.id)&&CraftingLedger.recipe(f.id))c=capital(pair(h,f));
             else c=CraftingLedger.add(capital(pair(h,null)),capital(pair(f,null)));
             if(c>=0&&c<=budget&&c!=Long.MAX_VALUE)row.add(choice(h,f,c,attack));
         }

@@ -20,15 +20,16 @@ final class OtherStyleOptimizer {
     static final Set<Integer> SUPPLIES=Tables.ids("supplies");
     static final Set<Integer> OWNED_QUEST_PROJECTILES=Tables.ids("quest-projectiles");
     static final class Item {
-        final String mode;final GearItem gear;final int r,m,d,a,h;final Map<String,Integer> extra;final String policy;
+        final String mode;final GearItem gear;final int id;final GearSlot slot;final String plainName;final int r,m,d,a,h;final Map<String,Integer> extra;final String policy;
         Item(String[] v){
             mode=v[0];r=Integer.parseInt(v[8]);m=Integer.parseInt(v[9]);d=Integer.parseInt(v[10]);a=Integer.parseInt(v[11]);h=Integer.parseInt(v[12]);
-            int id=Integer.parseInt(v[1]);
+            id=Integer.parseInt(v[1]);slot=GearSlot.valueOf(v[3].toUpperCase(Locale.ROOT));
             var ex=new HashMap<String,Integer>();if(v.length>17&&!v[17].equals("-"))for(String part:v[17].split(",")){String[] kv=part.split("=");ex.put(kv[0],Integer.parseInt(kv[1]));}
             extra=Map.copyOf(ex);policy=v.length>18?v[18]:"legacy";
-            gear=new GearItem(id,v[2],v[7],GearSlot.valueOf(v[3].toUpperCase(Locale.ROOT)),v[4],Integer.parseInt(v[5]),v[6].equals("1"),
+            gear=new GearItem(id,v[2],v[7],slot,v[4],Integer.parseInt(v[5]),v[6].equals("1"),
                 new StatBlock(0,0,0,Integer.parseInt(v[15]),Integer.parseInt(v[13]),0,0,0,0),StatBlock.ZERO,
                 new StatBlock(0,0,0,0,0,v.length>19?Integer.parseInt(v[19]):0,Integer.parseInt(v[14]),Integer.parseInt(v[16]),v.length>20?Integer.parseInt(v[20]):0));
+            plainName=gear.getNormalizedName();
         }
         boolean matches(boolean range){return mode.equals("B")||mode.equals(range?"R":"M")||range&&mode.equals("A")||mode.equals("AM");}
         // Items are shared by concurrent workers. Both caches are safe under
@@ -112,10 +113,10 @@ final class OtherStyleOptimizer {
     static Levels futureLevels(Levels real,boolean include){
         if(!include)return real;
         var extra=new HashMap<>(real.extra);extra.put("leviathan",1);extra.put("duke",1);extra.put("elves",1);extra.put("roving",1);
-        return new GearCatalog.Levels(real.attack,real.strength,real.defence,real.ranged,real.magic,real.hp,extra);
+        return real.with(extra);
     }
     static boolean manualCape(Plan p,Set<Integer> owned){
-        var cape=p.kit.get(GearSlot.CAPE);return cape!=null&&cape.rewardCape()&&!owns(owned,cape.gear.getId());
+        var cape=p.kit.get(GearSlot.CAPE);return cape!=null&&cape.rewardCape()&&!owns(owned,cape.id);
     }
     // Ordinary prayer blessings occupy the physical ammo slot, not the damage engine's projectile slot.
     static final Map<Integer,String> BLESSINGS=Map.ofEntries(
@@ -134,7 +135,7 @@ final class OtherStyleOptimizer {
         if(Math.round(candidate.xp)<Math.round(base.xp))return false;
         if(Double.isFinite(base.upkeep)&&Double.isFinite(candidate.upkeep)&&Math.round(candidate.upkeep)<Math.round(base.upkeep))return true;
         // Even without cached ammo prices, verified recovery can improve running cost.
-        return range&&!base.kit.get(GearSlot.WEAPON).chin()&&!base.kit.get(GearSlot.WEAPON).salamander()&&!base.kit.get(GearSlot.WEAPON).gear.getNormalizedName().startsWith("karil's ")&&(!base.kit.get(GearSlot.WEAPON).selfAmmo()||base.kit.get(GearSlot.WEAPON).thrown())&&recovery(candidate.kit.get(GearSlot.CAPE))<recovery(base.kit.get(GearSlot.CAPE))
+        return range&&!base.kit.get(GearSlot.WEAPON).chin()&&!base.kit.get(GearSlot.WEAPON).salamander()&&!base.kit.get(GearSlot.WEAPON).plainName.startsWith("karil's ")&&(!base.kit.get(GearSlot.WEAPON).selfAmmo()||base.kit.get(GearSlot.WEAPON).thrown())&&recovery(candidate.kit.get(GearSlot.CAPE))<recovery(base.kit.get(GearSlot.CAPE))
             && !quiver(base.kit.get(GearSlot.CAPE))&&!quiver(candidate.kit.get(GearSlot.CAPE))
             && !skillCapeRecovery(base.kit.get(GearSlot.CAPE))&&!skillCapeRecovery(candidate.kit.get(GearSlot.CAPE));
     }
@@ -144,24 +145,24 @@ final class OtherStyleOptimizer {
         if(w==null||w.selfAmmo()||w.blowpipe())return null;
         Item a=ITEMS.get(primary),b=quiver(cape)?ITEMS.get(secondary):null;
         // Actual ammo-slot priority takes precedence over a hypothetical manual supply choice.
-        if(b!=null&&(!b.gear.getNormalizedName().contains("arrow")&&!b.gear.getNormalizedName().contains("bolt")))b=null;
+        if(b!=null&&(!b.plainName.contains("arrow")&&!b.plainName.contains("bolt")))b=null;
         Item fired=compatibleAmmo(a,w)?a:compatibleAmmo(b,w)?b:null;
-        return fired!=null&&(choice==0||fired.gear.getId()==choice)?fired:null;
+        return fired!=null&&(choice==0||fired.id==choice)?fired:null;
     }
     static boolean compatibleAmmo(Item ammo,Item weapon){return ammo!=null&&weapon!=null&&RangedAmmo.strengthApplies(ammo.gear,weapon.gear);}
-    static boolean notableLocked(Item item){return NOTABLE_LOCKED.contains(item.gear.getId());}
+    static boolean notableLocked(Item item){return NOTABLE_LOCKED.contains(item.id);}
     static boolean improves(Plan base,List<Plan> alternatives){return base!=null&&alternatives.stream().anyMatch(p->Math.round(p.xp)>Math.round(base.xp));}
     static List<Plan> slotAlternatives(Plan base,GearSlot slot,boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
         if(base==null||slot==GearSlot.WEAPON||slot==GearSlot.AMMO&&base.kit.get(GearSlot.WEAPON).selfAmmo()||slot==GearSlot.SHIELD&&base.kit.get(GearSlot.WEAPON).gear.isTwoHanded())return List.of();
         var out=new ArrayList<Plan>();
         for(var item:StyleIndex.of(range).slot(slot)){
-            if(OWNED_QUEST_PROJECTILES.contains(item.gear.getId())&&!owns(owned,item.gear.getId()))continue;
-            if(!supportsWeapon(item,base.kit.get(GearSlot.WEAPON),range)||item.gear.getSlot()!=slot||item==base.kit.get(slot)||!item.previewEligible(lv,range,allowLevels))continue;
+            if(OWNED_QUEST_PROJECTILES.contains(item.id)&&!owns(owned,item.id))continue;
+            if(!supportsWeapon(item,base.kit.get(GearSlot.WEAPON),range)||item.slot!=slot||item==base.kit.get(slot)||!item.previewEligible(lv,range,allowLevels))continue;
             var kit=new EnumMap<GearSlot,Item>(GearSlot.class);kit.putAll(base.kit);kit.put(slot,item);
             var costKit=new EnumMap<GearSlot,Item>(kit);
             if(slot!=GearSlot.CAPE&&manualCape(base,owned))costKit.remove(GearSlot.CAPE);
             long cost=kitCost(costKit,owned,scenarioPrices(prices,owned,base.spell,lv),lv);
-            if(cost==Long.MAX_VALUE||cost>budget||budget==0&&!owns(owned,item.gear.getId())&&item.gear.getSlot()!=GearSlot.AMMO)continue;
+            if(cost==Long.MAX_VALUE||cost>budget||budget==0&&!owns(owned,item.id)&&item.slot!=GearSlot.AMMO)continue;
             var result=score(kit,range,lv,potion,prayers,uptime,base.spell,cost,prices,allowLevels);
             if(result!=null)out.add(result);
         }
@@ -172,7 +173,7 @@ final class OtherStyleOptimizer {
         var out=new ArrayList<Plan>();
         if(base==null)return out;
         for(var item:StyleIndex.of(range).slot(GearSlot.CAPE)){
-            if(!supportsWeapon(item,base.kit.get(GearSlot.WEAPON),range)||!item.rewardCape()||!item.previewEligible(lv,range,allowLevels)||owns(owned,item.gear.getId())||item==base.kit.get(GearSlot.CAPE))continue;
+            if(!supportsWeapon(item,base.kit.get(GearSlot.WEAPON),range)||!item.rewardCape()||!item.previewEligible(lv,range,allowLevels)||owns(owned,item.id)||item==base.kit.get(GearSlot.CAPE))continue;
             var kit=new EnumMap<GearSlot,Item>(GearSlot.class);kit.putAll(base.kit);kit.remove(GearSlot.CAPE);
             long cost=kitCost(kit,owned,scenarioPrices(prices,owned,base.spell,lv),lv);
             if(cost==Long.MAX_VALUE||cost>budget)continue;
@@ -196,20 +197,20 @@ final class OtherStyleOptimizer {
     }
     static int godCape(Item cape){
         if(cape==null)return 0;
-        switch(cape.gear.getId()){
+        switch(cape.id){
             case 2412:case 21791:case 21776:return 1;
             case 2413:case 21793:case 21784:return 2;
             case 2414:case 21795:case 21780:return 3;
             default:return 0;
         }
     }
-    static boolean godStaff(Item staff){return staff!=null&&GOD_STAVES.contains(staff.gear.getId());}
+    static boolean godStaff(Item staff){return staff!=null&&GOD_STAVES.contains(staff.id);}
     static Levels godScenario(Levels lv,boolean sara,boolean guthix,boolean zam,boolean charge){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);
         extra.put("ctl_god_1",sara?1:0);extra.put("ctl_god_2",guthix?1:0);extra.put("ctl_god_3",zam?1:0);
         extra.put("ctl_god_charge",charge?1:0);
-        return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+        return lv.with(extra);
     }
     static final class State {
         final Map<GearSlot,Item> kit;final int accuracy,damage,repair;final long cost;
@@ -224,14 +225,14 @@ final class OtherStyleOptimizer {
             return (repair&7)<=(s.repair&7)&&(repair&~7&~s.repair)==0;
         }
         private static int repair(Item item){
-            String n=item.gear.getNormalizedName();
+            String n=item.plainName;
             if(n.startsWith("blue moon ")||n.startsWith("eclipse moon "))return 1;
-            if(n.startsWith("ahrim's ")||n.startsWith("karil's "))return 1<<(3+item.gear.getSlot().ordinal());
+            if(n.startsWith("ahrim's ")||n.startsWith("karil's "))return 1<<(3+item.slot.ordinal());
             if(n.contains("amulet of the damned"))return 1<<16;
             return 0;
         }
         State add(Item i,long price,boolean range){
-            var k=new EnumMap<GearSlot,Item>(GearSlot.class);k.putAll(kit);k.put(i.gear.getSlot(),i);
+            var k=new EnumMap<GearSlot,Item>(GearSlot.class);k.putAll(kit);k.put(i.slot,i);
             return new State(k,accuracy+(range?i.gear.getOffensive().getRanged():i.gear.getOffensive().getMagic()),damage+(range?(k.get(GearSlot.WEAPON).atlatl()?i.gear.getBonuses().getStrength():i.gear.getBonuses().getRangedStrength()):i.gear.getBonuses().getMagicDamage()),cost+price,repair+repair(i));
         }
     }
@@ -279,23 +280,23 @@ final class OtherStyleOptimizer {
         if(!materialAware)return key;
         var feet=s.kit.get(GearSlot.FEET);
         // Crystal set mask and Confliction flag already distinguish their material demands.
-        int mask=feet==null?0:Math.max(0,treadsMask(feet.gear.getId()));
+        int mask=feet==null?0:Math.max(0,treadsMask(feet.id));
         key|=(long)mask<<32;
         int shift=40;
         for(var slot:List.of(GearSlot.HEAD,GearSlot.BODY,GearSlot.LEGS)){
             var piece=s.kit.get(slot);
-            if(piece!=null&&crystalComponent(piece.gear.getId())&&!owns(owned,piece.gear.getId()))
-                key|=(long)(owned.contains(inactiveCrystal(piece.gear.getId()))?1:2)<<shift;
+            if(piece!=null&&crystalComponent(piece.id)&&!owns(owned,piece.id))
+                key|=(long)(owned.contains(inactiveCrystal(piece.id))?1:2)<<shift;
             shift+=2;
         }
         return key;
     }
     private static int effectKey(State s,boolean setsClosed){
         var cape=s.kit.get(GearSlot.CAPE);
-        int key=cape==null?0:cape.gear.getId()==28955||cape.gear.getId()==28902?7:cape.gear.getId()==28951?5:cape.gear.getId()==28947?6:recovery(cape)==.20?4:recovery(cape)==.28?3:recovery(cape)==.40?2:1;
-        int virtus=0;for(var i:s.kit.values())if(i.gear.getNormalizedName().startsWith("virtus "))virtus++;
+        int key=cape==null?0:cape.id==28955||cape.id==28902?7:cape.id==28951?5:cape.id==28947?6:recovery(cape)==.20?4:recovery(cape)==.28?3:recovery(cape)==.40?2:1;
+        int virtus=0;for(var i:s.kit.values())if(i.plainName.startsWith("virtus "))virtus++;
         int set=0;
-        for(var i:s.kit.values())switch(i.gear.getId()){
+        for(var i:s.kit.values())switch(i.id){
             case 26473:case 26475:case 11663:case 11664:set|=1;break;
             case 26463:case 8839:set|=2;break;case 26469:case 13072:set|=2|16;break;
             case 26465:case 8840:set|=4;break;case 26471:case 13073:set|=4|32;break;
@@ -304,14 +305,14 @@ final class OtherStyleOptimizer {
             default:break;
         }
         for(var i:s.kit.values()){
-            String n=i.gear.getNormalizedName();
+            String n=i.plainName;
             if(n.startsWith("crystal helm"))set|=64;
             if(n.startsWith("crystal body"))set|=128;
             if(n.startsWith("crystal legs"))set|=256;
         }
         var weapon=s.kit.get(GearSlot.WEAPON);
-        String family=weapon==null?"":weapon.gear.getNormalizedName().startsWith("ahrim's ")?"ahrim's":weapon.gear.getNormalizedName().startsWith("karil's ")?"karil's":"";
-        if(!family.isEmpty())for(var e:s.kit.entrySet())if(e.getValue().gear.getNormalizedName().startsWith(family+" ")){
+        String family=weapon==null?"":weapon.plainName.startsWith("ahrim's ")?"ahrim's":weapon.plainName.startsWith("karil's ")?"karil's":"";
+        if(!family.isEmpty())for(var e:s.kit.entrySet())if(e.getValue().plainName.startsWith(family+" ")){
             if(e.getKey()==GearSlot.HEAD)set|=512;if(e.getKey()==GearSlot.BODY)set|=1024;if(e.getKey()==GearSlot.LEGS)set|=2048;
         }
         if(!family.isEmpty()&&damned(s.kit))set|=4096;
@@ -324,15 +325,15 @@ final class OtherStyleOptimizer {
         }
         // Keep spell-dependent flat damage equipment even if ordinary stats are dominated.
         var neck=s.kit.get(GearSlot.NECK);
-        int elemental=neck==null?0:List.of(34407,34413,34419,34425,34428).indexOf(neck.gear.getId())+1;
+        int elemental=neck==null?0:List.of(34407,34413,34419,34425,34428).indexOf(neck.id)+1;
         var hands=s.kit.get(GearSlot.HANDS);
-        int chaos=hands!=null&&hands.gear.getId()==777?1:0;
-        return 256*set+key+8*virtus+(s.kit.values().stream().anyMatch(i->i.gear.getId()==31106)?64:0)+(s.kit.values().stream().anyMatch(i->i.gear.getId()==22975)?128:0)
+        int chaos=hands!=null&&hands.id==777?1:0;
+        return 256*set+key+8*virtus+(s.kit.values().stream().anyMatch(i->i.id==31106)?64:0)+(s.kit.values().stream().anyMatch(i->i.id==22975)?128:0)
             +(elemental<<22)+(chaos<<25)+(tomeKey(s.kit.get(GearSlot.SHIELD))<<26)
             +(hopper(s.kit)?1<<28:0)+(skillCapeRecovery(cape)?1<<29:0);
     }
     static boolean hopper(Map<GearSlot,Item> kit){
-        var shield=kit.get(GearSlot.SHIELD);return shield!=null&&shield.gear.getId()==32879;
+        var shield=kit.get(GearSlot.SHIELD);return shield!=null&&shield.id==32879;
     }
     static boolean hopperApplies(Map<GearSlot,Item> kit){
         var w=kit.get(GearSlot.WEAPON);
@@ -340,39 +341,39 @@ final class OtherStyleOptimizer {
     }
     static double recovery(Item cape){
         if(cape==null)return 1;
-        int id=cape.gear.getId();
+        int id=cape.id;
         if(Set.of(22109,21898,27374,27363).contains(id))return .20;
         if(Set.of(10499,13337,9756,9757,13342).contains(id))return .28;
         if(id==10498)return .40;
         return 1;
     }
-    static boolean quiver(Item cape){return cape!=null&&Set.of(28947,28951,28955,28902).contains(cape.gear.getId());}
-    static boolean skillCapeRecovery(Item cape){return cape!=null&&Set.of(9756,9757,13342).contains(cape.gear.getId());}
+    static boolean quiver(Item cape){return cape!=null&&Set.of(28947,28951,28955,28902).contains(cape.id);}
+    static boolean skillCapeRecovery(Item cape){return cape!=null&&Set.of(9756,9757,13342).contains(cape.id);}
     static Levels skillCapeRecoveryScenario(Levels lv,boolean upgraded){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);extra.put("ctl_skillcape_vorkath",upgraded?1:0);
-        return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+        return lv.with(extra);
     }
     static double recovery(Item cape,Levels lv){
-        if(skillCapeRecovery(cape)&&lv.extra.getOrDefault("ctl_skillcape_vorkath",0)>0)return .20;
+        if(skillCapeRecovery(cape)&&lv.has("ctl_skillcape_vorkath"))return .20;
         if(!quiver(cape))return recovery(cape);
-        int rate=lv.extra.getOrDefault("ctl_quiver_recovery",0);
+        int rate=lv.get("ctl_quiver_recovery");
         return rate==80?.20:rate==72?.28:1;
     }
     static long crystalArmourPieces(Map<GearSlot,Item> kit){
-        return kit.values().stream().filter(i->{String n=i.gear.getNormalizedName();return n.startsWith("crystal helm")||n.startsWith("crystal body")||n.startsWith("crystal legs");}).count();
+        return kit.values().stream().filter(i->{String n=i.plainName;return n.startsWith("crystal helm")||n.startsWith("crystal body")||n.startsWith("crystal legs");}).count();
     }
     static Levels upkeepScenario(Levels lv,int recovery,int hits){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);extra.put("ctl_quiver_recovery",recovery);extra.put("ctl_crystal_hits",hits);
-        return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+        return lv.with(extra);
     }
-    static boolean defenceTraining(Levels lv){return lv.extra.getOrDefault("ctl_defence_training",0)>0;}
+    static boolean defenceTraining(Levels lv){return lv.has("ctl_defence_training");}
     static Levels defenceTraining(Levels lv,boolean enabled){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);
         if(enabled)extra.put("ctl_defence_training",1);else extra.remove("ctl_defence_training");
-        return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+        return lv.with(extra);
     }
     static PrayerBonuses prayers(boolean range,int prayer,int defence,boolean rigour,boolean augury,boolean deadeye,boolean vigour,boolean on){
         if(!on)return PrayerBonuses.NONE;
@@ -382,20 +383,20 @@ final class OtherStyleOptimizer {
     }
     static boolean barrowsSet(Map<GearSlot,Item> kit,String family){
         for(var slot:List.of(GearSlot.WEAPON,GearSlot.HEAD,GearSlot.BODY,GearSlot.LEGS)){
-            var i=kit.get(slot);if(i==null||!i.gear.getNormalizedName().startsWith(family+" "))return false;
+            var i=kit.get(slot);if(i==null||!i.plainName.startsWith(family+" "))return false;
         }
         return true;
     }
-    static boolean damned(Map<GearSlot,Item> kit){var n=kit.get(GearSlot.NECK);return n!=null&&Set.of(12851,12853).contains(n.gear.getId());}
+    static boolean damned(Map<GearSlot,Item> kit){var n=kit.get(GearSlot.NECK);return n!=null&&Set.of(12851,12853).contains(n.id);}
     static double barrowsRepair(Map<GearSlot,Item> kit,double uptime){
-        double sum=0;for(var i:kit.values())if(i.gear.getNormalizedName().startsWith("ahrim's ")||i.gear.getNormalizedName().startsWith("karil's ")){
-            switch(i.gear.getSlot()){case WEAPON:sum+=100000;break;case HEAD:sum+=60000;break;case BODY:sum+=90000;break;case LEGS:sum+=80000;break;default:break;}
+        double sum=0;for(var i:kit.values())if(i.plainName.startsWith("ahrim's ")||i.plainName.startsWith("karil's ")){
+            switch(i.slot){case WEAPON:sum+=100000;break;case HEAD:sum+=60000;break;case BODY:sum+=90000;break;case LEGS:sum+=80000;break;default:break;}
         }
         return sum/15*uptime;
     }
     static Levels atlatlBoost(Levels lv,boolean on){
         if(!on)return lv;var extra=new HashMap<>(lv.extra);extra.put("ctl_atlatl_boost",1);
-        return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+        return lv.with(extra);
     }
     // Cached bits: air, water, earth, fire. No other rune is ever supplied.
     static boolean suppliesRune(Item staff,int rune){
@@ -409,9 +410,9 @@ final class OtherStyleOptimizer {
         return (mask&bit)!=0;
     }
     private static boolean resolveRuneSupply(Item staff,int rune){
-        String n=staff.gear.getNormalizedName();
-        if(staff.gear.getId()==30634)return rune==554||rune==555;
-        if(staff.gear.getId()==21006)return rune==555;
+        String n=staff.plainName;
+        if(staff.id==30634)return rune==554||rune==555;
+        if(staff.id==21006)return rune==555;
         for(String family:List.of("air","water","earth","fire","mist","dust","mud","smoke","steam","lava")){
             if(!(n.equals("staff of "+family)||n.startsWith(family+" battlestaff")||n.startsWith("mystic "+family+" staff")))continue;
             switch(family){
@@ -424,7 +425,7 @@ final class OtherStyleOptimizer {
         return false;
     }
     static int tomeRune(int id){return id==20714?554:id==25574?555:id==30064?557:0;}
-    static int tomeRune(Item i){return i==null?0:tomeRune(i.gear.getId());}
+    static int tomeRune(Item i){return i==null?0:tomeRune(i.id);}
     static int tomeKey(Item i){int r=tomeRune(i);return r==554?1:r==555?2:r==557?3:0;}
     static int tomePage(int id){return id==20714?20718:id==25574?25578:id==30064?30068:0;}
     static double price(Map<Integer,Long> prices,int id){long p=prices.getOrDefault(id,0L);return p>0?p:Double.NaN;}
@@ -445,7 +446,7 @@ final class OtherStyleOptimizer {
             if(wc>budget)continue;
             var ammoOptions=new ArrayList<Item>();
             for(var ammo:index.projectiles(w)){
-                if(unitCosts.containsKey(ammo)&&(!range||selectedAmmo==0||ammo.gear.getId()==selectedAmmo))ammoOptions.add(ammo);
+                if(unitCosts.containsKey(ammo)&&(!range||selectedAmmo==0||ammo.id==selectedAmmo))ammoOptions.add(ammo);
             }
             var spells=range?List.<Spell>of():StyleIndex.casts(w,lv,selectedSpell);
             if(range?(w.selfAmmo()?selectedAmmo!=0:ammoOptions.isEmpty()):
@@ -533,7 +534,7 @@ final class OtherStyleOptimizer {
                 if(guard!=null)guard.expansion();
                 var i=choice.kit.get(slot);
                 long c=unitCosts.getOrDefault(i,Long.MAX_VALUE);
-                if(ledger&&CraftingLedger.recipe(i.gear.getId())&&!owns(owned,i.gear.getId())){
+                if(ledger&&CraftingLedger.recipe(i.id)&&!owns(owned,i.id)){
                     var candidate=st.add(i,0,range);
                     var priced=new EnumMap<GearSlot,Item>(candidate.kit);
                     if(!reserved)priced.remove(GearSlot.WEAPON);
@@ -560,7 +561,7 @@ final class OtherStyleOptimizer {
     static Levels chinDistance(Levels lv,int distance){
         if(lv==null)return null;
         var ex=new HashMap<>(lv.extra);ex.put("ctl_chin_distance",Math.max(1,Math.min(7,distance)));
-        return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,ex);
+        return lv.with(ex);
     }
     static boolean better(Plan p,Plan old){
         if(p==null)return false;

@@ -27,14 +27,14 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
     }
     /** Crystal purchases draw on the same shards and seeds, so they are priced
      * as one total. Recolours have equal stats; only the cheapest is needed. */
-    private boolean shared(Item i){return q.ledger&&crystalComponent(i.gear.getId())&&!owns(q.owned,i.gear.getId());}
+    private boolean shared(Item i){return q.ledger&&crystalComponent(i.id)&&!owns(q.owned,i.id);}
 
     final class Shot extends StyleAttack {
         final Object cape;final Map<Item,Object> capes;final boolean hopper,mayHop,crystal;final int craft;
         private Shot(long cost,Item weapon,Item ammo,RangedStance stance,SetBonus set,Map<GearSlot,Item> pieces,Item cape,Map<Item,Object> capes,Item hopper,int craft){
             super(cost,weapon,ammo,null,stance,set,pieces,cape,hopper);
             this.capes=capes;this.cape=capes.get(cape);this.hopper=hopper!=null;mayHop=mayHop(weapon);this.craft=craft;
-            String n=weapon.gear.getNormalizedName();crystal=n.contains("crystal bow")||n.contains("bow of faerdhinen");
+            String n=weapon.plainName;crystal=n.contains("crystal bow")||n.contains("bow of faerdhinen");
         }
         /** guard: 1 helm, 2 legs, 3 body, as the crystal bow bonus counts them. */
         @Override double xp(int flags,int extraAccuracy,int extraDamage,int guard){
@@ -56,7 +56,7 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
     @Override int damage(Item i,StyleAttack a){return a.weapon.atlatl()?i.gear.getBonuses().getStrength():i.gear.getBonuses().getRangedStrength();}
     @Override Item statsOnly(int accuracy,int damage){return synthetic("R","stats only","feet",accuracy,damage,0,0,damage);}
     @Override long repair(Item i){
-        String n=i.gear.getNormalizedName();
+        String n=i.plainName;
         if(!n.startsWith("crystal helm")&&!n.startsWith("crystal body")&&!n.startsWith("crystal legs"))return super.repair(i);
         int hits=q.lv.extra.getOrDefault("ctl_crystal_hits",-1);long seed=q.prices.getOrDefault(23959,0L);
         // One seed is worth 15,000 charges; one is used per hit taken.
@@ -67,29 +67,29 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
     /** Everything a cape changes besides additive stats: ammunition saved,
      * the quiver's bonus and whether that bonus consumes splinters. */
     private Object behaviour(Item cape,Item weapon,Item ammo){
-        boolean saves=ammo==null?weapon.thrown()&&!weapon.chin():ammo.gear.getId()!=4740&&!weapon.salamander();
+        boolean saves=ammo==null?weapon.thrown()&&!weapon.chin():ammo.id!=4740&&!weapon.salamander();
         var kit=new EnumMap<GearSlot,Item>(GearSlot.class);kit.put(GearSlot.WEAPON,weapon);
         if(ammo!=null)kit.put(GearSlot.AMMO,ammo);if(cape!=null)kit.put(GearSlot.CAPE,cape);
         boolean quiver=DpsCalculator.quiverApplies(loadout(kit));
-        return List.of(saves?recovery(cape,q.lv):1.0,quiver,quiver&&cape.gear.getId()==28951&&!weapon.venator());
+        return List.of(saves?recovery(cape,q.lv):1.0,quiver,quiver&&cape.id==28951&&!weapon.venator());
     }
     /** Ordinary projectiles differ only in stats and price; drop worse ones. */
     private List<Item> projectiles(Item weapon){
         var rows=new ArrayList<>(StyleIndex.of(true).projectiles(weapon));
-        rows.removeIf(a->!candidates.costs.containsKey(a)||q.ammo!=0&&a.gear.getId()!=q.ammo);
+        rows.removeIf(a->!candidates.costs.containsKey(a)||q.ammo!=0&&a.id!=q.ammo);
         var out=new ArrayList<Item>();
         next:for(var a:rows){
-            for(var b:rows)if(a!=b&&family(a).equals(family(b))&&covers(b,a)&&(!covers(a,b)||b.gear.getId()<a.gear.getId()))continue next;
+            for(var b:rows)if(a!=b&&family(a).equals(family(b))&&covers(b,a)&&(!covers(a,b)||b.id<a.id))continue next;
             out.add(a);
         }
         return out;
     }
     private static Object family(Item a){
-        String n=a.gear.getNormalizedName();
-        return n.endsWith("(e)")||a.gear.getId()==4740?a.gear.getId():List.of(n.startsWith("seeking "),n.contains("arrow")||n.contains("bolt"));
+        String n=a.plainName;
+        return n.endsWith("(e)")||a.id==4740?a.id:List.of(n.startsWith("seeking "),n.contains("arrow")||n.contains("bolt"));
     }
     private boolean covers(Item a,Item b){
-        double p=price(q.prices,a.gear.getId()),r=price(q.prices,b.gear.getId());
+        double p=price(q.prices,a.id),r=price(q.prices,b.id);
         return (p<=r||Double.isNaN(r))&&accuracy(a)>=accuracy(b)&&a.gear.getBonuses().getRangedStrength()>=b.gear.getBonuses().getRangedStrength()
             &&a.gear.getBonuses().getStrength()>=b.gear.getBonuses().getStrength()&&a.gear.getBonuses().getPrayer()>=b.gear.getBonuses().getPrayer();
     }
@@ -97,7 +97,7 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
         var sets=sets();var out=new ArrayList<Shot>();
         var stances=defenceTraining(q.lv)?List.of(RangedStance.AUTO):List.of(RangedStance.RAPID,RangedStance.ACCURATE);
         var hoppers=new ArrayList<Item>();hoppers.add(null);
-        for(var i:available(GearSlot.SHIELD))if(i.gear.getId()==HOPPER)hoppers.add(i);
+        for(var i:available(GearSlot.SHIELD))if(i.id==HOPPER)hoppers.add(i);
         for(var weapon:available(GearSlot.WEAPON)){
             if(!usable(weapon)||weapon.selfAmmo()&&q.ammo!=0)continue;
             for(var ammo:weapon.selfAmmo()?Collections.<Item>singletonList(null):projectiles(weapon)){
@@ -130,9 +130,9 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
     }
     private Choice<Item> choice(Item i,long cost,Shot shot){
         if(i==null)return new Choice<>(null,null,0,0,0,0,0,0,0);
-        int at=ARMOUR.indexOf(i.gear.getSlot())+1;
-        boolean crystal=shot.crystal&&at>0&&i.gear.getNormalizedName().contains(CRYSTAL[at-1].gear.getName());
-        return new Choice<>(i,null,cost,accuracy(i),damage(i,shot),crystal?at:0,i.gear.getBonuses().getPrayer(),repair(i),PrayerSupply.equippedBoost(i.gear.getId())?RESTORE:0);
+        int at=ARMOUR.indexOf(i.slot)+1;
+        boolean crystal=shot.crystal&&at>0&&i.plainName.contains(CRYSTAL[at-1].gear.getName());
+        return new Choice<>(i,null,cost,accuracy(i),damage(i,shot),crystal?at:0,i.gear.getBonuses().getPrayer(),repair(i),PrayerSupply.equippedBoost(i.id)?RESTORE:0);
     }
     private List<List<Choice<Item>>> choices(Shot shot){
         var out=new ArrayList<List<Choice<Item>>>();
@@ -146,7 +146,7 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
                 &&(slot!=GearSlot.CAPE||shot.cape.equals(shot.capes.get(null))))row.add(choice(null,0,shot));
             for(var i:available(slot)){
                 if(!supportsWeapon(i,shot.weapon,true)||shared(i)||!inSet(i,shot.set,true)
-                    ||slot==GearSlot.SHIELD&&shot.mayHop&&(i.gear.getId()==HOPPER)!=shot.hopper
+                    ||slot==GearSlot.SHIELD&&shot.mayHop&&(i.id==HOPPER)!=shot.hopper
                     ||slot==GearSlot.CAPE&&!shot.capes.get(i).equals(shot.cape))continue;
                 long cost=candidates.costs.get(i);if(cost<=budget)row.add(choice(i,cost,shot));
             }

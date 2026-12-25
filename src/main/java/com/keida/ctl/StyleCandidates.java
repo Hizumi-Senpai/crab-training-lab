@@ -28,16 +28,16 @@ final class StyleCandidates {
         var unitCosts=new HashMap<Item,Long>();
         for(var i:ordered)if(i.previewEligible(lv,range,allowLevels)){
             long c=acquisition(i,owned,prices,lv);
-            int id=i.gear.getId();
+            int id=i.id;
             // Ordinary projectiles are supply assumptions, not gear capital.
             // Quest ammo requires ownership. A charged-state quote is not
             // proof that the charged state is already owned.
-            if((i.gear.getSlot()==GearSlot.AMMO&&!OWNED_QUEST_PROJECTILES.contains(id))
+            if((i.slot==GearSlot.AMMO&&!OWNED_QUEST_PROJECTILES.contains(id))
                 ||owns(owned,id)
                 ||((!i.ownedOnly()||crystalComponent(id)&&owned.contains(inactiveCrystal(id)))
                    &&budget>0&&c!=Long.MAX_VALUE&&c<=budget
                    &&(!i.thrown()||prices.getOrDefault(id,0L)>0))){
-                by.computeIfAbsent(i.gear.getSlot(),k->new ArrayList<>()).add(i);
+                by.computeIfAbsent(i.slot,k->new ArrayList<>()).add(i);
                 unitCosts.put(i,c);
             }
         }

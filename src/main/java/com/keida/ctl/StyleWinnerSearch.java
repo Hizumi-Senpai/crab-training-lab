@@ -37,7 +37,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
     }
     final List<Item> available(GearSlot slot){return candidates.by.getOrDefault(slot,List.of());}
     final boolean usable(Item weapon){
-        int id=weapon.gear.getId();
+        int id=weapon.id;
         return (q.weapon==0||id==q.weapon)&&candidates.costs.get(weapon)<=budget&&!ManualMagicPreview.WEAPONS.containsKey(id)
             &&!(defenceTraining(q.lv)&&weapon.salamander());
     }
@@ -87,7 +87,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
         @Override final double upkeep(long repair,int extraPrayer,int flags,int accuracy,int damage){
             if(repair>=UNPRICED||!Double.isFinite(upkeep))return Double.POSITIVE_INFINITY;
             double restore=!q.autoPrayer?0:PrayerSupply.gpPerHour(q.prices.getOrDefault(2434,0L),q.prayerPoints,q.drain,prayer+extraPrayer,
-                q.inventoryRestore||(flags&RESTORE)!=0||PrayerSupply.equippedBoost(weapon.gear.getId()));
+                q.inventoryRestore||(flags&RESTORE)!=0||PrayerSupply.equippedBoost(weapon.id));
             double total=upkeep+repair/HOURS*q.uptime+restore;
             return Double.isFinite(total)?total:Double.POSITIVE_INFINITY;
         }
@@ -112,9 +112,9 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
     /** SetBonus.NONE never credits a bonus, even for a kit that has one: that kit
      * is valued exactly by its own set case and cannot be lost. */
     static boolean inSet(Item i,SetBonus set,boolean range){
-        var slot=i.gear.getSlot();
+        var slot=i.slot;
         if(!SET_SLOTS.get(set).contains(slot))return true;
-        String n=i.gear.getNormalizedName();
+        String n=i.plainName;
         if(set==SetBonus.AHRIM)return slot==GearSlot.NECK?damnedAmulet(i):n.startsWith("ahrim's ");
         switch(slot){
             case HEAD:return n.contains(range?"void ranger helm":"void mage helm");
@@ -123,7 +123,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
             default:return n.contains("elite void robe")||set==SetBonus.VOID&&n.contains("void knight robe");
         }
     }
-    private static boolean damnedAmulet(Item i){return i.gear.getId()==12851||i.gear.getId()==12853;}
+    private static boolean damnedAmulet(Item i){return i.id==12851||i.id==12853;}
     /** Sets the player can complete, with real wearable pieces for each. */
     final Map<SetBonus,Map<GearSlot,Item>> sets(){
         var out=new EnumMap<SetBonus,Map<GearSlot,Item>>(SetBonus.class);
@@ -146,7 +146,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
 
     /** Upkeep that depends only on wearing the item. */
     long repair(Item i){
-        String n=i.gear.getNormalizedName();var slot=i.gear.getSlot();
+        String n=i.plainName;var slot=i.slot;
         if(n.startsWith(q.range?"eclipse moon ":"blue moon ")&&slot!=GearSlot.WEAPON)return 1_500_000*UNIT;
         if(n.startsWith("ahrim's ")||n.startsWith("karil's "))switch(slot){
             case HEAD:return 180_000*UNIT;case BODY:return 270_000*UNIT;case LEGS:return 240_000*UNIT;default:return 0;
@@ -155,7 +155,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
     }
     final long capital(Collection<Item> items){
         var kit=new EnumMap<GearSlot,Item>(GearSlot.class);
-        for(var i:items)if(i!=null)kit.put(i.gear.getSlot(),i);
+        for(var i:items)if(i!=null)kit.put(i.slot,i);
         return kitCost(kit,q.owned,q.prices,q.lv);
     }
     static List<Item> pair(Item a,Item b){return Arrays.asList(a,b);}
@@ -163,13 +163,13 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
     @Override final WholeKitWinners.StyleKit confirm(Goal goal,Best<Item> best){
         var attack=(StyleAttack)best.attack;var kit=new EnumMap<GearSlot,Item>(GearSlot.class);
         kit.put(GearSlot.WEAPON,attack.weapon);if(attack.ammo!=null)kit.put(GearSlot.AMMO,attack.ammo);
-        for(var i:best.accessories)kit.put(i.gear.getSlot(),i);
+        for(var i:best.accessories)kit.put(i.slot,i);
         long cost=kitCost(kit,q.owned,q.prices,q.lv);
         if(cost==Long.MAX_VALUE||cost>budget)return null;
         var plan=plan(kit,attack,cost);
         if(plan==null)return null;
         int prayer=freeAmmoSlot(plan,q.range)?blessing:0;boolean restore=q.inventoryRestore;
-        for(var i:kit.values()){prayer+=i.gear.getBonuses().getPrayer();restore|=PrayerSupply.equippedBoost(i.gear.getId());}
+        for(var i:kit.values()){prayer+=i.gear.getBonuses().getPrayer();restore|=PrayerSupply.equippedBoost(i.id);}
         double upkeep=plan.upkeep+(q.autoPrayer?PrayerSupply.gpPerHour(q.prices.getOrDefault(2434,0L),q.prayerPoints,q.drain,prayer,restore):0);
         double minutes=PrayerSustain.minutes(q.prayerPoints,q.drain,prayer);
         return confirms(goal,best,plan.xp,cost,upkeep,minutes)?new WholeKitWinners.StyleKit(plan,minutes,upkeep):null;

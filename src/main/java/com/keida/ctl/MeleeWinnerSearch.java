@@ -51,7 +51,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
         this.levels=levels;this.skill=skill;this.shared=shared;this.uptime=uptime;this.boost=boost;this.prices=Objects.requireNonNull(prices);
         this.fixedUpkeep=fixedUpkeep;this.autoPrayer=autoPrayer;this.inventoryRestore=inventoryRestore;
         blessing=OtherStyleOptimizer.blessingPrayer(OtherStyleOptimizer.bestBlessing(ids,0));
-        points=levels.extra.getOrDefault("prayer",0);drain=PrayerSustain.meleeDrain(boost);
+        points=levels.get("prayer");drain=PrayerSustain.meleeDrain(boost);
     }
 
     // ---- Attacks -------------------------------------------------------

@@ -29,12 +29,12 @@ final class ProgressionPreview {
         var quotes=new HashMap<Integer,Quote>();
         if(buy||sell)for(var e:directPrices.entrySet()){
             var item=OtherStyleOptimizer.ITEMS.get(e.getKey());
-            if(item!=null&&item.matches(range)&&item.gear.getSlot()!=com.bestdps.data.GearSlot.AMMO&&!item.thrown()&&
+            if(item!=null&&item.matches(range)&&item.slot!=com.bestdps.data.GearSlot.AMMO&&!item.thrown()&&
                 ProgressionCandidates.directStyle(item,directPrices.keySet())&&e.getValue()>0&&e.getValue()!=Long.MAX_VALUE&&(buy||owned.contains(e.getKey())))
                 quotes.put(e.getKey(),marketQuote(e.getValue(),sell));
         }
         if(buy)for(var item:OtherStyleOptimizer.ITEMS.values()){
-            int id=item.gear.getId();
+            int id=item.id;
             if(!item.matches(range))continue;
             var recipe=ProgressionAcquisition.charged(id,directPrices,owned,spell);
             if(recipe==null)recipe=ProgressionAcquisition.shared(id,directPrices,lv,owned);
@@ -44,7 +44,7 @@ final class ProgressionPreview {
         var restoration=new ProgressionCandidates.PrayerScenario(points,PrayerSupply.styleDrain(range,prayers),inventoryBoost);
         var catalog=ProgressionCatalog.style(lv,range,target,owned,quotes,buy?quotes.keySet():Set.of(),ProgressionCatalog.capital(cash,owned,quotes,sell),generationLimit,
             potion,prayers,uptime,supplyPrices,ammo,spell,0,restoration);
-        return route(xp,target,snap,catalog,quotes,supplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.extra.getOrDefault("elves",0)>0);
+        return route(xp,target,snap,catalog,quotes,supplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.has("elves"));
     }
     static Quote marketQuote(long price,boolean resale){
         return new ProgressionSearch.Quote(price,resale?price-TrainingCashflow.geFee(price,false):-1);
@@ -70,12 +70,12 @@ final class ProgressionPreview {
             if(q.price<=0||q.price==Long.MAX_VALUE||q.assembly||!ProgressionCandidates.directMelee(e,Set.of(id))||!buy&&!owned.contains(id))continue;
             pool.putIfAbsent(id,q.gear);quotes.put(id,marketQuote(q.price,sell));
         }
-        var restoration=new ProgressionCandidates.PrayerScenario(lv.extra.getOrDefault("prayer",0),PrayerSustain.meleeDrain(boost),PrayerSupply.inventoryBoost(snap.inventory),manualPrayerDoses);
+        var restoration=new ProgressionCandidates.PrayerScenario(lv.get("prayer"),PrayerSustain.meleeDrain(boost),PrayerSupply.inventoryBoost(snap.inventory),manualPrayerDoses);
         var catalog=ProgressionCatalog.melee(lv,skill,target,List.copyOf(pool.values()),owned,quotes,buy?quotes.keySet():Set.of(),
             ProgressionCatalog.capital(cash,owned,quotes,sell),generationLimit,shared,uptime,boost,divine,potionDoses,0,restoration);
                 var allSupplyPrices=new HashMap<>(supplyPrices);
         for(int id:List.of(CraftingLedger.TEARS))if(rawMaterials.getOrDefault(id,0L)>0)allSupplyPrices.put(id,rawMaterials.get(id));
-        return route(xp,target,snap,catalog,quotes,allSupplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.extra.getOrDefault("elves",0)>0);
+        return route(xp,target,snap,catalog,quotes,allSupplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.has("elves"));
     }
     private static Result route(int xp,int target,EquipmentSnapshot snap,ProgressionCatalog.Result catalog,
                         Map<Integer,Quote> quotes,Map<Integer,Long> supplyPrices,long cash,

@@ -128,15 +128,15 @@ final class AfkGearSearch {
                         Inputs input,double target,long limit,Map<Integer,Long> direct,long budget,boolean compress){
         var s=new AfkGearSearch(input,target,limit,budget,direct);var index=StyleIndex.of(range);
         var slots=new EnumMap<GearSlot,List<Item>>(GearSlot.class);
-        for(var i:index.ordered)if(i.eligible(lv,range)&&(owned.contains(i.gear.getId())||i.gear.getSlot()!=GearSlot.AMMO&&!i.thrown()&&ProgressionCandidates.directStyle(i,direct.keySet())&&s.cost(i.gear.getId(),owned)!=Long.MAX_VALUE&&s.cost(i.gear.getId(),owned)<=budget))
-            slots.computeIfAbsent(i.gear.getSlot(),k->new ArrayList<>()).add(i);
+        for(var i:index.ordered)if(i.eligible(lv,range)&&(owned.contains(i.id)||i.slot!=GearSlot.AMMO&&!i.thrown()&&ProgressionCandidates.directStyle(i,direct.keySet())&&s.cost(i.id,owned)!=Long.MAX_VALUE&&s.cost(i.id,owned)<=budget))
+            slots.computeIfAbsent(i.slot,k->new ArrayList<>()).add(i);
         for(var w:slots.getOrDefault(GearSlot.WEAPON,List.of())){
             if(!s.visit())break;
             if(range&&w.selfAmmo()&&selectedAmmo!=0)continue;
             var ammo=new ArrayList<Item>();
             if(range&&!w.selfAmmo()||w.salamander()){
-                for(var a:index.projectiles(w))if((owned.contains(a.gear.getId())||!OWNED_QUEST_PROJECTILES.contains(a.gear.getId())&&(input.ready.getOrDefault("item:"+a.gear.getId(),0L)>0||w.blowpipe()&&input.ready.getOrDefault("pool:darts:"+w.gear.getId()+":"+a.gear.getId(),0L)>0))&&
-                    a.eligible(lv,range)&&(!range||selectedAmmo==0||selectedAmmo==a.gear.getId()))ammo.add(a);
+                for(var a:index.projectiles(w))if((owned.contains(a.id)||!OWNED_QUEST_PROJECTILES.contains(a.id)&&(input.ready.getOrDefault("item:"+a.id,0L)>0||w.blowpipe()&&input.ready.getOrDefault("pool:darts:"+w.id+":"+a.id,0L)>0))&&
+                    a.eligible(lv,range)&&(!range||selectedAmmo==0||selectedAmmo==a.id))ammo.add(a);
                 if(ammo.isEmpty())continue;
             }
             var spells=range?List.<Spell>of():StyleIndex.casts(w,lv,selectedSpell);
@@ -150,9 +150,9 @@ final class AfkGearSearch {
                 var rows=new ArrayList<Item>();
                 for(var i:slots.get(slot))if(supportsWeapon(i,w,range))rows.add(i);
                 local.put(slot,ReadyCandidateFront.choices(rows,i->ReadyCandidateFront.style(i,w,range,true),
-                    i->0,0,i->s.cost(i.gear.getId(),owned),i->i.gear.getId(),compress));
+                    i->0,0,i->s.cost(i.id,owned),i->i.id,compress));
             }
-            s.styleWalk(kit,order,local,0,lv,range,potion,prayers,prices,ammo,spells,owned,s.cost(w.gear.getId(),owned));
+            s.styleWalk(kit,order,local,0,lv,range,potion,prayers,prices,ammo,spells,owned,s.cost(w.id,owned));
             if(s.exhausted)break;
         }
         return s.result();
@@ -173,7 +173,7 @@ final class AfkGearSearch {
         for(var i:slots.get(slot)){
             if(exhausted)break;
             if(i==null){kit.remove(slot);styleWalk(kit,order,slots,depth+1,lv,range,potion,prayers,prices,ammo,spells,owned,cost);continue;}
-            long next=CraftingLedger.add(cost,cost(i.gear.getId(),owned));if(next>budget||next==Long.MAX_VALUE)continue;
+            long next=CraftingLedger.add(cost,cost(i.id,owned));if(next>budget||next==Long.MAX_VALUE)continue;
             kit.put(slot,i);styleWalk(kit,order,slots,depth+1,lv,range,potion,prayers,prices,ammo,spells,owned,next);
         }
         kit.remove(slot);
@@ -183,7 +183,7 @@ final class AfkGearSearch {
         long p=purchasePrices.getOrDefault(id,0L);
         return p>0?p:Long.MAX_VALUE;
     }
-    private static int id(Map<GearSlot,Item> kit,GearSlot slot){var i=kit.get(slot);return i==null?0:i.gear.getId();}
+    private static int id(Map<GearSlot,Item> kit,GearSlot slot){var i=kit.get(slot);return i==null?0:i.id;}
     private void styleLeaf(Map<GearSlot,Item> kit,Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
             Map<Integer,Long> prices,Spell spell,Set<Integer> owned,long cost){
         var w=kit.get(GearSlot.WEAPON);
@@ -193,7 +193,7 @@ final class AfkGearSearch {
             var p=score(kit,range,lv,potion,prayers,1,spell,0,prices,false,stance);
             if(p==null||manualCape(p,owned))continue;
             int blessing=freeAmmoSlot(p,range)?blessingPrayer(bestBlessing(owned,0)):0;
-            String name=String.join(", ",kit.values().stream().map(i->i.gear.getName()+" ["+i.gear.getId()+"]"+(i.gear.getSlot()==GearSlot.AMMO||owned.contains(i.gear.getId())?"":" (buy)")).collect(java.util.stream.Collectors.toList()))+" / "+p.attack()+" / "+stance;
+            String name=String.join(", ",kit.values().stream().map(i->i.gear.getName()+" ["+i.id+"]"+(i.slot==GearSlot.AMMO||owned.contains(i.id)?"":" (buy)")).collect(java.util.stream.Collectors.toList()))+" / "+p.attack()+" / "+stance;
             for(var profile:AfkTraining.style(p,lv,range,potion,prayers,blessing,prices,stance,true)){
                 evaluate(profile,name,id(kit,GearSlot.WEAPON),id(kit,GearSlot.SHIELD),id(kit,GearSlot.CAPE),id(kit,GearSlot.AMMO),cost);if(exhausted)return;
             }

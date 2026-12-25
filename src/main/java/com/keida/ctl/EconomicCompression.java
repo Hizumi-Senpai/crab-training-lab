@@ -25,10 +25,10 @@ final class EconomicCompression {
     private EconomicCompression(){}
     static boolean ordinary(String name){return family(name)!=null||SIMPLE.contains(name.toLowerCase(Locale.ROOT));}
     static int[] styleStats(Item i){
-        if(i==null||(!ordinary(i.gear.getName())&&!STYLE_ARMOUR.contains(i.gear.getId()))||i.gear.getSlot()==com.bestdps.data.GearSlot.WEAPON||
-            i.gear.getSlot()==com.bestdps.data.GearSlot.AMMO||
-            (i.gear.getSlot()==com.bestdps.data.GearSlot.CAPE||i.gear.getSlot()==com.bestdps.data.GearSlot.SHIELD)&&!STYLE_ARMOUR.contains(i.gear.getId())||
-            PrayerSupply.equippedBoost(i.gear.getId()))return null;
+        if(i==null||(!ordinary(i.gear.getName())&&!STYLE_ARMOUR.contains(i.id))||i.slot==com.bestdps.data.GearSlot.WEAPON||
+            i.slot==com.bestdps.data.GearSlot.AMMO||
+            (i.slot==com.bestdps.data.GearSlot.CAPE||i.slot==com.bestdps.data.GearSlot.SHIELD)&&!STYLE_ARMOUR.contains(i.id)||
+            PrayerSupply.equippedBoost(i.id))return null;
         var o=i.gear.getOffensive();var b=i.gear.getBonuses();
         return new int[]{o.getRanged(),o.getMagic(),b.getRangedStrength(),b.getMagicDamage(),b.getStrength(),b.getPrayer()};
     }
@@ -44,7 +44,7 @@ final class EconomicCompression {
     static int[] styleStats(Item i,boolean range,Item weapon){
         var all=styleStats(i,range);
         if(all==null||!range)return all;
-        String name=weapon.gear.getNormalizedName();
+        String name=weapon.plainName;
         return weapon.atlatl()||name.contains("hunter's spear")?all:new int[]{all[0],all[1],all[3]};
     }
     static int[] meleeStats(BudgetOptimizer.Choice c){

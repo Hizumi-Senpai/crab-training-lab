@@ -13,7 +13,7 @@ final class ManualMagicPreview {
     static final Map<Integer,Item> WEAPONS=load("manual-magic-weapons.tsv");
     private ManualMagicPreview(){}
     static boolean supports(Item w,Spell spell,Levels lv){
-        return w!=null&&WEAPONS.get(w.gear.getId())==w&&w.eligible(lv,false)
+        return w!=null&&WEAPONS.get(w.id)==w&&w.eligible(lv,false)
             &&spell!=null&&!spell.manualSupply()&&spell.unlocked(lv)
             &&directSpell(spell);
     }
@@ -36,28 +36,28 @@ final class ManualMagicPreview {
             var slot=GearSlot.valueOf(entry.getKey().name());
             if(slot==GearSlot.WEAPON)continue;
             var item=ITEMS.get(entry.getValue());
-            if(item!=null&&item.gear.getSlot()==slot&&item.eligible(lv,false))base.put(slot,item);
+            if(item!=null&&item.slot==slot&&item.eligible(lv,false))base.put(slot,item);
             else omitted.add(entry.getValue());
         }
         var plans=new ArrayList<Plan>();var owned=snap.owned();var removedShields=new HashMap<Integer,Integer>();
         for(var w:WEAPONS.values()){
-            if(!owned.contains(w.gear.getId())||!supports(w,spell,lv))continue;
+            if(!owned.contains(w.id)||!supports(w,spell,lv))continue;
             var kit=new EnumMap<>(base);kit.put(GearSlot.WEAPON,w);
             var shield=w.gear.isTwoHanded()?kit.remove(GearSlot.SHIELD):null;
             var p=scoreManual(kit,lv,potion,prayers,uptime,spell,prices);
-            if(p!=null){plans.add(p);if(shield!=null)removedShields.put(w.gear.getId(),shield.gear.getId());}
+            if(p!=null){plans.add(p);if(shield!=null)removedShields.put(w.id,shield.id);}
         }
-        plans.sort(Comparator.comparingDouble((Plan p)->p.xp).reversed().thenComparingInt(p->p.kit.get(GearSlot.WEAPON).gear.getId()));
+        plans.sort(Comparator.comparingDouble((Plan p)->p.xp).reversed().thenComparingInt(p->p.kit.get(GearSlot.WEAPON).id));
         return new Result(plans,omitted,removedShields);
     }
     static String describe(Result result){
         var text=new StringBuilder(Text.of("manual-casting-only"));
         for(var p:result.plans){
             var w=p.kit.get(GearSlot.WEAPON);
-            text.append(w.gear.getName()).append(" (uncharged #").append(w.gear.getId()).append(")\n")
+            text.append(w.gear.getName()).append(" (uncharged #").append(w.id).append(")\n")
                 .append(String.format(Locale.US,"%,.0f XP/hr · ",p.xp))
                 .append(Double.isFinite(p.upkeep)?String.format(Locale.US,"%,.0f GP/hr",p.upkeep):"upkeep unknown").append("\n");
-            var removed=result.removedShields.get(w.gear.getId());
+            var removed=result.removedShields.get(w.id);
             if(removed!=null)text.append("Two-handed: worn shield #").append(removed).append(" removed from this comparison.\n");
             text.append("\n");
         }

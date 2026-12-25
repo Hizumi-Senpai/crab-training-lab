@@ -11,7 +11,7 @@ final class AfkDialog {
     private AfkDialog(){}
     static void open(Component parent,List<AfkTraining.Profile> profiles,EquipmentSnapshot snapshot,int prayer){
         if(profiles.isEmpty()){JOptionPane.showMessageDialog(parent,"No legal modeled setup for this scenario.");return;}
-        var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        var panel=new JPanel();Ui.column(panel);
         panel.add(new JLabel(Text.of("experimental-compare-interruption")));
         var reset=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
         var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
@@ -33,7 +33,7 @@ final class AfkDialog {
             if(observed>=0)panel.add(new JLabel("Carried observed: "+observed+" (enter usable amount)"));
             panel.add(spin);inputs.put(line.key,spin);
         }
-        var output=new JTextArea(12,36);output.setEditable(false);output.setLineWrap(true);output.setWrapStyleWord(true);
+        var output=new JTextArea(12,36);Ui.readOnly(output);
         panel.add(new JScrollPane(output));
         Runnable refresh=()->{
             var quantities=new HashMap<String,Long>();inputs.forEach((key,spin)->quantities.put(key,((Number)spin.getValue()).longValue()));
