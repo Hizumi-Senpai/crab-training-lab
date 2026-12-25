@@ -6,7 +6,9 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleAcquisition.*;
+import static com.keida.ctl.StyleAcquisitionCalls.*;
 
 public class EconomicScalingTest {
     static Set<Integer> ordinaryBank(boolean range){
@@ -84,7 +86,7 @@ public class EconomicScalingTest {
         }
     }
     @Test public void prefixDoesNotMergeDifferentEffectsOrDiscardTradeoffs(){
-        var p=new EconomicCompression.PrefixFront(2);
+        var p=new ReferenceCompression.PrefixFront(2);
         assertTrue(p.accept(1,List.of(8839),new int[]{1,2},100));
         assertFalse(p.accept(1,List.of(8839),new int[]{0,2},100));
         assertTrue(p.accept(1,List.of(8839),new int[]{0,2},99));
@@ -145,14 +147,14 @@ public class EconomicScalingTest {
     }
     @Test public void effectProjectionDoesNotEraseAncientOrRecoveryOrBarrowsSet(){
         var fire=ITEMS.get(1387);var ahrim=ITEMS.get(4710);var bow=ITEMS.get(861);
-        assertEquals(0,EconomicCompression.projection(ITEMS.get(26241),false,fire,List.of(Spell.FIRE_STRIKE)).token);
-        assertNotEquals(0,EconomicCompression.projection(ITEMS.get(26241),false,ahrim,List.of(Spell.ICE_BARRAGE)).token);
-        assertNotEquals(EconomicCompression.projection(ITEMS.get(10499),true,bow,List.of()).token,
-            EconomicCompression.projection(ITEMS.get(22109),true,bow,List.of()).token);
-        assertEquals(0,EconomicCompression.projection(ITEMS.get(4708),false,fire,List.of(Spell.FIRE_STRIKE)).token);
-        var set=EconomicCompression.projection(ITEMS.get(4708),false,ahrim,List.of(Spell.FIRE_STRIKE));
+        assertEquals(0,ReferenceCompression.projection(ITEMS.get(26241),false,fire,List.of(Spell.FIRE_STRIKE)).token);
+        assertNotEquals(0,ReferenceCompression.projection(ITEMS.get(26241),false,ahrim,List.of(Spell.ICE_BARRAGE)).token);
+        assertNotEquals(ReferenceCompression.projection(ITEMS.get(10499),true,bow,List.of()).token,
+            ReferenceCompression.projection(ITEMS.get(22109),true,bow,List.of()).token);
+        assertEquals(0,ReferenceCompression.projection(ITEMS.get(4708),false,fire,List.of(Spell.FIRE_STRIKE)).token);
+        var set=ReferenceCompression.projection(ITEMS.get(4708),false,ahrim,List.of(Spell.FIRE_STRIKE));
         assertNotEquals(0,set.token);assertEquals(-180000,set.stats[set.stats.length-1]);
-        assertNull(EconomicCompression.projection(ITEMS.get(13202),true,bow,List.of()));
+        assertNull(ReferenceCompression.projection(ITEMS.get(13202),true,bow,List.of()));
     }
     @Test public void pricedRepairAndVirtusEffectsMatchReference(){
         var ex=new HashMap<>(XpBenchmark.MAX.extra);ex.put("ancient",1);

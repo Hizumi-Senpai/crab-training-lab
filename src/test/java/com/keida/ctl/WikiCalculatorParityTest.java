@@ -35,7 +35,7 @@ public class WikiCalculatorParityTest {
                 var stance=Stance.valueOf(x[3]);var damage=Damage.valueOf(x[2]);
                 var style=weapon.entry.styles.stream().filter(s->s.name.equals(x[1])&&s.damage==damage&&s.stance==stance).findFirst().orElseThrow(()->new AssertionError(weapon.entry.name+" "+x[1]+" missing"));
                 var lv=new Levels(level,level,99,99,99,99);
-                var r=CrabOptimizer.score(kit,style,lv,Skill.STRENGTH,1);
+                var r=CrabOptimizerCalls.score(kit,style,lv,Skill.STRENGTH,1);
                 double accuracy=Double.parseDouble(x[4]),expected=Double.parseDouble(x[5]),ticks=Double.parseDouble(x[6]),dps=Double.parseDouble(x[7]);
                 int max=Integer.parseInt(x[8]);
                 boolean moon=kit.stream().filter(g->g.entry.moon).count()==3&&weapon.entry.mechanic==Mechanic.MACUAHUITL;

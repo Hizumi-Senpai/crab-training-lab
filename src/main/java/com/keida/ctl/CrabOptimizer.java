@@ -42,9 +42,6 @@ final class CrabOptimizer {
         Boost withPotion(boolean use){return values()[(ordinal()/2)*2+(use?1:0)];}
         public String toString(){return label;}
     }
-    static Result score(List<Gear> gear,Style style,Levels levels,TrainingMath.Skill skill,double uptime) {
-        return score(gear,style,levels,skill,uptime,Boost.NONE);
-    }
     static Result score(List<Gear> gear,Style style,Levels levels,TrainingMath.Skill skill,double uptime,Boost boost) {
         return scoreEffective(gear,style,levels,skill,uptime,boost.level(levels.attack),boost.level(levels.strength),boost.accuracy,boost.strength);
     }
@@ -91,9 +88,6 @@ final class CrabOptimizer {
         return sum/((max+1.0)*(max+1.0));
     }
 
-    static Optional<Result> best(Collection<Gear> owned,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime) {
-        return rank(owned,levels,skill,shared,uptime).stream().findFirst();
-    }
     static List<Result> rank(Collection<Gear> owned,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime) {
         return rank(owned,levels,skill,shared,uptime,Boost.NONE);
     }

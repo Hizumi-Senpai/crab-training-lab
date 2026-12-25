@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.util.*;
 import org.junit.Test;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static org.junit.Assert.*;
 
 /** Compare a fixed attack to independently generated data, not an optimizer self-test. */
@@ -22,7 +23,7 @@ public class WikiWeaponParityTest {
             if(style==null)return null;
             int[] stats=Arrays.stream(row[12].split(",")).mapToInt(Integer::parseInt).toArray();
             var skill=stance==TrainingMath.Stance.ACCURATE?TrainingMath.Skill.ATTACK:stance==TrainingMath.Stance.DEFENSIVE?TrainingMath.Skill.DEFENCE:TrainingMath.Skill.STRENGTH;
-            var r=CrabOptimizer.score(List.of(new CrabOptimizer.Gear(w,stats[0],stats[1],stats[2],stats[3])),style,XpBenchmark.MAX,skill,1);
+            var r=CrabOptimizerCalls.score(List.of(new CrabOptimizer.Gear(w,stats[0],stats[1],stats[2],stats[3])),style,XpBenchmark.MAX,skill,1);
             return new double[]{r.accuracy,r.maxHit,r.dps*r.ticks*.6,r.ticks,r.dps,r.xp};
         }
         boolean range=row[0].equals("ranged");

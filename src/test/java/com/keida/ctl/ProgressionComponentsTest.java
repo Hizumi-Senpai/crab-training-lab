@@ -4,6 +4,7 @@ import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 /** Settlement and inventory transitions checked directly, without a route search. */
 public class ProgressionComponentsTest {

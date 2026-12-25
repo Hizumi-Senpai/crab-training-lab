@@ -4,6 +4,7 @@ import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class ProgressionSearchTest {
     private static Kit kit(String name,int id,int unlock,double xp,double gp){
@@ -79,7 +80,7 @@ public class ProgressionSearchTest {
         var gear=Map.of(com.bestdps.data.GearSlot.WEAPON,OtherStyleOptimizer.ITEMS.get(861),
             com.bestdps.data.GearSlot.AMMO,OtherStyleOptimizer.ITEMS.get(882));
         var prices=Map.of(882,10L);
-        var k=ProgressionCandidates.style("bow",gear,null,StyleScoring.RangedStance.RAPID,base,true,false,
+        var k=ProgressionCandidatesCalls.style("bow",gear,null,StyleScoring.RangedStance.RAPID,base,true,false,
             com.bestdps.calc.PrayerBonuses.NONE,1,prices,Set.of(861),0);
         var plan=StyleScoring.score(gear,true,base,false,com.bestdps.calc.PrayerBonuses.NONE,1,null,0,prices,false,StyleScoring.RangedStance.RAPID);
         var rate=k.rateAt.apply(50);
@@ -97,7 +98,7 @@ public class ProgressionSearchTest {
         var base=new GearCatalog.Levels(69,99,99,99,99,99,Map.of());
         var weapon=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4151),0,82,0,82);
         var style=weapon.entry.styles.stream().filter(x->x.stance==TrainingMath.Stance.ACCURATE).findFirst().orElseThrow();
-        var k=ProgressionCandidates.melee("whip",List.of(weapon),style,base,TrainingMath.Skill.ATTACK,1,
+        var k=ProgressionCandidatesCalls.melee("whip",List.of(weapon),style,base,TrainingMath.Skill.ATTACK,1,
             CrabOptimizer.Boost.NONE,Set.of(4151),false,0,0);
         assertNull(k.rateAt.apply(69));
         var lv=LevelProjection.at(base,TrainingMath.Skill.ATTACK,70);
@@ -110,8 +111,8 @@ public class ProgressionSearchTest {
             final int rate=i;owned.add(i);
             kits.add(new ProgressionSearch.Kit("kit"+i,Set.of(i),l->new ProgressionSearch.Rate(1000+rate,0,Map.of())));
         }
-        var a=ProgressionSearch.search(0,10,kits,owned,0,Map.of(),Map.of(),Map.of(),false,100000,true);
-        var b=ProgressionSearch.search(0,10,kits,owned,0,Map.of(),Map.of(),Map.of(),false,100000,false);
+        var a=ProgressionSearchCalls.search(0,10,kits,owned,0,Map.of(),Map.of(),Map.of(),false,100000,true);
+        var b=ProgressionSearchCalls.search(0,10,kits,owned,0,Map.of(),Map.of(),Map.of(),false,100000,false);
         assertEquals(ProgressionSearch.Status.COMPLETE,a.status);assertEquals(b.status,a.status);
         assertEquals(b.fastest().orElseThrow().hours,a.fastest().orElseThrow().hours,0);
         assertTrue(a.visited<b.visited);assertEquals(owned,a.fastest().orElseThrow().owned);
@@ -120,7 +121,7 @@ public class ProgressionSearchTest {
     @Test public void stateLimitReturnsNoPartialRoute(){
         var kits=List.of(new ProgressionSearch.Kit("a",Set.of(1),l->new ProgressionSearch.Rate(1000,0,Map.of())),
             new ProgressionSearch.Kit("b",Set.of(2),l->new ProgressionSearch.Rate(2000,0,Map.of())));
-        var r=ProgressionSearch.search(0,2,kits,Set.of(),100,Map.of(1,new ProgressionSearch.Quote(10,-1),2,new ProgressionSearch.Quote(20,-1)),
+        var r=ProgressionSearchCalls.search(0,2,kits,Set.of(),100,Map.of(1,new ProgressionSearch.Quote(10,-1),2,new ProgressionSearch.Quote(20,-1)),
             Map.of(),Map.of(),false,10000,true,Map.of(),1);
         assertEquals(ProgressionSearch.Status.LIMIT,r.status);assertEquals("resident route-state limit",r.limitReason);
         assertTrue(r.options.isEmpty());

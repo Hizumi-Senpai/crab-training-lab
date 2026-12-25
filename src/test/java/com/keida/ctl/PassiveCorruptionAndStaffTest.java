@@ -6,9 +6,12 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 import static com.keida.ctl.StyleAcquisition.*;
+import static com.keida.ctl.StyleAcquisitionCalls.*;
 
 public class PassiveCorruptionAndStaffTest {
     static final int SHARDS=23962;
@@ -74,6 +77,6 @@ public class PassiveCorruptionAndStaffTest {
         var torch=GearCatalog.ITEMS.get(20720);var tench=GearCatalog.ITEMS.get(22840);
         assertTrue(LV.permits(torch));assertFalse(new GearCatalog.Levels(99,99,99,99,99,99).permits(torch));
         assertTrue(LV.permits(tench));assertEquals(4,torch.ticks);assertEquals(4,tench.ticks);
-        assertTrue(CrabOptimizer.score(List.of(new CrabOptimizer.Gear(tench,-100,-100,-50,-10)),tench.styles.get(1),LV,TrainingMath.Skill.STRENGTH,1).xp>0);
+        assertTrue(CrabOptimizerCalls.score(List.of(new CrabOptimizer.Gear(tench,-100,-100,-50,-10)),tench.styles.get(1),LV,TrainingMath.Skill.STRENGTH,1).xp>0);
     }
 }

@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class InventoryRecipeTest {
     private static final int EYE=31113,TEARS=31111,DEATH=560,CHAOS=562,SHARDS=23962;
@@ -80,8 +81,8 @@ public class InventoryRecipeTest {
         var lv=new GearCatalog.Levels(99,99,99,99,83,99);
         var snap=EquipmentSnapshot.empty().containers(Set.of(EYE),Set.of()).withCarriedSupplies(Map.of(TEARS,1L),true);
         int xp=TrainingMath.xpForLevel(84)-1;
-        var a=ProgressionPreview.style(xp,84,lv,false,snap,Map.of(),Map.of(),0,false,true,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
-        var b=ProgressionPreview.style(xp,84,lv,false,snap,Map.of(),Map.of(),0,false,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
+        var a=ProgressionPreviewCalls.style(xp,84,lv,false,snap,Map.of(),Map.of(),0,false,true,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
+        var b=ProgressionPreviewCalls.style(xp,84,lv,false,snap,Map.of(),Map.of(),0,false,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
         assertEquals(Status.COMPLETE,a.route.status);assertEquals(Status.NO_FEASIBLE_ROUTE,b.route.status);
     }
     @Test public void unquotedOwnedStaffComponentsCanBeConsumedWithoutBuyingThem(){

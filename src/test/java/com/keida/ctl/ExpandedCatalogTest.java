@@ -25,14 +25,14 @@ public class ExpandedCatalogTest {
         assertFalse(new Levels(79,99,99,99,99,99).permits(get(24417)));
         assertTrue(new Levels(1,60,1,1,1,10).permits(get(13576)));
         assertTrue(get(13263).styles.stream().allMatch(s->s.stance==TrainingMath.Stance.AGGRESSIVE));
-        assertFalse(CrabOptimizer.best(List.of(g(13263,100,85)),MAX,ATTACK,true,1).isPresent());
+        assertFalse(CrabOptimizerCalls.best(List.of(g(13263,100,85)),MAX,ATTACK,true,1).isPresent());
         assertFalse(ITEMS.containsKey(23997));assertFalse(ITEMS.containsKey(22441));
         assertTrue(ITEMS.values().stream().filter(e->e.slot==Slot.WEAPON).allMatch(e->e.ticks>0&&!e.styles.isEmpty()));
     }
     @Test public void independentDoubleHit() {
         var w=g(29084,70,64);
         var s=w.entry.styles.get(1);
-        var r=CrabOptimizer.score(List.of(w),s,MAX,STRENGTH,1);
+        var r=CrabOptimizerCalls.score(List.of(w),s,MAX,STRENGTH,1);
         double expect=r.accuracy*(meanHit(r.maxHit/2)+meanHit(r.maxHit-r.maxHit/2));
         assertEquals(expect/(r.ticks*.6),r.dps,1e-12);
     }
@@ -54,11 +54,11 @@ public class ExpandedCatalogTest {
             double brute=0;
             for(var style:w.entry.styles)if(style.stance==TrainingMath.Stance.AGGRESSIVE)
                 brute=Math.max(brute,enumerate(slots,0,new ArrayList<>(List.of(w)),style));
-            assertEquals(brute,CrabOptimizer.best(pool,MAX,STRENGTH,false,1).orElseThrow().xp,1e-8);
+            assertEquals(brute,CrabOptimizerCalls.best(pool,MAX,STRENGTH,false,1).orElseThrow().xp,1e-8);
         }
     }
     static double enumerate(List<List<CrabOptimizer.Gear>> slots,int i,List<CrabOptimizer.Gear> kit,Style style) {
-        if(i==slots.size())return CrabOptimizer.score(kit,style,MAX,STRENGTH,1).xp;
+        if(i==slots.size())return CrabOptimizerCalls.score(kit,style,MAX,STRENGTH,1).xp;
         double best=enumerate(slots,i+1,kit,style);
         for(var g:slots.get(i)){kit.add(g);best=Math.max(best,enumerate(slots,i+1,kit,style));kit.remove(kit.size()-1);}
         return best;
@@ -79,8 +79,8 @@ public class ExpandedCatalogTest {
         assertFalse(ALIASES.containsKey(24143)); // locked dragon defender
         assertTrue(ITEMS.containsKey(22486)); // weaker, usable uncharged scythe
         assertFalse(chargedScythe(get(22486)));
-        assertFalse(CrabOptimizer.best(List.of(g(26482,82,82)),MAX,STRENGTH,false,1).isPresent());
-        assertEquals(26482,CrabOptimizer.best(List.of(g(26482,82,82)),MAX,ATTACK,false,1).orElseThrow().gear.get(0).entry.id);
+        assertFalse(CrabOptimizerCalls.best(List.of(g(26482,82,82)),MAX,STRENGTH,false,1).isPresent());
+        assertEquals(26482,CrabOptimizerCalls.best(List.of(g(26482,82,82)),MAX,ATTACK,false,1).orElseThrow().gear.get(0).entry.id);
         assertEquals(28031,UpgradePlanner.worn(List.of(g(28031,67,66)),Set.of(28031),MAX,STRENGTH,false,1,CrabOptimizer.Boost.NONE).orElseThrow().gear.get(0).entry.id);
     }
     @Test public void importedAdditionalSkillsFailClosed() {
@@ -107,9 +107,9 @@ public class ExpandedCatalogTest {
     }
     @Test public void obligatorModesMatchIndependentCrabDistribution(){
         var charged=g(34715,120,40);var uncharged=g(34717,120,40);
-        var thrust=CrabOptimizer.score(List.of(charged),charged.entry.styles.get(1),MAX,STRENGTH,1);
-        var smash=CrabOptimizer.score(List.of(charged),charged.entry.styles.get(2),MAX,STRENGTH,1);
-        var plain=CrabOptimizer.score(List.of(uncharged),uncharged.entry.styles.get(1),MAX,STRENGTH,1);
+        var thrust=CrabOptimizerCalls.score(List.of(charged),charged.entry.styles.get(1),MAX,STRENGTH,1);
+        var smash=CrabOptimizerCalls.score(List.of(charged),charged.entry.styles.get(2),MAX,STRENGTH,1);
+        var plain=CrabOptimizerCalls.score(List.of(uncharged),uncharged.entry.styles.get(1),MAX,STRENGTH,1);
         assertEquals(5,thrust.ticks,1e-8);assertEquals(3,smash.ticks,1e-8);assertEquals(5,plain.ticks,1e-8);
         assertEquals(plain.maxHit*14/10,thrust.maxHit);
         assertEquals(plain.maxHit,smash.maxHit);
@@ -118,10 +118,10 @@ public class ExpandedCatalogTest {
         assertEquals(expected*thrust.accuracy/3,thrust.dps,1e-10);
         assertEquals(plain.dps*5/3,smash.dps,1e-10);
         assertNotEquals(equivalentId(34715),equivalentId(34717));
-        assertTrue(CrabOptimizer.best(List.of(charged),new Levels(84,99,99,99,99,99),STRENGTH,false,1).isEmpty());
+        assertTrue(CrabOptimizerCalls.best(List.of(charged),new Levels(84,99,99,99,99,99),STRENGTH,false,1).isEmpty());
         var prices=new TrainingUpkeep.Prices(0,0,0,0,0,0,900,100,200);
-        assertEquals(630*1200,TrainingUpkeep.obligator(prices,5,1),1e-8);
-        assertEquals(18900,TrainingUpkeep.obligatorStarter(900,100,200));
+        assertEquals(630*1200,TrainingUpkeepCalls.obligator(prices,5,1),1e-8);
+        assertEquals(18900,TrainingUpkeepCalls.obligatorStarter(900,100,200));
     }
     @Test public void meleeVoidSetSurvivesDominance(){
         var lv=new Levels(99,99,99,99,99,99,Map.of("prayer",99));
@@ -131,7 +131,7 @@ public class ExpandedCatalogTest {
         pool.addAll(List.of(g(10828,1,1),g(11832,1,1),g(11834,1,1),g(7462,1,1)));
         var result=CrabOptimizer.rank(pool,lv,STRENGTH,false,1).get(0);
         assertEquals(4,result.gear.stream().filter(q->voidPiece(q.entry)>0).count());
-        var budget=BudgetOptimizer.detailed(pool,Set.of(),List.of(),lv,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
+        var budget=BudgetOptimizerCalls.detailed(pool,Set.of(),List.of(),lv,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
         assertEquals(result.xp,budget.result.xp,1e-8);
         assertFalse(MAX.permits(get(11665)));
     }
@@ -139,17 +139,17 @@ public class ExpandedCatalogTest {
         var axe=g(4718,103,105);
         var set=List.of(axe,g(4716,0,0),g(4720,0,0),g(4722,0,0));
         var style=axe.entry.styles.get(1);
-        var full=CrabOptimizer.score(set,style,MAX,STRENGTH,1);
+        var full=CrabOptimizerCalls.score(set,style,MAX,STRENGTH,1);
         var low=withDharokHp(MAX,1);
-        var boosted=CrabOptimizer.score(set,style,low,STRENGTH,1);
+        var boosted=CrabOptimizerCalls.score(set,style,low,STRENGTH,1);
         assertEquals((int)(full.maxHit*19702L/10000),boosted.maxHit);
         double sum=0;for(int hit=0;hit<=full.maxHit;hit++)sum+=Math.max(1,hit*19702/10000);
         assertEquals(sum/(full.maxHit+1)*boosted.accuracy/(7*.6),boosted.dps,1e-10);
-        assertEquals(CrabOptimizer.score(List.of(axe),style,MAX,STRENGTH,1).xp,CrabOptimizer.score(List.of(axe),style,low,STRENGTH,1).xp,1e-8);
+        assertEquals(CrabOptimizerCalls.score(List.of(axe),style,MAX,STRENGTH,1).xp,CrabOptimizerCalls.score(List.of(axe),style,low,STRENGTH,1).xp,1e-8);
         var candidates=new ArrayList<>(set);candidates.addAll(List.of(g(10828,1,1),g(11832,1,1),g(11834,1,1)));
-        var best=CrabOptimizer.best(candidates,low,STRENGTH,false,1).orElseThrow();
+        var best=CrabOptimizerCalls.best(candidates,low,STRENGTH,false,1).orElseThrow();
         assertEquals(4,best.gear.stream().filter(q->dharok(q.entry)).count());
-        var budget=BudgetOptimizer.detailed(candidates,Set.of(),List.of(),low,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
+        var budget=BudgetOptimizerCalls.detailed(candidates,Set.of(),List.of(),low,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
         assertEquals(best.xp,budget.result.xp,1e-8);
         assertEquals(22000,TrainingUpkeep.barrows(set,1),0);
         assertFalse(ITEMS.containsKey(4890));assertTrue(ITEMS.containsKey(4889));

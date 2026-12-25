@@ -43,15 +43,5 @@ final class TrainingMethods {
         final Method method;final Access access;final double xp,hours;
         Projection(Method m,Access a,double xp,double h){method=m;access=a;this.xp=xp;hours=h;}
     }
-    static List<Projection> compare(Skill skill,Stance stance,double dps,Map<Method,Integer> realization,Map<Method,Access> access,Long left){
-        var result=new ArrayList<Projection>();
-        for(var m:Method.values()){
-            double rate=m.rate(skill,stance,dps,realization.getOrDefault(m,m.defaultRealization));
-            result.add(new Projection(m,access.getOrDefault(m,Access.UNKNOWN),rate,left==null?Double.NaN:hours(left,rate)));
-        }
-        result.sort(Comparator.comparingInt((Projection p)->p.access==Access.AVAILABLE?0:p.access==Access.UNKNOWN?1:2)
-            .thenComparing(Comparator.comparingDouble((Projection p)->p.xp).reversed()));
-        return List.copyOf(result);
-    }
     private TrainingMethods(){}
 }

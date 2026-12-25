@@ -2,6 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 /** Reviewed ordinary attack alternatives for economics only. Never used by

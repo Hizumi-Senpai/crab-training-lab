@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class MixedChargeAcquisitionTest {
     private static final int PIPE=12926,DART=11230,SCALES=12934,SHARDS=CraftingLedger.SHARDS;
@@ -34,7 +35,7 @@ public class MixedChargeAcquisitionTest {
         var lv=new GearCatalog.Levels(99,99,99,75,99,99,Map.of());
         int xp=TrainingMath.xpForLevel(76)-1;
         var raw=Map.of(12924,100L,SCALES,10L,DART,20L);
-        var fresh=ProgressionPreview.style(xp,76,lv,true,EquipmentSnapshot.empty(),raw,raw,130,true,false,false,PrayerBonuses.NONE,1,DART,null,99,false,10000,10000);
+        var fresh=ProgressionPreviewCalls.style(xp,76,lv,true,EquipmentSnapshot.empty(),raw,raw,130,true,false,false,PrayerBonuses.NONE,1,DART,null,99,false,10000,10000);
         var route=fresh.route.fastest().orElseThrow();
         assertEquals(0,route.cash,1e-8);
         assertTrue(route.loaded.get(PrepaidCharges.key(PIPE,DART))>0);
@@ -70,7 +71,7 @@ public class MixedChargeAcquisitionTest {
         assertEquals(300,r.steps.get(0).acquisition,0);assertEquals(300,r.steps.get(1).acquisition,0);
     }
     @Test public void ownedStaffCraftCanBeatCheaperFreshDirectQuote(){
-        var q=ProgressionAcquisition.staff(12902,Map.of(12902,250L,11791,200L,12932,100L),MAX,true);
+        var q=ProgressionAcquisitionCalls.staff(12902,Map.of(12902,250L,11791,200L,12932,100L),MAX,true);
         assertEquals(250,q.buy);
         var k=new Kit("toxic",Set.of(12902),l->new Rate(830,0,Map.of()));
         var r=search(0,2,List.of(k),Set.of(11791),100,Map.of(12902,q),Map.of(),Map.of(),false,1000).fastest().orElseThrow();

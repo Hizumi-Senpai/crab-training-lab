@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 public class EconomicSearchTest {
     @Test public void cheapAmmoAndPrayerGearSurviveFullKitSearch(){

@@ -28,8 +28,8 @@ public class TrainingInsightsTest {
     @Test public void upkeepRatesAndUnavailablePrices(){
         var p=new TrainingUpkeep.Prices(10000,20000,8000,300,5000,2000000);
         assertEquals(60000,TrainingUpkeep.doses(p.divine,12),0);
-        assertEquals(780000,TrainingUpkeep.scythe(p,5,1),0);
-        assertEquals(300000,TrainingUpkeep.tentacle(p,4,1),0);
+        assertEquals(780000,TrainingUpkeepCalls.scythe(p,5,1),0);
+        assertEquals(300000,TrainingUpkeepCalls.tentacle(p,4,1),0);
         assertEquals(90000,TrainingUpkeep.moonArmour(3,.9),.001);
         assertTrue(Double.isNaN(TrainingUpkeep.doses(0,12)));
         assertEquals(0,TrainingUpkeep.doses(0,0),0);

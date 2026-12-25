@@ -233,9 +233,6 @@ final class ProgressionAcquisition {
         if(cost==Long.MAX_VALUE)return null;
         return ProgressionSearch.Quote.assembly(cost,credits,required,materials,label);
     }
-    static ProgressionSearch.Quote staff(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,boolean resale){
-        return staff(id,raw,lv,resale,Set.of());
-    }
     static ProgressionSearch.Quote staff(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,boolean resale,Set<Integer> owned){
         if(!StaffRecipes.supported(id))return null;
         long direct=CraftingLedger.buy(raw,id,1);

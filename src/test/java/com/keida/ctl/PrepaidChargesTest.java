@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class PrepaidChargesTest {
     @Test public void prepaidChargesOffsetOnlyMatchingWeaponAndCarryAcrossStages(){

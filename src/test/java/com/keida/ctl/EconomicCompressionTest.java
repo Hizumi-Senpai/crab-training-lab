@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 public class EconomicCompressionTest {
@@ -25,9 +26,9 @@ public class EconomicCompressionTest {
         }
         assertEquals(b.longestPrayer().orElseThrow().prayerMinutes,a.longestPrayer().orElseThrow().prayerMinutes,1e-8);
         System.out.println("Ranged trimmed-variant nodes "+b.visited+" -> "+a.visited);
-        assertNull(EconomicCompression.styleKey(ITEMS.get(13072)));
-        assertNull(EconomicCompression.styleKey(ITEMS.get(10499)));
-        assertNull(EconomicCompression.styleKey(ITEMS.get(20714)));
+        assertNull(ReferenceCompression.styleKey(ITEMS.get(13072)));
+        assertNull(ReferenceCompression.styleKey(ITEMS.get(10499)));
+        assertNull(ReferenceCompression.styleKey(ITEMS.get(20714)));
     }
     @Test public void explicitAccurateCanSaveAmmoEvenIfRapidWinsXp(){
         var kit=Map.of(GearSlot.WEAPON,ITEMS.get(861),GearSlot.AMMO,ITEMS.get(882));
@@ -70,11 +71,11 @@ public class EconomicCompressionTest {
                 x.plan.cost<=y.plan.cost&&x.upkeep<=y.upkeep+1e-7&&x.prayerMinutes+1e-8>=y.prayerMinutes));
             System.out.println("Void variant "+range+" nodes "+b.visited+" -> "+a.visited);
         }
-        assertEquals(EconomicCompression.ownedStyleEffectKey(ITEMS.get(8839)),
-            EconomicCompression.ownedStyleEffectKey(ITEMS.get(26463)));
-        assertNotEquals(EconomicCompression.ownedStyleEffectKey(ITEMS.get(8839)),
-            EconomicCompression.ownedStyleEffectKey(ITEMS.get(13072)));
-        assertNull(EconomicCompression.ownedStyleEffectKey(ITEMS.get(28951)));
-        assertNull(EconomicCompression.ownedStyleEffectKey(ITEMS.get(21791)));
+        assertEquals(ReferenceCompression.ownedStyleEffectKey(ITEMS.get(8839)),
+            ReferenceCompression.ownedStyleEffectKey(ITEMS.get(26463)));
+        assertNotEquals(ReferenceCompression.ownedStyleEffectKey(ITEMS.get(8839)),
+            ReferenceCompression.ownedStyleEffectKey(ITEMS.get(13072)));
+        assertNull(ReferenceCompression.ownedStyleEffectKey(ITEMS.get(28951)));
+        assertNull(ReferenceCompression.ownedStyleEffectKey(ITEMS.get(21791)));
     }
 }

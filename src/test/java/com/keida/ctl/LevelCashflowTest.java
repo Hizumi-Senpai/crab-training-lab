@@ -4,6 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.TrainingMath.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
@@ -54,7 +55,7 @@ public class LevelCashflowTest {
         assertEquals(def.hours*p.upkeep,def.consumption,1e-8);
         var w=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4151),0,82,0,82);
         var stance=w.entry.styles.stream().filter(x->x.stance.share(Skill.ATTACK)>0).findFirst().orElseThrow();
-        var melee=CrabOptimizer.score(List.of(w),stance,base,Skill.ATTACK,1);
+        var melee=CrabOptimizerCalls.score(List.of(w),stance,base,Skill.ATTACK,1);
         var mp=LevelProjection.melee(melee,xpForLevel(70),72,base,Skill.ATTACK,1,CrabOptimizer.Boost.NONE,
             new TrainingUpkeep.Prices(0,0,0,0,0,0),500);
         assertTrue(mp.complete);assertEquals(mp.hours*500,mp.consumption,1e-8);

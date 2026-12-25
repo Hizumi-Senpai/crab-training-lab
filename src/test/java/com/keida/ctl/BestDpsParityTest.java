@@ -45,7 +45,7 @@ public class BestDpsParityTest {
             List<CrabOptimizer.Gear> kit=new ArrayList<>(List.of(w));
             if(extra){kit.add(gear(TZHAAR_CAPE_FIRE,1,1,1,4));kit.add(gear(NZONE_BERZERKER_RING,0,0,0,8));}
             Levels lv=new Levels(a,str,80,80,80,80);
-            var ctl=CrabOptimizer.score(kit,s,lv,STRENGTH,1);
+            var ctl=CrabOptimizerCalls.score(kit,s,lv,STRENGTH,1);
             var ref=reference(kit,s,lv);
             String description=w.entry.name+" "+s+" "+a+"/"+str+" extra="+extra;
             assertEquals(description+" accuracy",ref.getAccuracy(),ctl.accuracy,1e-10);
@@ -59,7 +59,7 @@ public class BestDpsParityTest {
             gear(BLOOD_MOON_CHESTPLATE,0,0,0,4),gear(BLOOD_MOON_TASSETS,0,0,0,2));
         var l=new Levels(80,80,80,80,80,80);
         var s=GearCatalog.categoryStyles("Spiked").get(1);
-        var ctl=CrabOptimizer.score(kit,s,l,STRENGTH,1);var ref=reference(kit,s,l);
+        var ctl=CrabOptimizerCalls.score(kit,s,l,STRENGTH,1);var ref=reference(kit,s,l);
         double p=ctl.accuracy;
         // Shared engine carries CTL's exact 33/100 correction.
         double refTicks=4-p*.33-p*p*.33*.67;
@@ -74,7 +74,7 @@ public class BestDpsParityTest {
         var lv=new Levels(80,80,80,80,80,80);
         assertEquals(97,CrabOptimizer.Boost.SUPER.level(80));
         assertEquals(118,CrabOptimizer.Boost.SUPER.level(99));
-        double none=CrabOptimizer.score(kit,s,lv,STRENGTH,1).dps;
+        double none=CrabOptimizerCalls.score(kit,s,lv,STRENGTH,1).dps;
         for(var boost:CrabOptimizer.Boost.values()) {
             var ctl=CrabOptimizer.score(kit,s,lv,STRENGTH,1,boost);
             assertEquals(reference(kit,s,lv,boost).getDps(),ctl.dps,1e-10);

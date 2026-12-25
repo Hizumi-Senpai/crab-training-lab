@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.util.*;
 import org.junit.Test;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 import static org.junit.Assert.*;
 

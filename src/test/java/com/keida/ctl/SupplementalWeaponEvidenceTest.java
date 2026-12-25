@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 /** Independent arithmetic against documented base stats/attack cycles.
@@ -53,7 +54,7 @@ public class SupplementalWeaponEvidenceTest {
                 double accuracy=chance(attack*184),hit=accuracy*(charged?meanTwo(max):mean(max));
                 int ticks=thrust?5:3;
                 var skill=accurate?TrainingMath.Skill.ATTACK:TrainingMath.Skill.STRENGTH;
-                var result=CrabOptimizer.score(List.of(gear),stance,lv,skill,1);
+                var result=CrabOptimizerCalls.score(List.of(gear),stance,lv,skill,1);
                 assertEquals(max,result.maxHit);assertEquals(ticks,result.ticks,0);
                 assertEquals(accuracy,result.accuracy,1e-9);assertEquals(hit/(ticks*.6),result.dps,1e-9);
                 assertEquals(hit*3.5*6000/ticks,result.xp,1e-7);

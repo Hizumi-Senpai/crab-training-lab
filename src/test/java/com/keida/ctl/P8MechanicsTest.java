@@ -20,16 +20,16 @@ public class P8MechanicsTest {
         var style=w.entry.styles.get(0);
         assertEquals(1,w.entry.styles.size());
         assertEquals(TrainingMath.Stance.ACCURATE,style.stance);
-        var a=CrabOptimizer.score(List.of(w,strength,legs),style,lv,ATTACK,1);
-        var b=CrabOptimizer.score(List.of(w,tank,legs),style,lv,ATTACK,1);
+        var a=CrabOptimizerCalls.score(List.of(w,strength,legs),style,lv,ATTACK,1);
+        var b=CrabOptimizerCalls.score(List.of(w,tank,legs),style,lv,ATTACK,1);
         // sum = 1800; additional strength = floor((1800-1256)/12)=45.
         assertEquals( com.bestdps.calc.RollMath.maxHitFromEffective(107,38+45),b.maxHit);
         assertTrue(b.xp>a.xp);
         var all=List.of(w,strength,tank,legs);
-        var best=CrabOptimizer.best(all,lv,ATTACK,false,1).orElseThrow();
+        var best=CrabOptimizerCalls.best(all,lv,ATTACK,false,1).orElseThrow();
         assertEquals(b.xp,best.xp,1e-8);
         var quotes=List.of(new UpgradePlanner.Quote(tank,5));
-        var budget=BudgetOptimizer.detailed(List.of(w,strength,legs),Set.of(21015,11832,22328),quotes,lv,ATTACK,false,1,NONE,5);
+        var budget=BudgetOptimizerCalls.detailed(List.of(w,strength,legs),Set.of(21015,11832,22328),quotes,lv,ATTACK,false,1,NONE,5);
         assertEquals(b.xp,budget.frontier.get(budget.frontier.size()-1).result.xp,1e-8);
     }
     @Test public void salamandersRequireFuelAndAwardStrengthXp(){
@@ -39,15 +39,15 @@ public class P8MechanicsTest {
             var style=e.styles.get(0);assertEquals("Scorch",style.name);assertEquals(1,style.stance.share(STRENGTH),0);
             assertEquals(0,style.stance.share(ATTACK),0);assertEquals(5,e.ticks);
             int tar=fuel(e);assertTrue(tar>0);
-            assertEquals(1200*prices.tar.get(tar),TrainingUpkeep.meleeFuel(prices,e,5,1),0);
+            assertEquals(1200*prices.tar.get(tar),TrainingUpkeepCalls.meleeFuel(prices,e,5,1),0);
             var missing=EquipmentSnapshot.empty().containers(Set.of(id),Set.of(),Map.of(Slot.WEAPON,id),0,true);
             assertEquals(tar,missing.missingMeleeFuel());assertEquals(Set.of(id),missing.modeledWorn());
             var good=EquipmentSnapshot.empty().containers(Set.of(id,tar),Set.of(),Map.of(Slot.WEAPON,id),tar,true);
             assertEquals(Set.of(id),good.modeledWorn());assertEquals(0,good.missingMeleeFuel());
         }
-        for(int id:new int[]{22542,27657})assertEquals(0,TrainingUpkeep.meleeFuel(prices,ITEMS.get(id),4,1),0);
-        for(int id:new int[]{22545,27660})assertEquals(15000,TrainingUpkeep.meleeFuel(prices,ITEMS.get(id),4,1),0);
-        assertTrue(Double.isNaN(TrainingUpkeep.meleeFuel(new TrainingUpkeep.Prices(0,0,0,0,0,0),ITEMS.get(10149),5,1)));
+        for(int id:new int[]{22542,27657})assertEquals(0,TrainingUpkeepCalls.meleeFuel(prices,ITEMS.get(id),4,1),0);
+        for(int id:new int[]{22545,27660})assertEquals(15000,TrainingUpkeepCalls.meleeFuel(prices,ITEMS.get(id),4,1),0);
+        assertTrue(Double.isNaN(TrainingUpkeepCalls.meleeFuel(new TrainingUpkeep.Prices(0,0,0,0,0,0),ITEMS.get(10149),5,1)));
     }
     @Test public void prayerDurationUsesDrainResistanceNotDamage(){
         assertEquals(24,PrayerSustain.meleeDrain(PIETY));assertEquals(24,PrayerSustain.meleeDrain(ZEAL));

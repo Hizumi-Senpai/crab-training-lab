@@ -7,6 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.AfkTraining.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 public class AfkTrainingTest {

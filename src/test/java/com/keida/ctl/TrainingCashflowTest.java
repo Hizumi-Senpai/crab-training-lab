@@ -27,14 +27,14 @@ public class TrainingCashflowTest {
         assertEquals(17,observed.forgetBank().inventoryPrayerDoses);
         assertEquals(-1,observed.containers(Set.of(),Set.of()).inventoryPrayerDoses);
         assertTrue(Double.isNaN(PrayerSupply.gpPerHour(0,99,24,0,false)));
-        assertEquals((99+4*5*31)/1600.0,PrayerSupply.hoursFromFull(99,24,15,false,5),1e-9);
+        assertEquals((99+4*5*31)/1600.0,PrayerSupplyCalls.hoursFromFull(99,24,15,false,5),1e-9);
     }
     @Test public void saleFeePerItemAndCapitalNotConsumption(){
         assertEquals(0,TrainingCashflow.geFee(49,false));
         assertEquals(1,TrainingCashflow.geFee(99,false));
         assertEquals(5_000_000,TrainingCashflow.geFee(1_000_000_000,false));
         assertEquals(0,TrainingCashflow.geFee(1_000_000_000,true));
-        var result=TrainingCashflow.project(1_000_000,100_000,50_000,10_000_000,
+        var result=TrainingCashflowCalls.project(1_000_000,100_000,50_000,10_000_000,
             TrainingCashflow.parseSales("9000000\n1000000!"));
         assertEquals(10,result.hours,0);
         assertEquals(500_000,result.consumption,0);
@@ -46,7 +46,7 @@ public class TrainingCashflowTest {
         assertEquals(500_000,prepaid.consumption,0);
         assertEquals(10_400_000,prepaid.remainingCash,0);
         assertEquals(10_000_000,TrainingCashflow.project(1_000_000,100_000,50_000,10_000_000,List.of(),900_000).remainingCash,0);
-        assertTrue(Double.isNaN(TrainingCashflow.project(100,10,Double.NaN,0,List.of()).netCash));
+        assertTrue(Double.isNaN(TrainingCashflowCalls.project(100,10,Double.NaN,0,List.of()).netCash));
         assertThrows(IllegalArgumentException.class,()->TrainingCashflow.parseSales("100m"));
     }
     @Test public void quantityLimitIsSeparateFromCost(){

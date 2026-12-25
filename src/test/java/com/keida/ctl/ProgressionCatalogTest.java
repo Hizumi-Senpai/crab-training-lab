@@ -5,7 +5,9 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class ProgressionCatalogTest {
     private static GearCatalog.Levels levels(int range,int magic){
@@ -16,7 +18,7 @@ public class ProgressionCatalogTest {
         var owned=Set.of(839,861,10499);
         var quotes=Map.of(1718,new Quote(100,80),1731,new Quote(100,80));
         var prices=Map.of(882,1L);
-        var g=ProgressionCatalog.style(base,true,51,owned,quotes,quotes.keySet(),100,10000,
+        var g=ProgressionCatalogCalls.style(base,true,51,owned,quotes,quotes.keySet(),100,10000,
             false,PrayerBonuses.NONE,1,prices,882,null,0);
         assertTrue(g.complete);
         assertTrue(g.kits.stream().anyMatch(k->k.gear.contains(1718)));
@@ -31,12 +33,12 @@ public class ProgressionCatalogTest {
     }
     @Test public void magicEnumeratesSpellsThatUnlockBeforeGoalButNotAtGoal(){
         var base=levels(99,12);
-        var g=ProgressionCatalog.style(base,false,15,Set.of(1387),Map.of(),Set.of(),0,10000,
+        var g=ProgressionCatalogCalls.style(base,false,15,Set.of(1387),Map.of(),Set.of(),0,10000,
             false,PrayerBonuses.NONE,1,Map.of(558,1L,556,1L,554,1L),0,null,0);
         assertTrue(g.complete);
         assertTrue(g.kits.stream().anyMatch(k->k.id.contains("FIRE_STRIKE")&&k.rateAt.apply(12)==null&&k.rateAt.apply(13)!=null));
         assertTrue(g.kits.stream().noneMatch(k->k.id.contains("BOLT")));
-        var limit=ProgressionCatalog.style(base,false,15,Set.of(1387),Map.of(),Set.of(),0,1,
+        var limit=ProgressionCatalogCalls.style(base,false,15,Set.of(1387),Map.of(),Set.of(),0,1,
             false,PrayerBonuses.NONE,1,Map.of(),0,null,0);
         assertFalse(limit.complete);assertTrue(limit.kits.isEmpty());
     }
@@ -48,7 +50,7 @@ public class ProgressionCatalogTest {
         var pool=List.of(whip,starter,shield);
         var owned=Set.of(4587,12954);
         var q=Map.of(4151,new Quote(100,80));
-        var g=ProgressionCatalog.melee(base,TrainingMath.Skill.ATTACK,71,pool,owned,q,q.keySet(),100,1000,
+        var g=ProgressionCatalogCalls.melee(base,TrainingMath.Skill.ATTACK,71,pool,owned,q,q.keySet(),100,1000,
             false,1,CrabOptimizer.Boost.NONE,false,0,0);
         assertTrue(g.complete);
         assertTrue(g.kits.stream().anyMatch(k->k.gear.contains(4151)&&k.rateAt.apply(69)==null&&k.rateAt.apply(70)!=null));

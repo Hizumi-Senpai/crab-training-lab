@@ -58,11 +58,6 @@ final class ProgressionCandidates {
     }
     static ProgressionSearch.Kit style(String id,Map<GearSlot,Item> kit,Spell spell,RangedStance stance,
             GearCatalog.Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
-            Map<Integer,Long> prices,Set<Integer> directPurchaseIds,double extraGp){
-        return style(id,kit,spell,stance,base,range,potion,prayers,uptime,prices,directPurchaseIds,extraGp,PrayerScenario.NONE);
-    }
-    static ProgressionSearch.Kit style(String id,Map<GearSlot,Item> kit,Spell spell,RangedStance stance,
-            GearCatalog.Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
             Map<Integer,Long> prices,Set<Integer> directPurchaseIds,double extraGp,PrayerScenario restoration){
         var frozen=Map.copyOf(kit);var quotes=Map.copyOf(prices);
         var w=frozen.get(GearSlot.WEAPON);
@@ -126,11 +121,6 @@ final class ProgressionCandidates {
             physical.remove(23959);if(shards>0)physical.put(CraftingLedger.SHARDS,shards);
         }
         return new ProgressionSearch.Rate(plan.xp,base.gpOnly,physical,base.charge,uses);
-    }
-    static ProgressionSearch.Kit melee(String id,List<CrabOptimizer.Gear> kit,GearCatalog.Style stance,
-            GearCatalog.Levels base,TrainingMath.Skill skill,double uptime,CrabOptimizer.Boost boost,
-            Set<Integer> directPurchaseIds,boolean divine,double potionDoses,double extraGp){
-        return melee(id,kit,stance,base,skill,uptime,boost,directPurchaseIds,divine,potionDoses,extraGp,PrayerScenario.NONE);
     }
     static ProgressionSearch.Kit melee(String id,List<CrabOptimizer.Gear> kit,GearCatalog.Style stance,
             GearCatalog.Levels base,TrainingMath.Skill skill,double uptime,CrabOptimizer.Boost boost,

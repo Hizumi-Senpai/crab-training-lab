@@ -56,8 +56,8 @@ public class EquipmentEconomicsTest {
         lv=new GearCatalog.Levels(99,99,99,99,99,99,counts);
         assertEquals(0,StarterCharges.quote(22550,Set.of(22547),Map.of(),lv));
         assertFalse(StyleAcquisition.owns(Set.of(22547),22550));
-        assertTrue(OtherStyleOptimizer.search(true,lv,Set.of(22547),Map.of(22550,0L),0,false,PrayerBonuses.NONE,1).isEmpty());
-        var plans=OtherStyleOptimizer.search(true,lv,Set.of(22547),Map.of(22550,0L),1,false,PrayerBonuses.NONE,1);
+        assertTrue(OtherStyleOptimizerCalls.search(true,lv,Set.of(22547),Map.of(22550,0L),0,false,PrayerBonuses.NONE,1).isEmpty());
+        var plans=OtherStyleOptimizerCalls.search(true,lv,Set.of(22547),Map.of(22550,0L),1,false,PrayerBonuses.NONE,1);
         assertEquals(0,plans.get(0).cost);
         assertEquals(22550,plans.get(0).kit.get(GearSlot.WEAPON).gear.getId());
         assertEquals(Long.MAX_VALUE,StarterCharges.quote(34725,Set.of(34727),Map.of(),lv));
@@ -65,8 +65,8 @@ public class EquipmentEconomicsTest {
     }
     @Test public void soulreaperStacksAreScenarioNotFixed(){
         var axe=g(28338,121,125);
-        var low=CrabOptimizer.best(List.of(axe),GearCatalog.withSoulreaperStacks(MAX,0),STRENGTH,false,1).orElseThrow();
-        var high=CrabOptimizer.best(List.of(axe),GearCatalog.withSoulreaperStacks(MAX,5),STRENGTH,false,1).orElseThrow();
+        var low=CrabOptimizerCalls.best(List.of(axe),GearCatalog.withSoulreaperStacks(MAX,0),STRENGTH,false,1).orElseThrow();
+        var high=CrabOptimizerCalls.best(List.of(axe),GearCatalog.withSoulreaperStacks(MAX,5),STRENGTH,false,1).orElseThrow();
         assertTrue(high.xp>low.xp);
         assertEquals(5,GearCatalog.soulreaperStacks(MAX));
     }

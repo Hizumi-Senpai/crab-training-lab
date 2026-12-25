@@ -41,10 +41,10 @@ final class MeleeEconomicSearch {
         this.autoPrayer=autoPrayer;this.inventoryPrayerBoost=inventoryPrayerBoost;this.compress=compress;
         if(limit<=0||budget<0)throw new IllegalArgumentException("invalid limits");
         by=BudgetOptimizer.eligibleChoices(owned,ids,quotes,lv,budget,future);
-        if(compress)by.replaceAll((slot,rows)->EconomicCompression.equivalent(rows,c->{Object key=EconomicCompression.meleeKey(c);return key==null?null:List.of(key,lv.permits(c.gear.entry));},c->c.price,c->c.gear.entry.id));
+        if(compress)by.replaceAll((slot,rows)->ReferenceCompression.equivalent(rows,c->{Object key=ReferenceCompression.meleeKey(c);return key==null?null:List.of(key,lv.permits(c.gear.entry));},c->c.price,c->c.gear.entry.id));
 
-        if(compress)by.replaceAll((slot,rows)->EconomicCompression.equivalent(rows,
-            c->ids.contains(c.gear.entry.id)&&lv.permits(c.gear.entry)?EconomicCompression.ownedMeleeEffectKey(c):null,
+        if(compress)by.replaceAll((slot,rows)->ReferenceCompression.equivalent(rows,
+            c->ids.contains(c.gear.entry.id)&&lv.permits(c.gear.entry)?ReferenceCompression.ownedMeleeEffectKey(c):null,
             c->c.price,c->c.gear.entry.id));
         levels=lv;this.skill=skill;this.shared=shared;this.uptime=uptime;this.boost=boost;this.budget=budget;
         this.prices=Objects.requireNonNull(prices);this.fixedUpkeep=fixedUpkeep;this.limit=limit;
@@ -151,7 +151,7 @@ final class MeleeEconomicSearch {
             if(c!=null){
                 var v=ordinary(c);
                 if(v==null){var ids=new ArrayList<>(effects);ids.add(c.gear.entry.id);effects=List.copyOf(ids);}
-                else{stats=stats.clone();EconomicCompression.accumulate(stats,v);}
+                else{stats=stats.clone();ReferenceCompression.accumulate(stats,v);}
             }
             var front=next.computeIfAbsent(effects,k->new ArrayList<>());
             boolean dominated=false;

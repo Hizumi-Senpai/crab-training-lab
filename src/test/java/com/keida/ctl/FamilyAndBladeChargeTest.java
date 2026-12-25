@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 import com.keida.ctl.ProgressionSearch.Status;
 
@@ -34,7 +35,7 @@ public class FamilyAndBladeChargeTest {
     @Test public void saeldorChargeCostAndReadinessDistinguishCorruption(){
         var prices=new TrainingUpkeep.Prices(0,0,0,0,0,0,0,0,0,0,Map.of(23959,1500000L));
         for(int id:new int[]{23995,24551,25870,25872,25874,25876,25878,25880,25882}){
-            var gear=blade(id);var r=CrabOptimizer.score(List.of(gear),gear.entry.styles.get(1),LV,TrainingMath.Skill.STRENGTH,.8);
+            var gear=blade(id);var r=CrabOptimizerCalls.score(List.of(gear),gear.entry.styles.get(1),LV,TrainingMath.Skill.STRENGTH,.8);
             var ledger=TrainingResources.melee(r,.8,false,false,0);
             if(id==23995){
                 assertEquals(120000,TrainingUpkeep.melee(r,prices,.8).weapon,1e-7);

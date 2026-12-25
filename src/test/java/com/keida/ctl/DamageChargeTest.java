@@ -3,6 +3,7 @@ import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class DamageChargeTest {
     static final GearCatalog.Levels LV=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("prayer",99));
@@ -28,7 +29,7 @@ public class DamageChargeTest {
     @Test public void expectedLedgerAndUpkeepMatchWhileReadyRemainsConservative(){
         for(int id:new int[]{22325,25736,25739}){
             var w=g(id,75,75);
-            var r=CrabOptimizer.score(List.of(w),w.entry.styles.get(1),LV,TrainingMath.Skill.STRENGTH,.8);
+            var r=CrabOptimizerCalls.score(List.of(w),w.entry.styles.get(1),LV,TrainingMath.Skill.STRENGTH,.8);
             var l=TrainingResources.melee(r,.8,false,false,0);
             double attacks=TrainingUpkeep.attacks(r.ticks,.8),expected=attacks*(1-Math.pow(1-r.accuracy,3));
             assertEquals(expected,l.lines().stream().filter(x->x.key.equals("pool:weapon")).findFirst().orElseThrow().rate,1e-9);

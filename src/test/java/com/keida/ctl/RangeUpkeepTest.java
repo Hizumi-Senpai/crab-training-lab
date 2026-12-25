@@ -63,6 +63,6 @@ public class RangeUpkeepTest {
             assertNotNull(bow);assertEquals(p.xp,bow.xp,1e-8);assertEquals(p.upkeep,bow.upkeep,1e-8);
         }
         var kit=Map.of(GearSlot.HEAD,item(23971),GearSlot.BODY,item(27769),GearSlot.LEGS,item(23979));
-        assertEquals(1500,OtherStyleOptimizer.crystalArmourUpkeep(kit,OtherStyleOptimizer.upkeepScenario(MAX,0,100),prices,.5),1e-8);
+        assertEquals(1500,OtherStyleOptimizerCalls.crystalArmourUpkeep(kit,OtherStyleOptimizer.upkeepScenario(MAX,0,100),prices,.5),1e-8);
     }
 }

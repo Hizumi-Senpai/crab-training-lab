@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.junit.Test;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 import static org.junit.Assert.*;
 
@@ -57,14 +58,14 @@ public class P8eCoverageTest {
         var orn=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(23240),-10,-10,-10,7);
         var skill=TrainingMath.Skill.STRENGTH;
         var style=w.entry.styles.stream().filter(st->st.stance==TrainingMath.Stance.AGGRESSIVE&&st.damage==GearCatalog.Damage.STAB).findFirst().orElseThrow();
-        var normal=CrabOptimizer.score(List.of(w,ring,regular),style,lv,skill,1);
-        var special=CrabOptimizer.score(List.of(w,ring,neck),style,lv,skill,1);
+        var normal=CrabOptimizerCalls.score(List.of(w,ring,regular),style,lv,skill,1);
+        var special=CrabOptimizerCalls.score(List.of(w,ring,neck),style,lv,skill,1);
         assertTrue(special.xp>normal.xp);
-        assertEquals(special.xp,CrabOptimizer.score(List.of(w,ring,orn),style,lv,skill,1).xp,1e-9);
+        assertEquals(special.xp,CrabOptimizerCalls.score(List.of(w,ring,orn),style,lv,skill,1).xp,1e-9);
         var pool=List.of(w,ring,regular,neck,orn);
         var owned=Set.of(6523,11773,6585,11128,23240);
-        assertEquals(special.xp,CrabOptimizer.best(pool,lv,skill,false,1).orElseThrow().xp,1e-9);
-        var plans=BudgetOptimizer.optimize(pool,owned,List.of(),lv,skill,false,1,CrabOptimizer.Boost.NONE,0);
+        assertEquals(special.xp,CrabOptimizerCalls.best(pool,lv,skill,false,1).orElseThrow().xp,1e-9);
+        var plans=BudgetOptimizerCalls.optimize(pool,owned,List.of(),lv,skill,false,1,CrabOptimizer.Boost.NONE,0);
         assertEquals(special.xp,plans.stream().mapToDouble(p->p.result.xp).max().orElseThrow(),1e-9);
         assertFalse(lv.permits(GearCatalog.ITEMS.get(27550)));
         assertFalse(lv.permits(GearCatalog.ITEMS.get(27552)));

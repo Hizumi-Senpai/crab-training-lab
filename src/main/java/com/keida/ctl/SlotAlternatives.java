@@ -19,8 +19,6 @@ final class SlotAlternatives {
         }
     }
     static List<Option> optimizedWeapons(CrabOptimizer.Result base,List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,
-            List<UpgradePlanner.Quote> quotes,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget){return optimizedWeapons(base,owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,false);}
-    static List<Option> optimizedWeapons(CrabOptimizer.Result base,List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,
             List<UpgradePlanner.Quote> quotes,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean futureLevels){
         if(base==null||levels==null)return List.of();
         return fromWeaponPlans(base,BudgetOptimizer.byWeapon(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels));
@@ -47,8 +45,6 @@ final class SlotAlternatives {
         }
         return List.copyOf(out);
     }
-    static List<Option> compare(CrabOptimizer.Result base,Slot slot,List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,
-            List<UpgradePlanner.Quote> quotes,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget){return compare(base,slot,owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,false);}
     static List<Option> compare(CrabOptimizer.Result base,Slot slot,List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,
             List<UpgradePlanner.Quote> quotes,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean futureLevels){
         if(base==null||levels==null||budget<0)return List.of();

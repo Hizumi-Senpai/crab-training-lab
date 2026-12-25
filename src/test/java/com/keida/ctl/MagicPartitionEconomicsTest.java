@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 
 public class MagicPartitionEconomicsTest {
     private static boolean covers(WholeKitWinners.StyleKit a,WholeKitWinners.StyleKit b){

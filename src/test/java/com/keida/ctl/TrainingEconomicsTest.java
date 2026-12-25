@@ -3,6 +3,7 @@ import org.junit.Test;
 import java.util.*;
 import static org.junit.Assert.*;
 import static com.keida.ctl.TrainingEconomics.*;
+import static com.keida.ctl.TrainingEconomicsCalls.*;
 public class TrainingEconomicsTest {
     @Test public void consumptionIsNotAcquisitionAndUnknownIsNotFree(){
         assertEquals(2_000_000,costPerMillion(50_000,100_000),0);

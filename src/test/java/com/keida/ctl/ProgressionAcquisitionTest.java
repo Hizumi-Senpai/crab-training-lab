@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.ProgressionSearch.*;
+import static com.keida.ctl.ProgressionSearchCalls.*;
 
 public class ProgressionAcquisitionTest {
     @Test public void starterMinimumOverlapsRecurringConsumptionAndIsPaidOnlyOnce(){
@@ -30,8 +31,8 @@ public class ProgressionAcquisitionTest {
         var raw=Map.of(11791,100L,12932,200L,12902,500L);
         var low=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("crafting",58));
         var high=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("crafting",59));
-        assertEquals(500,ProgressionAcquisition.staff(12902,raw,low,true).buy);
-        var crafted=ProgressionAcquisition.staff(12902,raw,high,true);
+        assertEquals(500,ProgressionAcquisitionCalls.staff(12902,raw,low,true).buy);
+        var crafted=ProgressionAcquisitionCalls.staff(12902,raw,high,true);
         assertEquals(300,crafted.buy);assertEquals(-1,crafted.netSale);
         assertFalse(crafted.acquisitionLabel.isEmpty());
         assertNull(ProgressionAcquisition.charged(11905,Map.of(11905,100L)));
@@ -42,9 +43,9 @@ public class ProgressionAcquisitionTest {
         int xp=TrainingMath.xpForLevel(76)-1;
         var snap=EquipmentSnapshot.empty();
         var prices=Map.of(11908,100L,560,10L,562,10L,554,1L);
-        var r=ProgressionPreview.style(xp,76,lv,false,snap,prices,prices,125,true,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
+        var r=ProgressionPreviewCalls.style(xp,76,lv,false,snap,prices,prices,125,true,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
         assertEquals(Status.NO_FEASIBLE_ROUTE,r.route.status); // 100 + 25 runes + 10 GP.
-        r=ProgressionPreview.style(xp,76,lv,false,snap,prices,prices,135,true,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
+        r=ProgressionPreviewCalls.style(xp,76,lv,false,snap,prices,prices,135,true,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
         var best=r.route.fastest().orElseThrow();
         assertEquals(Set.of(11905),best.owned);assertEquals(0,best.cash,1e-8);
         assertTrue(ProgressionDialog.describe(r).contains("load minimum cast materials"));
@@ -56,15 +57,15 @@ public class ProgressionAcquisitionTest {
         var snap=EquipmentSnapshot.empty().containers(Set.of(4587),Set.of());
         var quotes=List.of(new UpgradePlanner.Quote(starter,100),new UpgradePlanner.Quote(whip,200));
         int xp=TrainingMath.xpForLevel(71)-1;
-        var result=ProgressionPreview.melee(xp,71,lv,TrainingMath.Skill.ATTACK,snap,List.of(starter),quotes,Map.of(),Map.of(),102,true,false,true,false,1,CrabOptimizer.Boost.NONE,false,0,0,1000,10000);
+        var result=ProgressionPreviewCalls.melee(xp,71,lv,TrainingMath.Skill.ATTACK,snap,List.of(starter),quotes,Map.of(),Map.of(),102,true,false,true,false,1,CrabOptimizer.Boost.NONE,false,0,0,1000,10000);
         var best=result.route.fastest().orElseThrow();
         assertEquals(Set.of(4151),best.steps.get(0).bought);
         assertEquals(Set.of(4587),best.steps.get(0).sold);
         assertEquals(98,best.steps.get(0).proceeds,0);
         assertTrue(ProgressionDialog.describe(result).contains("Sell (assumed)"));
-        var noSale=ProgressionPreview.melee(xp,71,lv,TrainingMath.Skill.ATTACK,snap,List.of(starter),quotes,Map.of(),Map.of(),102,true,false,false,false,1,CrabOptimizer.Boost.NONE,false,0,0,1000,10000);
+        var noSale=ProgressionPreviewCalls.melee(xp,71,lv,TrainingMath.Skill.ATTACK,snap,List.of(starter),quotes,Map.of(),Map.of(),102,true,false,false,false,1,CrabOptimizer.Boost.NONE,false,0,0,1000,10000);
         assertTrue(noSale.route.fastest().orElseThrow().steps.get(0).bought.isEmpty());
-        var prayer=ProgressionPreview.melee(xp,71,lv,TrainingMath.Skill.ATTACK,snap,List.of(starter),quotes,Map.of(),Map.of(2434,100L),1000,false,false,false,false,1,CrabOptimizer.Boost.PIETY,false,0,0,1000,10000);
+        var prayer=ProgressionPreviewCalls.melee(xp,71,lv,TrainingMath.Skill.ATTACK,snap,List.of(starter),quotes,Map.of(),Map.of(2434,100L),1000,false,false,false,false,1,CrabOptimizer.Boost.PIETY,false,0,0,1000,10000);
         assertTrue(prayer.catalog.kits.get(0).rateAt.apply(70).physical.get(2434)>0);
     }
     @Test public void activationEtherIsReservedNotOverlappedWithConsumedEther(){
@@ -103,7 +104,7 @@ public class ProgressionAcquisitionTest {
         int xp=TrainingMath.xpForLevel(76)-1;
         var snap=EquipmentSnapshot.empty().containers(Set.of(11908),Set.of());
         var prices=Map.of(11908,100L,560,10L,562,10L,554,1L);
-        var r=ProgressionPreview.style(xp,76,lv,false,snap,prices,prices,35,true,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
+        var r=ProgressionPreviewCalls.style(xp,76,lv,false,snap,prices,prices,35,true,false,false,PrayerBonuses.NONE,1,0,null,99,false,10000,10000);
         var best=r.route.fastest().orElseThrow();
         assertEquals(Set.of(11905),best.owned);assertEquals(0,best.cash,1e-8);
     }
@@ -112,9 +113,9 @@ public class ProgressionAcquisitionTest {
         int xp=TrainingMath.xpForLevel(76)-1;
         var raw=Map.of(12924,100L,12934,10L,11230,20L);
         var snap=EquipmentSnapshot.empty();
-        var insufficient=ProgressionPreview.style(xp,76,lv,true,snap,raw,raw,129,true,false,false,PrayerBonuses.NONE,1,11230,null,99,false,10000,10000);
+        var insufficient=ProgressionPreviewCalls.style(xp,76,lv,true,snap,raw,raw,129,true,false,false,PrayerBonuses.NONE,1,11230,null,99,false,10000,10000);
         assertEquals(Status.NO_FEASIBLE_ROUTE,insufficient.route.status);
-        var r=ProgressionPreview.style(xp,76,lv,true,snap,raw,raw,130,true,false,false,PrayerBonuses.NONE,1,11230,null,99,false,10000,10000);
+        var r=ProgressionPreviewCalls.style(xp,76,lv,true,snap,raw,raw,130,true,false,false,PrayerBonuses.NONE,1,11230,null,99,false,10000,10000);
         assertEquals(0,r.route.fastest().orElseThrow().cash,1e-8);
         assertEquals(Set.of(12926),r.route.fastest().orElseThrow().owned);
     }
@@ -180,8 +181,8 @@ public class ProgressionAcquisitionTest {
     @Test public void sharedStaffCannotBeConsumedForTwoOutputsOrAlsoSold(){
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("crafting",59));
         var raw=Map.of(11791,100L,12932,200L,12902,500L,13256,300L,22296,500L);
-        var toxic=ProgressionAcquisition.staff(12902,raw,lv,true);
-        var light=ProgressionAcquisition.staff(22296,raw,lv,true);
+        var toxic=ProgressionAcquisitionCalls.staff(12902,raw,lv,true);
+        var light=ProgressionAcquisitionCalls.staff(22296,raw,lv,true);
         var q=Map.of(12902,toxic,22296,light,11791,new Quote(100,98));
         var both=new Kit("both",Set.of(12902,22296),l->new Rate(830,0,Map.of()));
         var notEnough=search(0,2,List.of(both),Set.of(11791,12932,13256),0,q,Map.of(),Map.of(),true,1000);

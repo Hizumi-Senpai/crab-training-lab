@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 public class LevelDefenceParityTest {
@@ -25,7 +26,7 @@ public class LevelDefenceParityTest {
                     var stats=Arrays.stream(r[12].split(",")).mapToInt(Integer::parseInt).toArray();
                     var e=GearCatalog.ITEMS.get(w);
                     var st=e.styles.stream().filter(s->s.damage==GearCatalog.Damage.STAB&&s.stance==TrainingMath.Stance.AGGRESSIVE).findFirst().orElseThrow();
-                    var p=CrabOptimizer.score(List.of(new CrabOptimizer.Gear(e,stats[0],stats[1],stats[2],stats[3])),st,lv,TrainingMath.Skill.STRENGTH,1);
+                    var p=CrabOptimizerCalls.score(List.of(new CrabOptimizer.Gear(e,stats[0],stats[1],stats[2],stats[3])),st,lv,TrainingMath.Skill.STRENGTH,1);
                     actual=new double[]{p.accuracy,p.maxHit,p.dps*p.ticks*.6,p.ticks,p.dps,p.xp};
                 }else{
                     var kit=new EnumMap<GearSlot,Item>(GearSlot.class);

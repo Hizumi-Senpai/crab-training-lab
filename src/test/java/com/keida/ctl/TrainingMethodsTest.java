@@ -5,6 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.TrainingMath.*;
 import static com.keida.ctl.TrainingMethods.*;
+import static com.keida.ctl.TrainingMethodsCalls.*;
 
 public class TrainingMethodsTest {
     @Test public void budgetEndpointsAreDistinctAndUnlimited() {
@@ -12,8 +13,8 @@ public class TrainingMethodsTest {
         assertEquals(Long.MAX_VALUE,BudgetScale.at(BudgetScale.last()));
         assertEquals("Owned / Free",BudgetScale.label(0));
         assertEquals("No budget limit",BudgetScale.label(Long.MAX_VALUE));
-        assertEquals(BudgetScale.last()-1,BudgetScale.floorIndex(3_000_000_000L));
-        for(int i=0;i<=BudgetScale.last();i++)assertEquals(i,BudgetScale.floorIndex(BudgetScale.at(i)));
+        assertEquals(BudgetScale.last()-1,BudgetScaleCalls.floorIndex(3_000_000_000L));
+        for(int i=0;i<=BudgetScale.last();i++)assertEquals(i,BudgetScaleCalls.floorIndex(BudgetScale.at(i)));
     }
     @Test public void budgetSliderUsesFiftyMillionSteps(){
         assertEquals(50_000_000L,BudgetScale.at(1));
@@ -21,9 +22,9 @@ public class TrainingMethodsTest {
         assertEquals(1_000_000_000L,BudgetScale.at(20));
         assertEquals(21,BudgetScale.last());
         for(int i=1;i<BudgetScale.last();i++)assertEquals(50_000_000L,BudgetScale.at(i)-BudgetScale.at(i-1));
-        assertEquals(0,BudgetScale.floorIndex(37_500_000L));
-        assertEquals(6,BudgetScale.floorIndex(325_000_000L));
-        assertEquals(20,BudgetScale.floorIndex(2_500_000_000L));
+        assertEquals(0,BudgetScaleCalls.floorIndex(37_500_000L));
+        assertEquals(6,BudgetScaleCalls.floorIndex(325_000_000L));
+        assertEquals(20,BudgetScaleCalls.floorIndex(2_500_000_000L));
         assertEquals(1,BudgetScale.position(1));
         assertEquals(1,BudgetScale.position(37_500_000L));
         assertEquals(7,BudgetScale.position(325_000_000L));

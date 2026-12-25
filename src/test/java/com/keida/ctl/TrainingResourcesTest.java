@@ -6,6 +6,7 @@ import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 public class TrainingResourcesTest {
@@ -64,7 +65,7 @@ public class TrainingResourcesTest {
         for(int id:new int[]{22325,10149,22545}){
             var w=GearCatalog.ITEMS.get(id);
             var gear=new CrabOptimizer.Gear(w,80,80,80,80);
-            var result=CrabOptimizer.score(List.of(gear),w.styles.get(0),lv,TrainingMath.Skill.STRENGTH,.8);
+            var result=CrabOptimizerCalls.score(List.of(gear),w.styles.get(0),lv,TrainingMath.Skill.STRENGTH,.8);
             var ledger=TrainingResources.melee(result,.8,false,false,0);
             double attacks=TrainingUpkeep.attacks(result.ticks,.8);
             if(id==22325){

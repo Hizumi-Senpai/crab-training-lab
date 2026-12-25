@@ -1,5 +1,6 @@
 package com.keida.ctl;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import com.bestdps.data.GearSlot;
 import java.lang.management.ManagementFactory;
 import java.util.*;

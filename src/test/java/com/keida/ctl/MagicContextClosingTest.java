@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 
 public class MagicContextClosingTest {
     @Test public void closeOnlyImpossibleVoidSetsAndRetainRawTokens(){
@@ -17,12 +18,12 @@ public class MagicContextClosingTest {
     }
     @Test public void spellSpecificTomeAndGauntletProjection(){
         var w=ITEMS.get(1387);
-        assertNotNull(EconomicCompression.projection(ITEMS.get(25574),false,w,List.of(Spell.FIRE_STRIKE)));
-        assertNull(EconomicCompression.projection(ITEMS.get(20714),false,w,List.of(Spell.FIRE_STRIKE)));
-        assertNotNull(EconomicCompression.projection(ITEMS.get(777),false,w,List.of(Spell.FIRE_STRIKE)));
-        assertNull(EconomicCompression.projection(ITEMS.get(777),false,w,List.of(Spell.FIRE_BOLT)));
-        assertNotNull(EconomicCompression.projection(ITEMS.get(31106),false,ITEMS.get(27275),List.of()));
-        assertNull(EconomicCompression.projection(ITEMS.get(31106),false,w,List.of(Spell.FIRE_STRIKE)));
+        assertNotNull(ReferenceCompression.projection(ITEMS.get(25574),false,w,List.of(Spell.FIRE_STRIKE)));
+        assertNull(ReferenceCompression.projection(ITEMS.get(20714),false,w,List.of(Spell.FIRE_STRIKE)));
+        assertNotNull(ReferenceCompression.projection(ITEMS.get(777),false,w,List.of(Spell.FIRE_STRIKE)));
+        assertNull(ReferenceCompression.projection(ITEMS.get(777),false,w,List.of(Spell.FIRE_BOLT)));
+        assertNotNull(ReferenceCompression.projection(ITEMS.get(31106),false,ITEMS.get(27275),List.of()));
+        assertNull(ReferenceCompression.projection(ITEMS.get(31106),false,w,List.of(Spell.FIRE_STRIKE)));
     }
     @Test public void completeAndIncompleteSetsPreserveAllEconomicObjectives(){
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("prayer",99));

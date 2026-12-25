@@ -4,8 +4,10 @@ import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 import static com.keida.ctl.StyleAcquisition.*;
+import static com.keida.ctl.StyleAcquisitionCalls.*;
 
 /** Exact bounded reference search over eligible R/M kits. No XP-only
  * dominance, including across weapons, ammo, spells or partial sets.
@@ -68,15 +70,15 @@ final class EconomicSearch {
         this.selectedSpell=selectedSpell;this.allowLevels=allowLevels;this.prayerPoints=prayerPoints;this.drain=drain;this.limit=limit;
         index=StyleIndex.of(range);candidates=StyleCandidates.eligibleCandidates(range,lv,this.owned,this.prices,budget,allowLevels);
         if(compress){
-            candidates.by.replaceAll((slot,rows)->EconomicCompression.equivalent(rows,
+            candidates.by.replaceAll((slot,rows)->ReferenceCompression.equivalent(rows,
                 i->{
-                    Object key=EconomicCompression.styleKey(i);
+                    Object key=ReferenceCompression.styleKey(i);
                     return key==null||!additiveOrdinary(i)?null:List.of(key,i.eligible(lv,range));
                 },
                 i->candidates.costs.get(i),i->i.gear.getId()));
-            candidates.by.replaceAll((slot,rows)->EconomicCompression.equivalent(rows,
+            candidates.by.replaceAll((slot,rows)->ReferenceCompression.equivalent(rows,
                 i->owned.contains(i.gear.getId())&&i.eligible(lv,range)&&candidates.costs.get(i)==0?
-                    EconomicCompression.ownedStyleEffectKey(i):null,
+                    ReferenceCompression.ownedStyleEffectKey(i):null,
                 i->candidates.costs.get(i),i->i.gear.getId()));
             candidates.by.replaceAll((slot,rows)->EconomicCompression.ordinaryFront(rows,
                 i->!additiveOrdinary(i)?null:EconomicCompression.styleStats(i,range),
@@ -253,7 +255,7 @@ final class EconomicSearch {
             var kit=new EnumMap<GearSlot,Item>(GearSlot.class);kit.put(GearSlot.WEAPON,weapon);
             if(compress){
                 var choices=choices(weapon,slots,spells);
-                int dims=EconomicCompression.dimensions(range,weapon);
+                int dims=ReferenceCompression.dimensions(range,weapon);
                 // Exact per-slot identities and projected stats/effect tokens.
                 // Shared-material costs can depend on weapon, so isolate them.
                 boolean sharedRecipe=ledger&&CraftingLedger.recipe(weapon.gear.getId())&&!owns(owned,weapon.gear.getId());
@@ -310,9 +312,9 @@ final class EconomicSearch {
             this.kit=kit;this.stats=stats;this.effects=effects;this.cost=cost;
         }
     }
-    private EconomicCompression.Projection projection(Item i,Item weapon,List<Spell> spells){
+    private ReferenceCompression.Projection projection(Item i,Item weapon,List<Spell> spells){
         return i!=null&&i.eligible(lv,range)&&additiveOrdinary(i)?
-            EconomicCompression.projection(i,range,weapon,spells):null;
+            ReferenceCompression.projection(i,range,weapon,spells):null;
     }
     /** Complete local fronts before expanding. If a layer reaches its
      * resident cap, recurse on that batch and continue the input stream.
@@ -323,7 +325,7 @@ final class EconomicSearch {
         for(var slot:slots){
             checkCancelled();
             var rows=new ArrayList<Item>();
-            var projections=new HashMap<Item,EconomicCompression.Projection>();
+            var projections=new HashMap<Item,ReferenceCompression.Projection>();
             for(var i:candidates.by.get(slot))if(supportsWeapon(i,weapon,range)){
                 rows.add(i);projections.put(i,projection(i,weapon,spells));
             }
@@ -546,7 +548,7 @@ final class EconomicSearch {
                     if(choice.token!=0){
                         var ids=new ArrayList<>(effects);ids.add(choice.item.gear.getSlot().ordinal());ids.add(choice.token);effects=List.copyOf(ids);
                     }
-                    if(choice.stats!=null){stats=stats.clone();EconomicCompression.accumulate(stats,choice.stats);}
+                    if(choice.stats!=null){stats=stats.clone();ReferenceCompression.accumulate(stats,choice.stats);}
                 }
                 if(!range&&group.closeVoid)effects=closeMagicVoid(effects,group.remainingVoid[depth+1]);
                 var front=next.computeIfAbsent(effects,k->new ArrayList<>());

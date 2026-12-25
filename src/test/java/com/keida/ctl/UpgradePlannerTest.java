@@ -15,7 +15,7 @@ public class UpgradePlannerTest {
     static final CrabOptimizer.Gear SCIM=g(4587,67,66), WHIP=g(4151,82,82), AXE=g(28810,105,107),
         TORTURE=g(19553,15,10), RANCOUR=g(29801,25,12), CAPE=g(6570,1,4);
     static CrabOptimizer.Result best(List<CrabOptimizer.Gear> owned) {
-        return CrabOptimizer.best(owned,MAX,STRENGTH,false,1).orElseThrow();
+        return CrabOptimizerCalls.best(owned,MAX,STRENGTH,false,1).orElseThrow();
     }
     @Test public void wornDoesNotInventMissingOrIllegalEquipment() {
         var pool=List.of(SCIM,WHIP,AXE,TORTURE,CAPE);
@@ -47,7 +47,7 @@ public class UpgradePlannerTest {
             List.of(new UpgradePlanner.Quote(AXE,1),new UpgradePlanner.Quote(g(13265,2,2),1)),
             MAX,STRENGTH,false,1,NONE,1_000_000,baseline).isEmpty());
         var low=new Levels(70,80,80,80,80,80);
-        var lowBase=CrabOptimizer.best(owned,low,STRENGTH,false,1).orElseThrow();
+        var lowBase=CrabOptimizerCalls.best(owned,low,STRENGTH,false,1).orElseThrow();
         assertTrue(UpgradePlanner.purchases(owned,Set.of(4587,28810,19553,6570),
             List.of(new UpgradePlanner.Quote(g(24417,100,100),1),new UpgradePlanner.Quote(RANCOUR,1)),
             low,STRENGTH,false,1,NONE,1_000_000,lowBase).isEmpty());

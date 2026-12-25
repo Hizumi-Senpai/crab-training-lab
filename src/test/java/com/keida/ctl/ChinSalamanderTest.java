@@ -36,7 +36,7 @@ public class ChinSalamanderTest {
             var locked=new GearCatalog.Levels(row[3]-1,99,99,99,99,99);
             assertNull(score(weapon,tar,0,false,locked,prices));
         }
-        var plans=OtherStyleOptimizer.search(false,MAX,Set.of(10148),Map.of(10145,100L),0,false,PrayerBonuses.NONE,1);
+        var plans=OtherStyleOptimizerCalls.search(false,MAX,Set.of(10148),Map.of(10145,100L),0,false,PrayerBonuses.NONE,1);
         assertFalse(plans.isEmpty());
         assertEquals(10145,plans.get(0).kit.get(GearSlot.AMMO).gear.getId());
     }

@@ -27,10 +27,10 @@ public class CraftingLedgerTest {
     }
     @Test public void budgetSearchCannotReuseTears(){
         var lv=levels(10000,0,0);
-        var p=OtherStyleOptimizer.search(false,lv,OWNED,PRICES,7999,false,PrayerBonuses.NONE,1,0,Spell.SURGE);
+        var p=OtherStyleOptimizerCalls.search(false,lv,OWNED,PRICES,7999,false,PrayerBonuses.NONE,1,0,Spell.SURGE);
         assertFalse(p.isEmpty());
         assertFalse(p.stream().anyMatch(x->x.kit.get(GearSlot.FEET)!=null&&x.kit.get(GearSlot.FEET).gear.getId()==31091&&x.kit.get(GearSlot.HANDS)!=null&&x.kit.get(GearSlot.HANDS).gear.getId()==31106));
-        var full=OtherStyleOptimizer.search(false,lv,OWNED,PRICES,8000,false,PrayerBonuses.NONE,1,0,Spell.SURGE);
+        var full=OtherStyleOptimizerCalls.search(false,lv,OWNED,PRICES,8000,false,PrayerBonuses.NONE,1,0,Spell.SURGE);
         assertTrue(full.stream().allMatch(x->x.cost==StyleAcquisition.kitCost(x.kit,OWNED,PRICES,lv)));
         assertTrue(full.get(0).xp>=p.get(0).xp);
     }

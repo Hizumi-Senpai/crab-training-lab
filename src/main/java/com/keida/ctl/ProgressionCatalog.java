@@ -89,13 +89,6 @@ final class ProgressionCatalog {
     static Result style(GearCatalog.Levels base,boolean range,int target,Set<Integer> owned,
                         Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
                         boolean potion,PrayerBonuses prayers,double uptime,Map<Integer,Long> prices,
-                        int selectedAmmo,Spell selectedSpell,double extraGp){
-        return style(base,range,target,owned,quotes,direct,capital,limit,potion,prayers,uptime,prices,selectedAmmo,selectedSpell,
-            extraGp,ProgressionCandidates.PrayerScenario.NONE);
-    }
-    static Result style(GearCatalog.Levels base,boolean range,int target,Set<Integer> owned,
-                        Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
-                        boolean potion,PrayerBonuses prayers,double uptime,Map<Integer,Long> prices,
                         int selectedAmmo,Spell selectedSpell,double extraGp,ProgressionCandidates.PrayerScenario restoration){
         return style(base,range,target,owned,quotes,direct,capital,limit,potion,prayers,uptime,prices,selectedAmmo,selectedSpell,extraGp,restoration,true);
     }
@@ -195,11 +188,6 @@ final class ProgressionCatalog {
             var ids=new TreeMap<String,Integer>();kit.forEach((slot,i)->ids.put(slot.name(),i.gear.getId()));
             kits.add(ProgressionCandidates.style(ids+" "+spell+" "+stance,kit,spell,stance,base,range,potion,prayers,uptime,prices,direct,extraGp,restoration));
         }
-    }
-    static Result melee(GearCatalog.Levels base,TrainingMath.Skill skill,int target,List<CrabOptimizer.Gear> pool,
-                         Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
-                         boolean shared,double uptime,CrabOptimizer.Boost boost,boolean divine,double potionDoses,double extraGp){
-        return melee(base,skill,target,pool,owned,quotes,direct,capital,limit,shared,uptime,boost,divine,potionDoses,extraGp,ProgressionCandidates.PrayerScenario.NONE);
     }
     static Result melee(GearCatalog.Levels base,TrainingMath.Skill skill,int target,List<CrabOptimizer.Gear> pool,
                          Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,

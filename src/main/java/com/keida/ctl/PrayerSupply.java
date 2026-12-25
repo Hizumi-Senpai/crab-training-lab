@@ -23,10 +23,6 @@ final class PrayerSupply {
     static double gpPerHour(long price,int level,int drain,int bonus,boolean boost){
         return TrainingUpkeep.doses(price,dosesPerHour(level,drain,bonus,boost));
     }
-    static double hoursFromFull(int level,int drain,int bonus,boolean boost,long bottles){
-        if(bottles<0||level<1||level>99)return Double.NaN;
-        return hoursFromFullDoses(level,drain,bonus,boost,4.0*bottles);
-    }
     static double hoursFromFullDoses(int level,int drain,int bonus,boolean boost,double doses){
         if(doses<0||level<1||level>99||!Double.isFinite(doses))return Double.NaN;
         double rate=PrayerSustain.pointsPerHour(drain,bonus);

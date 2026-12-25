@@ -24,9 +24,6 @@ final class TrainingCashflow {
             prepaidCredit=Math.min(consumption,prepaid);remainingCash=grossCash-prepaidCredit;remainingNetCash=netCash-prepaidCredit;
         }
     }
-    static Result project(long xpLeft,double xp,double upkeep,long capital,List<Sale> sales){
-        return project(xpLeft,xp,upkeep,capital,sales,0);
-    }
     static Result project(long xpLeft,double xp,double upkeep,long capital,List<Sale> sales,long prepaid){
         if(prepaid<0)throw new IllegalArgumentException("negative prepaid credit");
         if(xpLeft<0||capital<0||capital==Long.MAX_VALUE)throw new IllegalArgumentException("unknown or negative capital/XP");

@@ -6,6 +6,7 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryType;
 import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleScoring.*;
 
 /** Deterministic developer fixtures. No live account, network, or stored bank inputs. */
@@ -103,7 +104,7 @@ public final class XpBenchmark {
                         ProgressionCandidates.PrayerScenario.NONE,compact);
                     long gen=System.nanoTime()-start;
                     var retained=new HashSet<>(owned);retained.removeAll(supplies.keySet());
-                    var r=ProgressionSearch.search(TrainingMath.xpForLevel(80),82,g.kits,retained,10_000_000,Map.of(),Map.of(),supplies,false,1_000_000,true);
+                    var r=ProgressionSearchCalls.search(TrainingMath.xpForLevel(80),82,g.kits,retained,10_000_000,Map.of(),Map.of(),supplies,false,1_000_000,true);
                     System.out.printf("ready-bank route %s run=%d compact=%s gen_ms=%.3f complete=%s visited=%d kits=%d route=%s routeVisits=%d hours=%.12f cash=%.12f%n",
                         range?"R":"M",n,compact,gen/1e6,g.complete,g.visited,g.kits.size(),r.status,r.visited,
                         r.fastest().map(x->x.hours).orElse(-1.0),r.fastest().map(x->x.cash).orElse(-1.0));
@@ -155,7 +156,7 @@ public final class XpBenchmark {
             for(int n=0;n<Integer.parseInt(args[1]);n++)for(boolean fastest:new boolean[]{false,true}){
                 long start=System.nanoTime();
                 var r=fastest?ProgressionSearch.searchFastest(0,5,kits,owned,0,quotes,Map.of(),Map.of(),true,100000,Map.of(),4096,false):
-                    ProgressionSearch.search(0,5,kits,owned,0,quotes,Map.of(),Map.of(),true,100000,true);
+                    ProgressionSearchCalls.search(0,5,kits,owned,0,quotes,Map.of(),Map.of(),true,100000,true);
                 System.out.printf("factored-route run=%d fastestOnly=%s ms=%.3f status=%s visits=%d options=%d fastest=%.12f cash=%.12f retained=%s reason=%s%n",
                     n,r.fastestOnly,(System.nanoTime()-start)/1e6,r.status,r.visited,r.options.size(),r.fastest().map(p->p.hours).orElse(-1.0),
                     r.fastest().map(p->p.cash).orElse(-1.0),r.fastest().map(p->new TreeSet<>(p.owned)).orElseGet(TreeSet::new),r.limitReason);
@@ -173,7 +174,7 @@ public final class XpBenchmark {
             var q=Map.of(90,new ProgressionSearch.Quote(30,20),91,new ProgressionSearch.Quote(40,25),92,new ProgressionSearch.Quote(20,10));
             for(int n=0;n<Integer.parseInt(args[1]);n++){
                 long start=System.nanoTime();
-                var r=ProgressionSearch.search(0,6,kits,owned,150,q,Map.of(101,30.0,102,20.0),Map.of(101,1L,102,2L),true,1_000_000,true);
+                var r=ProgressionSearchCalls.search(0,6,kits,owned,150,q,Map.of(101,30.0,102,20.0),Map.of(101,1L,102,2L),true,1_000_000,true);
                 var witnesses=new TreeSet<String>();
                 for(var p:r.options)witnesses.add(new TreeSet<>(p.owned)+"/"+new TreeMap<>(p.stock)+"/"+new TreeMap<>(p.loaded)+"/"+p.cash+"/"+p.hours);
                 System.out.printf("mixed-route run=%d ms=%.3f status=%s visits=%d frontier=%d objectiveHash=%08x fastest=%.12f reason=%s%n",

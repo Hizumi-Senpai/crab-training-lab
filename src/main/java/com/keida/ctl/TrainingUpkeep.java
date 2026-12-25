@@ -23,26 +23,6 @@ final class TrainingUpkeep {
         return fourDose>0?fourDose*dosesPerHour/4:Double.NaN;
     }
     static double attacks(double ticks,double uptime){return ticks>0?6000/ticks*uptime:Double.NaN;}
-    static double consumable(long price,double ticks,double uptime){
-        return uptime==0?0:price>0?attacks(ticks,uptime)*price:Double.NaN;
-    }
-    static double meleeFuel(Prices p,GearCatalog.Entry e,double ticks,double uptime){
-        var cost=new TrainingResources.Cost(p.weaponPrices());TrainingResources.fuel(cost,e,attacks(ticks,uptime));return cost.total;
-    }
-    static double scythe(Prices p,double ticks,double uptime){
-        var cost=new TrainingResources.Cost(p.weaponPrices());TrainingResources.scythe(cost,attacks(ticks,uptime));return cost.total;
-    }
-    // 11 November 2026: one shard now supplies 30 charges, not ten.
-    static double obligator(Prices p,double ticks,double uptime){
-        var cost=new TrainingResources.Cost(p.weaponPrices());TrainingResources.obligator(cost,attacks(ticks,uptime));return cost.total;
-    }
-    static long obligatorStarter(long shard,long nature,long death){
-        if(shard<=0||nature<=0||death<=0)return 0;
-        return shard+60*nature+60*death;
-    }
-    static double tentacle(Prices p,double ticks,double uptime){
-        var cost=new TrainingResources.Cost(p.weaponPrices());TrainingResources.tentacle(cost,attacks(ticks,uptime));return cost.total;
-    }
     static double barrows(java.util.List<CrabOptimizer.Gear> gear,double uptime){
         int cost=0;for(var g:gear)if(GearCatalog.barrows(g.entry))switch(g.entry.slot){
             case HEAD:cost+=60000;break;case BODY:cost+=90000;break;case LEGS:cost+=80000;break;case WEAPON:cost+=100000;break;default:break;

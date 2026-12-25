@@ -18,13 +18,13 @@ public class AdditionalMagicTest {
         assertNotNull(searing);assertEquals(regular.result.getMaxHit(),searing.result.getMaxHit());
         assertTrue(searing.xp>regular.xp);
         assertEquals(regular.result.getAccuracy()*12, searing.result.getExpectedHit(),1e-8); // uniform successful 2..22
-        assertEquals(200,OtherStyleOptimizer.spellCost(SEARING_WAVE,item(1381),item(20714),price),1e-8);
-        assertEquals(215,OtherStyleOptimizer.spellCost(SUNFIRE_WAVE,item(30634),item(20714),price),1e-8); // 100 blood + 25 air + 70 sunfire + 20 page
+        assertEquals(200,OtherStyleOptimizerCalls.spellCost(SEARING_WAVE,item(1381),item(20714),price),1e-8);
+        assertEquals(215,OtherStyleOptimizerCalls.spellCost(SUNFIRE_WAVE,item(30634),item(20714),price),1e-8); // 100 blood + 25 air + 70 sunfire + 20 page
         assertNull(score(1381,0,SEARING_WAVE,price));
         assertNotNull(score(30634,0,SUNFIRE_WAVE,price));
-        assertEquals(3000L,(long)StyleAcquisition.scenarioPrices(price,Set.of(),SEARING_WAVE).get(20714));
-        assertEquals(2000L,(long)StyleAcquisition.scenarioPrices(price,Set.of(20716),SEARING_WAVE).get(20714));
-        assertTrue(OtherStyleOptimizer.search(false,MAX,Set.of(1381,20714),price,0,false,PrayerBonuses.NONE,1).stream().noneMatch(p->p.spell!=null&&p.spell.manualSupply()));
+        assertEquals(3000L,(long)StyleAcquisitionCalls.scenarioPrices(price,Set.of(),SEARING_WAVE).get(20714));
+        assertEquals(2000L,(long)StyleAcquisitionCalls.scenarioPrices(price,Set.of(20716),SEARING_WAVE).get(20714));
+        assertTrue(OtherStyleOptimizerCalls.search(false,MAX,Set.of(1381,20714),price,0,false,PrayerBonuses.NONE,1).stream().noneMatch(p->p.spell!=null&&p.spell.manualSupply()));
     }
     @Test public void ibanAndDartAreNotUniversalSpells(){
         var iban=score(12658,20714,IBAN_BLAST,Map.of(560,100L));
@@ -45,7 +45,7 @@ public class AdditionalMagicTest {
         assertNull(score(27679,0,UNDEAD_GRASP,Map.of()));
         assertEquals(2*100*1500,score(25731,0,null,price).upkeep,0);
         assertEquals(score(11905,0,null,price).upkeep,score(22288,0,null,price).upkeep,0);
-        assertEquals(125*.875,OtherStyleOptimizer.spellCost(WAVE,item(11791),price),1e-8);
+        assertEquals(125*.875,OtherStyleOptimizerCalls.spellCost(WAVE,item(11791),price),1e-8);
         assertNotNull(score(12904,0,WAVE,price));
         assertFalse(OtherStyleOptimizer.ITEMS.containsKey(28796)); // rat-only staff
     }

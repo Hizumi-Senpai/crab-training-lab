@@ -3,7 +3,9 @@ package com.keida.ctl;
 import java.util.*;
 import org.junit.Test;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 import static com.keida.ctl.StyleAcquisition.*;
+import static com.keida.ctl.StyleAcquisitionCalls.*;
 import static org.junit.Assert.*;
 
 public class ShieldCoverageTest {

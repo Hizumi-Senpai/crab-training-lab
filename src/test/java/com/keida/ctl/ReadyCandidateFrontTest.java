@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 
 public class ReadyCandidateFrontTest {
     @Test public void afkOrdinaryFrontPreservesBothObjectivesAndSpecialPools(){
@@ -36,8 +37,8 @@ public class ReadyCandidateFrontTest {
         assertTrue(a.complete);assertTrue(b.complete);assertTrue(a.kits.size()<b.kits.size());
         assertTrue(a.kits.stream().anyMatch(k->k.gear.contains(1095)&&k.rateAt.apply(39)!=null));
         assertTrue(a.kits.stream().anyMatch(k->k.gear.contains(1099)&&k.rateAt.apply(39)==null&&k.rateAt.apply(40)!=null));
-        var r=ProgressionSearch.search(TrainingMath.xpForLevel(39),42,a.kits,owned,100000,Map.of(),Map.of(),prices,false,100000,true);
-        var ref=ProgressionSearch.search(TrainingMath.xpForLevel(39),42,b.kits,owned,100000,Map.of(),Map.of(),prices,false,100000,false);
+        var r=ProgressionSearchCalls.search(TrainingMath.xpForLevel(39),42,a.kits,owned,100000,Map.of(),Map.of(),prices,false,100000,true);
+        var ref=ProgressionSearchCalls.search(TrainingMath.xpForLevel(39),42,b.kits,owned,100000,Map.of(),Map.of(),prices,false,100000,false);
         assertEquals(ProgressionSearch.Status.COMPLETE,r.status);assertEquals(ref.status,r.status);
         assertEquals(ref.fastest().orElseThrow().hours,r.fastest().orElseThrow().hours,1e-10);
         assertEquals(ref.fastest().orElseThrow().cash,r.fastest().orElseThrow().cash,1e-8);
@@ -61,8 +62,8 @@ public class ReadyCandidateFrontTest {
         var h=ProgressionCatalog.melee(lv,TrainingMath.Skill.ATTACK,82,pool,owned,Map.of(),Set.of(),0,100000,false,1,
             CrabOptimizer.Boost.NONE,false,0,0,ProgressionCandidates.PrayerScenario.NONE,false);
         assertTrue(g.complete);assertTrue(h.complete);assertTrue(g.kits.size()<h.kits.size());
-        var x=ProgressionSearch.search(TrainingMath.xpForLevel(80),82,g.kits,owned,100000,Map.of(),Map.of(),Map.of(),false,100000,true);
-        var y=ProgressionSearch.search(TrainingMath.xpForLevel(80),82,h.kits,owned,100000,Map.of(),Map.of(),Map.of(),false,100000,false);
+        var x=ProgressionSearchCalls.search(TrainingMath.xpForLevel(80),82,g.kits,owned,100000,Map.of(),Map.of(),Map.of(),false,100000,true);
+        var y=ProgressionSearchCalls.search(TrainingMath.xpForLevel(80),82,h.kits,owned,100000,Map.of(),Map.of(),Map.of(),false,100000,false);
         assertEquals(ProgressionSearch.Status.COMPLETE,x.status);assertEquals(y.status,x.status);
         assertEquals(y.fastest().orElseThrow().hours,x.fastest().orElseThrow().hours,1e-10);
     }

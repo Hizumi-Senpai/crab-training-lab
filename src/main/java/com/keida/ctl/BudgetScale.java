@@ -9,10 +9,6 @@ final class BudgetScale {
         if(index<0||index>last())throw new IllegalArgumentException("budget slider index");
         return index==last()?UNLIMITED:index*STEP;
     }
-    static int floorIndex(long gp){
-        if(gp==UNLIMITED)return last();
-        return (int)Math.max(0,Math.min(MAX_FINITE,gp)/STEP);
-    }
     // Positive custom budgets must never share the Owned / Free position.
     // The exact GP field and label remain authoritative between slider steps.
     static int position(long gp){

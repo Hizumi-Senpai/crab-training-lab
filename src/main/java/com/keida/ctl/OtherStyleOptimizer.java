@@ -13,8 +13,11 @@ import static com.keida.ctl.StyleScoring.*;
 final class OtherStyleOptimizer {
     static final Map<Integer,Item> ITEMS=load("ranged-magic-preview.tsv");
     static final Map<Integer,Item> THROWN=load("thrown-weapons.tsv");
-    static final Set<Integer> SUPPLIES=Set.of(2434,556,558,562,560,565,21880,566,554,557,555,12934,23733,23745,23959,23956,25859,4207,24511,24514,24517,31111,13239,13237,13235,23685,561,9075,20718,25578,30068,21820,28929,28931,28924,27616,31115,11908,12932,13256);
-    static final Set<Integer> OWNED_QUEST_PROJECTILES=Set.of(78,598,942,2532,2533,2534,2535,2536,2537,2538,2539,2540,2541,21328,21330,11217,11222);
+    private static final Set<Integer> GOD_STAVES=Tables.ids("god-staves");
+    private static final Set<Integer> NOTABLE_LOCKED=Tables.ids("notable-locked");
+    private static final Set<Integer> ANCIENT_STAVES=Tables.ids("ancient-staves");
+    static final Set<Integer> SUPPLIES=Tables.ids("supplies");
+    static final Set<Integer> OWNED_QUEST_PROJECTILES=Tables.ids("quest-projectiles");
     static final class Item {
         final String mode;final GearItem gear;final int r,m,d,a,h;final Map<String,Integer> extra;final String policy;
         Item(String[] v){
@@ -76,7 +79,7 @@ final class OtherStyleOptimizer {
             extra.forEach((key,value)->out.add(key.equals("wanted")?"Complete Wanted!":key.equals("ward_access")?"Ward access (Dragon Slayer I completion or worn ward)":key.equals("leviathan")?"Defeat the Leviathan":key.equals("duke")?"Defeat Duke Sucellus":key.equals("ancient")?"Complete Desert Treasure I":key.equals("elves")?"Complete Song of the Elves":key.equals("roving")?"Complete Roving Elves":key.equals("secrets")?"Complete Secrets of the North":key.equals("monkey2")?"Complete Monkey Madness II and required combat training":value+" "+key));
             return out.isEmpty()?"No modeled level requirement":String.join(", ",out);
         }
-        boolean ancientStaff(){return Set.of(30070,28988,4675,6914,21006,24422,24424,24425,27624,28260,28262,28264,28266,27788,27679,27785,27676).contains(gear.getId());}
+        boolean ancientStaff(){return ANCIENT_STAVES.contains(gear.getId());}
         boolean rewardCape(){return gear.getSlot()==GearSlot.CAPE&&ownedOnly();}
         String capeUnlock(){
             int id=gear.getId();
@@ -145,9 +148,8 @@ final class OtherStyleOptimizer {
         return fired!=null&&(choice==0||fired.gear.getId()==choice)?fired:null;
     }
     static boolean compatibleAmmo(Item ammo,Item weapon){return ammo!=null&&weapon!=null&&RangedAmmo.strengthApplies(ammo.gear,weapon.gear);}
-    static boolean notableLocked(Item item){return Set.of(20997,28310,28313,24423,27275,33639,34681,26235,34725,31113,30634,25865,25867).contains(item.gear.getId());}
+    static boolean notableLocked(Item item){return NOTABLE_LOCKED.contains(item.gear.getId());}
     static boolean improves(Plan base,List<Plan> alternatives){return base!=null&&alternatives.stream().anyMatch(p->Math.round(p.xp)>Math.round(base.xp));}
-    static List<Plan> slotAlternatives(Plan base,GearSlot slot,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime){return slotAlternatives(base,slot,range,lv,owned,prices,budget,potion,prayers,uptime,false);}
     static List<Plan> slotAlternatives(Plan base,GearSlot slot,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
         if(base==null||slot==GearSlot.WEAPON||slot==GearSlot.AMMO&&base.kit.get(GearSlot.WEAPON).selfAmmo()||slot==GearSlot.SHIELD&&base.kit.get(GearSlot.WEAPON).gear.isTwoHanded())return List.of();
         var out=new ArrayList<Plan>();
@@ -165,7 +167,6 @@ final class OtherStyleOptimizer {
         out.sort(Comparator.comparingDouble((Plan q)->q.xp).reversed().thenComparingLong(q->q.cost));
         return List.copyOf(out);
     }
-    static List<Plan> rewardCapeAlternatives(Plan base,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime){return rewardCapeAlternatives(base,range,lv,owned,prices,budget,potion,prayers,uptime,false);}
     static List<Plan> rewardCapeAlternatives(Plan base,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
         var out=new ArrayList<Plan>();
         if(base==null)return out;
@@ -201,7 +202,7 @@ final class OtherStyleOptimizer {
             default:return 0;
         }
     }
-    static boolean godStaff(Item staff){return staff!=null&&Set.of(2415,22296,2416,8841,24144,2417,11791,12902,12904,27788,27679,27785,27676).contains(staff.gear.getId());}
+    static boolean godStaff(Item staff){return staff!=null&&GOD_STAVES.contains(staff.gear.getId());}
     static GearCatalog.Levels godScenario(GearCatalog.Levels lv,boolean sara,boolean guthix,boolean zam,boolean charge){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);
@@ -233,10 +234,7 @@ final class OtherStyleOptimizer {
             return new State(k,accuracy+(range?i.gear.getOffensive().getRanged():i.gear.getOffensive().getMagic()),damage+(range?(k.get(GearSlot.WEAPON).atlatl()?i.gear.getBonuses().getStrength():i.gear.getBonuses().getRangedStrength()):i.gear.getBonuses().getMagicDamage()),cost+price,repair+repair(i));
         }
     }
-    static List<State> prune(List<State> states){
-        return prune(states,false,Set.of(),false);
-    }
-    private static List<State> prune(List<State> states,boolean materialAware,Set<Integer> owned,boolean setsClosed){
+    static List<State> prune(List<State> states,boolean materialAware,Set<Integer> owned,boolean setsClosed){
         states.sort(Comparator.comparingLong((State s)->s.cost)
             .thenComparing(Comparator.comparingInt((State s)->s.accuracy).reversed())
             .thenComparing(Comparator.comparingInt((State s)->s.damage).reversed()));
@@ -368,13 +366,6 @@ final class OtherStyleOptimizer {
         var extra=new HashMap<>(lv.extra);extra.put("ctl_quiver_recovery",recovery);extra.put("ctl_crystal_hits",hits);
         return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
     }
-    static double crystalArmourUpkeep(Map<GearSlot,Item> kit,GearCatalog.Levels lv,Map<Integer,Long> prices,double uptime){
-        long pieces=crystalArmourPieces(kit);
-        int hits=lv.extra.getOrDefault("ctl_crystal_hits",-1);
-        if(pieces==0||hits==0||uptime==0)return 0;
-        if(hits<0)return Double.NaN;
-        return pieces*hits*uptime*price(prices,23959)/15000;
-    }
     static boolean defenceTraining(GearCatalog.Levels lv){return lv.extra.getOrDefault("ctl_defence_training",0)>0;}
     static GearCatalog.Levels defenceTraining(GearCatalog.Levels lv,boolean enabled){
         if(lv==null)return null;
@@ -405,10 +396,6 @@ final class OtherStyleOptimizer {
         if(!on)return lv;var extra=new HashMap<>(lv.extra);extra.put("ctl_atlatl_boost",1);
         return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
     }
-    // Compare known alternative charge methods; missing quotes never imply free charges.
-    static double ayakCharge(Map<Integer,Long> prices){
-        var cost=new TrainingResources.Cost(prices);TrainingResources.ayak(cost,1,prices);return cost.total;
-    }
     // Cached bits: air, water, earth, fire. No other rune is ever supplied.
     static boolean suppliesRune(Item staff,int rune){
         int bit=rune==556?1:rune==555?2:rune==557?4:rune==554?8:0;
@@ -435,34 +422,11 @@ final class OtherStyleOptimizer {
         }
         return false;
     }
-    static double chargeCost(Item staff,Item shield,Map<Integer,Long> prices){
-        var cost=new TrainingResources.Cost(prices);TrainingResources.charge(cost,staff,shield,1);return cost.total;
-    }
     static int tomeRune(int id){return id==20714?554:id==25574?555:id==30064?557:0;}
     static int tomeRune(Item i){return i==null?0:tomeRune(i.gear.getId());}
     static int tomeKey(Item i){int r=tomeRune(i);return r==554?1:r==555?2:r==557?3:0;}
     static int tomePage(int id){return id==20714?20718:id==25574?25578:id==30064?30068:0;}
-    static double spellCost(Spell spell,Item staff,Map<Integer,Long> prices){return spellCost(spell,staff,null,prices);}
-    static double spellCost(Spell spell,Item staff,Item shield,Map<Integer,Long> prices){
-        var cost=new TrainingResources.Cost(prices);TrainingResources.spell(cost,spell,staff,shield,1);return cost.total;
-    }
     static double price(Map<Integer,Long> prices,int id){long p=prices.getOrDefault(id,0L);return p>0?p:Double.NaN;}
-    static List<Plan> search(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime){
-        return search(range,lv,owned,prices,budget,potion,prayers,uptime,0,null);
-    }
-    static List<Plan> search(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell){return search(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,false);}
-    static List<Plan> search(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels){
-        return search(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,allowLevels,null);
-    }
-    static List<Plan> search(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats){
-        return search(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,allowLevels,stats,true);
-    }
-    static List<Plan> search(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share){
-        return frontier(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,allowLevels,stats,share).at(budget);
-    }
-    static StyleFrontier frontier(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share){
-        return frontier(range,lv,owned,prices,budget,potion,prayers,uptime,selectedAmmo,selectedSpell,allowLevels,stats,share,null);
-    }
     static StyleFrontier frontier(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share,XpSearchGuard guard){
         long start=stats==null?0:System.nanoTime();
         prices=scenarioPrices(prices,owned,selectedSpell,lv);

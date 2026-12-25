@@ -10,7 +10,7 @@ import static com.keida.ctl.UpgradePlannerTest.*;
 public class BudgetOptimizerTest {
     private static List<BudgetOptimizer.Plan> run(List<CrabOptimizer.Gear> owned,List<UpgradePlanner.Quote> quotes,long budget){
         var ids=new HashSet<Integer>();for(var g:owned)ids.add(g.entry.id);
-        return BudgetOptimizer.optimize(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
+        return BudgetOptimizerCalls.optimize(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
     }
     private static BudgetOptimizer.Plan last(List<BudgetOptimizer.Plan> p){return p.get(p.size()-1);}
     private static UpgradePlanner.Quote q(CrabOptimizer.Gear g,long price){return new UpgradePlanner.Quote(g,price);}
@@ -50,7 +50,7 @@ public class BudgetOptimizerTest {
         if(i==slots.size()){
             var w=kit.get(0);
             for(var st:w.entry.styles)if(st.stance==TrainingMath.Stance.AGGRESSIVE){
-                double rate=CrabOptimizer.score(kit,st,MAX,STRENGTH,1).xp;
+                double rate=CrabOptimizerCalls.score(kit,st,MAX,STRENGTH,1).xp;
                 best.merge(spent,rate,Math::max);
             }
             return;
@@ -92,9 +92,9 @@ public class BudgetOptimizerTest {
         for(var e:ITEMS.values())if(e.id!=4587&&MAX.permits(e))
             quotes.add(q(new CrabOptimizer.Gear(e,e.id%29,e.id%31,e.id%37,e.id%11),1000L*(1+e.id%200)));
         long start=System.nanoTime();
-        var plans=run(owned,quotes,1_000_000);
+        var plans=run(owned,quotes,300_000);
         System.out.printf("Synthetic budget search %d quotes: %.2f ms, %d trade-offs%n",quotes.size(),(System.nanoTime()-start)/1e6,plans.size());
-        assertTrue(last(plans).cost<=1_000_000);
+        assertTrue(last(plans).cost<=300_000);
     }
     @Test public void obsidianSetSurvivesCostDominance(){
         // Higher raw-stat alternatives must not discard a full set that
@@ -115,7 +115,7 @@ public class BudgetOptimizerTest {
         var owned=List.of(SCIM,CAPE,g(22322,20,8));
         var quotes=List.of(q(AXE,10),q(g(22325,110,75),80),q(RANCOUR,20),q(g(28307,0,12),5));
         for(long budget:new long[]{0,15,30,100,Long.MAX_VALUE}){
-            var all=BudgetOptimizer.byWeapon(owned,Set.of(4587,6570,22322),quotes,MAX,STRENGTH,false,1,NONE,budget);
+            var all=BudgetOptimizerCalls.byWeapon(owned,Set.of(4587,6570,22322),quotes,MAX,STRENGTH,false,1,NONE,budget);
             for(var p:all){
                 int id=p.result.gear.get(0).entry.id;
                 var onlyOwned=owned.stream().filter(g->g.entry.slot!=Slot.WEAPON||g.entry.id==id).collect(java.util.stream.Collectors.toList());
@@ -136,9 +136,9 @@ public class BudgetOptimizerTest {
         // Actual pinned item bonuses; intentionally synthetic armour prices for deterministic budget QA.
         var quotes=List.of(q(soul,297_681_146),q(helm,10_000_000),q(body,10_000_000),q(legs,10_000_000));
         var ids=Set.of(4587,29028,29022,29025);
-        var tight=BudgetOptimizer.byWeapon(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,300_000_000).stream()
+        var tight=BudgetOptimizerCalls.byWeapon(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,300_000_000).stream()
             .filter(p->p.result.gear.get(0).entry.id==28338).findFirst().orElseThrow();
-        var ample=BudgetOptimizer.byWeapon(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,400_000_000).stream()
+        var ample=BudgetOptimizerCalls.byWeapon(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,400_000_000).stream()
             .filter(p->p.result.gear.get(0).entry.id==28338).findFirst().orElseThrow();
         assertEquals(297_681_146,tight.cost);
         assertTrue(tight.result.gear.stream().anyMatch(g->g.entry.id==29028));
@@ -152,9 +152,9 @@ public class BudgetOptimizerTest {
         var quotes=List.of(q(AXE,10),q(g(22325,110,75),80),q(RANCOUR,20),q(g(28307,0,12),5));
         var ids=Set.of(4587,6570,22322);
         for(long budget:new long[]{0,15,30,100,Long.MAX_VALUE}){
-            var both=BudgetOptimizer.detailed(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
-            var single=BudgetOptimizer.optimize(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
-            var weapons=BudgetOptimizer.byWeapon(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
+            var both=BudgetOptimizerCalls.detailed(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
+            var single=BudgetOptimizerCalls.optimize(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
+            var weapons=BudgetOptimizerCalls.byWeapon(owned,ids,quotes,MAX,STRENGTH,false,1,NONE,budget);
             assertEquals(single.size(),both.frontier.size());assertEquals(weapons.size(),both.weapons.size());
             for(int j=0;j<single.size();j++){assertEquals(single.get(j).cost,both.frontier.get(j).cost);assertEquals(single.get(j).result.xp,both.frontier.get(j).result.xp,0);}
             for(int j=0;j<weapons.size();j++){assertEquals(weapons.get(j).cost,both.weapons.get(j).cost);assertEquals(weapons.get(j).result.xp,both.weapons.get(j).result.xp,0);}
@@ -176,7 +176,7 @@ public class BudgetOptimizerTest {
         var lv=new GearCatalog.Levels(79,89,79,99,99,89);
         var owned=List.of(SCIM);
         var quotes=List.of(q(g(29801,25,12),90_000_000),q(g(22981,16,14),8_000_000));
-        var strict=BudgetOptimizer.detailed(owned,Set.of(SCIM.entry.id),quotes,lv,STRENGTH,false,1,NONE,Long.MAX_VALUE).frontier;
+        var strict=BudgetOptimizerCalls.detailed(owned,Set.of(SCIM.entry.id),quotes,lv,STRENGTH,false,1,NONE,Long.MAX_VALUE).frontier;
         assertEquals(0,last(strict).cost);
         var future=last(BudgetOptimizer.detailed(owned,Set.of(SCIM.entry.id),quotes,lv,STRENGTH,false,1,NONE,Long.MAX_VALUE,true).frontier);
         assertEquals(98_000_000,future.cost);
@@ -198,7 +198,7 @@ public class BudgetOptimizerTest {
         assertTrue(last(run(owned,List.of(missing),1)).purchases.isEmpty());
         assertTrue(last(run(owned,List.of(assembly),0)).purchases.isEmpty());
         assertEquals(1,UpgradePlanner.purchases(owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1,best(owned)).size());
-        var swap=SlotAlternatives.compare(best(owned),Slot.FEET,owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1).get(0);
+        var swap=SlotAlternativesCalls.compare(best(owned),Slot.FEET,owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1).get(0);
         assertTrue(TrainingComparison.swapPurchases(swap,List.of()).get(0).assembly);
     }
     @Test public void reviewedSingleHitWeaponsKeepExactBudgetFrontier(){

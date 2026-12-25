@@ -5,6 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 
 public class AfkGearSearchTest {
     private static final GearCatalog.Levels MAX=new GearCatalog.Levels(99,99,99,99,99,99,Map.of("prayer",99));
@@ -12,7 +13,7 @@ public class AfkGearSearchTest {
         return new AfkTraining.Inputs(10,99,10,true,counts);
     }
     @Test public void slowerStanceMayMeetWindowWhenRapidCannot(){
-        var r=AfkGearSearch.style(Set.of(861,882),MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,
+        var r=AfkGearSearchCalls.style(Set.of(861,882),MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,
             inputs(Map.of("item:882",130L)),5,1000);
         assertTrue(r.complete);assertNotNull(r.fastest);
         assertTrue(r.fastest.profile.label.contains("ACCURATE"));
@@ -21,27 +22,27 @@ public class AfkGearSearchTest {
     }
     @Test public void loadedChargesDoNotTransferBetweenStaves(){
         var owned=Set.of(11905,12899);
-        var r=AfkGearSearch.style(owned,MAX,false,false,PrayerBonuses.NONE,Map.of(),0,null,
+        var r=AfkGearSearchCalls.style(owned,MAX,false,false,PrayerBonuses.NONE,Map.of(),0,null,
             inputs(Map.of("pool:weapon:11905",300L)),5,1000);
         assertTrue(r.complete);assertNotNull(r.fastest);assertTrue(r.fastest.profile.label.contains("[11905]"));
         assertTrue(r.unknown>0);
-        var none=AfkGearSearch.style(owned,MAX,false,false,PrayerBonuses.NONE,Map.of(),0,null,inputs(Map.of()),5,1000);
+        var none=AfkGearSearchCalls.style(owned,MAX,false,false,PrayerBonuses.NONE,Map.of(),0,null,inputs(Map.of()),5,1000);
         assertNull(none.fastest);assertNull(none.longest);
     }
     @Test public void meleeSearchCanFindBestOwnedKitAndDoesNotIncludeUnowned(){
         var whip=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4151),0,82,0,82);
         var scim=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4587),8,67,0,66);
-        var r=AfkGearSearch.melee(List.of(whip,scim),Set.of(4587),MAX,TrainingMath.Skill.ATTACK,false,
+        var r=AfkGearSearchCalls.melee(List.of(whip,scim),Set.of(4587),MAX,TrainingMath.Skill.ATTACK,false,
             CrabOptimizer.Boost.NONE,false,0,inputs(Map.of()),10,1000);
         assertTrue(r.complete);assertNotNull(r.fastest);
         assertTrue(r.fastest.profile.label.contains("[4587]"));
-        var both=AfkGearSearch.melee(List.of(whip,scim),Set.of(4587,4151),MAX,TrainingMath.Skill.ATTACK,false,
+        var both=AfkGearSearchCalls.melee(List.of(whip,scim),Set.of(4587,4151),MAX,TrainingMath.Skill.ATTACK,false,
             CrabOptimizer.Boost.NONE,false,0,inputs(Map.of()),10,1000);
         assertTrue(both.fastest.profile.label.contains("[4151]"));
         assertTrue(both.fastest.profile.xp>r.fastest.profile.xp);
     }
     @Test public void exhaustionNeverReturnsPartialWinner(){
-        var r=AfkGearSearch.style(Set.of(861,882),MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,
+        var r=AfkGearSearchCalls.style(Set.of(861,882),MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,
             inputs(Map.of("item:882",1000L)),5,1);
         assertFalse(r.complete);assertNull(r.fastest);assertNull(r.longest);
         assertTrue(AfkGearDialog.describe(r).contains("No optimal setup claimed"));
@@ -89,11 +90,11 @@ public class AfkGearSearchTest {
         // Identical reviewed ordinary black/green dhide or rune ornament
         // variants can be folded only when the full stat key matches.
         for(var i:ITEMS.values())if(base.stream().map(ITEMS::get).filter(Objects::nonNull)
-            .anyMatch(b->EconomicCompression.styleKey(b)!=null&&EconomicCompression.styleKey(b).equals(EconomicCompression.styleKey(i))))
+            .anyMatch(b->ReferenceCompression.styleKey(b)!=null&&ReferenceCompression.styleKey(b).equals(ReferenceCompression.styleKey(i))))
             expanded.add(i.gear.getId());
         assertTrue(expanded.size()>base.size());
-        var a=AfkGearSearch.style(base,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,inputs(Map.of("item:882",1000L)),5,10000);
-        var b=AfkGearSearch.style(expanded,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,inputs(Map.of("item:882",1000L)),5,10000);
+        var a=AfkGearSearchCalls.style(base,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,inputs(Map.of("item:882",1000L)),5,10000);
+        var b=AfkGearSearchCalls.style(expanded,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,inputs(Map.of("item:882",1000L)),5,10000);
         assertTrue(a.complete);assertTrue(b.complete);assertEquals(a.visited,b.visited);
         assertEquals(a.fastest.profile.xp,b.fastest.profile.xp,0);assertEquals(a.longest.minutes,b.longest.minutes,0);
     }

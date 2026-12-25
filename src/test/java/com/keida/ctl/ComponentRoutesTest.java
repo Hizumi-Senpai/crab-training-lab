@@ -19,7 +19,7 @@ public class ComponentRoutesTest {
         assertEquals(310,StyleAcquisition.kitCost(kit,owned,prices,lv(13999,0)));
         assertEquals(Long.MAX_VALUE,StyleAcquisition.kitCost(kit,owned,Map.of(),lv(14000,0)));
         assertEquals(0,StyleAcquisition.kitCost(kit,owned,Map.of(),lv(14001,0)));
-        var plans=OtherStyleOptimizer.search(false,lv(14000,0),owned,prices,110,false,PrayerBonuses.NONE,1);
+        var plans=OtherStyleOptimizerCalls.search(false,lv(14000,0),owned,prices,110,false,PrayerBonuses.NONE,1);
         assertFalse(plans.isEmpty());
         for(var p:plans)assertEquals(p.cost,StyleAcquisition.kitCost(p.kit,owned,prices,lv(14000,0)));
     }
@@ -30,7 +30,7 @@ public class ComponentRoutesTest {
         assertEquals(1000,StyleAcquisition.kitCost(kit,owned,Map.of(23959,150000L),lv(0,3)));
         assertEquals(Long.MAX_VALUE,StyleAcquisition.acquisition(item(27769),Set.of(),Map.of(),lv(0,999)));
         assertFalse(StyleAcquisition.owns(owned,27769));
-        var plans=OtherStyleOptimizer.search(true,lv(0,4),owned,Map.of(),1,false,PrayerBonuses.NONE,1);
+        var plans=OtherStyleOptimizerCalls.search(true,lv(0,4),owned,Map.of(),1,false,PrayerBonuses.NONE,1);
         assertEquals(23983,plans.get(0).kit.get(GearSlot.WEAPON).gear.getId());
         assertEquals(4,plans.get(0).kit.size());
         assertEquals(0,plans.get(0).cost);

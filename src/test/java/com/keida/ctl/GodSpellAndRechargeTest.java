@@ -52,7 +52,7 @@ public class GodSpellAndRechargeTest {
             assertEquals(1200*(200+5*spell.runes().get(556)),regular.upkeep,1e-6);
             assertTrue(charged.xp>regular.xp);
         }
-        var plans=OtherStyleOptimizer.search(false,all,Set.of(2415,2412,21793),price,0,false,PrayerBonuses.NONE,1,0,SARADOMIN_STRIKE);
+        var plans=OtherStyleOptimizerCalls.search(false,all,Set.of(2415,2412,21793),price,0,false,PrayerBonuses.NONE,1,0,SARADOMIN_STRIKE);
         assertEquals(2412,plans.get(0).kit.get(GearSlot.CAPE).gear.getId());
     }
     @Test public void secondaryAmmoRespectsRealSlotPriority(){
@@ -78,9 +78,9 @@ public class GodSpellAndRechargeTest {
         ex.put(CraftingLedger.key(23962),3);
         lv=new GearCatalog.Levels(99,99,99,99,99,99,ex);
         assertEquals(0,StyleAcquisition.kitCost(gear,owned,Map.of(),lv));
-        var plans=OtherStyleOptimizer.search(true,lv,owned,Map.of(),1,false,PrayerBonuses.NONE,1);
+        var plans=OtherStyleOptimizerCalls.search(true,lv,owned,Map.of(),1,false,PrayerBonuses.NONE,1);
         assertEquals(25865,plans.get(0).kit.get(GearSlot.WEAPON).gear.getId());
         assertEquals(0,plans.get(0).cost);
-        assertTrue(OtherStyleOptimizer.search(true,lv,owned,Map.of(),0,false,PrayerBonuses.NONE,1).isEmpty());
+        assertTrue(OtherStyleOptimizerCalls.search(true,lv,owned,Map.of(),0,false,PrayerBonuses.NONE,1).isEmpty());
     }
 }

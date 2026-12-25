@@ -6,6 +6,7 @@ import java.util.concurrent.CancellationException;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 
 public class StyleCacheTest {
     private static StyleQuery key(int change){

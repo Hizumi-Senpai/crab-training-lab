@@ -25,7 +25,7 @@ public class WikiAccessoryParityTest {
             kit.add(new CrabOptimizer.Gear(item,stats[0],stats[1],stats[2],stats[3]));
         }
         var lunge=kit.get(0).entry.styles.stream().filter(s->s.name.equals("Lunge")).findFirst().orElseThrow();
-        var r=CrabOptimizer.score(kit,lunge,XpBenchmark.MAX,TrainingMath.Skill.STRENGTH,1);
+        var r=CrabOptimizerCalls.score(kit,lunge,XpBenchmark.MAX,TrainingMath.Skill.STRENGTH,1);
         return new double[]{r.accuracy,r.maxHit,r.dps*r.ticks*.6,r.ticks,r.dps,r.xp};
     }
 
