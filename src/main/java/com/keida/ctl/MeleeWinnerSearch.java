@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.CrabOptimizer.Gear;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
 
@@ -42,7 +43,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
     private final TrainingUpkeep.Prices prices;
     private final int blessing,points,drain;
 
-    MeleeWinnerSearch(List<CrabOptimizer.Gear> owned,Set<Integer> ids,List<UpgradePlanner.Quote> quotes,Levels levels,
+    MeleeWinnerSearch(List<Gear> owned,Set<Integer> ids,List<UpgradePlanner.Quote> quotes,Levels levels,
             TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean future,
             TrainingUpkeep.Prices prices,double fixedUpkeep,long limit,int liveKits,boolean autoPrayer,boolean inventoryRestore){
         super(budget,limit,liveKits);
@@ -81,7 +82,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
             long key=((((long)flags<<16|accuracy+(1<<15))<<16)|damage+(1<<15))<<20|guard+(1<<19);
             var known=scored.get(key);
             if(known==null){
-                var kit=new ArrayList<CrabOptimizer.Gear>();kit.add(weapon.gear);
+                var kit=new ArrayList<Gear>();kit.add(weapon.gear);
                 set.pieces.forEach((slot,names)->kit.add(named(slot,names.get(0))));
                 if((flags&INQUISITOR_HELM)!=0)kit.add(named(Slot.HEAD,"inquisitor's great helm"));
                 if((flags&INQUISITOR_BODY)!=0)kit.add(named(Slot.BODY,"inquisitor's hauberk"));
@@ -115,7 +116,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
     private static Entry entry(Slot slot,String name){
         return new Entry(999_999,name,slot,0,0,0,0,0,0,0,false,false,Mechanic.NORMAL,List.of());
     }
-    private static CrabOptimizer.Gear named(Slot slot,String name){return new CrabOptimizer.Gear(entry(slot,name),0,0,0,0);}
+    private static Gear named(Slot slot,String name){return new CrabOptimizer.Gear(entry(slot,name),0,0,0,0);}
     private List<BudgetOptimizer.Choice> available(Slot slot){return by.getOrDefault(slot,List.of());}
 
     @Override List<Swing> attacks(){
@@ -201,7 +202,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
         var swing=(Swing)best.attack;
         var kit=new ArrayList<BudgetOptimizer.Choice>();kit.add(swing.weapon);
         best.accessories.stream().sorted(Comparator.comparing(c->c.gear.entry.slot)).forEach(kit::add);
-        var gear=new ArrayList<CrabOptimizer.Gear>();var buys=new ArrayList<UpgradePlanner.Quote>();
+        var gear=new ArrayList<Gear>();var buys=new ArrayList<UpgradePlanner.Quote>();
         long cost=0;int prayer=fuel(swing.weapon.gear.entry)==0?blessing:0;boolean restore=inventoryRestore;
         for(var c:kit){
             gear.add(c.gear);cost=CraftingLedger.add(cost,c.price);prayer+=c.gear.prayer;restore|=PrayerSupply.equippedBoost(c.gear.entry.id);

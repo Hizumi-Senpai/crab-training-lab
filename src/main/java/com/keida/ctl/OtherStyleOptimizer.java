@@ -1,4 +1,5 @@
 package com.keida.ctl;
+import com.keida.ctl.GearCatalog.Levels;
 import net.runelite.api.gameval.ItemID;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -36,25 +37,25 @@ final class OtherStyleOptimizer {
         private int runeMask=-1;
         private Permit permit;
         private static final class Permit {
-            final GearCatalog.Levels levels;final boolean allowed;
-            Permit(GearCatalog.Levels levels,boolean allowed){this.levels=levels;this.allowed=allowed;}
+            final Levels levels;final boolean allowed;
+            Permit(Levels levels,boolean allowed){this.levels=levels;this.allowed=allowed;}
         }
-        boolean eligible(GearCatalog.Levels l,boolean range){
+        boolean eligible(Levels l,boolean range){
             if(!matches(range))return false;
             var p=permit;
             if(p==null||p.levels!=l)permit=p=new Permit(l,EquipmentRequirements.permits(l,a,0,d,r,m,h,extra,false));
             return p.allowed;
         }
         // Level previews do not raise the player's damage-calculation stats.
-        boolean previewEligible(GearCatalog.Levels l,boolean range,boolean allowLevels){
+        boolean previewEligible(Levels l,boolean range,boolean allowLevels){
             if(!allowLevels)return eligible(l,range);
             return matches(range)&&EquipmentRequirements.permits(l,a,0,d,r,m,h,extra,true);
         }
-        private static int actual(GearCatalog.Levels l,String key){return EquipmentRequirements.actual(l,key);}
+        private static int actual(Levels l,String key){return EquipmentRequirements.actual(l,key);}
         private static void missing(List<String> out,String name,int required,int actual){
             if(required>actual)out.add(required+" "+name+" (you: "+actual+")");
         }
-        String missingRequirements(GearCatalog.Levels l){
+        String missingRequirements(Levels l){
             var out=new ArrayList<String>();
             missing(out,"Ranged",r,l.ranged);missing(out,"Magic",m,l.magic);missing(out,"Defence",d,l.defence);
             missing(out,"Attack",a,l.attack);missing(out,"Hitpoints",h,l.hp);
@@ -108,7 +109,7 @@ final class OtherStyleOptimizer {
         boolean blowpipe(){return gear.getId()==12926||gear.getId()==28688||woodenPipe();}
         boolean ownedOnly(){if(policy.equals("buy"))return false;if(policy.equals("owned")||policy.equals("worn"))return true;return powered()||blowpipe()||Set.of(10499,22109,12788,11771,11770,21791,21793,21795,1135,31097).contains(gear.getId());}
     }
-    static GearCatalog.Levels futureLevels(GearCatalog.Levels real,boolean include){
+    static Levels futureLevels(Levels real,boolean include){
         if(!include)return real;
         var extra=new HashMap<>(real.extra);extra.put("leviathan",1);extra.put("duke",1);extra.put("elves",1);extra.put("roving",1);
         return new GearCatalog.Levels(real.attack,real.strength,real.defence,real.ranged,real.magic,real.hp,extra);
@@ -150,7 +151,7 @@ final class OtherStyleOptimizer {
     static boolean compatibleAmmo(Item ammo,Item weapon){return ammo!=null&&weapon!=null&&RangedAmmo.strengthApplies(ammo.gear,weapon.gear);}
     static boolean notableLocked(Item item){return NOTABLE_LOCKED.contains(item.gear.getId());}
     static boolean improves(Plan base,List<Plan> alternatives){return base!=null&&alternatives.stream().anyMatch(p->Math.round(p.xp)>Math.round(base.xp));}
-    static List<Plan> slotAlternatives(Plan base,GearSlot slot,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
+    static List<Plan> slotAlternatives(Plan base,GearSlot slot,boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
         if(base==null||slot==GearSlot.WEAPON||slot==GearSlot.AMMO&&base.kit.get(GearSlot.WEAPON).selfAmmo()||slot==GearSlot.SHIELD&&base.kit.get(GearSlot.WEAPON).gear.isTwoHanded())return List.of();
         var out=new ArrayList<Plan>();
         for(var item:StyleIndex.of(range).slot(slot)){
@@ -167,7 +168,7 @@ final class OtherStyleOptimizer {
         out.sort(Comparator.comparingDouble((Plan q)->q.xp).reversed().thenComparingLong(q->q.cost));
         return List.copyOf(out);
     }
-    static List<Plan> rewardCapeAlternatives(Plan base,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
+    static List<Plan> rewardCapeAlternatives(Plan base,boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,boolean allowLevels){
         var out=new ArrayList<Plan>();
         if(base==null)return out;
         for(var item:StyleIndex.of(range).slot(GearSlot.CAPE)){
@@ -203,7 +204,7 @@ final class OtherStyleOptimizer {
         }
     }
     static boolean godStaff(Item staff){return staff!=null&&GOD_STAVES.contains(staff.gear.getId());}
-    static GearCatalog.Levels godScenario(GearCatalog.Levels lv,boolean sara,boolean guthix,boolean zam,boolean charge){
+    static Levels godScenario(Levels lv,boolean sara,boolean guthix,boolean zam,boolean charge){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);
         extra.put("ctl_god_1",sara?1:0);extra.put("ctl_god_2",guthix?1:0);extra.put("ctl_god_3",zam?1:0);
@@ -347,12 +348,12 @@ final class OtherStyleOptimizer {
     }
     static boolean quiver(Item cape){return cape!=null&&Set.of(28947,28951,28955,28902).contains(cape.gear.getId());}
     static boolean skillCapeRecovery(Item cape){return cape!=null&&Set.of(9756,9757,13342).contains(cape.gear.getId());}
-    static GearCatalog.Levels skillCapeRecoveryScenario(GearCatalog.Levels lv,boolean upgraded){
+    static Levels skillCapeRecoveryScenario(Levels lv,boolean upgraded){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);extra.put("ctl_skillcape_vorkath",upgraded?1:0);
         return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
     }
-    static double recovery(Item cape,GearCatalog.Levels lv){
+    static double recovery(Item cape,Levels lv){
         if(skillCapeRecovery(cape)&&lv.extra.getOrDefault("ctl_skillcape_vorkath",0)>0)return .20;
         if(!quiver(cape))return recovery(cape);
         int rate=lv.extra.getOrDefault("ctl_quiver_recovery",0);
@@ -361,13 +362,13 @@ final class OtherStyleOptimizer {
     static long crystalArmourPieces(Map<GearSlot,Item> kit){
         return kit.values().stream().filter(i->{String n=i.gear.getNormalizedName();return n.startsWith("crystal helm")||n.startsWith("crystal body")||n.startsWith("crystal legs");}).count();
     }
-    static GearCatalog.Levels upkeepScenario(GearCatalog.Levels lv,int recovery,int hits){
+    static Levels upkeepScenario(Levels lv,int recovery,int hits){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);extra.put("ctl_quiver_recovery",recovery);extra.put("ctl_crystal_hits",hits);
         return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
     }
-    static boolean defenceTraining(GearCatalog.Levels lv){return lv.extra.getOrDefault("ctl_defence_training",0)>0;}
-    static GearCatalog.Levels defenceTraining(GearCatalog.Levels lv,boolean enabled){
+    static boolean defenceTraining(Levels lv){return lv.extra.getOrDefault("ctl_defence_training",0)>0;}
+    static Levels defenceTraining(Levels lv,boolean enabled){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);
         if(enabled)extra.put("ctl_defence_training",1);else extra.remove("ctl_defence_training");
@@ -392,7 +393,7 @@ final class OtherStyleOptimizer {
         }
         return sum/15*uptime;
     }
-    static GearCatalog.Levels atlatlBoost(GearCatalog.Levels lv,boolean on){
+    static Levels atlatlBoost(Levels lv,boolean on){
         if(!on)return lv;var extra=new HashMap<>(lv.extra);extra.put("ctl_atlatl_boost",1);
         return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
     }
@@ -427,7 +428,7 @@ final class OtherStyleOptimizer {
     static int tomeKey(Item i){int r=tomeRune(i);return r==554?1:r==555?2:r==557?3:0;}
     static int tomePage(int id){return id==20714?20718:id==25574?25578:id==30064?30068:0;}
     static double price(Map<Integer,Long> prices,int id){long p=prices.getOrDefault(id,0L);return p>0?p:Double.NaN;}
-    static StyleFrontier frontier(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share,XpSearchGuard guard){
+    static StyleFrontier frontier(boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share,XpSearchGuard guard){
         long start=stats==null?0:System.nanoTime();
         prices=scenarioPrices(prices,owned,selectedSpell,lv);
         var candidates=eligibleCandidates(range,lv,owned,prices,budget,allowLevels);
@@ -507,7 +508,7 @@ final class OtherStyleOptimizer {
     static void checkCancelled(){
         if(Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();
     }
-    private static List<State> accessories(Item w,long wc,boolean reserved,boolean range,GearCatalog.Levels lv,
+    private static List<State> accessories(Item w,long wc,boolean reserved,boolean range,Levels lv,
             Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean ledger,
             Map<GearSlot,List<Item>> by,Map<Item,Long> unitCosts,SearchStats stats,XpSearchGuard guard){
         if(stats!=null)stats.builds++;
@@ -556,7 +557,7 @@ final class OtherStyleOptimizer {
         return List.copyOf(states);
     }
 
-    static GearCatalog.Levels chinDistance(GearCatalog.Levels lv,int distance){
+    static Levels chinDistance(Levels lv,int distance){
         if(lv==null)return null;
         var ex=new HashMap<>(lv.extra);ex.put("ctl_chin_distance",Math.max(1,Math.min(7,distance)));
         return new GearCatalog.Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,ex);

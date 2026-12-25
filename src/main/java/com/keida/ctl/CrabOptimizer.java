@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import com.keida.ctl.TrainingMath.Stance;
+import com.keida.ctl.TrainingMath.Skill;
 import java.util.*;
 import com.bestdps.calc.*;
 import com.bestdps.data.*;
@@ -42,10 +44,10 @@ final class CrabOptimizer {
         Boost withPotion(boolean use){return values()[(ordinal()/2)*2+(use?1:0)];}
         public String toString(){return label;}
     }
-    static Result score(List<Gear> gear,Style style,Levels levels,TrainingMath.Skill skill,double uptime,Boost boost) {
+    static Result score(List<Gear> gear,Style style,Levels levels,Skill skill,double uptime,Boost boost) {
         return scoreEffective(gear,style,levels,skill,uptime,boost.level(levels.attack),boost.level(levels.strength),boost.accuracy,boost.strength);
     }
-    static Result scoreEffective(List<Gear> gear,Style style,Levels levels,TrainingMath.Skill skill,double uptime,int attackLevel,int strengthLevel,double accuracyMultiplier,double strengthMultiplier){
+    static Result scoreEffective(List<Gear> gear,Style style,Levels levels,Skill skill,double uptime,int attackLevel,int strengthLevel,double accuracyMultiplier,double strengthMultiplier){
         Gear weapon=gear.get(0);
         if(weapon.entry.slot!=Slot.WEAPON || !weapon.entry.styles.contains(style))throw new IllegalArgumentException("invalid weapon style");
         // Sustained training scenario: Soulreaper stacks are hypothetical,
@@ -54,8 +56,8 @@ final class CrabOptimizer {
             new CombatContext(dharokHp(levels),levels.hp,soulreaper(weapon.entry)?soulreaperStacks(levels):0,false,1));
         Map<GearSlot,GearItem> items=new EnumMap<>(GearSlot.class);
         for(var g:gear)items.put(g.engineItem.getSlot(),g.engineItem);
-        int attack=style.stance==TrainingMath.Stance.ACCURATE?3:style.stance==TrainingMath.Stance.CONTROLLED?1:0;
-        int strength=style.stance==TrainingMath.Stance.AGGRESSIVE?3:style.stance==TrainingMath.Stance.CONTROLLED?1:0;
+        int attack=style.stance==Stance.ACCURATE?3:style.stance==Stance.CONTROLLED?1:0;
+        int strength=style.stance==Stance.AGGRESSIVE?3:style.stance==Stance.CONTROLLED?1:0;
         DpsResult r=ENGINE.melee(request,new Loadout(items),style.damage.name().toLowerCase(Locale.ROOT),attack,strength);
         // Gemstone Crab has equal melee defences and size 5. Charged Thrust
         // gets two damage rolls and +40% max hit; Smash is one roll at 3 ticks.
@@ -90,7 +92,7 @@ final class CrabOptimizer {
 
     /** Best owned kit for each weapon. Ranked at full uptime, so that an
      * uptime of zero still has an order. */
-    static List<Result> rank(List<Gear> owned,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,Boost boost) {
+    static List<Result> rank(List<Gear> owned,Levels levels,Skill skill,boolean shared,double uptime,Boost boost) {
         var out=new ArrayList<Result>();
         for(var plan:BudgetOptimizer.detailed(owned,Set.of(),List.of(),levels,skill,shared,1,boost,0,false).weapons)
             out.add(score(plan.result.gear,plan.result.style,levels,skill,uptime,boost));

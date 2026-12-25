@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.GearCatalog.Levels;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import java.util.*;
@@ -11,7 +12,7 @@ import static com.keida.ctl.StyleScoring.*;
 final class ManualMagicPreview {
     static final Map<Integer,Item> WEAPONS=load("manual-magic-weapons.tsv");
     private ManualMagicPreview(){}
-    static boolean supports(Item w,Spell spell,GearCatalog.Levels lv){
+    static boolean supports(Item w,Spell spell,Levels lv){
         return w!=null&&WEAPONS.get(w.gear.getId())==w&&w.eligible(lv,false)
             &&spell!=null&&!spell.manualSupply()&&spell.unlocked(lv)
             &&directSpell(spell);
@@ -19,7 +20,7 @@ final class ManualMagicPreview {
     private static boolean directSpell(Spell s){
         return s.ancient()||s.arceuus()||!s.stats.getElement().isEmpty();
     }
-    static List<Spell> spells(GearCatalog.Levels lv){
+    static List<Spell> spells(Levels lv){
         var out=new ArrayList<Spell>();
         for(var s:Spell.values())if(!s.manualSupply()&&s.unlocked(lv)&&directSpell(s))out.add(s);
         return List.copyOf(out);
@@ -29,7 +30,7 @@ final class ManualMagicPreview {
         final Map<Integer,Integer> removedShields;
         Result(List<Plan> plans,List<Integer> omitted,Map<Integer,Integer> removedShields){this.plans=List.copyOf(plans);this.omitted=List.copyOf(omitted);this.removedShields=Map.copyOf(removedShields);}
     }
-    static Result compare(EquipmentSnapshot snap,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,Map<Integer,Long> prices){
+    static Result compare(EquipmentSnapshot snap,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,Map<Integer,Long> prices){
         var base=new EnumMap<GearSlot,Item>(GearSlot.class);var omitted=new ArrayList<Integer>();
         for(var entry:snap.wornSlots.entrySet()){
             var slot=GearSlot.valueOf(entry.getKey().name());

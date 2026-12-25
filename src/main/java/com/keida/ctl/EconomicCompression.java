@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import com.keida.ctl.OtherStyleOptimizer.Item;
+import com.keida.ctl.GearCatalog.Slot;
 import java.util.*;
 import com.bestdps.data.Tables;
 import java.util.function.*;
@@ -22,7 +24,7 @@ final class EconomicCompression {
     private static final Set<Integer> STYLE_ARMOUR=Tables.ids("plain-style-armour");
     private EconomicCompression(){}
     static boolean ordinary(String name){return family(name)!=null||SIMPLE.contains(name.toLowerCase(Locale.ROOT));}
-    static int[] styleStats(OtherStyleOptimizer.Item i){
+    static int[] styleStats(Item i){
         if(i==null||(!ordinary(i.gear.getName())&&!STYLE_ARMOUR.contains(i.gear.getId()))||i.gear.getSlot()==com.bestdps.data.GearSlot.WEAPON||
             i.gear.getSlot()==com.bestdps.data.GearSlot.AMMO||
             (i.gear.getSlot()==com.bestdps.data.GearSlot.CAPE||i.gear.getSlot()==com.bestdps.data.GearSlot.SHIELD)&&!STYLE_ARMOUR.contains(i.gear.getId())||
@@ -33,13 +35,13 @@ final class EconomicCompression {
     /** Only the selected attack model consumes these ordinary stats.
      * Ranged retains melee strength for atlatl/hunter weapons; prayer is
      * always retained. No special-effect rows enter this projection. */
-    static int[] styleStats(OtherStyleOptimizer.Item i,boolean range){
+    static int[] styleStats(Item i,boolean range){
         int[] all=styleStats(i);
         if(all==null)return null;
         return range?new int[]{all[0],all[2],all[4],all[5]}:
             new int[]{all[1],all[3],all[5]};
     }
-    static int[] styleStats(OtherStyleOptimizer.Item i,boolean range,OtherStyleOptimizer.Item weapon){
+    static int[] styleStats(Item i,boolean range,Item weapon){
         var all=styleStats(i,range);
         if(all==null||!range)return all;
         String name=weapon.gear.getNormalizedName();
@@ -48,8 +50,8 @@ final class EconomicCompression {
     static int[] meleeStats(BudgetOptimizer.Choice c){
         if(c==null||c.assembly)return null;
         var g=c.gear;var e=g.entry;
-        if(!ordinary(e.name)||e.slot==GearCatalog.Slot.WEAPON||e.slot==GearCatalog.Slot.CAPE||
-            e.slot==GearCatalog.Slot.SHIELD||e.moon||e.mechanic!=GearCatalog.Mechanic.NORMAL)return null;
+        if(!ordinary(e.name)||e.slot==Slot.WEAPON||e.slot==Slot.CAPE||
+            e.slot==Slot.SHIELD||e.moon||e.mechanic!=GearCatalog.Mechanic.NORMAL)return null;
         return new int[]{g.stab,g.slash,g.crush,g.str,g.defence,g.prayer};
     }
     /** Damage-dependent hourly costs are not monotone in accuracy.

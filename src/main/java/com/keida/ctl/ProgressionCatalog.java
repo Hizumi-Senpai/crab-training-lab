@@ -1,5 +1,13 @@
 package com.keida.ctl;
 
+import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.ProgressionSearch.Quote;
+import com.keida.ctl.ProgressionSearch.Kit;
+import com.keida.ctl.ProgressionCandidates.PrayerScenario;
+import com.keida.ctl.GearCatalog.Slot;
+import com.keida.ctl.GearCatalog.Levels;
+import com.keida.ctl.CrabOptimizer.Gear;
+import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
@@ -16,23 +24,23 @@ final class ProgressionCatalog {
     static final class Result {
         final boolean complete;
         final long visited;
-        final List<ProgressionSearch.Kit> kits;
-        Result(boolean complete,long visited,List<ProgressionSearch.Kit> kits){
+        final List<Kit> kits;
+        Result(boolean complete,long visited,List<Kit> kits){
             this.complete=complete;this.visited=visited;this.kits=List.copyOf(kits);
         }
     }
     private final long limit;
     private final Set<Integer> owned;
-    private final Map<Integer,ProgressionSearch.Quote> quotes;
+    private final Map<Integer,Quote> quotes;
     private final Set<Integer> direct;
     private final long capital;
     private final Set<Integer> protectedComponents;
     private final boolean irreversible;
-    private final List<ProgressionSearch.Kit> kits=new ArrayList<>();
-    private ProgressionCandidates.PrayerScenario restoration=ProgressionCandidates.PrayerScenario.NONE;
+    private final List<Kit> kits=new ArrayList<>();
+    private PrayerScenario restoration=PrayerScenario.NONE;
     private long visited;
     private boolean exhausted;
-    private ProgressionCatalog(Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,
+    private ProgressionCatalog(Set<Integer> owned,Map<Integer,Quote> quotes,
                                Set<Integer> direct,long capital,long limit){
         if(limit<=0||capital<0)throw new IllegalArgumentException("invalid generation bounds");
         this.owned=Set.copyOf(owned);this.quotes=Map.copyOf(quotes);this.direct=Set.copyOf(direct);
@@ -78,7 +86,7 @@ final class ProgressionCatalog {
     }
     // Upper bound: initial liquid cash plus explicitly allowed net sales.
     // Static capital never grows by buying and selling at a loss.
-    static long capital(long cash,Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,boolean sell){
+    static long capital(long cash,Set<Integer> owned,Map<Integer,Quote> quotes,boolean sell){
         if(cash<0)throw new IllegalArgumentException("negative cash");
         long total=cash;
         if(sell)for(int id:owned){
@@ -86,19 +94,19 @@ final class ProgressionCatalog {
         }
         return total;
     }
-    static Result style(GearCatalog.Levels base,boolean range,int target,Set<Integer> owned,
-                        Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
+    static Result style(Levels base,boolean range,int target,Set<Integer> owned,
+                        Map<Integer,Quote> quotes,Set<Integer> direct,long capital,long limit,
                         boolean potion,PrayerBonuses prayers,double uptime,Map<Integer,Long> prices,
-                        int selectedAmmo,Spell selectedSpell,double extraGp,ProgressionCandidates.PrayerScenario restoration){
+                        int selectedAmmo,Spell selectedSpell,double extraGp,PrayerScenario restoration){
         return style(base,range,target,owned,quotes,direct,capital,limit,potion,prayers,uptime,prices,selectedAmmo,selectedSpell,extraGp,restoration,true);
     }
-    static Result style(GearCatalog.Levels base,boolean range,int target,Set<Integer> owned,
-                        Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
+    static Result style(Levels base,boolean range,int target,Set<Integer> owned,
+                        Map<Integer,Quote> quotes,Set<Integer> direct,long capital,long limit,
                         boolean potion,PrayerBonuses prayers,double uptime,Map<Integer,Long> prices,
-                        int selectedAmmo,Spell selectedSpell,double extraGp,ProgressionCandidates.PrayerScenario restoration,boolean compress){
+                        int selectedAmmo,Spell selectedSpell,double extraGp,PrayerScenario restoration,boolean compress){
         var s=new ProgressionCatalog(owned,quotes,direct,capital,limit);
         s.restoration=Objects.requireNonNull(restoration);
-        var skill=defenceTraining(base)?TrainingMath.Skill.DEFENCE:range?TrainingMath.Skill.RANGED:TrainingMath.Skill.MAGIC;
+        var skill=defenceTraining(base)?Skill.DEFENCE:range?Skill.RANGED:Skill.MAGIC;
         if(target<1||target>99)throw new IllegalArgumentException("target");
         if(target<=LevelProjection.level(base,skill))return s.result();
         var end=LevelProjection.at(base,skill,target-1);
@@ -151,8 +159,8 @@ final class ProgressionCatalog {
         }
         return s.result();
     }
-    private void styleWalk(GearCatalog.Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
-            Map<Integer,Long> prices,double extraGp,GearCatalog.Levels end,Item w,Map<GearSlot,List<Item>> slots,
+    private void styleWalk(Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
+            Map<Integer,Long> prices,double extraGp,Levels end,Item w,Map<GearSlot,List<Item>> slots,
             List<GearSlot> order,int depth,EnumMap<GearSlot,Item> kit,long cost,List<Item> ammo,List<Spell> spells){
         if(!visit())return;
         if(depth==order.size()){
@@ -174,8 +182,8 @@ final class ProgressionCatalog {
         }
         kit.remove(slot);
     }
-    private void styleLeaf(GearCatalog.Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
-            Map<Integer,Long> prices,double extraGp,GearCatalog.Levels end,Map<GearSlot,Item> kit,Spell spell){
+    private void styleLeaf(Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
+            Map<Integer,Long> prices,double extraGp,Levels end,Map<GearSlot,Item> kit,Spell spell){
         var stances=range&&!defenceTraining(base)?kit.get(GearSlot.WEAPON).salamander()?
             List.of(RangedStance.RAPID):List.of(RangedStance.RAPID,RangedStance.ACCURATE):List.of(RangedStance.AUTO);
         for(var stance:stances){
@@ -189,22 +197,22 @@ final class ProgressionCatalog {
             kits.add(ProgressionCandidates.style(ids+" "+spell+" "+stance,kit,spell,stance,base,range,potion,prayers,uptime,prices,direct,extraGp,restoration));
         }
     }
-    static Result melee(GearCatalog.Levels base,TrainingMath.Skill skill,int target,List<CrabOptimizer.Gear> pool,
-                         Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
-                         boolean shared,double uptime,CrabOptimizer.Boost boost,boolean divine,double potionDoses,double extraGp,
-                         ProgressionCandidates.PrayerScenario restoration){
+    static Result melee(Levels base,Skill skill,int target,List<Gear> pool,
+                         Set<Integer> owned,Map<Integer,Quote> quotes,Set<Integer> direct,long capital,long limit,
+                         boolean shared,double uptime,Boost boost,boolean divine,double potionDoses,double extraGp,
+                         PrayerScenario restoration){
         return melee(base,skill,target,pool,owned,quotes,direct,capital,limit,shared,uptime,boost,divine,potionDoses,extraGp,restoration,true);
     }
-    static Result melee(GearCatalog.Levels base,TrainingMath.Skill skill,int target,List<CrabOptimizer.Gear> pool,
-                         Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
-                         boolean shared,double uptime,CrabOptimizer.Boost boost,boolean divine,double potionDoses,double extraGp,
-                         ProgressionCandidates.PrayerScenario restoration,boolean compress){
+    static Result melee(Levels base,Skill skill,int target,List<Gear> pool,
+                         Set<Integer> owned,Map<Integer,Quote> quotes,Set<Integer> direct,long capital,long limit,
+                         boolean shared,double uptime,Boost boost,boolean divine,double potionDoses,double extraGp,
+                         PrayerScenario restoration,boolean compress){
         var s=new ProgressionCatalog(owned,quotes,direct,capital,limit);
         s.restoration=Objects.requireNonNull(restoration);
         if(target<1||target>99)throw new IllegalArgumentException("target");
         if(target<=LevelProjection.level(base,skill))return s.result();
         var end=LevelProjection.at(base,skill,target-1);
-        var slots=new EnumMap<GearCatalog.Slot,List<CrabOptimizer.Gear>>(GearCatalog.Slot.class);
+        var slots=new EnumMap<Slot,List<Gear>>(Slot.class);
         var seen=new HashSet<Integer>();
         for(var g:pool){
             var e=g.entry;
@@ -216,29 +224,29 @@ final class ProgressionCatalog {
         }
         slots.values().forEach(rows->rows.sort(Comparator.comparingInt(g->g.entry.id)));
         int start=LevelProjection.level(base,skill);
-        boolean damageDependent=slots.getOrDefault(GearCatalog.Slot.WEAPON,List.of()).stream().anyMatch(g->GearCatalog.chargedScythe(g.entry));
+        boolean damageDependent=slots.getOrDefault(Slot.WEAPON,List.of()).stream().anyMatch(g->GearCatalog.chargedScythe(g.entry));
         slots.replaceAll((slot,rows)->{
-            if(slot==GearCatalog.Slot.WEAPON)return rows;
+            if(slot==Slot.WEAPON)return rows;
             return ReadyCandidateFront.choices(rows,g->s.routeStats(g.entry.id,damageDependent?EconomicCompression.chargeSensitiveMelee(ReadyCandidateFront.melee(g)):ReadyCandidateFront.melee(g)),
                 g->ReadyCandidateFront.first(base,skill,target,l->l.permits(g.entry)),start,
                 g->s.price(g.entry.id,ProgressionCandidates.acquirableMelee(g.entry,s.direct)),g->g.entry.id,compress&&s.irreversible);
         });
-        for(var w:slots.getOrDefault(GearCatalog.Slot.WEAPON,List.of())){
+        for(var w:slots.getOrDefault(Slot.WEAPON,List.of())){
             if(!s.visit())break;
-            var order=new ArrayList<GearCatalog.Slot>();
-            for(var slot:GearCatalog.Slot.values())if(slot!=GearCatalog.Slot.WEAPON&&
-                !(slot==GearCatalog.Slot.SHIELD&&w.entry.twoHanded)&&slots.containsKey(slot))order.add(slot);
-            var kit=new ArrayList<CrabOptimizer.Gear>();kit.add(w);
+            var order=new ArrayList<Slot>();
+            for(var slot:Slot.values())if(slot!=Slot.WEAPON&&
+                !(slot==Slot.SHIELD&&w.entry.twoHanded)&&slots.containsKey(slot))order.add(slot);
+            var kit=new ArrayList<Gear>();kit.add(w);
             s.meleeWalk(base,skill,shared,uptime,boost,divine,potionDoses,extraGp,slots,order,0,kit,
                 s.price(w.entry.id,ProgressionCandidates.acquirableMelee(w.entry,s.direct)));
             if(s.exhausted)break;
         }
         return s.result();
     }
-    private void meleeWalk(GearCatalog.Levels base,TrainingMath.Skill skill,boolean shared,double uptime,
-            CrabOptimizer.Boost boost,boolean divine,double potionDoses,double extraGp,
-            Map<GearCatalog.Slot,List<CrabOptimizer.Gear>> slots,List<GearCatalog.Slot> order,int depth,
-            List<CrabOptimizer.Gear> kit,long cost){
+    private void meleeWalk(Levels base,Skill skill,boolean shared,double uptime,
+            Boost boost,boolean divine,double potionDoses,double extraGp,
+            Map<Slot,List<Gear>> slots,List<Slot> order,int depth,
+            List<Gear> kit,long cost){
         if(!visit())return;
         if(depth==order.size()){
             for(var stance:kit.get(0).entry.styles){

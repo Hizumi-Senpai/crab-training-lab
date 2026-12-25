@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.WinnerSearch.Goal;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
@@ -17,11 +18,11 @@ final class WholeKitWinners<W> {
         MeleeKit(BudgetOptimizer.Plan plan,double upkeep,double prayerMinutes){this.plan=plan;this.upkeep=upkeep;this.prayerMinutes=prayerMinutes;}
     }
     final boolean complete,empty;final String limitReason;
-    private final Map<WinnerSearch.Goal,W> winners;
+    private final Map<Goal,W> winners;
 
     private WholeKitWinners(WinnerSearch.Result<W> r){complete=r.complete;limitReason=r.limitReason;winners=r.winners;empty=winners.isEmpty();}
-    Optional<W> best(TrainingEconomics.Order order){return Optional.ofNullable(winners.get(WinnerSearch.Goal.values()[order.ordinal()]));}
-    Optional<W> longestPrayer(){return Optional.ofNullable(winners.get(WinnerSearch.Goal.PRAYER));}
+    Optional<W> best(TrainingEconomics.Order order){return Optional.ofNullable(winners.get(Goal.values()[order.ordinal()]));}
+    Optional<W> longestPrayer(){return Optional.ofNullable(winners.get(Goal.PRAYER));}
 
     static WholeKitWinners<StyleKit> style(boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,
             boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,

@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.ProgressionSearch.Quote;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
@@ -21,10 +23,10 @@ final class ProgressionPreview {
                         double uptime,int ammo,Spell spell,int points,
                         boolean inventoryBoost,long generationLimit,long routeLimit,boolean sell,Map<Integer,Double> loaded){
         if(sell&&!buy)throw new IllegalArgumentException("resale requires purchase preview");
-        var skill=OtherStyleOptimizer.defenceTraining(lv)?TrainingMath.Skill.DEFENCE:range?TrainingMath.Skill.RANGED:TrainingMath.Skill.MAGIC;
+        var skill=OtherStyleOptimizer.defenceTraining(lv)?Skill.DEFENCE:range?Skill.RANGED:Skill.MAGIC;
         if(LevelProjection.levelForXp(xp)!=LevelProjection.level(lv,skill))throw new IllegalArgumentException("XP and level not synchronized");
         var owned=snap.owned();
-        var quotes=new HashMap<Integer,ProgressionSearch.Quote>();
+        var quotes=new HashMap<Integer,Quote>();
         if(buy||sell)for(var e:directPrices.entrySet()){
             var item=OtherStyleOptimizer.ITEMS.get(e.getKey());
             if(item!=null&&item.matches(range)&&item.gear.getSlot()!=com.bestdps.data.GearSlot.AMMO&&!item.thrown()&&
@@ -44,10 +46,10 @@ final class ProgressionPreview {
             potion,prayers,uptime,supplyPrices,ammo,spell,0,restoration);
         return route(xp,target,snap,catalog,quotes,supplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.extra.getOrDefault("elves",0)>0);
     }
-    static ProgressionSearch.Quote marketQuote(long price,boolean resale){
+    static Quote marketQuote(long price,boolean resale){
         return new ProgressionSearch.Quote(price,resale?price-TrainingCashflow.geFee(price,false):-1);
     }
-    static Result melee(int xp,int target,GearCatalog.Levels lv,TrainingMath.Skill skill,EquipmentSnapshot snap,
+    static Result melee(int xp,int target,GearCatalog.Levels lv,Skill skill,EquipmentSnapshot snap,
                         List<CrabOptimizer.Gear> ownedGear,List<UpgradePlanner.Quote> pricedGear,Map<Integer,String> locks,
                         Map<Integer,Long> supplyPrices,long cash,boolean buy,boolean creditCarried,boolean sell,
                         boolean shared,double uptime,CrabOptimizer.Boost boost,boolean divine,double potionDoses,
@@ -56,7 +58,7 @@ final class ProgressionPreview {
         if(LevelProjection.levelForXp(xp)!=LevelProjection.level(lv,skill))throw new IllegalArgumentException("XP and level not synchronized");
         var owned=snap.owned();var pool=new TreeMap<Integer,CrabOptimizer.Gear>();
         for(var g:ownedGear)if(owned.contains(g.entry.id)&&!locks.containsKey(g.entry.id))pool.put(g.entry.id,g);
-        var quotes=new HashMap<Integer,ProgressionSearch.Quote>();
+        var quotes=new HashMap<Integer,Quote>();
         if(buy||sell)for(var q:pricedGear){
             var e=q.gear.entry;int id=e.id;
             if(locks.containsKey(id))continue;
@@ -76,7 +78,7 @@ final class ProgressionPreview {
         return route(xp,target,snap,catalog,quotes,allSupplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.extra.getOrDefault("elves",0)>0);
     }
     private static Result route(int xp,int target,EquipmentSnapshot snap,ProgressionCatalog.Result catalog,
-                        Map<Integer,ProgressionSearch.Quote> quotes,Map<Integer,Long> supplyPrices,long cash,
+                        Map<Integer,Quote> quotes,Map<Integer,Long> supplyPrices,long cash,
                         boolean creditCarried,boolean sell,long routeLimit,Map<Integer,Double> loaded,boolean seedExchange){
         if(!catalog.complete)return new Result(catalog,null);
         var owned=snap.owned();

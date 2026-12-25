@@ -1,5 +1,10 @@
 package com.keida.ctl;
 
+import static com.keida.ctl.GearCatalog.*;
+import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.ProgressionSearch.Rate;
+import com.keida.ctl.GearCatalog.Slot;
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
@@ -13,10 +18,10 @@ import static com.keida.ctl.StyleAcquisition.*;
  */
 final class ProgressionCandidates {
     private ProgressionCandidates(){}
-    static ProgressionSearch.Rate resourceRate(double xp,ResourceLedger ledger,double extraGp){
+    static Rate resourceRate(double xp,ResourceLedger ledger,double extraGp){
         return resourceRate(xp,ledger,extraGp,0);
     }
-    static ProgressionSearch.Rate resourceRate(double xp,ResourceLedger ledger,double extraGp,int weaponId){
+    static Rate resourceRate(double xp,ResourceLedger ledger,double extraGp,int weaponId){
         var physical=new HashMap<Integer,Double>();
         for(var line:ledger.lines())if(line.physical){
             if(!Double.isFinite(line.rate)||line.rate<0)return new ProgressionSearch.Rate(xp,Double.NaN,Map.of());
@@ -33,12 +38,12 @@ final class ProgressionCandidates {
         return directStyle(item,ids)||ids.contains(item.gear.getId())&&(ProgressionAcquisition.starter(item.gear.getId())!=null||PrepaidCharges.tome(item.gear.getId())||ProgressionAcquisition.sharedRecipe(item.gear.getId()));
     }
     static boolean directMelee(GearCatalog.Entry e,Set<Integer> ids){
-        return ids.contains(e.id)&&!ProgressionAcquisition.enhancedCrystal(e.id)&&!ProgressionAcquisition.legacyCrystalWeapon(e.id)&&GearCatalog.purchaseId(e)==e.id&&GearCatalog.voidPiece(e)==0&&
-            !GearCatalog.chargedChainmace(e)&&!(e.id>=31091&&e.id<=31097)&&
+        return ids.contains(e.id)&&!ProgressionAcquisition.enhancedCrystal(e.id)&&!ProgressionAcquisition.legacyCrystalWeapon(e.id)&&purchaseId(e)==e.id&&voidPiece(e)==0&&
+            !chargedChainmace(e)&&!(e.id>=31091&&e.id<=31097)&&
             !e.name.toLowerCase(Locale.ROOT).contains("abyssal tentacle");
     }
     static boolean acquirableMelee(GearCatalog.Entry e,Set<Integer> ids){
-        return directMelee(e,ids)||ids.contains(e.id)&&(GearCatalog.chargedScythe(e)||e.id==34715||ProgressionAcquisition.enhancedCrystal(e.id)||ProgressionAcquisition.legacyCrystalWeapon(e.id)||StyleAcquisition.treadsMask(e.id)>0);
+        return directMelee(e,ids)||ids.contains(e.id)&&(chargedScythe(e)||e.id==34715||ProgressionAcquisition.enhancedCrystal(e.id)||ProgressionAcquisition.legacyCrystalWeapon(e.id)||treadsMask(e.id)>0);
     }
     static final class PrayerScenario {
         static final PrayerScenario NONE=new PrayerScenario(0,0,false);
@@ -57,7 +62,7 @@ final class ProgressionCandidates {
         }
     }
     static ProgressionSearch.Kit style(String id,Map<GearSlot,Item> kit,Spell spell,RangedStance stance,
-            GearCatalog.Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
+            Levels base,boolean range,boolean potion,PrayerBonuses prayers,double uptime,
             Map<Integer,Long> prices,Set<Integer> directPurchaseIds,double extraGp,PrayerScenario restoration){
         var frozen=Map.copyOf(kit);var quotes=Map.copyOf(prices);
         var w=frozen.get(GearSlot.WEAPON);
@@ -70,7 +75,7 @@ final class ProgressionCandidates {
             gear.add(itemId);
             if(!acquirableStyle(item,directPurchaseIds))required.add(itemId);
         }
-        var skill=defenceTraining(base)?TrainingMath.Skill.DEFENCE:range?TrainingMath.Skill.RANGED:TrainingMath.Skill.MAGIC;
+        var skill=defenceTraining(base)?Skill.DEFENCE:range?Skill.RANGED:Skill.MAGIC;
         var starter=w.gear.getId()==12926&&frozen.containsKey(GearSlot.AMMO)?
             Map.of(w.gear.getId(),Map.of(frozen.get(GearSlot.AMMO).gear.getId(),1.0)):
             Map.<Integer,Map<Integer,Double>>of();
@@ -85,7 +90,7 @@ final class ProgressionCandidates {
 
         },starter);
     }
-    static ProgressionSearch.Rate styleRate(Plan plan,ResourceLedger ledger,GearCatalog.Levels lv,boolean range,double uptime,double extraGp){
+    static Rate styleRate(Plan plan,ResourceLedger ledger,Levels lv,boolean range,double uptime,double extraGp){
         int id=plan.kit.get(GearSlot.WEAPON).gear.getId();
         var base=resourceRate(plan.xp,ledger,extraGp,PrepaidCharges.crystal(id)?0:id);
         if(!base.known())return base;
@@ -123,18 +128,18 @@ final class ProgressionCandidates {
         return new ProgressionSearch.Rate(plan.xp,base.gpOnly,physical,base.charge,uses);
     }
     static ProgressionSearch.Kit melee(String id,List<CrabOptimizer.Gear> kit,GearCatalog.Style stance,
-            GearCatalog.Levels base,TrainingMath.Skill skill,double uptime,CrabOptimizer.Boost boost,
+            Levels base,Skill skill,double uptime,CrabOptimizer.Boost boost,
             Set<Integer> directPurchaseIds,boolean divine,double potionDoses,double extraGp,PrayerScenario restoration){
         var frozen=List.copyOf(kit);
         if(frozen.isEmpty())throw new IllegalArgumentException("missing weapon");
         var weapon=frozen.get(0).entry;
-        if(weapon.slot!=GearCatalog.Slot.WEAPON||!weapon.styles.contains(stance)||stance.stance.share(skill)==0)
+        if(weapon.slot!=Slot.WEAPON||!weapon.styles.contains(stance)||stance.stance.share(skill)==0)
             throw new IllegalArgumentException("invalid stance");
         var gear=new HashSet<Integer>();var required=new HashSet<Integer>();
-        var slots=EnumSet.noneOf(GearCatalog.Slot.class);
+        var slots=EnumSet.noneOf(Slot.class);
         for(var g:frozen){
             var e=g.entry;
-            if(!slots.add(e.slot)||weapon.twoHanded&&e.slot==GearCatalog.Slot.SHIELD)
+            if(!slots.add(e.slot)||weapon.twoHanded&&e.slot==Slot.SHIELD)
                 throw new IllegalArgumentException("invalid slots");
             gear.add(e.id);
             if(!acquirableMelee(e,directPurchaseIds))
@@ -144,11 +149,11 @@ final class ProgressionCandidates {
             var lv=LevelProjection.at(base,skill,level);
             if(frozen.stream().anyMatch(g->!lv.permits(g.entry)))return null;
             var result=CrabOptimizer.score(frozen,stance,lv,skill,uptime,boost);
-            int moon=(int)frozen.stream().filter(g->g.entry.moon&&g.entry.slot!=GearCatalog.Slot.WEAPON).count();
+            int moon=(int)frozen.stream().filter(g->g.entry.moon&&g.entry.slot!=Slot.WEAPON).count();
             double repairs=TrainingUpkeep.moonArmour(moon,uptime)+TrainingUpkeep.barrows(frozen,uptime);
             var ledger=TrainingResources.melee(result,uptime,boost.potion,divine,potionDoses);
             restoration.add(ledger,frozen.stream().mapToInt(g->g.prayer).sum(),frozen.stream().anyMatch(g->PrayerSupply.equippedBoost(g.entry.id)));
-            if(GearCatalog.chargedSaeldor(weapon)||weapon.id==23987){
+            if(chargedSaeldor(weapon)||weapon.id==23987){
                 if(weapon.id==23987&&lv.extra.getOrDefault("elves",0)<=0)return new ProgressionSearch.Rate(result.xp,Double.NaN,Map.of());
                 var baseRate=resourceRate(result.xp,ledger,extraGp+repairs,0);
                 var physical=new HashMap<>(baseRate.physical);

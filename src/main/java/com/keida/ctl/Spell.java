@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import com.keida.ctl.GearCatalog.Levels;
+
 import java.util.*;
 import com.bestdps.data.GearSlot;
 import com.bestdps.data.SpellStats;
@@ -63,14 +65,14 @@ enum Spell {
     boolean manualSupply(){return fireSupply!=0;}
     boolean manualCast(Item staff){return staff.powered()||god()!=0&&Set.of(2415,2416,2417).contains(staff.gear.getId());}
     int god(){return this==SARADOMIN_STRIKE?1:this==CLAWS_OF_GUTHIX?2:this==FLAMES_OF_ZAMORAK?3:0;}
-    boolean charge(GearCatalog.Levels lv,Map<GearSlot,Item> kit){return god()!=0&&lv.magic>=80&&lv.extra.getOrDefault("ctl_god_charge",0)>0&&godCape(kit.get(GearSlot.CAPE))==god();}
+    boolean charge(Levels lv,Map<GearSlot,Item> kit){return god()!=0&&lv.magic>=80&&lv.extra.getOrDefault("ctl_god_charge",0)>0&&godCape(kit.get(GearSlot.CAPE))==god();}
     String displayName(){return stats.getName()+(fireSupply==1?" (searing pages)":fireSupply==2?" (sunfire runes)":"");}
     boolean ancient(){return stats.getSpellbook().equals("ancient");}
     boolean arceuus(){return stats.getSpellbook().equals("arceuus");}
-    boolean unlocked(GearCatalog.Levels lv){return lv.magic>=stats.getMagicLevel()&&(god()==0||lv.extra.getOrDefault("ctl_god_"+god(),0)>0)&&(this!=IBAN_BLAST||lv.extra.getOrDefault("underground_pass",0)>0)&&(this!=MAGIC_DART||lv.extra.getOrDefault("slayer",0)>=55)&&(!ancient()||lv.extra.getOrDefault("ancient",0)>0)&&(!arceuus()||this==GHOSTLY_GRASP||lv.extra.getOrDefault("kingdom",0)>0);}
+    boolean unlocked(Levels lv){return lv.magic>=stats.getMagicLevel()&&(god()==0||lv.extra.getOrDefault("ctl_god_"+god(),0)>0)&&(this!=IBAN_BLAST||lv.extra.getOrDefault("underground_pass",0)>0)&&(this!=MAGIC_DART||lv.extra.getOrDefault("slayer",0)>=55)&&(!ancient()||lv.extra.getOrDefault("ancient",0)>0)&&(!arceuus()||this==GHOSTLY_GRASP||lv.extra.getOrDefault("kingdom",0)>0);}
     String bookLabel(){return ancient()?"Ancient":arceuus()?"Arceuus":"Standard";}
 
-    boolean allowed(Item staff,GearCatalog.Levels lv,Map<GearSlot,Item> kit){
+    boolean allowed(Item staff,Levels lv,Map<GearSlot,Item> kit){
         if(!unlocked(lv))return false;
         int id=staff.gear.getId();
         if(fireSupply==1&&tomeRune(kit.get(GearSlot.SHIELD))!=554)return false;

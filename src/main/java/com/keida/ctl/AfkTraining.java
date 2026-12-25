@@ -1,5 +1,9 @@
 package com.keida.ctl;
 
+import com.keida.ctl.StyleScoring.RangedStance;
+import com.keida.ctl.StyleScoring.Plan;
+import com.keida.ctl.GearCatalog.Levels;
+import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
@@ -71,15 +75,15 @@ final class AfkTraining {
     static Optional<Result> fastestMeeting(List<Result> results,double target){
         return results.stream().filter(r->r.qualifies(target)).max(Comparator.comparingDouble((Result r)->r.profile.xp).thenComparingDouble(r->r.minutes));
     }
-    static List<Profile> melee(CrabOptimizer.Result selected,GearCatalog.Levels lv,TrainingMath.Skill skill,
-                               CrabOptimizer.Boost boost,boolean divine,double doses,int blessing){
+    static List<Profile> melee(CrabOptimizer.Result selected,Levels lv,TrainingMath.Skill skill,
+                               Boost boost,boolean divine,double doses,int blessing){
         return melee(selected,lv,skill,boost,divine,doses,blessing,false);
     }
-    static List<Profile> melee(CrabOptimizer.Result selected,GearCatalog.Levels lv,TrainingMath.Skill skill,
-                               CrabOptimizer.Boost boost,boolean divine,double doses,int blessing,boolean fullUptime){
+    static List<Profile> melee(CrabOptimizer.Result selected,Levels lv,TrainingMath.Skill skill,
+                               Boost boost,boolean divine,double doses,int blessing,boolean fullUptime){
         var out=new ArrayList<Profile>();
-        var options=new LinkedHashSet<CrabOptimizer.Boost>();
-        options.add(boost);options.add(boost.withPotion(false));options.add(CrabOptimizer.Boost.NONE.withPotion(boost.potion));options.add(CrabOptimizer.Boost.NONE);
+        var options=new LinkedHashSet<Boost>();
+        options.add(boost);options.add(boost.withPotion(false));options.add(Boost.NONE.withPotion(boost.potion));options.add(Boost.NONE);
         for(var b:options){
             var p=fullUptime&&b==boost?selected:CrabOptimizer.score(selected.gear,selected.style,lv,skill,1,b);
             var ledger=TrainingResources.melee(p,1,b.potion,divine,doses);
@@ -90,16 +94,16 @@ final class AfkTraining {
         }
         return List.copyOf(out);
     }
-    static List<Profile> style(StyleScoring.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
+    static List<Profile> style(Plan selected,Levels lv,boolean range,boolean potion,
                                PrayerBonuses prayers,int blessing,Map<Integer,Long> prices){
-        return style(selected,lv,range,potion,prayers,blessing,prices,StyleScoring.RangedStance.AUTO);
+        return style(selected,lv,range,potion,prayers,blessing,prices,RangedStance.AUTO);
     }
-    static List<Profile> style(StyleScoring.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
-                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,StyleScoring.RangedStance stance){
+    static List<Profile> style(Plan selected,Levels lv,boolean range,boolean potion,
+                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,RangedStance stance){
         return style(selected,lv,range,potion,prayers,blessing,prices,stance,false);
     }
-    static List<Profile> style(StyleScoring.Plan selected,GearCatalog.Levels lv,boolean range,boolean potion,
-                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,StyleScoring.RangedStance stance,boolean fullUptime){
+    static List<Profile> style(Plan selected,Levels lv,boolean range,boolean potion,
+                               PrayerBonuses prayers,int blessing,Map<Integer,Long> prices,RangedStance stance,boolean fullUptime){
         var out=new ArrayList<Profile>();
         boolean atlatl=selected.kit.get(com.bestdps.data.GearSlot.WEAPON).atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0;
         boolean anyPotion=potion||atlatl;

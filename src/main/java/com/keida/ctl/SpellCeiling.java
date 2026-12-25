@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import com.bestdps.data.Tables;
 import com.bestdps.calc.DpsCalculator;
@@ -28,7 +29,7 @@ final class SpellCeiling {
     // XP model. Keep spellbooks separate for Virtus and staff modifiers.
     private static final Set<Integer> ANCIENT=Tables.ids("direct-ancient-staves");
     private static final Set<Integer> ARCEUUS=Tables.ids("direct-arceuus-staves");
-    static boolean ordinary(Item w,Spell spell,GearCatalog.Levels lv){
+    static boolean ordinary(Item w,Spell spell,Levels lv){
         if(spell==null||spell.manualSupply()||!w.eligible(lv,false)||!spell.unlocked(lv))return false;
         int id=w.gear.getId();
         if(spell.ancient())return ANCIENT.contains(id)&&spell.allowed(w,lv,Map.of());
@@ -36,7 +37,7 @@ final class SpellCeiling {
         return STAFF.contains(id)&&!spell.stats.getElement().isEmpty();
     }
 
-    static SpellCeiling create(Item weapon, Spell spell, GearCatalog.Levels lv,
+    static SpellCeiling create(Item weapon, Spell spell, Levels lv,
                                boolean potion, PrayerBonuses prayers, double uptime){
         String name=weapon.gear.getNormalizedName();
         if(spell.manualSupply()||(spell.stats.getElement().isEmpty()&&!spell.ancient()&&!spell.arceuus())||uptime<=0||
@@ -44,7 +45,7 @@ final class SpellCeiling {
         return new SpellCeiling(name,spell,lv,potion,prayers,uptime);
     }
 
-    private SpellCeiling(String name,Spell spell,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime){
+    private SpellCeiling(String name,Spell spell,Levels lv,boolean potion,PrayerBonuses prayers,double uptime){
         this.spell=spell;
         this.uptime=uptime;
         defensive=defenceTraining(lv);

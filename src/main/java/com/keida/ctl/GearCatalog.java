@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.TrainingMath.Stance;
 import java.util.*;
 import com.bestdps.data.Tables;
 
@@ -9,8 +10,8 @@ final class GearCatalog {
     enum Damage { STAB, SLASH, CRUSH }
     enum Mechanic { NORMAL, MACUAHUITL, FANG, DOUBLE }
     static final class Style {
-        final String name; final Damage damage; final TrainingMath.Stance stance;
-        Style(String name, Damage damage, TrainingMath.Stance stance) { this.name=name; this.damage=damage; this.stance=stance; }
+        final String name; final Damage damage; final Stance stance;
+        Style(String name, Damage damage, Stance stance) { this.name=name; this.damage=damage; this.stance=stance; }
         public String toString() { return name+" ("+damage+", "+stance+")"; }
     }
     static final class Levels {
@@ -63,7 +64,7 @@ final class GearCatalog {
             var styles=new ArrayList<Style>();
             for(String entry:row[1].split(",")){
                 String[] part=entry.split(":");
-                styles.add(new Style(part[0],Damage.valueOf(part[1]),TrainingMath.Stance.valueOf(part[2])));
+                styles.add(new Style(part[0],Damage.valueOf(part[1]),Stance.valueOf(part[2])));
             }
             for(String category:row[0].split(","))result.put(category,List.copyOf(styles));
         }

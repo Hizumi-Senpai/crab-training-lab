@@ -1,5 +1,10 @@
 package com.keida.ctl;
 
+import com.keida.ctl.UpgradePlanner.Quote;
+import com.keida.ctl.TrainingMath.Stance;
+import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.CrabOptimizer.Gear;
+import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;
 import com.bestdps.data.Tables;
 import com.bestdps.calc.DpsCalculator;
@@ -15,17 +20,17 @@ final class BudgetOptimizer {
     static final class Plan {
         final CrabOptimizer.Result result;
         final long cost;
-        final List<UpgradePlanner.Quote> purchases;
-        Plan(CrabOptimizer.Result r,long cost,List<UpgradePlanner.Quote> purchases){
+        final List<Quote> purchases;
+        Plan(CrabOptimizer.Result r,long cost,List<Quote> purchases){
             result=r;this.cost=cost;this.purchases=List.copyOf(purchases);
         }
         double gain(double baseline){return result.xp-baseline;}
     }
     static final class Choice {
-        final CrabOptimizer.Gear gear;
+        final Gear gear;
         final long price;final boolean assembly;
-        Choice(CrabOptimizer.Gear gear,long price){this(gear,price,false);}
-        Choice(CrabOptimizer.Gear gear,long price,boolean assembly){this.gear=gear;this.price=price;this.assembly=assembly;}
+        Choice(Gear gear,long price){this(gear,price,false);}
+        Choice(Gear gear,long price,boolean assembly){this.gear=gear;this.price=price;this.assembly=assembly;}
     }
     private static final class State {
         final int attack,strength,moon,inq,obsidian,voidMask;
@@ -106,14 +111,14 @@ final class BudgetOptimizer {
         final List<Plan> frontier,weapons;
         SearchResult(List<Plan> frontier,List<Plan> weapons){this.frontier=List.copyOf(frontier);this.weapons=List.copyOf(weapons);}
     }
-    static SearchResult detailed(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,
-            Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean futureLevels){
+    static SearchResult detailed(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
+            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
         Map<String,Plan> perWeapon=new TreeMap<>();
         var frontier=search(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,perWeapon,futureLevels);
         return new SearchResult(frontier,sortedWeapons(perWeapon));
     }
-    static List<Plan> byWeapon(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,
-            Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean futureLevels){
+    static List<Plan> byWeapon(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
+            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
         return detailed(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels).weapons;
     }
     private static List<Plan> sortedWeapons(Map<String,Plan> perWeapon){
@@ -152,8 +157,8 @@ final class BudgetOptimizer {
     // exceed this rate. Allow the full Inquisitor bonus on every crush setup
     // (including incomplete sets) to remain conservative about aliases.
     static double ordinaryCeiling(Entry weapon,Style style,int strength,boolean fullVoid,
-            Levels levels,TrainingMath.Skill skill,double uptime,CrabOptimizer.Boost boost){
-        int stance=style.stance==TrainingMath.Stance.AGGRESSIVE?3:style.stance==TrainingMath.Stance.CONTROLLED?1:0;
+            Levels levels,Skill skill,double uptime,Boost boost){
+        int stance=style.stance==Stance.AGGRESSIVE?3:style.stance==Stance.CONTROLLED?1:0;
         int effective=RollMath.effectiveDamageLevel(boost.level(levels.strength),boost.strength,stance);
         if(fullVoid)effective=effective*11/10;
         int max=RollMath.maxHitFromEffective(effective,strength);
@@ -161,8 +166,8 @@ final class BudgetOptimizer {
         return TrainingMath.xpPerHour(skill,style.stance,RollMath.expectedHit(1,0,max,1)/(weapon.ticks*.6),.875,uptime);
     }
     static double ordinaryAccuracyCeiling(Entry weapon,Style style,int attack,int strength,boolean fullVoid,
-            Levels levels,TrainingMath.Skill skill,double uptime,CrabOptimizer.Boost boost){
-        int stance=style.stance==TrainingMath.Stance.ACCURATE?3:style.stance==TrainingMath.Stance.CONTROLLED?1:0;
+            Levels levels,Skill skill,double uptime,Boost boost){
+        int stance=style.stance==Stance.ACCURATE?3:style.stance==Stance.CONTROLLED?1:0;
         int effective=RollMath.effectiveLevel(boost.level(levels.attack),boost.accuracy,stance);
         if(fullVoid)effective=effective*11/10;
         long roll=RollMath.attackRoll(effective,attack);
@@ -170,7 +175,7 @@ final class BudgetOptimizer {
         double accuracy=RollMath.normalAccuracy(roll,DpsCalculator.DEFENCE_ROLL);
         return ordinaryCeiling(weapon,style,strength,fullVoid,levels,skill,uptime,boost)*accuracy;
     }
-    static Map<Slot,List<Choice>> eligibleChoices(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,Levels levels,long budget,boolean futureLevels){
+    static Map<Slot,List<Choice>> eligibleChoices(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,Levels levels,long budget,boolean futureLevels){
         if(budget<0)throw new IllegalArgumentException("negative budget");
         // Existing scanned items cost zero. A stat-equivalent owned alias blocks
         // purchasing the same item; unknown/unpriced gear is not assumed free.
@@ -187,8 +192,8 @@ final class BudgetOptimizer {
         for(var c:choices.values())by.computeIfAbsent(c.gear.entry.slot,k->new ArrayList<>()).add(c);
         return by;
     }
-    private static List<Plan> search(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,
-            Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,Map<String,Plan> perWeapon,boolean futureLevels){
+    private static List<Plan> search(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
+            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,Map<String,Plan> perWeapon,boolean futureLevels){
         var by=eligibleChoices(owned,ownedIds,quotes,levels,budget,futureLevels);
         Map<String,List<State>> cache=new HashMap<>();
         // Map of actual gross cost to fastest setup; then remove inferior cost/rate points.
@@ -203,7 +208,7 @@ final class BudgetOptimizer {
             var seenStances=new HashSet<String>();
             for(var style:w.gear.entry.styles){
                 if(!obligator(w.gear.entry)&&!seenStances.add(style.damage.name()+":"+style.stance.name()))continue;
-                if(style.stance.share(skill)==0||!shared&&style.stance==TrainingMath.Stance.CONTROLLED)continue;
+                if(style.stance.share(skill)==0||!shared&&style.stance==Stance.CONTROLLED)continue;
                 if(dominatedEquivalentStance(w,style,weapons))continue;
                 String name=w.gear.entry.name.toLowerCase(Locale.ROOT);
                 boolean moonRelevant=name.contains("dual macuahuitl");
@@ -232,7 +237,7 @@ final class BudgetOptimizer {
                         }
                     }
                     if(++scores>MAX_SCORES)throw new IllegalStateException("Budget search too large at "+w.gear.entry.name+"; narrow the budget or candidate pool.");
-                    var kit=new ArrayList<CrabOptimizer.Gear>();kit.add(w.gear);
+                    var kit=new ArrayList<Gear>();kit.add(w.gear);
                     for(var c:s.kit)kit.add(c.gear);
                     var r=CrabOptimizer.score(kit,style,levels,skill,uptime,boost);
                     String family=w.gear.entry.name;
@@ -243,7 +248,7 @@ final class BudgetOptimizer {
                     var cheaper=rates.lowerEntry(cost);
                     boolean frontierBetter=(old==null||old.result.xp<r.xp)&&(cheaper==null||cheaper.getValue().result.xp<r.xp);
                     if(!weaponBetter&&!frontierBetter)continue;
-                    var buy=new ArrayList<UpgradePlanner.Quote>();
+                    var buy=new ArrayList<Quote>();
                     if(w.price>0||w.assembly)buy.add(new UpgradePlanner.Quote(w.gear,w.price,w.assembly));
                     for(var c:s.kit)if(c.price>0||c.assembly)buy.add(new UpgradePlanner.Quote(c.gear,c.price,c.assembly));
                     if(weaponBetter)perWeapon.put(family,new Plan(r,cost,buy));

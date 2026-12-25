@@ -1,5 +1,8 @@
 package com.keida.ctl;
 
+import static com.keida.ctl.GearCatalog.*;
+import com.keida.ctl.GearCatalog.Levels;
+import com.keida.ctl.CrabOptimizer.Result;
 import java.util.*;
 import com.bestdps.data.GearSlot;
 import com.bestdps.calc.DpsCalculator;
@@ -31,20 +34,20 @@ final class TrainingResources {
         public Cost gp(double rate){total+=rate;return this;}
         public Cost unknown(String text){total=Double.NaN;return this;}
     }
-    static double styleCost(Map<GearSlot,Item> kit,boolean range,GearCatalog.Levels lv,boolean potion,double uptime,
+    static double styleCost(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,double uptime,
                             int ticks,Spell spell,Map<Integer,Long> prices,Loadout loadout){
         var out=new Cost(prices);
         style(out,kit,range,lv,potion,uptime,ticks,spell,prices,loadout);
         return out.total;
     }
-    static ResourceLedger style(Plan p,boolean range,GearCatalog.Levels lv,boolean potion,double uptime,Map<Integer,Long> prices){
+    static ResourceLedger style(Plan p,boolean range,Levels lv,boolean potion,double uptime,Map<Integer,Long> prices){
         var out=new ResourceLedger();
         style(out,p.kit,range,lv,potion,uptime,p.result.getAttackSpeed(),p.spell,prices,loadout(p.kit));
         String note=ReleaseModelNotes.style(p);
         if(!note.isEmpty())out.caveat("Unverified: "+note);
         return out;
     }
-    private static void style(Sink out,Map<GearSlot,Item> kit,boolean range,GearCatalog.Levels lv,boolean potion,
+    private static void style(Sink out,Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,
                               double uptime,int ticks,Spell spell,Map<Integer,Long> prices,Loadout loadout){
         var w=kit.get(GearSlot.WEAPON);
         int id=w.gear.getId();
@@ -134,28 +137,28 @@ final class TrainingResources {
         if(supplied!=0&&(supplied==554&&element.equals("fire")||supplied==555&&element.equals("water")||supplied==557&&element.equals("earth")))
             out.item(spell.fireSupply==1?28931:tomePage(shield.gear.getId()),"Tome pages",casts/20).pool("tome","Loaded tome charges",casts);
     }
-    static ResourceLedger melee(CrabOptimizer.Result p,double uptime,boolean potion,boolean divine,double doses){
+    static ResourceLedger melee(Result p,double uptime,boolean potion,boolean divine,double doses){
         var out=new ResourceLedger();meleeWeapon(out,p,uptime);
         if(potion)out.item(divine?23685:12695,divine?"Divine super combat potion(4) equivalent":"Super combat potion(4) equivalent",doses/4);
         out.caveat("Replacement materials and loaded charges are separate. Repair and unmodeled degradation remain outside this quantity estimate.");
         return out;
     }
-    static double meleeWeaponCost(CrabOptimizer.Result kit,double uptime,TrainingUpkeep.Prices p){
+    static double meleeWeaponCost(Result kit,double uptime,TrainingUpkeep.Prices p){
         var cost=new Cost(p.weaponPrices());meleeWeapon(cost,kit,uptime);return cost.total;
     }
-    private static void meleeWeapon(Sink out,CrabOptimizer.Result kit,double uptime){
+    private static void meleeWeapon(Sink out,Result kit,double uptime){
         var w=kit.gear.get(0).entry;
         double a=TrainingUpkeep.attacks(kit.ticks,uptime);
-        if(GearCatalog.chargedObligator(w)&&!kit.style.name.equals("Smash")){
+        if(chargedObligator(w)&&!kit.style.name.equals("Smash")){
             obligator(out,a);out.caveat("Unverified: Obligator Thrust damage rounding and charge consumption require live validation.");
         }
-        else if(GearCatalog.chargedScythe(w)){
+        else if(chargedScythe(w)){
             double expected=a*CrabOptimizer.scytheChargeProbability(kit.accuracy,kit.maxHit);
             scythe(out,expected);
             out.readyPool("weapon","Loaded Scythe charges (no miss savings credited)",a)
                 .caveat("Scythe expected consumption uses independent damage rolls on Gemstone Crab; AFK reserves one charge per attack. Live verification pending.");
         }
-        else if(GearCatalog.chargedSaeldor(w)||w.id==23987)out.item(23959,"Enhanced crystal teleport seed equivalent",a/15000)
+        else if(chargedSaeldor(w)||w.id==23987)out.item(23959,"Enhanced crystal teleport seed equivalent",a/15000)
             .pool("weapon","Loaded crystal weapon charges",a)
             .caveat("Crystal seed equivalent is prorated replacement valuation; progression uses actual whole shards.");
         else if(w.name.toLowerCase(Locale.ROOT).contains("abyssal tentacle"))tentacle(out,a);
@@ -164,7 +167,7 @@ final class TrainingResources {
     static void fuel(Sink out,GearCatalog.Entry w,double attacks){
         int tar=GearCatalog.fuel(w);
         if(tar!=0)out.item(tar,runeName(tar),attacks).ready(tar,runeName(tar),attacks);
-        else if(GearCatalog.chargedChainmace(w))out.item(21820,"Revenant ether",attacks).pool("weapon","Loaded weapon charges",attacks);
+        else if(chargedChainmace(w))out.item(21820,"Revenant ether",attacks).pool("weapon","Loaded weapon charges",attacks);
     }
     static void obligator(Sink out,double attacks){
         runes(out,attacks,34669,1.0/30,561,2,560,2).pool("weapon","Loaded weapon charges",attacks);

@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import static com.keida.ctl.StyleAcquisition.*;
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import com.bestdps.data.GearSlot;
 
@@ -9,9 +11,9 @@ final class CraftingLedger {
     static final Set<Integer> TRACKED=Set.of(TEARS,SHARDS,ARMOUR_SEED,ENHANCED_SEED,4207,556,558,560,562,565,566,554,555,557,561,9075,12934,21820,20718,25578,30068,28931,28924,22446,34669);
     static final String ACTIVE="ctl_material_ledger";
     static String key(int id){return "ctl_material_"+id;}
-    static boolean active(GearCatalog.Levels lv){return lv.extra.getOrDefault(ACTIVE,0)>0;}
-    static int count(GearCatalog.Levels lv,int id){return Math.max(0,lv.extra.getOrDefault(key(id),0));}
-    static boolean recipe(int id){return StyleAcquisition.treadsMask(id)>0||id==31106||StyleAcquisition.crystalComponent(id)||id==31113;}
+    static boolean active(Levels lv){return lv.extra.getOrDefault(ACTIVE,0)>0;}
+    static int count(Levels lv,int id){return Math.max(0,lv.extra.getOrDefault(key(id),0));}
+    static boolean recipe(int id){return treadsMask(id)>0||id==31106||crystalComponent(id)||id==31113;}
     static long add(long a,long b){return a<0||b<0||a==Long.MAX_VALUE||b==Long.MAX_VALUE||a>Long.MAX_VALUE-b?Long.MAX_VALUE:a+b;}
     static long buy(Map<Integer,Long> prices,int id,int qty){
         if(qty<=0)return 0;
@@ -19,13 +21,13 @@ final class CraftingLedger {
         if(p<=0||p>Long.MAX_VALUE/qty)return Long.MAX_VALUE;
         return p*qty;
     }
-    static long treads(int id,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv,int tears){
+    static long treads(int id,Set<Integer> owned,Map<Integer,Long> prices,Levels lv,int tears){
         if(id==0)return 0;
-        int mask=StyleAcquisition.treadsMask(id);
+        int mask=treadsMask(id);
         if(mask<=0||!CraftingFacts.canUpgradeTreads(lv))return Long.MAX_VALUE;
         long best=Long.MAX_VALUE;
         for(int base:CraftingFacts.TREAD_STATES){
-            int installed=StyleAcquisition.treadsMask(base);
+            int installed=treadsMask(base);
             if((installed&mask)!=installed||base!=31088&&!owned.contains(base))continue;
             int missing=mask&~installed;
             long cost=owned.contains(base)?0:buy(prices,31088,1);
@@ -38,10 +40,10 @@ final class CraftingLedger {
         }
         return best;
     }
-    static long bootsAndGloves(int boots,boolean gloves,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv){
+    static long bootsAndGloves(int boots,boolean gloves,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
         return bootsAndGloves(boots,gloves,owned,prices,lv,0);
     }
-    static long bootsAndGloves(int boots,boolean gloves,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv,int reservedTears){
+    static long bootsAndGloves(int boots,boolean gloves,Set<Integer> owned,Map<Integer,Long> prices,Levels lv,int reservedTears){
         int tears=Math.max(0,count(lv,TEARS)-reservedTears);
         long direct=add(treads(boots,owned,prices,lv,tears),gloves?buy(prices,31106,1):0);
         if(!gloves||!owned.contains(31109)||!CraftingFacts.canCraftGloves(lv))return direct;
@@ -52,11 +54,11 @@ final class CraftingLedger {
         craft=add(craft,treads(boots,owned,prices,lv,Math.max(0,tears-CraftingFacts.GLOVE_TEARS)));
         return Math.min(direct,craft);
     }
-    static long crystals(Collection<Integer> ids,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv){
+    static long crystals(Collection<Integer> ids,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
         int seeds=0,enhanced=0,shards=0;
         for(int id:ids){
             // A depleted item needs one shard, not a second set of seeds or creation fees.
-            if(StyleAcquisition.inactiveCrystal(id)>0&&owned.contains(StyleAcquisition.inactiveCrystal(id))){shards++;continue;}
+            if(inactiveCrystal(id)>0&&owned.contains(inactiveCrystal(id))){shards++;continue;}
             var recipe=CraftingFacts.Crystal.of(id);
             if(recipe==null)return Long.MAX_VALUE;
             if(recipe.seed==ENHANCED_SEED)enhanced+=recipe.seeds;else seeds+=recipe.seeds;
@@ -72,20 +74,20 @@ final class CraftingLedger {
         }
         return cost;
     }
-    static long cost(Map<GearSlot,OtherStyleOptimizer.Item> kit,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv){
+    static long cost(Map<GearSlot,OtherStyleOptimizer.Item> kit,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
         long total=0;int boots=0;boolean gloves=false,eye=false;var crystal=new ArrayList<Integer>();
         for(var i:kit.values()){
             int id=i.gear.getId();
-            if(i.gear.getSlot()==GearSlot.AMMO||i.thrown()||StyleAcquisition.owns(owned,id))continue;
+            if(i.gear.getSlot()==GearSlot.AMMO||i.thrown()||owns(owned,id))continue;
             if(id==31113&&(owned.contains(31115)||prices.getOrDefault(31115,0L)>0)){
                 eye=true;continue;
             }
-            if(i.ownedOnly()&&!(StyleAcquisition.crystalComponent(id)&&owned.contains(StyleAcquisition.inactiveCrystal(id))))return Long.MAX_VALUE;
-            if(StyleAcquisition.treadsMask(id)>0){boots=id;continue;}
+            if(i.ownedOnly()&&!(crystalComponent(id)&&owned.contains(inactiveCrystal(id))))return Long.MAX_VALUE;
+            if(treadsMask(id)>0){boots=id;continue;}
             if(id==31106){gloves=true;continue;}
-            if(StyleAcquisition.crystalComponent(id)){crystal.add(id);continue;}
+            if(crystalComponent(id)){crystal.add(id);continue;}
             long p=prices.getOrDefault(id,-1L);
-            if(p<0||p==0&&!StyleAcquisition.knownZero(id))return Long.MAX_VALUE;
+            if(p<0||p==0&&!knownZero(id))return Long.MAX_VALUE;
             total=add(total,p);
         }
         long shared=bootsAndGloves(boots,gloves,owned,prices,lv);

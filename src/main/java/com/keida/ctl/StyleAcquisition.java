@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import com.bestdps.data.GearSlot;
 import com.keida.ctl.OtherStyleOptimizer.Item;
@@ -26,10 +27,10 @@ final class StyleAcquisition {
         }
         return total;
     }
-    static long kitCost(Map<GearSlot,Item> kit,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv){
+    static long kitCost(Map<GearSlot,Item> kit,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
         return CraftingLedger.active(lv)?CraftingLedger.cost(kit,owned,prices,lv):kitCost(kit,owned,prices);
     }
-    static long acquisition(Item item,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv){
+    static long acquisition(Item item,Set<Integer> owned,Map<Integer,Long> prices,Levels lv){
         return kitCost(Map.of(item.gear.getSlot(),item),owned,prices,lv);
     }
     static int inactiveCrystal(int id){
@@ -39,8 +40,8 @@ final class StyleAcquisition {
     }
     static boolean crystalComponent(int id){return inactiveCrystal(id)>0;}
     static boolean baseCrystalRecipe(int id){return CraftingFacts.Crystal.of(id)!=null;}
-    static long crystalAcquisition(int id,Map<Integer,Long> prices,GearCatalog.Levels lv){return crystalAcquisition(id,prices,lv,Set.of());}
-    static long crystalAcquisition(int id,Map<Integer,Long> prices,GearCatalog.Levels lv,Set<Integer> owned){
+    static long crystalAcquisition(int id,Map<Integer,Long> prices,Levels lv){return crystalAcquisition(id,prices,lv,Set.of());}
+    static long crystalAcquisition(int id,Map<Integer,Long> prices,Levels lv,Set<Integer> owned){
         var recipe=CraftingFacts.Crystal.of(id);
         if(recipe==null)return 0;
         int seeds=recipe.seeds,shards=recipe.shards(lv);
@@ -68,8 +69,8 @@ final class StyleAcquisition {
     static boolean owns(Set<Integer> owned,int id){return owned.contains(id)||etherSceptre(id)&&owned.contains(swapSceptre(id))||tomeRune(id)==0&&!etherSceptre(id)&&!StarterCharges.weapon(id)&&owned.contains(purchaseId(id));}
     static boolean chargeable(int id){return purchaseId(id)!=id;}
     static int treadsMask(int id){return CraftingFacts.treadsMask(id);}
-    static long treadsAcquisition(int id,Map<Integer,Long> prices,GearCatalog.Levels lv){return treadsAcquisition(id,prices,lv,Set.of());}
-    static long treadsAcquisition(int id,Map<Integer,Long> prices,GearCatalog.Levels lv,Set<Integer> owned){
+    static long treadsAcquisition(int id,Map<Integer,Long> prices,Levels lv){return treadsAcquisition(id,prices,lv,Set.of());}
+    static long treadsAcquisition(int id,Map<Integer,Long> prices,Levels lv,Set<Integer> owned){
         int mask=treadsMask(id);
         if(mask<=0||!CraftingFacts.canUpgradeTreads(lv))return 0;
         long best=Long.MAX_VALUE;
@@ -91,7 +92,7 @@ final class StyleAcquisition {
         }
         return best==Long.MAX_VALUE?0:best;
     }
-    static Map<Integer,Long> scenarioPrices(Map<Integer,Long> prices,Set<Integer> owned,Spell spell,GearCatalog.Levels lv){
+    static Map<Integer,Long> scenarioPrices(Map<Integer,Long> prices,Set<Integer> owned,Spell spell,Levels lv){
         if(spell==null||spell.fireSupply!=1)return prices;
         var out=new HashMap<>(prices);
         long book=owned.contains(20716)?0:CraftingLedger.buy(prices,20716,1);

@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.ProgressionPreview.Result;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -9,7 +10,7 @@ import javax.swing.*;
  * The dialog is advisory and has no access to game input or trade actions.
  */
 final class ProgressionDialog {
-    interface Calculate {ProgressionPreview.Result run(long cash,boolean buy,boolean credit,boolean sell,Map<Integer,Double> loaded);}
+    interface Calculate {Result run(long cash,boolean buy,boolean credit,boolean sell,Map<Integer,Double> loaded);}
     private ProgressionDialog(){}
     static void open(Component parent,int xp,int target,long suggestedCash,String source,Calculate calculation){
         var input=new JPanel();input.setLayout(new BoxLayout(input,BoxLayout.Y_AXIS));
@@ -35,8 +36,8 @@ final class ProgressionDialog {
         var text=new JTextArea("Calculating modeled routes…",18,52);text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);
         var button=new JButton("Close");
         dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(button,BorderLayout.SOUTH);
-        var worker=new SwingWorker<ProgressionPreview.Result,Void>(){
-            protected ProgressionPreview.Result doInBackground(){return calculation.run(budget,purchases,carried,resale,charges);}
+        var worker=new SwingWorker<Result,Void>(){
+            protected Result doInBackground(){return calculation.run(budget,purchases,carried,resale,charges);}
             protected void done(){
                 if(!dialog.isDisplayable())return;
                 try{text.setText(describe(get()));text.setCaretPosition(0);}
@@ -49,7 +50,7 @@ final class ProgressionDialog {
         dialog.addWindowListener(new WindowAdapter(){@Override public void windowClosed(WindowEvent e){worker.cancel(true);}});
         dialog.pack();dialog.setLocationRelativeTo(parent);worker.execute();SessionDialogs.show(parent,dialog,()->worker.cancel(true));
     }
-    static String describe(ProgressionPreview.Result result){
+    static String describe(Result result){
         var b=new StringBuilder("Experimental snapshot preview · expected costs\nUnverified effects may affect route selection (Barbed bolts, Hopper, Water Bolt/Tome; Obligator rounding). Check actual legality, charges and supply quantities before acting.\n");
         if(!result.catalog.complete)return b.append("Candidate limit reached. No route recommendation. Try owned-only or a smaller budget / selected ammo or spell.").toString();
         b.append(result.catalog.kits.size()).append(" modeled candidate setups\n");

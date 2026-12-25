@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.AfkGearSearch.Result;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -8,7 +9,7 @@ import javax.swing.*;
 /** Search frozen owned/direct-price gear. Ready quantities are explicit scenario
  * inputs, scoped to individual equipped item IDs for internal pools. */
 final class AfkGearDialog {
-    interface Calculate {AfkGearSearch.Result run(AfkTraining.Inputs inputs,double target,long budget);}
+    interface Calculate {Result run(AfkTraining.Inputs inputs,double target,long budget);}
     private AfkGearDialog(){}
     static void open(Component parent,int prayer,EquipmentSnapshot snapshot,Calculate calculate){
         var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
@@ -40,8 +41,8 @@ final class AfkGearDialog {
         text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);
         var close=new JButton("Close");dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(close,BorderLayout.SOUTH);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        var worker=new SwingWorker<AfkGearSearch.Result,Void>(){
-            protected AfkGearSearch.Result doInBackground(){return calculate.run(in,goal,cap);}
+        var worker=new SwingWorker<Result,Void>(){
+            protected Result doInBackground(){return calculate.run(in,goal,cap);}
             protected void done(){
                 if(!dialog.isDisplayable())return;
                 try{text.setText(describe(get()));text.setCaretPosition(0);}
@@ -80,7 +81,7 @@ final class AfkGearDialog {
         }
         return Map.copyOf(out);
     }
-    static String describe(AfkGearSearch.Result r){
+    static String describe(Result r){
         if(!r.complete)return "Search limit reached ("+r.visited+" visits). No optimal setup claimed. Narrow the budget, selected spell or ammo, or use the same-kit preview.";
         var b=new StringBuilder("Experimental modeled comparison; not a guaranteed window.\n"+r.scored+" profiles evaluated; "+r.unknown+" excluded due to unknown limits.\n\n");
         append(b,"Fastest meeting requested window",r.fastest);append(b,"Longest modeled window",r.longest);

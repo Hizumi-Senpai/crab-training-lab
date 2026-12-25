@@ -1,5 +1,8 @@
 package com.keida.ctl;
 
+import static com.keida.ctl.StyleAcquisition.*;
+import com.keida.ctl.ProgressionSearch.Quote;
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 
 /** Explicit fresh-market acquisition alternatives. May transform an explicitly retained uncharged base. Other owned
@@ -34,25 +37,25 @@ final class ProgressionAcquisition {
             case 25731:return 25733;
             case 27788:return 27785;
             case 27679:return 27676;
-            default:return StyleAcquisition.purchaseId(id);
+            default:return purchaseId(id);
         }
     }
-    static ProgressionSearch.Quote charged(int id,Map<Integer,Long> raw){
+    static Quote charged(int id,Map<Integer,Long> raw){
         return charged(id,raw,Set.of(),null);
     }
-    static ProgressionSearch.Quote charged(int id,Map<Integer,Long> raw,Set<Integer> owned,Spell spell){
+    static Quote charged(int id,Map<Integer,Long> raw,Set<Integer> owned,Spell spell){
         var materials=starter(id);
         boolean tome=PrepaidCharges.tome(id);
         if(materials==null&&!tome)return null;
         int base=ownedActivationBase(id);
         if(base==id)return null;
         long cost=raw.getOrDefault(base,0L);
-        boolean market=base==StyleAcquisition.purchaseId(id)&&cost>0&&cost!=Long.MAX_VALUE;
+        boolean market=base==purchaseId(id)&&cost>0&&cost!=Long.MAX_VALUE;
         boolean retained=owned.contains(base);
         if(!market&&!retained)return null;
         if(id==31113||tome){
             int page=tome?(id==20714&&spell!=null&&spell.fireSupply==1?28931:OtherStyleOptimizer.tomePage(id)):31111;
-            ProgressionSearch.Quote q=null;
+            Quote q=null;
             if(market){
                 q=preloaded(cost,base,Map.of(page,1.0),tome?20:1,"Load "+(tome?"one tome page":"one demon tear"));
                 if(id==31113)q=q.withAlternative(preloaded(cost,base,Map.of(560,2.0,562,1.0),1,"Load death and chaos runes"));
@@ -72,16 +75,16 @@ final class ProgressionAcquisition {
         return new ProgressionSearch.Quote(0,-1,materials,reserved,
             "Activate retained uncharged base ("+base+") and load minimum cast materials"+suffix,seas?10:0,seas?560:0).requiring(base);
     }
-    private static ProgressionSearch.Quote preloaded(long cost,int base,Map<Integer,Double> reserved,int charges,String label){
+    private static Quote preloaded(long cost,int base,Map<Integer,Double> reserved,int charges,String label){
         var q=new ProgressionSearch.Quote(cost,-1,Map.of(),reserved,label,0,0,cost==0?0:base).initialCharges(charges);
         return cost==0?q.requiring(base):q;
     }
     // Use the independently captured raw base price, never the existing
     // single-kit charge-adjusted quote. Only canonical fresh states.
-    static ProgressionSearch.Quote melee(UpgradePlanner.Quote q){
+    static Quote melee(UpgradePlanner.Quote q){
         return melee(q,Set.of());
     }
-    static ProgressionSearch.Quote melee(UpgradePlanner.Quote q,Set<Integer> owned){
+    static Quote melee(UpgradePlanner.Quote q,Set<Integer> owned){
         var e=q.gear.entry;
         Map<Integer,Double> minimum;
         if(GearCatalog.chargedScythe(e))minimum=Map.of(565,200.0,22446,1.0);
@@ -102,19 +105,19 @@ final class ProgressionAcquisition {
     static boolean enhancedCrystal(int id){return id==23995||id==25865||corruptionBase(id)>0;}
     static int inactiveEnhanced(int id){return id==23995?23997:id==25865?25862:0;}
     static int corruptionShards(int id){return id==24551?1000:id==25867?2000:0;}
-    static boolean canSing(GearCatalog.Levels lv,int tier){
+    static boolean canSing(Levels lv,int tier){
         return CraftingFacts.canSing(lv,tier);
     }
-    private static boolean hasMaterial(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,Set<Integer> owned){
+    private static boolean hasMaterial(int id,Map<Integer,Long> raw,Levels lv,Set<Integer> owned){
         return CraftingLedger.buy(raw,id,1)!=Long.MAX_VALUE||owned.contains(id)||CraftingLedger.count(lv,id)>0;
     }
-    static ProgressionSearch.Quote enhanced(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,Set<Integer> owned){
+    static Quote enhanced(int id,Map<Integer,Long> raw,Levels lv,Set<Integer> owned){
         if(!enhancedCrystal(id)||lv.extra.getOrDefault("elves",0)<=0)return null;
         int source=corruptionBase(id);
         boolean skilled=canSing(lv,82);
         int create=CraftingFacts.Crystal.BOW.shards(lv);
         boolean seed=hasMaterial(CraftingLedger.ENHANCED_SEED,raw,lv,owned);
-        ProgressionSearch.Quote q=null;
+        Quote q=null;
         if(source==0){
             int inactive=inactiveEnhanced(id);
             long market=CraftingLedger.buy(raw,inactive,1);
@@ -163,11 +166,11 @@ final class ProgressionAcquisition {
         return q;
     }
     static boolean legacyCrystalWeapon(int id){return id==23983||id==23987;}
-    static ProgressionSearch.Quote legacyCrystal(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,Set<Integer> owned){
+    static Quote legacyCrystal(int id,Map<Integer,Long> raw,Levels lv,Set<Integer> owned){
         if(!legacyCrystalWeapon(id)||lv.extra.getOrDefault("elves",0)<=0||
             id==23987&&lv.extra.getOrDefault("western_hard",0)<=0)return null;
         int inactive=id==23983?23985:23989;
-        ProgressionSearch.Quote q=null;
+        Quote q=null;
         if(owned.contains(inactive))q=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.SHARDS,1.0),
             "Reactivate retained crystal weapon",0,0).requiring(inactive).initialCharges(100);
         if(hasMaterial(4207,raw,lv,owned)){
@@ -178,23 +181,23 @@ final class ProgressionAcquisition {
         return q;
     }
     static boolean sharedRecipe(int id){
-        return StyleAcquisition.treadsMask(id)>0||StyleAcquisition.inactiveCrystal(id)>0||id==25867;
+        return treadsMask(id)>0||inactiveCrystal(id)>0||id==25867;
     }
-    static ProgressionSearch.Quote shared(int id,Map<Integer,Long> raw,GearCatalog.Levels lv){
+    static Quote shared(int id,Map<Integer,Long> raw,Levels lv){
         return shared(id,raw,lv,Set.of());
     }
-    static ProgressionSearch.Quote shared(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,Set<Integer> owned){
+    static Quote shared(int id,Map<Integer,Long> raw,Levels lv,Set<Integer> owned){
         if(enhancedCrystal(id))return enhanced(id,raw,lv,owned);
         if(legacyCrystalWeapon(id))return legacyCrystal(id,raw,lv,owned);
-        int mask=StyleAcquisition.treadsMask(id);
+        int mask=treadsMask(id);
         if(mask>0){
             if(!CraftingFacts.canUpgradeTreads(lv))return null;
-            ProgressionSearch.Quote result=null;
+            Quote result=null;
             // A partial upgrade is not a tradeable base. It must exist at
             // the start of the stage and be consumed, with only missing
             // boots and tears charged. Fresh assembly remains an option.
             for(int base:CraftingFacts.TREAD_STATES){
-                int installed=StyleAcquisition.treadsMask(base);
+                int installed=treadsMask(base);
                 if(installed==mask||(installed&mask)!=installed)continue;
                 int missing=mask&~installed;
                 var parts=new TreeSet<Integer>();
@@ -210,17 +213,17 @@ final class ProgressionAcquisition {
             return result;
         }
         if(!PrepaidCharges.crystal(id))return null;
-        int inactive=StyleAcquisition.inactiveCrystal(id);
+        int inactive=inactiveCrystal(id);
         var recharge=lv.extra.getOrDefault("elves",0)>0&&owned.contains(inactive)?new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.SHARDS,1.0),
             "Reactivate retained inactive crystal equipment with one shard",0,0).requiring(inactive).initialCharges(100):null;
-        if(!StyleAcquisition.baseCrystalRecipe(id)||lv.extra.getOrDefault("elves",0)<=0)return recharge;
+        if(!baseCrystalRecipe(id)||lv.extra.getOrDefault("elves",0)<=0)return recharge;
         var recipe=CraftingFacts.Crystal.of(id);
         var fresh=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(recipe.seed,(double)recipe.seeds,CraftingLedger.SHARDS,(double)recipe.shards(lv)),
             "Create crystal equipment from shared seed and shard stock; no shard purchase assumed",0,0)
             .initialCharges(recipe.initialCharges);
         return recharge==null?fresh:fresh.withAlternative(recharge);
     }
-    private static ProgressionSearch.Quote assembly(Set<Integer> parts,Map<Integer,Long> raw,Set<Integer> owned,Map<Integer,Double> materials,String label){
+    private static Quote assembly(Set<Integer> parts,Map<Integer,Long> raw,Set<Integer> owned,Map<Integer,Double> materials,String label){
         var credits=new TreeMap<Integer,Long>();var required=new TreeSet<Integer>();
         long cost=0;
         for(int id:parts){
@@ -231,9 +234,9 @@ final class ProgressionAcquisition {
             }else{credits.put(id,price);cost=CraftingLedger.add(cost,price);}
         }
         if(cost==Long.MAX_VALUE)return null;
-        return ProgressionSearch.Quote.assembly(cost,credits,required,materials,label);
+        return Quote.assembly(cost,credits,required,materials,label);
     }
-    static ProgressionSearch.Quote staff(int id,Map<Integer,Long> raw,GearCatalog.Levels lv,boolean resale,Set<Integer> owned){
+    static Quote staff(int id,Map<Integer,Long> raw,Levels lv,boolean resale,Set<Integer> owned){
         if(!StaffRecipes.supported(id))return null;
         long direct=CraftingLedger.buy(raw,id,1);
         int component=id==12902?12932:13256;

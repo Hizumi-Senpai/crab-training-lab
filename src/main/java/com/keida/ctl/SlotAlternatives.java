@@ -1,42 +1,47 @@
 package com.keida.ctl;
 
+import com.keida.ctl.UpgradePlanner.Quote;
+import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.CrabOptimizer.Result;
+import com.keida.ctl.CrabOptimizer.Gear;
+import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
 
 /** Fixed-kit single-slot comparisons, unlike the full-loadout optimizer. */
 final class SlotAlternatives {
     static final class Option {
-        final CrabOptimizer.Gear item;
+        final Gear item;
         final long cost;
-        final CrabOptimizer.Result result;
+        final Result result;
         final boolean fullSetup;
         final boolean reward;
-        final List<UpgradePlanner.Quote> purchases;
-        Option(CrabOptimizer.Gear item,long cost,CrabOptimizer.Result result){this(item,cost,result,false,List.of());}
-        Option(CrabOptimizer.Gear item,long cost,CrabOptimizer.Result result,boolean fullSetup,List<UpgradePlanner.Quote> purchases){
+        final List<Quote> purchases;
+        Option(Gear item,long cost,Result result){this(item,cost,result,false,List.of());}
+        Option(Gear item,long cost,Result result,boolean fullSetup,List<Quote> purchases){
             this(item,cost,result,fullSetup,purchases,false);}
-        Option(CrabOptimizer.Gear item,long cost,CrabOptimizer.Result result,boolean fullSetup,List<UpgradePlanner.Quote> purchases,boolean reward){this.item=item;this.cost=cost;this.result=result;this.fullSetup=fullSetup;this.purchases=List.copyOf(purchases);this.reward=reward;
+        Option(Gear item,long cost,Result result,boolean fullSetup,List<Quote> purchases,boolean reward){this.item=item;this.cost=cost;this.result=result;this.fullSetup=fullSetup;this.purchases=List.copyOf(purchases);this.reward=reward;
         }
     }
-    static List<Option> optimizedWeapons(CrabOptimizer.Result base,List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,
-            List<UpgradePlanner.Quote> quotes,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean futureLevels){
+    static List<Option> optimizedWeapons(Result base,List<Gear> owned,Set<Integer> ownedIds,
+            List<Quote> quotes,Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
         if(base==null||levels==null)return List.of();
         return fromWeaponPlans(base,BudgetOptimizer.byWeapon(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels));
     }
-    static List<Option> capeRewards(CrabOptimizer.Result base,Set<Integer> owned,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost){
+    static List<Option> capeRewards(Result base,Set<Integer> owned,Levels levels,Skill skill,boolean shared,double uptime,Boost boost){
         if(base==null||levels==null)return List.of();
         var out=new ArrayList<Option>();
         for(int id:new int[]{6570,21295}){
             if(owned.stream().anyMatch(x->equivalentId(x)==equivalentId(id))||base.gear.stream().anyMatch(g->g.entry.id==id))continue;
             var entry=ITEMS.get(id);if(entry==null)continue;
             var item=new CrabOptimizer.Gear(entry,id==21295?4:1,id==21295?4:1,id==21295?4:1,id==21295?8:4);
-            var kit=new ArrayList<CrabOptimizer.Gear>();for(var g:base.gear)if(g.entry.slot!=Slot.CAPE)kit.add(g);kit.add(item);
+            var kit=new ArrayList<Gear>();for(var g:base.gear)if(g.entry.slot!=Slot.CAPE)kit.add(g);kit.add(item);
             var result=CrabOptimizer.score(kit,base.style,levels,skill,uptime,boost);
             out.add(new Option(item,0,result,false,List.of(),true));
         }
         return out;
     }
-    static List<Option> fromWeaponPlans(CrabOptimizer.Result base,List<BudgetOptimizer.Plan> plans){
+    static List<Option> fromWeaponPlans(Result base,List<BudgetOptimizer.Plan> plans){
         var out=new ArrayList<Option>();
         for(var plan:plans){
             var weapon=plan.result.gear.get(0);
@@ -45,12 +50,12 @@ final class SlotAlternatives {
         }
         return List.copyOf(out);
     }
-    static List<Option> compare(CrabOptimizer.Result base,Slot slot,List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,
-            List<UpgradePlanner.Quote> quotes,Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget,boolean futureLevels){
+    static List<Option> compare(Result base,Slot slot,List<Gear> owned,Set<Integer> ownedIds,
+            List<Quote> quotes,Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
         if(base==null||levels==null||budget<0)return List.of();
         var current=base.gear.stream().filter(g->g.entry.slot==slot).findFirst().orElse(null);
         if(slot==Slot.SHIELD&&base.gear.get(0).entry.twoHanded)return List.of();
-        Map<Integer,UpgradePlanner.Quote> pool=new TreeMap<>();
+        Map<Integer,Quote> pool=new TreeMap<>();
         Set<Integer> equivalents=new HashSet<>();
         for(int id:ownedIds)equivalents.add(equivalentId(id));
         for(var g:owned){
@@ -64,11 +69,11 @@ final class SlotAlternatives {
             if(Thread.currentThread().isInterrupted())return List.of();
             var item=q.gear;
             if(current!=null&&equivalentId(current.entry.id)==equivalentId(item.entry.id))continue;
-            var kit=new ArrayList<CrabOptimizer.Gear>();
+            var kit=new ArrayList<Gear>();
             if(slot==Slot.WEAPON)kit.add(item);
             for(var g:base.gear)if(g.entry.slot!=slot&&!(slot==Slot.WEAPON&&item.entry.twoHanded&&g.entry.slot==Slot.SHIELD))kit.add(g);
             if(slot!=Slot.WEAPON)kit.add(item);
-            CrabOptimizer.Result best=null;
+            Result best=null;
             for(var style:kit.get(0).entry.styles){
                 if(style.stance.share(skill)==0||!shared&&style.stance==TrainingMath.Stance.CONTROLLED)continue;
                 var r=CrabOptimizer.score(kit,style,levels,skill,uptime,boost);

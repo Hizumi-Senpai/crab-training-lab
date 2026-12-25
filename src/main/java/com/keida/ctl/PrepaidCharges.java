@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import static com.keida.ctl.OtherStyleOptimizer.*;
 import java.util.*;
 
 /** Manual, snapshot-only loaded and reserved charges for reviewed recipes.
@@ -19,9 +20,9 @@ final class PrepaidCharges {
             default:return 100000; // Remaining recipe capacities not independently checked.
         }
     }
-    static boolean tome(int id){return OtherStyleOptimizer.tomePage(id)!=0;}
+    static boolean tome(int id){return tomePage(id)!=0;}
     static int tomeKey(int id,int page){
-        if(tome(id)&&page==OtherStyleOptimizer.tomePage(id))return id;
+        if(tome(id)&&page==tomePage(id))return id;
         return key(id,page);
     }
     static boolean crystal(int id){
@@ -43,8 +44,8 @@ final class PrepaidCharges {
         if(material==0)return progressKey(owner);
         if(owner==20714&&material==28931)return -(owner*65536+material);
         if(!pipe(owner)||material<=0||material>=65536||owner>=32768)throw new IllegalArgumentException("unsupported pool");
-        var w=OtherStyleOptimizer.ITEMS.get(owner);var a=OtherStyleOptimizer.ITEMS.get(material);
-        if(material==12934?!w.woodenPipe():a!=null&&OtherStyleOptimizer.compatibleAmmo(a,w))
+        var w=ITEMS.get(owner);var a=ITEMS.get(material);
+        if(material==12934?!w.woodenPipe():a!=null&&compatibleAmmo(a,w))
             return -(owner*65536+material);
         throw new IllegalArgumentException("unsupported pipe material");
     }
@@ -52,7 +53,7 @@ final class PrepaidCharges {
     static int material(int key){return (-key)&65535;}
     static String label(int key){return progress(key)?owner(key)+":progress":key<0?owner(key)+":"+material(key):Integer.toString(key);}
     static Map<Integer,Double> materials(int id){
-        if(tome(id))return Map.of(OtherStyleOptimizer.tomePage(id),.05);
+        if(tome(id))return Map.of(tomePage(id),.05);
         if(crystal(id))return Map.of(CraftingLedger.SHARDS,.01);
         switch(id){
             case 22325:case 25736:case 25739:return Map.of(565,2.0,22446,.01);

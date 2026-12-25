@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import com.bestdps.calc.*;
 import com.bestdps.data.*;
@@ -24,18 +25,18 @@ final class StyleScoring {
     static double rate(boolean range,double dps,int ticks,double castXp,double uptime){
         return (dps*(range?4:2)*.875+(castXp==0?0:castXp/(ticks*.6)))*3600*uptime;
     }
-    static Plan score(Map<GearSlot,Item> kit,boolean range,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices){return score(kit,range,lv,potion,prayers,uptime,spell,cost,prices,false);}
-    static Plan score(Map<GearSlot,Item> kit,boolean range,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels){
+    static Plan score(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices){return score(kit,range,lv,potion,prayers,uptime,spell,cost,prices,false);}
+    static Plan score(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels){
         return score(kit,range,lv,potion,prayers,uptime,spell,cost,prices,allowLevels,RangedStance.AUTO);
     }
     enum RangedStance { AUTO,RAPID,ACCURATE }
-    static Plan score(Map<GearSlot,Item> kit,boolean range,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels,RangedStance stance){
+    static Plan score(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels,RangedStance stance){
         return score(kit,range,lv,potion,prayers,uptime,spell,cost,prices,allowLevels,stance,false);
     }
-    static Plan scoreManual(Map<GearSlot,Item> kit,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,Map<Integer,Long> prices){
+    static Plan scoreManual(Map<GearSlot,Item> kit,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,Map<Integer,Long> prices){
         return score(kit,false,lv,potion,prayers,uptime,spell,0,prices,false,RangedStance.AUTO,true);
     }
-    private static Plan score(Map<GearSlot,Item> kit,boolean range,GearCatalog.Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels,RangedStance stance,boolean manual){
+    private static Plan score(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels,RangedStance stance,boolean manual){
         var w=kit.get(GearSlot.WEAPON);
         if(w==null||!w.previewEligible(lv,range,allowLevels)||(!range&&!manual&&w.powered()!=(spell==null))||w.gear.isTwoHanded()&&kit.containsKey(GearSlot.SHIELD))return null;
         if(manual&&(!ManualMagicPreview.supports(w,spell,lv)||defenceTraining(lv)))return null;
@@ -63,11 +64,11 @@ final class StyleScoring {
         if(range&&stance!=RangedStance.AUTO)return engine.rangedStance(req,loadout,stance==RangedStance.RAPID);
         return range?engine.ranged(req,loadout):engine.magic(req,loadout);
     }
-    static SpellStats effectiveSpell(Spell spell,GearCatalog.Levels lv){
+    static SpellStats effectiveSpell(Spell spell,Levels lv){
         var s=spell.stats;int bonus=!s.getElement().isEmpty()&&lv.extra.getOrDefault("fragment_"+s.getElement(),0)>0?2:0;
         return bonus==0&&!spell.manualSupply()?s:new SpellStats(s.getName(),s.getMaxHit(),s.getMagicLevel(),s.getSpellbook(),s.getElement(),bonus,spell.manualSupply());
     }
-    static SpellStats effectiveSpell(Spell spell,GearCatalog.Levels lv,Map<GearSlot,Item> kit){
+    static SpellStats effectiveSpell(Spell spell,Levels lv,Map<GearSlot,Item> kit){
         if(spell.charge(lv,kit))return new SpellStats(spell.stats.getName(),30,spell.stats.getMagicLevel(),"standard","");
         return effectiveSpell(spell,lv);
     }

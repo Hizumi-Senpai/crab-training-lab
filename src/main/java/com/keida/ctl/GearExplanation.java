@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
 
@@ -10,7 +11,7 @@ final class GearExplanation {
         int canonical=equivalentId(id);
         return ids.stream().anyMatch(i->equivalentId(i)==canonical);
     }
-    static String source(int id,EquipmentSnapshot snapshot,List<UpgradePlanner.Quote> purchases){
+    static String source(int id,EquipmentSnapshot snapshot,List<Quote> purchases){
         for(var q:purchases)if(q.gear.entry.id==id)return (q.assembly?"Assemble from owned materials: ":"Purchase / charge: ")+String.format(Locale.US,"%,d GP",q.price);
         if(contains(snapshot.worn,id))return "Equipped / equivalent owned";
         if(contains(snapshot.inventory,id))return "Inventory / equivalent owned";
@@ -72,14 +73,14 @@ final class GearExplanation {
         if(id==28945)return "Assumes recoil disabled; no recoil damage, charges or XP credited.";
         return "";
     }
-    static String tooltip(Entry e,EquipmentSnapshot snapshot,List<UpgradePlanner.Quote> purchases,Levels lv,Map<Integer,String> locks){
+    static String tooltip(Entry e,EquipmentSnapshot snapshot,List<Quote> purchases,Levels lv,Map<Integer,String> locks){
         String missing=lv==null?"":String.join(", ",missingLevels(e,lv));
         String lock=locks.get(e.id);
         return "<html><b>"+e.name+"</b><br>"+source(e.id,snapshot,purchases)+"<br>Requires: "+requirements(e)
-            +(GearCatalog.fuel(e)!=0?"<br>Compatible tar required (one per attack); supply quantity unverified":"")+(GearCatalog.chargedChainmace(e)?"<br>One revenant ether per attack; no Wilderness bonus at crab":"")+(GearCatalog.chargedObligator(e)?"<br>Acquisition: uncharged weapon + 30 initial charges":"")+(e.id==22981?"<br>Acquisition: Hydra leather at Lithkren Vault":"")+(lv!=null&&e.slot==Slot.WEAPON?"<br>Your Attack "+lv.attack+" / Strength "+lv.strength:"")+(missing.isEmpty()?"":"<br>Missing: "+missing)+(lock==null?"":"<br>Unlock needed: "+lock)
+            +(fuel(e)!=0?"<br>Compatible tar required (one per attack); supply quantity unverified":"")+(chargedChainmace(e)?"<br>One revenant ether per attack; no Wilderness bonus at crab":"")+(chargedObligator(e)?"<br>Acquisition: uncharged weapon + 30 initial charges":"")+(e.id==22981?"<br>Acquisition: Hydra leather at Lithkren Vault":"")+(lv!=null&&e.slot==Slot.WEAPON?"<br>Your Attack "+lv.attack+" / Strength "+lv.strength:"")+(missing.isEmpty()?"":"<br>Missing: "+missing)+(lock==null?"":"<br>Unlock needed: "+lock)
             +(scopeNote(e.id).isEmpty()?"":"<br>"+scopeNote(e.id))+"<br>Click to inspect alternatives</html>";
     }
-    static String selected(CrabOptimizer.Result result,Slot slot,EquipmentSnapshot snapshot,List<UpgradePlanner.Quote> purchases){
+    static String selected(CrabOptimizer.Result result,Slot slot,EquipmentSnapshot snapshot,List<Quote> purchases){
         var g=result.gear.stream().filter(x->x.entry.slot==slot).findFirst().orElse(null);
         if(g==null)return slot==Slot.SHIELD&&result.gear.get(0).entry.twoHanded?"Off-hand blocked by two-handed weapon.":"No item selected in this slot.";
         String out=g.entry.name+" | "+source(g.entry.id,snapshot,purchases)+"\n"+

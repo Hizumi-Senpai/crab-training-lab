@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.keida.ctl.GearCatalog.Slot;
 import java.util.*;
 
 /** Live containers plus optional remembered bank snapshot; no account names. */
@@ -8,7 +9,7 @@ final class EquipmentSnapshot {
     final boolean bankScanned;
     final long bankTimestamp;
     final boolean rememberedBank;
-    final Map<GearCatalog.Slot,Integer> wornSlots;
+    final Map<Slot,Integer> wornSlots;
     final int ammo;
     final boolean neutralAmmo;
     final Map<Integer,Long> carriedSupplies;
@@ -19,14 +20,14 @@ final class EquipmentSnapshot {
         this(bank,worn,inventory,scanned,Map.of(),0,false,scanned?System.currentTimeMillis():0,false,-1,Map.of(),false,SupplyObservations.EMPTY);
     }
     private EquipmentSnapshot(Set<Integer> bank,Set<Integer> worn,Set<Integer> inventory,boolean scanned,
-            Map<GearCatalog.Slot,Integer> slots,int ammo,boolean neutralAmmo,long timestamp,boolean remembered,long prayerDoses,Map<Integer,Long> supplies,boolean suppliesKnown,SupplyObservations observations) {
+            Map<Slot,Integer> slots,int ammo,boolean neutralAmmo,long timestamp,boolean remembered,long prayerDoses,Map<Integer,Long> supplies,boolean suppliesKnown,SupplyObservations observations) {
         bankTimestamp=timestamp;rememberedBank=remembered;inventoryPrayerDoses=prayerDoses;carriedSupplies=Map.copyOf(supplies);carriedSuppliesKnown=suppliesKnown;this.observations=observations;
         this.wornSlots=Map.copyOf(slots);this.ammo=ammo;this.neutralAmmo=neutralAmmo;
         this.bank=Set.copyOf(bank);this.worn=Set.copyOf(worn);this.inventory=Set.copyOf(inventory);bankScanned=scanned;
     }
     static EquipmentSnapshot empty() {return new EquipmentSnapshot(Set.of(),Set.of(),Set.of(),false);}
     EquipmentSnapshot containers(Set<Integer> worn,Set<Integer> inventory) {return new EquipmentSnapshot(bank,worn,inventory,bankScanned,Map.of(),0,false,bankTimestamp,rememberedBank,-1,Map.of(),false,observations.live(Map.of(),false,Map.of(),false));}
-    EquipmentSnapshot containers(Set<Integer> worn,Set<Integer> inventory,Map<GearCatalog.Slot,Integer> slots,int ammo,boolean neutralAmmo) {
+    EquipmentSnapshot containers(Set<Integer> worn,Set<Integer> inventory,Map<Slot,Integer> slots,int ammo,boolean neutralAmmo) {
         return new EquipmentSnapshot(bank,worn,inventory,bankScanned,slots,ammo,neutralAmmo,bankTimestamp,rememberedBank,-1,Map.of(),false,observations.live(Map.of(),false,Map.of(),false));
     }
     EquipmentSnapshot withPrayerDoses(long doses){
@@ -45,7 +46,7 @@ final class EquipmentSnapshot {
         return ids;
     }
     int missingMeleeFuel(){
-        var weapon=GearCatalog.ITEMS.get(wornSlots.getOrDefault(GearCatalog.Slot.WEAPON,0));
+        var weapon=GearCatalog.ITEMS.get(wornSlots.getOrDefault(Slot.WEAPON,0));
         if(weapon==null)return 0;
         int fuel=GearCatalog.fuel(weapon);
         return fuel!=0&&ammo!=fuel?fuel:0;

@@ -1,5 +1,11 @@
 package com.keida.ctl;
 
+import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.GearCatalog.Slot;
+import com.keida.ctl.GearCatalog.Levels;
+import com.keida.ctl.CrabOptimizer.Gear;
+import com.keida.ctl.CrabOptimizer.Boost;
+import com.keida.ctl.AfkTraining.Inputs;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
@@ -20,14 +26,14 @@ final class AfkGearSearch {
             this.fastest=complete?fastest:null;this.longest=complete?longest:null;
         }
     }
-    private final AfkTraining.Inputs input;
+    private final Inputs input;
     private final double target;
     private final long limit,budget;
     private final Map<Integer,Long> purchasePrices;
     private long visited,scored,unknown;
     private boolean exhausted;
     private AfkTraining.Result fastest,longest;
-    private AfkGearSearch(AfkTraining.Inputs input,double target,long limit,long budget,Map<Integer,Long> purchasePrices){
+    private AfkGearSearch(Inputs input,double target,long limit,long budget,Map<Integer,Long> purchasePrices){
         if(limit<=0||budget<0||!Double.isFinite(target)||target<=0||target>10)throw new IllegalArgumentException("bounds");
         this.input=input;this.target=target;this.limit=limit;this.budget=budget;this.purchasePrices=Map.copyOf(purchasePrices);
     }
@@ -53,14 +59,14 @@ final class AfkGearSearch {
         if(r.qualifies(0)&&(longest==null||r.minutes>longest.minutes||
             r.minutes==longest.minutes&&r.profile.xp>longest.profile.xp))longest=r;
     }
-    static Result melee(List<CrabOptimizer.Gear> pool,Set<Integer> owned,GearCatalog.Levels lv,TrainingMath.Skill skill,
-                        boolean shared,CrabOptimizer.Boost boost,boolean divine,double doses,
-                        AfkTraining.Inputs input,double target,long limit,List<UpgradePlanner.Quote> quotes,long budget){
+    static Result melee(List<Gear> pool,Set<Integer> owned,Levels lv,Skill skill,
+                        boolean shared,Boost boost,boolean divine,double doses,
+                        Inputs input,double target,long limit,List<UpgradePlanner.Quote> quotes,long budget){
         return melee(pool,owned,lv,skill,shared,boost,divine,doses,input,target,limit,quotes,budget,true);
     }
-    static Result melee(List<CrabOptimizer.Gear> pool,Set<Integer> owned,GearCatalog.Levels lv,TrainingMath.Skill skill,
-                        boolean shared,CrabOptimizer.Boost boost,boolean divine,double doses,
-                        AfkTraining.Inputs input,double target,long limit,List<UpgradePlanner.Quote> quotes,long budget,boolean compress){
+    static Result melee(List<Gear> pool,Set<Integer> owned,Levels lv,Skill skill,
+                        boolean shared,Boost boost,boolean divine,double doses,
+                        Inputs input,double target,long limit,List<UpgradePlanner.Quote> quotes,long budget,boolean compress){
         var prices=new HashMap<Integer,Long>();var combined=new ArrayList<>(pool);
         for(var q:quotes){
             int id=q.gear.entry.id;
@@ -69,27 +75,27 @@ final class AfkGearSearch {
             }
         }
         var s=new AfkGearSearch(input,target,limit,budget,prices);
-        var slots=new EnumMap<GearCatalog.Slot,List<CrabOptimizer.Gear>>(GearCatalog.Slot.class);
+        var slots=new EnumMap<Slot,List<Gear>>(Slot.class);
         var seen=new HashSet<Integer>();
         for(var g:combined)if((owned.contains(g.entry.id)||prices.containsKey(g.entry.id))&&lv.permits(g.entry)&&seen.add(g.entry.id))
             slots.computeIfAbsent(g.entry.slot,k->new ArrayList<>()).add(g);
         slots.values().forEach(list->list.sort(Comparator.comparingInt(g->g.entry.id)));
-        slots.replaceAll((slot,rows)->slot==GearCatalog.Slot.WEAPON?rows:
+        slots.replaceAll((slot,rows)->slot==Slot.WEAPON?rows:
             ReadyCandidateFront.choices(rows,ReadyCandidateFront::melee,g->0,0,g->s.cost(g.entry.id,owned),g->g.entry.id,compress));
-        for(var w:slots.getOrDefault(GearCatalog.Slot.WEAPON,List.of())){
+        for(var w:slots.getOrDefault(Slot.WEAPON,List.of())){
             if(!s.visit())break;
-            var order=new ArrayList<GearCatalog.Slot>();
-            for(var slot:GearCatalog.Slot.values())if(slot!=GearCatalog.Slot.WEAPON&&
-                !(slot==GearCatalog.Slot.SHIELD&&w.entry.twoHanded)&&slots.containsKey(slot))order.add(slot);
-            var kit=new ArrayList<CrabOptimizer.Gear>();kit.add(w);
+            var order=new ArrayList<Slot>();
+            for(var slot:Slot.values())if(slot!=Slot.WEAPON&&
+                !(slot==Slot.SHIELD&&w.entry.twoHanded)&&slots.containsKey(slot))order.add(slot);
+            var kit=new ArrayList<Gear>();kit.add(w);
             s.meleeWalk(kit,order,slots,0,lv,skill,shared,boost,divine,doses,owned,s.cost(w.entry.id,owned));
             if(s.exhausted)break;
         }
         return s.result();
     }
-    private void meleeWalk(List<CrabOptimizer.Gear> kit,List<GearCatalog.Slot> order,
-            Map<GearCatalog.Slot,List<CrabOptimizer.Gear>> slots,int depth,GearCatalog.Levels lv,
-            TrainingMath.Skill skill,boolean shared,CrabOptimizer.Boost boost,boolean divine,double doses,Set<Integer> owned,long cost){
+    private void meleeWalk(List<Gear> kit,List<Slot> order,
+            Map<Slot,List<Gear>> slots,int depth,Levels lv,
+            Skill skill,boolean shared,Boost boost,boolean divine,double doses,Set<Integer> owned,long cost){
         if(!visit())return;
         if(depth==order.size()){
             var w=kit.get(0).entry;
@@ -112,14 +118,14 @@ final class AfkGearSearch {
             kit.add(g);meleeWalk(kit,order,slots,depth+1,lv,skill,shared,boost,divine,doses,owned,next);kit.remove(kit.size()-1);
         }
     }
-    static Result style(Set<Integer> owned,GearCatalog.Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
+    static Result style(Set<Integer> owned,Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
                         Map<Integer,Long> prices,int selectedAmmo,Spell selectedSpell,
-                        AfkTraining.Inputs input,double target,long limit,Map<Integer,Long> direct,long budget){
+                        Inputs input,double target,long limit,Map<Integer,Long> direct,long budget){
         return style(owned,lv,range,potion,prayers,prices,selectedAmmo,selectedSpell,input,target,limit,direct,budget,true);
     }
-    static Result style(Set<Integer> owned,GearCatalog.Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
+    static Result style(Set<Integer> owned,Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
                         Map<Integer,Long> prices,int selectedAmmo,Spell selectedSpell,
-                        AfkTraining.Inputs input,double target,long limit,Map<Integer,Long> direct,long budget,boolean compress){
+                        Inputs input,double target,long limit,Map<Integer,Long> direct,long budget,boolean compress){
         var s=new AfkGearSearch(input,target,limit,budget,direct);var index=StyleIndex.of(range);
         var slots=new EnumMap<GearSlot,List<Item>>(GearSlot.class);
         for(var i:index.ordered)if(i.eligible(lv,range)&&(owned.contains(i.gear.getId())||i.gear.getSlot()!=GearSlot.AMMO&&!i.thrown()&&ProgressionCandidates.directStyle(i,direct.keySet())&&s.cost(i.gear.getId(),owned)!=Long.MAX_VALUE&&s.cost(i.gear.getId(),owned)<=budget))
@@ -152,7 +158,7 @@ final class AfkGearSearch {
         return s.result();
     }
     private void styleWalk(EnumMap<GearSlot,Item> kit,List<GearSlot> order,Map<GearSlot,List<Item>> slots,int depth,
-            GearCatalog.Levels lv,boolean range,boolean potion,PrayerBonuses prayers,Map<Integer,Long> prices,
+            Levels lv,boolean range,boolean potion,PrayerBonuses prayers,Map<Integer,Long> prices,
             List<Item> ammo,List<Spell> spells,Set<Integer> owned,long cost){
         if(!visit())return;
         if(depth==order.size()){
@@ -178,7 +184,7 @@ final class AfkGearSearch {
         return p>0?p:Long.MAX_VALUE;
     }
     private static int id(Map<GearSlot,Item> kit,GearSlot slot){var i=kit.get(slot);return i==null?0:i.gear.getId();}
-    private void styleLeaf(Map<GearSlot,Item> kit,GearCatalog.Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
+    private void styleLeaf(Map<GearSlot,Item> kit,Levels lv,boolean range,boolean potion,PrayerBonuses prayers,
             Map<Integer,Long> prices,Spell spell,Set<Integer> owned,long cost){
         var w=kit.get(GearSlot.WEAPON);
         var stances=range&&!defenceTraining(lv)&&!w.salamander()?List.of(RangedStance.RAPID,RangedStance.ACCURATE):List.of(RangedStance.AUTO);

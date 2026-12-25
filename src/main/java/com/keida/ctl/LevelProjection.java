@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import com.keida.ctl.StyleScoring.RangedStance;
+import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import java.util.function.IntToDoubleFunction;
 import static com.keida.ctl.TrainingMath.*;
@@ -24,7 +26,7 @@ final class LevelProjection {
         }
         return total;
     }
-    static GearCatalog.Levels at(GearCatalog.Levels base,Skill skill,int level){
+    static Levels at(Levels base,Skill skill,int level){
         Map<String,Integer> extra=new HashMap<>(base.extra);
         extra.put(skill.name().toLowerCase(Locale.ROOT),level);
         return new GearCatalog.Levels(skill==Skill.ATTACK?level:base.attack,
@@ -43,14 +45,14 @@ final class LevelProjection {
             this.complete=complete;this.hours=hours;this.consumption=consumption;this.blockedLevel=blockedLevel;
         }
     }
-    static int level(GearCatalog.Levels base,Skill skill){
+    static int level(Levels base,Skill skill){
         switch(skill){case ATTACK:return base.attack;case STRENGTH:return base.strength;case DEFENCE:return base.defence;
             case RANGED:return base.ranged;case MAGIC:return base.magic;default:throw new IllegalArgumentException("skill");}
     }
     /** Integrate time and replacement consumption at actual level boundaries.
      * Unknown price does not block time. Unusable kit blocks the projection,
      * never skip the inaccessible levels or present a partial total. */
-    static Projection project(int xp,int target,GearCatalog.Levels base,Skill skill,java.util.function.IntFunction<Rate> calculate){
+    static Projection project(int xp,int target,Levels base,Skill skill,java.util.function.IntFunction<Rate> calculate){
         long left=remaining(xp,target);
         if(left==0)return new Projection(true,0,0,0);
         int start=levelForXp(xp);
@@ -65,7 +67,7 @@ final class LevelProjection {
         }
         return new Projection(true,hours,cost,0);
     }
-    static Projection melee(CrabOptimizer.Result kit,int xp,int target,GearCatalog.Levels base,Skill skill,double uptime,
+    static Projection melee(CrabOptimizer.Result kit,int xp,int target,Levels base,Skill skill,double uptime,
                             CrabOptimizer.Boost boost,TrainingUpkeep.Prices prices,double fixedUpkeep){
         return project(xp,target,base,skill,l->{
             var lv=at(base,skill,l);
@@ -74,19 +76,19 @@ final class LevelProjection {
             return new Rate(r.xp,TrainingUpkeep.melee(r,prices,uptime).total()+fixedUpkeep);
         });
     }
-    static Projection style(StyleScoring.Plan kit,int xp,int target,GearCatalog.Levels base,boolean range,boolean potion,
+    static Projection style(StyleScoring.Plan kit,int xp,int target,Levels base,boolean range,boolean potion,
                             com.bestdps.calc.PrayerBonuses prayer,double uptime,Map<Integer,Long> prices,double restoration){
         Skill skill=OtherStyleOptimizer.defenceTraining(base)?Skill.DEFENCE:range?Skill.RANGED:Skill.MAGIC;
         String attack=kit.result.getAttackType();
-        var stance=!range||OtherStyleOptimizer.defenceTraining(base)?StyleScoring.RangedStance.AUTO:
-            attack.equals("ranged accurate")||attack.equals("ranged short fuse")?StyleScoring.RangedStance.ACCURATE:StyleScoring.RangedStance.RAPID;
+        var stance=!range||OtherStyleOptimizer.defenceTraining(base)?RangedStance.AUTO:
+            attack.equals("ranged accurate")||attack.equals("ranged short fuse")?RangedStance.ACCURATE:RangedStance.RAPID;
         return project(xp,target,base,skill,l->{
             var lv=at(base,skill,l);
             var r=StyleScoring.score(kit.kit,range,lv,potion,prayer,uptime,kit.spell,kit.cost,prices,false,stance);
             return r==null?null:new Rate(r.xp,r.upkeep+restoration);
         });
     }
-    static double rate(CrabOptimizer.Result kit,GearCatalog.Levels base,Skill skill,int level,double uptime,CrabOptimizer.Boost boost){
+    static double rate(CrabOptimizer.Result kit,Levels base,Skill skill,int level,double uptime,CrabOptimizer.Boost boost){
         var levels=at(base,skill,level);
         if(kit.gear.stream().anyMatch(g->!levels.permits(g.entry)))return 0;
         return CrabOptimizer.score(kit.gear,kit.style,levels,skill,uptime,boost).xp;
