@@ -46,7 +46,7 @@ public class CrabOptimizerTest {
     @Test public void dragonScimitarVectorAndRank() {
         var r=CrabOptimizerCalls.score(List.of(SCIM),GearCatalog.categoryStyles("Slash Sword").get(1),L,STRENGTH,1);
         assertEquals(18,r.maxHit);assertEquals(3.666908619453917,r.dps,1e-12);
-        var ranked=CrabOptimizer.rank(List.of(WHIP,MACS,SCIM,HELM,BODY,LEGS),L,STRENGTH,false,0);
+        var ranked=CrabOptimizerCalls.rank(List.of(WHIP,MACS,SCIM,HELM,BODY,LEGS),L,STRENGTH,false,0);
         assertEquals(2,ranked.size());assertEquals(DUAL_MACUAHUITL,ranked.get(0).gear.get(0).entry.id);assertEquals(0,ranked.get(0).xp,0);
     }
     @Test public void levelRequirements() {
@@ -75,5 +75,23 @@ public class CrabOptimizerTest {
         assertTrue(s.bankScanned);assertEquals(3,s.owned().size());
         assertFalse(EquipmentSnapshot.empty().bankScanned);assertTrue(EquipmentSnapshot.empty().owned().isEmpty());
         assertFalse(s.containers(Set.of(),Set.of()).owned().contains(DUAL_MACUAHUITL));
+    }
+    @Test public void ownedSearchMatchesTheEarlierImplementation(){
+        int weapons=0,fuller=0;
+        for(int seed=0;seed<60;seed++){
+            var f=new MeleeFixture(seed,.02+seed%5*.04,0,Set.of(4587));
+            var lv=MeleeFixture.levels(seed%3==0?70:99,99,seed%4==0?Map.of("dharok_hp",12):Map.of());
+            var skill=TrainingMath.Skill.values()[seed%3];var boost=CrabOptimizer.Boost.values()[seed%CrabOptimizer.Boost.values().length];double uptime=seed%7==0?0:.9;
+            var want=OwnedReference.rank(f.owned,lv,skill,seed%2==0,uptime,boost);var got=CrabOptimizer.rank(f.owned,lv,skill,seed%2==0,uptime,boost);
+            assertEquals("seed "+seed,want.size(),got.size());
+            var by=new HashMap<String,CrabOptimizer.Result>();for(var r:want)by.put(r.gear.get(0).entry.name,r);
+            for(var r:got){
+                var w=by.get(r.gear.get(0).entry.name);String label="seed "+seed+" "+r.gear.get(0).entry.name;
+                assertNotNull(label,w);assertEquals(label,w.dps*w.style.stance.share(skill),r.dps*r.style.stance.share(skill),1e-8);assertEquals(label,w.xp,r.xp,1e-6);
+                weapons++;if(r.gear.size()<w.gear.size())fuller++;
+            }
+            for(int n=1;n<got.size();n++)assertTrue(got.get(n-1).dps*got.get(n-1).style.stance.share(skill)>=got.get(n).dps*got.get(n).style.stance.share(skill)-1e-9);
+        }
+        assertTrue(weapons>1000);System.out.println("owned search weapons "+weapons+", kits with fewer equal-XP pieces "+fuller);
     }
 }

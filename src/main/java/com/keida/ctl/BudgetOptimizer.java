@@ -34,6 +34,8 @@ final class BudgetOptimizer {
         State(int a,int s,int m,int q,int o,int v,long cost,List<Choice> kit){
             attack=a;strength=s;moon=m;inq=q;obsidian=o;voidMask=v;this.cost=cost;this.kit=kit;
         }
+        // On equal stats and cost, keep wearing what the player already owns.
+        int owned(){int n=0;for(var c:kit)if(c.price==0&&!c.assembly)n++;return n;}
         int group(){return ((moon*6+inq)*4+obsidian)*256+voidMask;}
         State add(Choice c,Damage d,boolean moonRelevant,boolean obsidianRelevant,int dharokRelevant,boolean scaled) {
             var g=c.gear;var next=new ArrayList<>(kit);next.add(c);
@@ -61,7 +63,8 @@ final class BudgetOptimizer {
             int[] tree=new int[attacks.length+1];Arrays.fill(tree,Integer.MIN_VALUE);
             group.sort(Comparator.comparingLong((State s)->s.cost)
                 .thenComparing(Comparator.comparingInt((State s)->s.attack).reversed())
-                .thenComparing(Comparator.comparingInt((State s)->s.strength).reversed()));
+                .thenComparing(Comparator.comparingInt((State s)->s.strength).reversed())
+                .thenComparing(Comparator.comparingInt(State::owned).reversed()));
             for(var s:group){
                 int pos=attacks.length-Arrays.binarySearch(attacks,s.attack),best=Integer.MIN_VALUE;
                 for(int i=pos;i>0;i-=i&-i)best=Math.max(best,tree[i]);

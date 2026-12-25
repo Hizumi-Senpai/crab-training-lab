@@ -67,7 +67,7 @@ public class ExpandedCatalogTest {
         var pool=new ArrayList<CrabOptimizer.Gear>();
         for(var e:ITEMS.values())pool.add(new CrabOptimizer.Gear(e,e.id%31,e.id%37,e.id%29,e.id%13));
         long start=System.nanoTime();
-        var ranked=CrabOptimizer.rank(pool,MAX,STRENGTH,false,1);
+        var ranked=CrabOptimizerCalls.rank(pool,MAX,STRENGTH,false,1);
         System.out.printf("Catalog: %d IDs, %d weapon IDs, %d ranked Strength families, synthetic search %.2f ms%n",ITEMS.size(),ITEMS.values().stream().filter(e->e.slot==Slot.WEAPON).count(),ranked.size(),(System.nanoTime()-start)/1e6);
         assertTrue(ranked.size()>50);
     }
@@ -129,7 +129,7 @@ public class ExpandedCatalogTest {
         var voidSet=List.of(g(11665,0,0),g(8839,0,0),g(8840,0,0),g(8842,0,0));
         var pool=new ArrayList<CrabOptimizer.Gear>();pool.add(w);pool.addAll(voidSet);
         pool.addAll(List.of(g(10828,1,1),g(11832,1,1),g(11834,1,1),g(7462,1,1)));
-        var result=CrabOptimizer.rank(pool,lv,STRENGTH,false,1).get(0);
+        var result=CrabOptimizerCalls.rank(pool,lv,STRENGTH,false,1).get(0);
         assertEquals(4,result.gear.stream().filter(q->voidPiece(q.entry)>0).count());
         var budget=BudgetOptimizerCalls.detailed(pool,Set.of(),List.of(),lv,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
         assertEquals(result.xp,budget.result.xp,1e-8);
