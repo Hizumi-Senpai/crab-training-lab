@@ -13,26 +13,26 @@ final class AfkGearDialog {
     private AfkGearDialog(){}
     static void open(Component parent,int prayer,EquipmentSnapshot snapshot,Calculate calculate){
         var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.add(new JLabel("<html><b>Experimental: search AFK equipment</b><br>"+snapshot.bankLabel()+"<br>Currently legal gear, selected attack/spell filters, enabled boosts or off.<br>Optional direct GE equipment only; no crafting, resale or supply purchases.<br>Unknown ready supplies exclude affected profiles.<br>All health/durability limits are assumptions for every candidate.<br>Modeled mechanics only; unverified effects may change results.</html>"));
+        panel.add(new JLabel(Text.of("experimental-search-afk")+snapshot.bankLabel()+Text.of("currently-legal-gear")));
         var reset=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
         var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
         var target=new JSpinner(new SpinnerNumberModel(5.0,.5,10.0,.5));
         var other=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
         var budget=new JSpinner(new SpinnerNumberModel(0L,0L,100_000_000_000L,100_000L));
-        panel.add(new JLabel("Equipment GP budget (0 = owned only; supplies separate)"));panel.add(budget);
+        panel.add(new JLabel(Text.of("equipment-gp-budget")));panel.add(budget);
         var confirmed=new JCheckBox("Confirmed other limit for every candidate");
         panel.add(new JLabel("Minutes until crab relocation (assumed)"));panel.add(reset);
         panel.add(new JLabel("Starting Prayer points"));panel.add(points);
         panel.add(new JLabel("Desired uninterrupted minutes"));panel.add(target);
         panel.add(new JLabel("Health / durability / other limit in minutes"));panel.add(other);panel.add(confirmed);
-        panel.add(new JLabel("<html>Ready quantities, one per line: item:882=1000 for arrows,<br>pool:weapon:11905=200 for trident casts.<br>Also pool:darts:weaponID:dartID, pool:scales:ID,<br>pool:tome:ID, pool:quiver:ID, pool:crystal:ID.<br>Leave unknowns blank. No bank, recovery or hidden charge credit.</html>"));
+        panel.add(new JLabel(Text.of("ready-quantities-one")));
         var ready=new JTextArea(5,32);panel.add(new JScrollPane(ready));
         var hint=new JTextArea(observed(snapshot),4,32);hint.setEditable(false);hint.setLineWrap(true);hint.setWrapStyleWord(true);
-        panel.add(new JLabel("Observed quantities (reference only; enter what will be ready)"));panel.add(new JScrollPane(hint));
+        panel.add(new JLabel(Text.of("observed-quantities-reference")));panel.add(new JScrollPane(hint));
         var scroll=new JScrollPane(panel);scroll.setPreferredSize(new Dimension(460,580));
         if(SessionDialogs.confirm(parent,scroll,"AFK gear search",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
         final Map<String,Long> values;
-        try{values=parse(ready.getText());}catch(IllegalArgumentException ex){JOptionPane.showMessageDialog(parent,"Invalid or duplicate ready quantity. Check the item/pool examples, including dart type.");return;}
+        try{values=parse(ready.getText());}catch(IllegalArgumentException ex){JOptionPane.showMessageDialog(parent,Text.of("invalid-or-duplicate"));return;}
         var in=new AfkTraining.Inputs(((Number)reset.getValue()).doubleValue(),((Number)points.getValue()).intValue(),
             ((Number)other.getValue()).doubleValue(),confirmed.isSelected(),values);
         double goal=((Number)target.getValue()).doubleValue();long cap=((Number)budget.getValue()).longValue();
@@ -82,14 +82,14 @@ final class AfkGearDialog {
         return Map.copyOf(out);
     }
     static String describe(Result r){
-        if(!r.complete)return "Search limit reached ("+r.visited+" visits). No optimal setup claimed. Narrow the budget, selected spell or ammo, or use the same-kit preview.";
+        if(!r.complete)return "Search limit reached ("+r.visited+Text.of("visits-no-optimal");
         var b=new StringBuilder("Experimental modeled comparison; not a guaranteed window.\n"+r.scored+" profiles evaluated; "+r.unknown+" excluded due to unknown limits.\n\n");
         append(b,"Fastest meeting requested window",r.fastest);append(b,"Longest modeled window",r.longest);
         return b.toString();
     }
     private static void append(StringBuilder b,String label,AfkTraining.Result r){
         b.append(label).append("\n");
-        if(r==null)b.append("No fully specified positive-XP profile qualifies.\n\n");
+        if(r==null)b.append(Text.of("no-fully-specified"));
         else b.append(r.profile.label).append(String.format(Locale.US,"\n%,.0f active XP/hr · %.2f min · %,.0f XP/window\n",r.profile.xp,r.minutes,r.xpPerWindow()))
             .append("First limit: ").append(String.join(", ",r.limiting)).append("\n");
         if(r!=null)for(String note:r.profile.ledger.caveats())if(note.startsWith("Unverified:"))b.append(note).append("\n");

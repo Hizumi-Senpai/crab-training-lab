@@ -114,7 +114,7 @@ final class EquipmentGrid extends JPanel {
             }
         }
         ammoButton.setVisible(snapshot.ammo>0);
-        ammoButton.setToolTipText(snapshot.ammo==20235?"Ancient blessing (+1 Prayer); no direct melee DPS bonus":"Equipped ammunition; not part of melee optimization");
+        ammoButton.setToolTipText(snapshot.ammo==20235?Text.of("ancient-blessing-1"):"Equipped ammunition; not part of melee optimization");
         ammoButton.setIcon(null);ammoButton.setDisabledIcon(null);ammoButton.setText("Ammo");
         if(snapshot.ammo>0&&images!=null){var icon=images.getImage(snapshot.ammo);ammoButton.setText("");ammoButton.setIcon(new ImageIcon(icon));ammoButton.setDisabledIcon(new ImageIcon(icon));icon.onLoaded(()->SwingUtilities.invokeLater(ammoButton::repaint));}
     }

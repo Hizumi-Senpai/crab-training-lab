@@ -87,18 +87,18 @@ final class OtherStylePanel extends JPanel {
     private Spell selectedSpell;
     OtherStylePanel(ItemManager images){
         this.images=images;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
-        future.setName("Style quest-locked gear");future.setToolTipText("Include modeled quest/boss unlocks in Budget previews. Level-locked gear is always eligible for Budget previews; estimates use current stats.");
+        future.setName("Style quest-locked gear");future.setToolTipText(Text.of("include-modeled-quest"));
         future.addActionListener(e->{futureChanged.accept(future.isSelected());if(future.isSelected()){views[2].doClick();}else schedule();});add(future);
-        potion.setName("Style potion");prayer.setName("Style prayer");add(potion);add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText("Hypothetical Strength boost for Eclipse atlatl and hunter’s spear; cost is separate from Ranged potion.");atlatlBoost.addActionListener(e->schedule());add(atlatlBoost);
+        potion.setName("Style potion");prayer.setName("Style prayer");add(potion);add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText(Text.of("hypothetical-strength-boost"));atlatlBoost.addActionListener(e->schedule());add(atlatlBoost);
         upkeepScenarios.setLayout(new BoxLayout(upkeepScenarios,BoxLayout.Y_AXIS));
         upkeepScenarios.add(new JLabel("Quiver ammo recovery (assumed)"));upkeepScenarios.add(quiverRecovery);
         upkeepScenarios.add(skillCapeVorkath);skillCapeVorkath.addActionListener(e->schedule());
-        skillCapeVorkath.setName("Style skill cape recovery confirmation");skillCapeVorkath.setToolTipText("Account-wide upgrade, manually confirmed; unchecked assumes 72% recovery.");
-        quiverRecovery.setName("Style quiver recovery confirmation");quiverRecovery.setToolTipText("Select the Ava upgrade you applied to your quiver; not automatically detected. Unconfirmed assumes no recovery.");
+        skillCapeVorkath.setName("Style skill cape recovery confirmation");skillCapeVorkath.setToolTipText(Text.of("account-wide-upgrade"));
+        quiverRecovery.setName("Style quiver recovery confirmation");quiverRecovery.setToolTipText(Text.of("select-ava-upgrade"));
         quiverRecovery.addActionListener(e->schedule());
-        upkeepScenarios.add(new JLabel("Chinchompa distance (tiles)"));upkeepScenarios.add(chinDistance);chinDistance.addChangeListener(e->schedule());chinDistance.setToolTipText("Single-target distance assumption; no multi-target XP counted.");
+        upkeepScenarios.add(new JLabel("Chinchompa distance (tiles)"));upkeepScenarios.add(chinDistance);chinDistance.addChangeListener(e->schedule());chinDistance.setToolTipText(Text.of("single-target-distance"));
         upkeepScenarios.add(new JLabel("Crystal armour hits/hr (-1 unknown)"));upkeepScenarios.add(crystalHits);
-        crystalHits.setName("Style crystal hits assumption");crystalHits.setToolTipText("Number of charge-consuming incoming hits per active hour; 0 assumes no hits. Not attacks dealt.");
+        crystalHits.setName("Style crystal hits assumption");crystalHits.setToolTipText(Text.of("number-charge-consuming"));
         crystalHits.addChangeListener(e->schedule());add(upkeepScenarios);
         godScenarios.setLayout(new BoxLayout(godScenarios,BoxLayout.Y_AXIS));
         godScenarios.add(new JLabel("God spell unlocks (confirm manually)"));
@@ -106,10 +106,10 @@ final class OtherStylePanel extends JPanel {
         for(var check:List.of(godSara,godGuthix,godZam,godCharge)){
             godScenarios.add(check);check.addActionListener(e->{refreshMagicSpells();schedule();});
         }
-        godCharge.setToolTipText("Assume Charge maintained every 7 minutes with a matching god cape. Rune upkeep included; auxiliary XP and cast interruption excluded.");
+        godCharge.setToolTipText(Text.of("assume-charge-maintained"));
         godScenarios.setVisible(false);add(godScenarios);
         magicSpells.setName("Magic spell selector");magicSpells.setVisible(false);add(magicSpells);
-        magicSpells.setToolTipText("Select Standard or Ancient spell. Auto compares supported unlocked spells and powered staves.");
+        magicSpells.setToolTipText(Text.of("select-standard-or"));
         magicSpells.addActionListener(e->{
             if(editingSpells)return;int index=magicSpells.getSelectedIndex();if(index<0)return;
             var spell=index==0?null:Spell.values()[index-1];
@@ -147,15 +147,15 @@ final class OtherStylePanel extends JPanel {
         legend.setMaximumSize(new Dimension(Integer.MAX_VALUE,36));add(legend);add(comparison);
         upkeep.setBorder(BorderFactory.createEmptyBorder(5,0,0,0));add(upkeep);
         economicButton.setName("Style economic comparison");
-        economicButton.setToolTipText("Exact bounded comparison of modeled full kits; includes ideal prayer restoration; excludes resale and unmodeled supplies. Large searches may exceed the limit.");
+        economicButton.setToolTipText(Text.of("exact-bounded-comparison"));
         economicWeaponOnly.setName("Style economic weapon scope");economicWeaponOnly.setVisible(false);
-        economicWeaponOnly.setToolTipText("Keep the currently displayed weapon fixed; search eligible armour and accessories.");add(economicWeaponOnly);
+        economicWeaponOnly.setToolTipText(Text.of("keep-currently-displayed"));add(economicWeaponOnly);
         economicExtended.setName("Style economic extended");economicExtended.setVisible(false);
-        economicExtended.setToolTipText("Allow a larger search; may take longer or still hit a limit.");add(economicExtended);
+        economicExtended.setToolTipText(Text.of("allow-larger-search"));add(economicExtended);
         economicButton.setVisible(false);economicButton.addActionListener(e->compareEconomics());add(economicButton);cashflowButton.setName("Style cashflow scenario");cashflowButton.setVisible(false);
         cashflowButton.addActionListener(e->openCashflow());add(cashflowButton);
         progressionButton.setName("Style progression preview");progressionButton.setVisible(false);
-        progressionButton.setToolTipText("Bounded training route from a frozen snapshot. Direct-priced equipment or owned only; expected supplies; optional modeled resale and selected acquisition recipes.");
+        progressionButton.setToolTipText(Text.of("bounded-training-route"));
         progressionButton.addActionListener(e->openProgression());add(progressionButton);
         manualMagicButton.setName("Manual magic preview");manualMagicButton.setVisible(false);manualMagicButton.addActionListener(e->openManualMagic());add(manualMagicButton);
         afkButton.setName("Style AFK preview");afkButton.setVisible(false);afkButton.addActionListener(e->openAfk());add(afkButton);
@@ -174,7 +174,7 @@ final class OtherStylePanel extends JPanel {
                 }
                 selectedSpell=chosen;
             }schedule();});
-        var caveat=new JLabel("<html>Supported model only · some effects unverified · supplies assumed.</html>");caveat.setToolTipText("Supported gear and spells only. Budget may preview level-locked gear at current stats; red borders indicate requirements. Spell unlocks still apply. Ongoing supplies are separate. Minimum starter charges included for modeled purchases; darts are separate. Some reward gear is owned-only.");add(caveat);
+        var caveat=new JLabel(Text.of("supported-model-only"));caveat.setToolTipText(Text.of("supported-gear-spells"));add(caveat);
         for(var c:getComponents())if(c instanceof JComponent)((JComponent)c).setAlignmentX(Component.LEFT_ALIGNMENT);
         render();
     }
@@ -321,7 +321,7 @@ final class OtherStylePanel extends JPanel {
                     Thread.currentThread().interrupt();failure="Calculation interrupted";renderText();
                 }catch(java.util.concurrent.ExecutionException ex){
                     failure=ex.getCause() instanceof XpSearchGuard.Limit?
-                        "Comparison stopped: "+ex.getCause().getMessage()+". Narrow the budget or select ammo/spell. No optimal result claimed.":
+                        "Comparison stopped: "+ex.getCause().getMessage()+Text.of("narrow-budget-or"):
                         worn==null?"Calculation failed":"Comparison failed";renderText();
                 }
             }
@@ -355,11 +355,11 @@ final class OtherStylePanel extends JPanel {
                 try{
                     var result=get();
                     if(!result.complete){
-                        economicResults.add(new JLabel("<html>Comparison stopped: "+result.limitReason+". Try extended comparison, one weapon, a smaller budget or specific ammunition/spell. No optimal result claimed.</html>"));
+                        economicResults.add(new JLabel("<html>Comparison stopped: "+result.limitReason+Text.of("try-extended-comparison")));
                     }else if(result.empty){
                         economicResults.add(new JLabel("No supported positive-XP kits."));
                     }else{
-                        economicResults.add(new JLabel("<html><b>Best eligible modeled kits</b><br>Scope: "+scopeLabel+(extended?" (extended)":"")+"<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>"));
+                        economicResults.add(new JLabel(Text.of("best-eligible-modeled-kits")+scopeLabel+(extended?" (extended)":"")+Text.of("includes-ideal-prayer")));
                         addEconomicOption("Maximum XP",result.best(Order.XP),drain);
                         addEconomicOption("Lowest known GP/hr",result.best(Order.UPKEEP),drain);
                         addEconomicOption("Lowest known GP/1m XP",result.best(Order.GP_PER_XP),drain);
@@ -423,35 +423,35 @@ final class OtherStylePanel extends JPanel {
                 if(id>0){button.setBorder(BorderFactory.createLineBorder(BLESSINGS.containsKey(id)?EquipmentGrid.OWNED:EquipmentGrid.UNKNOWN));if(images!=null){var icon=images.getImage(id);button.setIcon(new ImageIcon(icon));button.setText("");icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}else button.setText("Ammo");}
             }else if(i!=null){int id=i.gear.getId();boolean supply=slot==GearSlot.AMMO||i.thrown();
                 button.setBorder(BorderFactory.createLineBorder((!i.eligible(levels,range)||i.rewardCape()&&!owns(snapshot.owned(),id))?EquipmentGrid.LOCKED:supply?EquipmentGrid.UNKNOWN:owns(snapshot.owned(),id)?EquipmentGrid.OWNED:EquipmentGrid.PURCHASE));
-                button.setToolTipText(i.gear.getName()+(chargeable(id)?" · charged state assumed":"")+(supply?" · assumed supply":owns(snapshot.owned(),id)?" · Owned":i.rewardCape()?" · Reward preview: "+i.capeUnlock():" · "+acquisitionText(i))+(crystalComponent(id)?" · Shared shard balance; inactive owned items require one shard to recharge":StaffRecipes.supported(id)?" · Direct GE or staff + component assembly; owned parts credited":nightmareOrb(id)>0?" · Assembly: Nightmare staff + orb; owned components credited":id>=31091&&id<=31097?" · Missing base/upgrade boots + demon tears; shared tears and installed upgrades credited; 80 Magic/60 Runecraft to assemble":"")+" · "+i.requirements()+(!i.eligible(levels,range)?" · Locked: "+i.missingRequirements(levels):""));
+                button.setToolTipText(i.gear.getName()+(chargeable(id)?" · charged state assumed":"")+(supply?" · assumed supply":owns(snapshot.owned(),id)?" · Owned":i.rewardCape()?" · Reward preview: "+i.capeUnlock():" · "+acquisitionText(i))+(crystalComponent(id)?Text.of("shared-shard-balance"):StaffRecipes.supported(id)?Text.of("direct-ge-or"):nightmareOrb(id)>0?" · Assembly: Nightmare staff + orb; owned components credited":id>=31091&&id<=31097?Text.of("missing-base-upgrade"):"")+" · "+i.requirements()+(!i.eligible(levels,range)?" · Locked: "+i.missingRequirements(levels):""));
                 if(images!=null){var icon=images.getImage(id);button.setIcon(new ImageIcon(icon));button.setText("");icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}
             }else button.setToolTipText(null);
             if(!freeAmmo)button.putClientProperty("physicalAmmoId",0);
             if(slot==GearSlot.SHIELD&&i!=null&&tomePage(i.gear.getId())!=0)
-                button.setToolTipText(button.getToolTipText()+" · 20 charges/page; matching spells consume one charge. Ordinary pages assumed unless a searing-page scenario is selected; no automatic page detection.");
+                button.setToolTipText(button.getToolTipText()+Text.of("20-charges-page"));
             if(slot==GearSlot.HANDS&&i!=null&&i.gear.getId()==31106)
-                button.setToolTipText(button.getToolTipText()+" · One-handed magic: accuracy reroll after a miss; GE or owned-cloth recipe, whichever costs less for the whole setup.");
+                button.setToolTipText(button.getToolTipText()+Text.of("one-handed-magic"));
             if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).thrown())button.setToolTipText(button.getToolTipText()+" · Consumable, "+(prices.containsKey(displayed.kit.get(GearSlot.WEAPON).gear.getId())?num(prices.get(displayed.kit.get(GearSlot.WEAPON).gear.getId()))+" GP each":"unit price unavailable"));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).atlatl())button.setToolTipText(button.getToolTipText()+" · Strength level and melee strength gear; ranging potion affects accuracy only; burn XP excluded");
-            if(slot==GearSlot.WEAPON&&i!=null&&i.woodenPipe())button.setToolTipText(button.getToolTipText()+" · Loaded darts only; no Zulrah scales. Dart tier restrictions apply.");
-            if(slot==GearSlot.WEAPON&&i!=null&&i.ralos())button.setToolTipText(button.getToolTipText()+" · Reusable weapon; charged state attacks twice, consumes one splinter per attack. Both direct hits count toward XP.");
-            if(slot==GearSlot.WEAPON&&i!=null&&i.revenantBow())button.setToolTipText(button.getToolTipText()+" · One ether per shot; no Wilderness damage bonus at Gemstone Crab.");
-            if(slot==GearSlot.WEAPON&&i!=null&&StarterCharges.weapon(i.gear.getId()))button.setToolTipText(button.getToolTipText()+" · Minimum starter charge priced for new purchases; remaining supply quantities not guaranteed.");
+            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).atlatl())button.setToolTipText(button.getToolTipText()+Text.of("strength-level-melee"));
+            if(slot==GearSlot.WEAPON&&i!=null&&i.woodenPipe())button.setToolTipText(button.getToolTipText()+Text.of("loaded-darts-only"));
+            if(slot==GearSlot.WEAPON&&i!=null&&i.ralos())button.setToolTipText(button.getToolTipText()+Text.of("reusable-weapon-charged"));
+            if(slot==GearSlot.WEAPON&&i!=null&&i.revenantBow())button.setToolTipText(button.getToolTipText()+Text.of("one-ether-per"));
+            if(slot==GearSlot.WEAPON&&i!=null&&StarterCharges.weapon(i.gear.getId()))button.setToolTipText(button.getToolTipText()+Text.of("minimum-starter-charge"));
             if(slot==GearSlot.WEAPON&&i!=null&&i.gear.getNormalizedName().startsWith("iban's staff"))
-                button.setToolTipText(button.getToolTipText()+" · Iban Blast upkeep assumes free recharge trips; actual charge count and trip downtime not modeled.");
+                button.setToolTipText(button.getToolTipText()+Text.of("iban-blast-upkeep"));
             if(slot==GearSlot.WEAPON&&i!=null&&i.gear.getId()==12904)
-                button.setToolTipText(button.getToolTipText()+" · 10 scales/minute of continuous combat; venom XP excluded, re-entry overhead not modeled.");
+                button.setToolTipText(button.getToolTipText()+Text.of("10-scales-minute"));
             if(slot==GearSlot.WEAPON&&i!=null&&etherSceptre(i.gear.getId()))
-                button.setToolTipText(button.getToolTipText()+" · One revenant ether per attack; purchase includes activation and first charge. Wilderness bonus does not apply here.");
+                button.setToolTipText(button.getToolTipText()+Text.of("one-revenant-ether"));
             if(slot==GearSlot.AMMO&&i!=null&&Set.of(9242,21944).contains(i.gear.getId()))
-                button.setToolTipText(button.getToolTipText()+" · Ruby proc: 60 damage (66 Zaryte), grants Ranged XP, costs player HP. Estimate assumes HP stays at least 10; healing/downtime not included.");
+                button.setToolTipText(button.getToolTipText()+Text.of("ruby-proc-60"));
             if(displayed!=null&&displayed.kit.containsKey(slot)&&displayed.kit.get(slot).gear.getId()==28945)button.setToolTipText(button.getToolTipText()+" · "+GearExplanation.scopeNote(28945));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).gear.getId()==34725)button.setToolTipText(button.getToolTipText()+" · Normal attacks only; 3 astral + 2 nature runes per cast");
+            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).gear.getId()==34725)button.setToolTipText(button.getToolTipText()+Text.of("normal-attacks-only"));
             if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).gear.getId()==31113){
                 double tears=price(prices,31111),runes=2*price(prices,560)+price(prices,562);
                 button.setToolTipText(button.getToolTipText()+" · Charge options: 1 demon tear ("+(Double.isFinite(tears)?num(tears)+" GP":"price unavailable")+") or 2 death + 1 chaos ("+(Double.isFinite(runes)?num(runes)+" GP":"price unavailable")+"); upkeep uses cheaper known option");
             }
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).gear.getId()==30634)button.setToolTipText(button.getToolTipText()+" · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost");
+            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).gear.getId()==30634)button.setToolTipText(button.getToolTipText()+Text.of("standard-spell-bonus"));
             if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).selfAmmo())button.setToolTipText(button.getToolTipText()+(displayed.kit.get(GearSlot.WEAPON).thrown()?" · Consumed per throw; no separate projectile":" · No separate projectile"));
             if(slot==GearSlot.WEAPON&&internalAmmo(displayed))button.setToolTipText(button.getToolTipText()+" · Loaded darts (assumed): "+projectileName()+" · Click weapon to select darts");
         }
@@ -578,18 +578,18 @@ final class OtherStylePanel extends JPanel {
         cashflowButton.setVisible(displayed!=null&&levels!=null);
         economicButton.setVisible(view!=0&&basePlan!=null&&!worker.active());economicWeaponOnly.setVisible(economicButton.isVisible());economicExtended.setVisible(economicButton.isVisible());
         var p=displayed;
-        estimated.setText(p==null?"<html>Estimated<br>—</html>":"<html>Estimated<br><b>"+num(p.xp)+" XP/hr</b></html>");
+        estimated.setText(p==null?Text.of("estimated"):"<html>Estimated<br><b>"+num(p.xp)+" XP/hr</b></html>");
         renderActual();
         time.setText(RateLayout.timeToGoal(xp,goal,p==null?Double.NaN:p.xp));
-        stance.setText(p==null?" ":String.format(Locale.US,"%.2f DPS",p.result.getDps()));stance.setToolTipText(p!=null&&(range&&barrowsSet(p.kit,"karil's")&&damned(p.kit)||!range&&p.kit.get(GearSlot.WEAPON).gear.getId()==30634)?"Total damage DPS includes non-XP extra hits; estimated XP excludes them.":null);
+        stance.setText(p==null?" ":String.format(Locale.US,"%.2f DPS",p.result.getDps()));stance.setToolTipText(p!=null&&(range&&barrowsSet(p.kit,"karil's")&&damned(p.kit)||!range&&p.kit.get(GearSlot.WEAPON).gear.getId()==30634)?Text.of("total-damage-dps"):null);
         if(p==null){comparison.setText("");upkeep.setText("");upkeep.setToolTipText(null);RateLayout.setupHeading(note,levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
         String modelNote=ReleaseModelNotes.style(p);
         RateLayout.setupHeading(note,(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view==0&&worn!=null?worn.description:view==1?"Best owned (modeled)":"Best within budget (modeled)")+
             "<br>"+p.attack().replace("ranged ","")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":" · ")+p.kit.get(GearSlot.AMMO).gear.getName():"")+
             (!range&&p.spell!=null&&p.spell.charge(scenarioLevels(),p.kit)?"<br>Charge maintained · matching cape":"")+
             (!range&&p.spell!=null&&p.spell.manualCast(p.kit.get(GearSlot.WEAPON))?"<br>Manual casting required":"")+
-            (modelNote.isEmpty()?"":"<br><b>Unverified:</b> "+modelNote)+
-            (failure!=null?"<br>"+failure:"")+(!snapshot.bankScanned?"<br>Open bank to scan.":"")+((manualCape(p,snapshot.owned())||p.kit.values().stream().anyMatch(i->!i.eligible(levels,range)))?"<br><b>Future setup — unlocks needed</b><br>Estimate at current stats":""));
+            (modelNote.isEmpty()?"":Text.of("unverified")+modelNote)+
+            (failure!=null?"<br>"+failure:"")+(!snapshot.bankScanned?"<br>Open bank to scan.":"")+((manualCape(p,snapshot.owned())||p.kit.values().stream().anyMatch(i->!i.eligible(levels,range)))?Text.of("future-setup-unlocks-needed"):""));
         var selectedPrayers=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
         int drain=PrayerSupply.styleDrain(range,selectedPrayers);
         int prayerBonus=p.kit.values().stream().mapToInt(i->i.gear.getBonuses().getPrayer()).sum();
@@ -597,8 +597,8 @@ final class OtherStylePanel extends JPanel {
         boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory)||p.kit.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.gear.getId()));
         double restore=PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerLevel,drain,prayerBonus,restoreBoost);
         double totalUpkeep=p.upkeep+restore;
-        upkeep.setText("<html><b>Upkeep: "+(Double.isFinite(totalUpkeep)?num(totalUpkeep)+" GP/hr":"Price unavailable")+"</b><br>• Ammo / runes / charges"+(potion.isSelected()?" + potion":"")+"<br>Supply quantities unverified<br>"+(hopperApplies(p.kit)?"Hopper extra shot: estimated; XP, rounding / consumption unverified<br>":"")+PrayerSustain.describe(prayerLevel,drain,prayerBonus)+(drain>0?"<br>Ideal prayer doses/hr: "+hours(PrayerSupply.dosesPerHour(prayerLevel,drain,prayerBonus,restoreBoost))+" · "+(Double.isFinite(restore)?num(restore)+" GP/hr":"price unavailable"):"")+"</html>");
-        upkeep.setToolTipText(null);if(xp>=0&&Double.isFinite(totalUpkeep))upkeep.setToolTipText("Estimated 10-minute cost: "+num(totalUpkeep/6)+" GP; to goal: "+num(TrainingEconomics.consumption(TrainingMath.remaining(xp,goal),p.xp,totalUpkeep))+" GP. Supply availability not verified. Quiver recovery and crystal incoming hits use the selected assumptions.");
+        upkeep.setText("<html><b>Upkeep: "+(Double.isFinite(totalUpkeep)?num(totalUpkeep)+" GP/hr":"Price unavailable")+Text.of("ammo-runes-charges")+(potion.isSelected()?" + potion":"")+"<br>Supply quantities unverified<br>"+(hopperApplies(p.kit)?Text.of("hopper-extra-shot"):"")+PrayerSustain.describe(prayerLevel,drain,prayerBonus)+(drain>0?"<br>Ideal prayer doses/hr: "+hours(PrayerSupply.dosesPerHour(prayerLevel,drain,prayerBonus,restoreBoost))+" · "+(Double.isFinite(restore)?num(restore)+" GP/hr":"price unavailable"):"")+"</html>");
+        upkeep.setToolTipText(null);if(xp>=0&&Double.isFinite(totalUpkeep))upkeep.setToolTipText("Estimated 10-minute cost: "+num(totalUpkeep/6)+" GP; to goal: "+num(TrainingEconomics.consumption(TrainingMath.remaining(xp,goal),p.xp,totalUpkeep))+Text.of("gp-supply-availability"));
         String compare="";
         if(view==2||p!=basePlan){
             compare="<html>Equipment cost: "+num(p.cost)+" GP"+(manualCape(p,snapshot.owned())?"<br>Reward cape acquisition excluded":"");
@@ -612,7 +612,7 @@ final class OtherStylePanel extends JPanel {
             }
             compare+="</html>";
         }
-        comparison.setText(compare);comparison.setToolTipText("Estimated incremental equipment acquisition divided by hours saved; excludes supplies, fees, resale and time needed to unlock equipment. Future estimates use current stats.");
+        comparison.setText(compare);comparison.setToolTipText(Text.of("estimated-incremental-equipment"));
     }
     private void renderSelection(){
         boolean internal=internalAmmo(displayed),free=freeAmmoSlot(displayed,range);
@@ -630,14 +630,14 @@ final class OtherStylePanel extends JPanel {
         exitPreview.setVisible(displayed!=null&&basePlan!=null&&(displayed!=basePlan||manualBlessing!=null));
         if(selectedSlot==null||displayed==null||levels==null){selection.setText("");revalidate();return;}
         if(selectedSlot==GearSlot.AMMO&&free){
-            int id=physicalAmmo();selection.setText(id==0?"Empty ammunition slot":"<html>"+physicalAmmoName(id)+"<br>Not used as a projectile</html>");
+            int id=physicalAmmo();selection.setText(id==0?"Empty ammunition slot":"<html>"+physicalAmmoName(id)+Text.of("not-used-as"));
             var heading=new JLabel("Owned blessings");alternatives.add(heading);
             var list=new ArrayList<Integer>();for(int blessing:snapshot.owned())if(BLESSINGS.containsKey(blessing))list.add(blessing);
             list.sort(Comparator.comparingInt((Integer b)->blessingPrayer(b)).reversed().thenComparingInt(Integer::intValue));
             for(int blessing:list){if(blessing==id)continue;var b=new JButton(BLESSINGS.get(blessing)+" · +"+blessingPrayer(blessing)+" Prayer");b.setName("Style blessing "+blessing);b.addActionListener(e->{manualBlessing=blessing;render();});alternatives.add(b);}
             if(id!=0){var empty=new JButton("Preview empty slot");empty.addActionListener(e->{manualBlessing=0;render();});alternatives.add(empty);}
             if(list.isEmpty())alternatives.add(new JLabel("No owned ordinary blessings found."));
-            alternatives.add(new JLabel("<html>Prayer bonus extends active prayer duration; no direct XP gain.</html>"));
+            alternatives.add(new JLabel(Text.of("prayer-bonus-extends")));
             revalidate();repaint();return;
         }
         GearSlot comparisonSlot=dartInspect&&internal?GearSlot.AMMO:selectedSlot;
@@ -645,7 +645,7 @@ final class OtherStylePanel extends JPanel {
         selection.setText(i==null?"Empty slot":"<html>"+i.gear.getName()+"<br>"+(comparisonSlot==GearSlot.AMMO||i.thrown()?"Modeled supply":owns(snapshot.owned(),i.gear.getId())?"Owned":i.rewardCape()?"Reward preview: "+i.capeUnlock():"Purchase: "+acquisitionText(i))+
             (internal&&selectedSlot==GearSlot.WEAPON?"<br>Loaded darts (assumed): "+projectileName():"")+"<br>"+i.requirements()+(!i.eligible(levels,range)?"<br>Locked: "+i.missingRequirements(levels):"")+"</html>");
         var heading=new JLabel(dartInspect&&internal?"Loaded dart alternatives":selectedSlot.name()+" alternatives");alternatives.add(heading);
-        var desc=new JLabel(comparisonSlot==GearSlot.WEAPON?"<html>Each weapon gets its own optimized kit.</html>":"<html>Compare one slot; other pieces stay fixed.</html>");alternatives.add(desc);
+        var desc=new JLabel(comparisonSlot==GearSlot.WEAPON?Text.of("each-weapon-gets"):Text.of("compare-one-slot"));alternatives.add(desc);
         var lv=previewLevels();long budgetLimit=view==1?0:cap;
         var bonuses=OtherStyleOptimizer.prayers(range,prayerLevel,levels.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
         var choices=comparisonSlot==GearSlot.WEAPON?inspectionPlans:slotAlternatives(displayed,comparisonSlot,range,lv,snapshot.owned(),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view==2);
@@ -657,7 +657,7 @@ final class OtherStylePanel extends JPanel {
         }
         if(comparisonSlot!=GearSlot.WEAPON){
             alternativeOrder.setVisible(true);
-            alternativeOrder.setToolTipText("Sort evaluated single-slot alternatives only; not a global cost optimizer. Unknown costs last; includes ideal selected prayer restoration.");
+            alternativeOrder.setToolTipText(Text.of("sort-evaluated-single"));
             var order=(Order)alternativeOrder.getSelectedItem();
             if(order!=Order.XP)choices=TrainingEconomics.order(choices,order,q->q.xp,q->q.cost,q->modeledUpkeep(q,freeAmmoSlot(q,range)?bestBlessing(snapshot.owned(),0):0));
         }
@@ -692,7 +692,7 @@ final class OtherStylePanel extends JPanel {
             var preview=new JButton("Preview swap");preview.setName("Style preview "+item.gear.getId());preview.setToolTipText(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels));preview.addActionListener(e->{displayed=candidate;manualBlessing=null;render();});body.add(preview);
             card.add(body,BorderLayout.CENTER);alternatives.add(card);
         }
-        if(total==0)alternatives.add(new JLabel("<html>No eligible alternatives within this budget.</html>"));
+        if(total==0)alternatives.add(new JLabel(Text.of("no-eligible-alternatives")));
         if(total>shownAlternatives){var more=new JButton("Show more ("+shownAlternatives+"/"+total+")");more.addActionListener(e->{shownAlternatives+=8;renderSelection();});alternatives.add(more);}
         // Show level/boss-gated examples even when the current account cannot use them.
         if(view!=1||selectedSlot==GearSlot.NECK||selectedSlot==GearSlot.WEAPON){
@@ -717,7 +717,7 @@ final class OtherStylePanel extends JPanel {
                     lockedCape.setForeground(EquipmentGrid.LOCKED);alternatives.add(lockedCape);
                 }
             }
-            var locks=new JLabel("<html>Unowned rewards are manual previews only. Budget can preview missing skill levels; reward acquisition is not priced.</html>");
+            var locks=new JLabel(Text.of("unowned-rewards-are"));
             alternatives.add(locks);
         }
         for(var child:alternatives.getComponents())if(child instanceof JComponent)((JComponent)child).setAlignmentX(Component.LEFT_ALIGNMENT);

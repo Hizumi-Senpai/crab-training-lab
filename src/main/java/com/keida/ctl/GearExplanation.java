@@ -68,16 +68,16 @@ final class GearExplanation {
     }
     private static void addReq(List<String> out,String name,int value){if(value>0)out.add(name.equals("collection_rank")?CollectionRank.requirement(value):name.equals("western_hard")?"Hard Western Provinces Diary":name.equals("rfd_equip_stage")?kitchenRequirement(value):value+" "+name);}
     static String scopeNote(int id){
-        if(id==33722)return "Normal attacks only; no vampyre affinity or Seeking Lunge credit at Gemstone Crab.";
-        if(id==34027)return "Single-target primary hit only; no secondary cleave XP.";
-        if(id==28945)return "Assumes recoil disabled; no recoil damage, charges or XP credited.";
+        if(id==33722)return Text.of("normal-attacks-only-no");
+        if(id==34027)return Text.of("single-target-primary");
+        if(id==28945)return Text.of("assumes-recoil-disabled");
         return "";
     }
     static String tooltip(Entry e,EquipmentSnapshot snapshot,List<Quote> purchases,Levels lv,Map<Integer,String> locks){
         String missing=lv==null?"":String.join(", ",missingLevels(e,lv));
         String lock=locks.get(e.id);
         return "<html><b>"+e.name+"</b><br>"+source(e.id,snapshot,purchases)+"<br>Requires: "+requirements(e)
-            +(fuel(e)!=0?"<br>Compatible tar required (one per attack); supply quantity unverified":"")+(chargedChainmace(e)?"<br>One revenant ether per attack; no Wilderness bonus at crab":"")+(chargedObligator(e)?"<br>Acquisition: uncharged weapon + 30 initial charges":"")+(e.id==22981?"<br>Acquisition: Hydra leather at Lithkren Vault":"")+(lv!=null&&e.slot==Slot.WEAPON?"<br>Your Attack "+lv.attack+" / Strength "+lv.strength:"")+(missing.isEmpty()?"":"<br>Missing: "+missing)+(lock==null?"":"<br>Unlock needed: "+lock)
+            +(fuel(e)!=0?Text.of("compatible-tar-required"):"")+(chargedChainmace(e)?Text.of("one-revenant-ether-per"):"")+(chargedObligator(e)?"<br>Acquisition: uncharged weapon + 30 initial charges":"")+(e.id==22981?"<br>Acquisition: Hydra leather at Lithkren Vault":"")+(lv!=null&&e.slot==Slot.WEAPON?"<br>Your Attack "+lv.attack+" / Strength "+lv.strength:"")+(missing.isEmpty()?"":"<br>Missing: "+missing)+(lock==null?"":"<br>Unlock needed: "+lock)
             +(scopeNote(e.id).isEmpty()?"":"<br>"+scopeNote(e.id))+"<br>Click to inspect alternatives</html>";
     }
     static String selected(CrabOptimizer.Result result,Slot slot,EquipmentSnapshot snapshot,List<Quote> purchases){
@@ -87,7 +87,7 @@ final class GearExplanation {
             result.style.damage+" attack "+signed(g.attack(result.style.damage))+"; melee strength "+signed(g.str);
         if(slot==Slot.WEAPON)out+="; "+g.entry.ticks+" base ticks";
         if(g.entry.moon&&result.gear.get(0).entry.mechanic==Mechanic.MACUAHUITL)
-            out+="\nBlood Moon pieces may enable the full-set effect.";
+            out+=Text.of("nblood-moon-pieces");
         if(!scopeNote(g.entry.id).isEmpty())out+="\n"+scopeNote(g.entry.id);
         return out;
     }

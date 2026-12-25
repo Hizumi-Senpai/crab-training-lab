@@ -1,0 +1,150 @@
+# Longer sidebar explanations. \n is a line break. A leading or trailing space is deliberate.
+# key	text
+open-github-issue	Open the GitHub issue tracker. No player or equipment data is sent automatically.
+include-hypothetical-quest	Include hypothetical quest/boss unlocks in budget previews; Budget can also preview missing levels at current combat stats.
+peak-5-15	Peak +5 +15% Attack and Strength. Super attack/strength separately give the same peak; divine maintains it for 5 minutes. Supplies assumed, costs excluded.
+uses-strongest-supported	Uses the strongest supported unlocked offensive melee prayer(s); assumes sustained prayer points.
+bounded-whole-kit	Bounded whole-kit comparison; modeled costs only, no resale or supply quantity guarantee.
+compare-each-weapon	Compare each weapon with its own best supported kit within the total budget
+50m-gp-steps	50m GP steps up to 1b; enter any exact amount below or choose No limit.
+show-highest-xp	Show the highest-XP result in the main gear grid; does not buy or equip anything.
+gross-cached-prices	<html>Gross cached prices; no resale, fees or upkeep. Open bank to refresh ownership.</html>
+bank-snapshot-may	<html>Bank snapshot may become stale. Supported model only; some effects and unlocks unverified.</html>
+all-estimates-use	<html>All estimates use the same combat uptime setting. Adjust it for breaks and lost damage; it is not a measured XP rate.</html>
+excluded-by-ctl	Excluded by CTL, not a restriction on your character.\n\n
+no-cached-eligible	No cached eligible GE prices yet. Try Read GE prices again.
+within-current-per	Within current per-swap budget; not a full-set search.
+full-kit-search	Full-kit search unavailable; reduce budget or turn off full-kit mode.
+no-listed-alternative	<html>No listed alternative improves this setup under these assumptions.</html>
+bank-ownership-not	<html>Bank ownership not confirmed.</html>
+equipped-gear-shown	Equipped gear shown; estimate unavailable (unsupported item or stance).
+charged-thrust-2	<br>Charged Thrust · 2 rolls assumed (live validation pending)
+comparison-limit-reached	<html>Comparison limit reached. Narrow the budget. No optimal result claimed.</html>
+best-eligible-modeled	<html><b>Best eligible modeled kits</b><br>Modeled charges/repairs and prayer restoration; supply quantities unverified.</html>
+estimated-no-estimate	<html>Estimated<br>No estimate</html>
+estimated-xp-hr	Estimated XP/hr for the displayed kit and selected boost scenario, including configured uptime.
+future-setup-unlocks	<b>Future setup — unlocks needed</b><br>
+clear-current-selected	Clear the current selected-skill sample and begin again on the next XP gain.
+0-estimates-continuous	0 estimates continuous selected-prayer restoration; positive values manually override doses/hr.
+observed-boosted-levels	Observed boosted levels and active supported standard melee prayers. Live worn projection uses best eligible stance, not actual stance or measured DPS.
+hypothetical-sustained-hp	Hypothetical sustained HP for Dharok's set only; 0 uses full health. No health manipulation or automation.
+hypothetical-sustained-stacks	Hypothetical sustained stacks, not observed combat state. Does not model ramp-up or decay.
+integrates-xp-needed	Integrates the XP needed at each future level with recalculated damage and accuracy. Fixed kit, stance, prayer, uptime and other skills. No future equipment purchases or new unlocks; shared XP in other skills is not projected.
+partial-running-costs	Partial running costs: four-dose cached prices, stated doses, charged Scythe, abyssal tentacle and Blood Moon armour NPC repairs. Other degradation, food, resale and fees excluded. Does not change budget ranking.
+session-average-includes	Session average includes all selected-skill XP and elapsed time, including breaks. Not attributed specifically to the crab.
+recent-selected-skill	<html>Recent selected-skill XP/hr; 60-second half-life.<br>Starts on XP gain; updates every second and decays during breaks.<br>30-second warm-up. Counts all XP in this skill, not only crab XP.<br>Actual is based on worn gameplay, not the displayed preview.
+xp-tracking-starts	<html>XP tracking starts automatically on XP gain.</html>
+scorch-compatible-tar	<br>Scorch: compatible tar required; supply quantity unverified
+partial-estimated-running	<html>Partial estimated running costs for displayed kit, per elapsed hour.<br>Cached supply prices; stated dose rates, modeled charges and NPC repairs.<br>Other costs excluded; no effect on purchase ranking.
+ideal-continuous-prayer	<br>Ideal continuous prayer potion use, no wasted doses or regeneration.
+requires-supported-setup	<html>Requires a supported setup and live skill XP.</html>
+hrs-with-level	 hrs<br>With level-ups: <b>
+best-value-set	<html><b>Best value</b><br>Set a budget to find cost-effective upgrades.</html>
+best-value-at	<html><b>Best value at current levels</b><br>
+compared-with-best	<html><b>Compared with best usable owned</b><br>
+cost-per-hour	<br><br><b>Cost per hour saved</b><br>
+gp-spent-remove	GP spent to remove one hour of training<br>on the way to your selected target level.<br>
+formula-gross-purchase	Formula: gross purchase cost ÷ hours saved.<br>
+example-100m-gp	Example: 100m GP ÷ 10 hrs = 10m GP/hr saved.<br>
+lower-more-cost	Lower is more cost-efficient; this is not profit.<br>
+excludes-resale-value	Excludes resale value, fees and ongoing supplies.<br>
+estimated-calculating	<html>Estimated<br>Calculating…</html>
+no-supported-single	No supported single-item purchase improves your owned setup within this budget.
+bank-not-scanned	Bank not scanned: open your bank to scan automatically. Items may already be owned.\n
+gp-nbest-xp	 GP)\n\nBest XP gain per million GP:\n
+no-supported-purchase	No supported purchase combination improves your owned setup within this budget.
+nbank-not-scanned	\nBank not scanned: open your bank to scan automatically. Items may already be owned.\n
+nbest-xp-gain	\n\nBest XP gain per 1m GP:\n
+cost-rate-trade	 cost/rate trade-offs found. Estimates use cached prices.
+include-modeled-quest	Include modeled quest/boss unlocks in Budget previews. Level-locked gear is always eligible for Budget previews; estimates use current stats.
+hypothetical-strength-boost	Hypothetical Strength boost for Eclipse atlatl and hunter’s spear; cost is separate from Ranged potion.
+account-wide-upgrade	Account-wide upgrade, manually confirmed; unchecked assumes 72% recovery.
+select-ava-upgrade	Select the Ava upgrade you applied to your quiver; not automatically detected. Unconfirmed assumes no recovery.
+single-target-distance	Single-target distance assumption; no multi-target XP counted.
+number-charge-consuming	Number of charge-consuming incoming hits per active hour; 0 assumes no hits. Not attacks dealt.
+assume-charge-maintained	Assume Charge maintained every 7 minutes with a matching god cape. Rune upkeep included; auxiliary XP and cast interruption excluded.
+select-standard-or	Select Standard or Ancient spell. Auto compares supported unlocked spells and powered staves.
+exact-bounded-comparison	Exact bounded comparison of modeled full kits; includes ideal prayer restoration; excludes resale and unmodeled supplies. Large searches may exceed the limit.
+keep-currently-displayed	Keep the currently displayed weapon fixed; search eligible armour and accessories.
+allow-larger-search	Allow a larger search; may take longer or still hit a limit.
+bounded-training-route	Bounded training route from a frozen snapshot. Direct-priced equipment or owned only; expected supplies; optional modeled resale and selected acquisition recipes.
+supported-model-only	<html>Supported model only · some effects unverified · supplies assumed.</html>
+supported-gear-spells	Supported gear and spells only. Budget may preview level-locked gear at current stats; red borders indicate requirements. Spell unlocks still apply. Ongoing supplies are separate. Minimum starter charges included for modeled purchases; darts are separate. Some reward gear is owned-only.
+narrow-budget-or	. Narrow the budget or select ammo/spell. No optimal result claimed.
+try-extended-comparison	. Try extended comparison, one weapon, a smaller budget or specific ammunition/spell. No optimal result claimed.</html>
+best-eligible-modeled-kits	<html><b>Best eligible modeled kits</b><br>Scope: 
+includes-ideal-prayer	<br>Includes ideal prayer-potion restoration; supply quantities unverified.</html>
+shared-shard-balance	 · Shared shard balance; inactive owned items require one shard to recharge
+direct-ge-or	 · Direct GE or staff + component assembly; owned parts credited
+missing-base-upgrade	 · Missing base/upgrade boots + demon tears; shared tears and installed upgrades credited; 80 Magic/60 Runecraft to assemble
+20-charges-page	 · 20 charges/page; matching spells consume one charge. Ordinary pages assumed unless a searing-page scenario is selected; no automatic page detection.
+one-handed-magic	 · One-handed magic: accuracy reroll after a miss; GE or owned-cloth recipe, whichever costs less for the whole setup.
+strength-level-melee	 · Strength level and melee strength gear; ranging potion affects accuracy only; burn XP excluded
+loaded-darts-only	 · Loaded darts only; no Zulrah scales. Dart tier restrictions apply.
+reusable-weapon-charged	 · Reusable weapon; charged state attacks twice, consumes one splinter per attack. Both direct hits count toward XP.
+one-ether-per	 · One ether per shot; no Wilderness damage bonus at Gemstone Crab.
+minimum-starter-charge	 · Minimum starter charge priced for new purchases; remaining supply quantities not guaranteed.
+iban-blast-upkeep	 · Iban Blast upkeep assumes free recharge trips; actual charge count and trip downtime not modeled.
+10-scales-minute	 · 10 scales/minute of continuous combat; venom XP excluded, re-entry overhead not modeled.
+one-revenant-ether	 · One revenant ether per attack; purchase includes activation and first charge. Wilderness bonus does not apply here.
+ruby-proc-60	 · Ruby proc: 60 damage (66 Zaryte), grants Ranged XP, costs player HP. Estimate assumes HP stays at least 10; healing/downtime not included.
+normal-attacks-only	 · Normal attacks only; 3 astral + 2 nature runes per cast
+standard-spell-bonus	 · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost
+estimated	<html>Estimated<br>—</html>
+total-damage-dps	Total damage DPS includes non-XP extra hits; estimated XP excludes them.
+unverified	<br><b>Unverified:</b> 
+future-setup-unlocks-needed	<br><b>Future setup — unlocks needed</b><br>Estimate at current stats
+ammo-runes-charges	</b><br>• Ammo / runes / charges
+hopper-extra-shot	Hopper extra shot: estimated; XP, rounding / consumption unverified<br>
+gp-supply-availability	 GP. Supply availability not verified. Quiver recovery and crystal incoming hits use the selected assumptions.
+estimated-incremental-equipment	Estimated incremental equipment acquisition divided by hours saved; excludes supplies, fees, resale and time needed to unlock equipment. Future estimates use current stats.
+not-used-as	<br>Not used as a projectile</html>
+prayer-bonus-extends	<html>Prayer bonus extends active prayer duration; no direct XP gain.</html>
+each-weapon-gets	<html>Each weapon gets its own optimized kit.</html>
+compare-one-slot	<html>Compare one slot; other pieces stay fixed.</html>
+sort-evaluated-single	Sort evaluated single-slot alternatives only; not a global cost optimizer. Unknown costs last; includes ideal selected prayer restoration.
+no-eligible-alternatives	<html>No eligible alternatives within this budget.</html>
+unowned-rewards-are	<html>Unowned rewards are manual previews only. Budget can preview missing skill levels; reward acquisition is not priced.</html>
+experimental-snapshot-only	<html>Experimental snapshot only. Supported candidate pool and modeled mechanics; not a guaranteed route. Resale uses cached quotes less standard fee (no exemptions), not guaranteed proceeds. If enabled, fastest route wins, then greatest remaining cash; unused gear may be sold even if not needed for funding.<br>Selected fresh staff recipes and minimum powered-staff charges supported; owned base conversion, selected fresh treads/crystal recipes; partial treads, crystal reactivation/corruption and staff alternatives; no automatic conversion or automatic bank/pouch/quiver stock.<br>Fixed boosts; prayer restoration modeled, blessings omitted. Fractional expected costs, not guaranteed AFK time.<br>Large candidate or route searches may reach their safety limit.</html>
+optional-prepaid-loaded	<html>Optional prepaid loaded weapon charges (owned exact ID=count).<br>Example: 11905=250 (Trident); 34715=300 (Obligator).<br>Blowpipe: 12926:12934=500 scales, 12926:11230=500 dragon darts.<br>Crystal: active item ID=count; armour needs incoming-hit assumption.<br>Corruption credits loaded charges and projected attack progress. Optional confirmed prior progress: 25865:progress=10000 (attacks already spent; not remaining charges). Base colours only.<br>Eye of Ayak: 31113=count; tome: 20714=count (burnt), 20714:28931=count (searing).<br>With purchases and Song of the Elves, compare whole crystal seed exchanges when shards are short.<br>Crediting carried supplies permits consuming carried seeds and demon tears; inspect the route before acting.<br>Eye refills may use both recipes sequentially, after previous charges are depleted.<br>One initial dart type per pipe. Expected reserves, not live loaded counts. Blank = no credit.</html>
+unable-calculate-check	Unable to calculate. Check synchronized XP/levels, prices and supported gear.
+experimental-snapshot-preview	Experimental snapshot preview · expected costs\nUnverified effects may affect route selection (Barbed bolts, Hopper, Water Bolt/Tome; Obligator rounding). Check actual legality, charges and supply quantities before acting.\n
+candidate-limit-reached	Candidate limit reached. No route recommendation. Try owned-only or a smaller budget / selected ammo or spell.
+some-alternatives-were	Some alternatives were excluded because costs or resources were unknown.\n
+experimental-search-afk	<html><b>Experimental: search AFK equipment</b><br>
+currently-legal-gear	<br>Currently legal gear, selected attack/spell filters, enabled boosts or off.<br>Optional direct GE equipment only; no crafting, resale or supply purchases.<br>Unknown ready supplies exclude affected profiles.<br>All health/durability limits are assumptions for every candidate.<br>Modeled mechanics only; unverified effects may change results.</html>
+equipment-gp-budget	Equipment GP budget (0 = owned only; supplies separate)
+ready-quantities-one	<html>Ready quantities, one per line: item:882=1000 for arrows,<br>pool:weapon:11905=200 for trident casts.<br>Also pool:darts:weaponID:dartID, pool:scales:ID,<br>pool:tome:ID, pool:quiver:ID, pool:crystal:ID.<br>Leave unknowns blank. No bank, recovery or hidden charge credit.</html>
+observed-quantities-reference	Observed quantities (reference only; enter what will be ready)
+invalid-or-duplicate	Invalid or duplicate ready quantity. Check the item/pool examples, including dart type.
+visits-no-optimal	 visits). No optimal setup claimed. Narrow the budget, selected spell or ammo, or use the same-kit preview.
+no-fully-specified	No fully specified positive-XP profile qualifies.\n\n
+selected-kit-flat	<html><b>Selected kit · flat-rate scenario</b><br>Equipment outlay: 
+hr-not-purchase	/hr<br>Not a purchase order or cash-on-hand guarantee.</html>
+with-level-ups	<html><br><b>With level-ups · same kit</b><br>
+only-selected-skill	<br>Only selected skill increases; fixed stance, prayers and boosts.<br>Cashflow and stock calculations below use current rates.</html>
+prayer-potion-doses	<html>Prayer potion doses (-1 unknown)<br>
+already-paid-supplies	<html>Already-paid supplies / starter-charge credit (GP)<br>Optional; enter only value used during this plan.</html>
+attacks-casts-supported	Attacks/casts supported by remaining supplies (-1 unknown)
+expected-sale-prices	<html>Expected sale prices after training, one item per line.<br>Use ! after a price only for a confirmed tax-exempt item.<br>Leave blank to assume no liquidation.</html>
+expected-resource-usage	<html><b>Expected resource usage</b><br>Visible inventory/equipped stacks prefilled; -1 unknown.<br>Pouch, secondary quiver and scanned bank shown separately.<br>Loaded charges require manual entry; horizons are estimates.</html>
+not-included-in	<br>Not included in editable stock automatically.</html>
+assumes-full-starting	<br><br>Assumes full starting Prayer, continuous selected prayer,<br>no wasted doses, fixed XP rate and entered supply counts.<br>Other interruption sources, automatic starter-charge credits,<br>future prices and unmodeled costs excluded.</html>
+invalid-sale-price	<html>Invalid sale price input. Enter one whole GP value per line.</html>
+experimental-compare-interruption	<html><b>Experimental: compare interruption-free training profiles</b><br>Same selected kit; compare enabled boosts or turning them off.<br>Start with fresh boosts; full-speed attacking, no ammo recovery or rune saving credited.<br>Regular decaying potion peak duration is unknown; health and durability are manual assumptions.<br>Not a live timer, safety guarantee or global equipment search.</html>
+starting-prayer-points	Starting Prayer points (-1 unknown; base level prefilled)
+take-varlamore-route	Take a Varlamore route to the crab's current nest. Attack using your selected legal stance. When it burrows, use a nearby cave to follow it.
+melee-loadout-food	Melee loadout; food if needed; optional boosts and gem sack.
+travel-fossil-island	Travel to Fossil Island and find a free cluster. Stand near crabs and train. When they stop being aggressive, leave the area and return.
+melee-loadout-food-if	Melee loadout; food if needed; optional boosts and space for fossils.
+travel-hosidius-choose	Travel to Hosidius, choose an unoccupied cluster, and train. Leave the area and return to reset aggression when needed.
+travel-northern-rellekka	Travel to the northern Rellekka coast. Stand near a cluster and train. Reset aggression by moving away and returning.
+manual-casting-only	Manual casting only — actively select each spell.\nFive-tick casts; normal rune costs; no built-in spell or weapon-charge credit.\nWorn supported accessories only; no bank accessory optimization.\nDirect-hit estimates; live manual casting/charge behavior still needs verification.\n\n
+no-eligible-owned	No eligible owned supported uncharged staff for this spell.\n
+normal-attacks-only-no	Normal attacks only; no vampyre affinity or Seeking Lunge credit at Gemstone Crab.
+single-target-primary	Single-target primary hit only; no secondary cleave XP.
+assumes-recoil-disabled	Assumes recoil disabled; no recoil damage, charges or XP credited.
+compatible-tar-required	<br>Compatible tar required (one per attack); supply quantity unverified
+one-revenant-ether-per	<br>One revenant ether per attack; no Wilderness bonus at crab
+nblood-moon-pieces	\nBlood Moon pieces may enable the full-set effect.
+ancient-blessing-1	Ancient blessing (+1 Prayer); no direct melee DPS bonus

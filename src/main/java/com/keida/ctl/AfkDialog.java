@@ -12,14 +12,14 @@ final class AfkDialog {
     static void open(Component parent,List<AfkTraining.Profile> profiles,EquipmentSnapshot snapshot,int prayer){
         if(profiles.isEmpty()){JOptionPane.showMessageDialog(parent,"No legal modeled setup for this scenario.");return;}
         var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.add(new JLabel("<html><b>Experimental: compare interruption-free training profiles</b><br>Same selected kit; compare enabled boosts or turning them off.<br>Start with fresh boosts; full-speed attacking, no ammo recovery or rune saving credited.<br>Regular decaying potion peak duration is unknown; health and durability are manual assumptions.<br>Not a live timer, safety guarantee or global equipment search.</html>"));
+        panel.add(new JLabel(Text.of("experimental-compare-interruption")));
         var reset=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
         var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
         var target=new JSpinner(new SpinnerNumberModel(5.0,0.0,10.0,.5));
         var other=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
         var confirmed=new JCheckBox("I have checked health, durability and other limits");
         panel.add(new JLabel("Assumed minutes until crab relocation"));panel.add(reset);
-        panel.add(new JLabel("Starting Prayer points (-1 unknown; base level prefilled)"));panel.add(points);
+        panel.add(new JLabel(Text.of("starting-prayer-points")));panel.add(points);
         panel.add(new JLabel("Desired uninterrupted minutes"));panel.add(target);
         panel.add(confirmed);panel.add(new JLabel("Minutes until other intervention (enter estimate)"));panel.add(other);
         var inputs=new LinkedHashMap<String,JSpinner>();

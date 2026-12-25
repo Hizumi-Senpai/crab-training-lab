@@ -9,19 +9,19 @@ final class TrainingMethods {
     enum Access { AVAILABLE, LOCKED, UNKNOWN }
     enum Method {
         GEM("Gemstone Crab",.875,90,"Children of the Sun","Varlamore: Tal Teklan / Kastori",
-            "Take a Varlamore route to the crab's current nest. Attack using your selected legal stance. When it burrows, use a nearby cave to follow it.",
-            "Melee loadout; food if needed; optional boosts and gem sack.",
+            Text.of("take-varlamore-route"),
+            Text.of("melee-loadout-food"),
             "Gemstone_Crab/Strategies"),
         AMMONITE("Ammonite Crab",1,80,"Bone Voyage","Fossil Island beaches",
-            "Travel to Fossil Island and find a free cluster. Stand near crabs and train. When they stop being aggressive, leave the area and return.",
-            "Melee loadout; food if needed; optional boosts and space for fossils.",
+            Text.of("travel-fossil-island"),
+            Text.of("melee-loadout-food-if"),
             "Ammonite_Crab"),
         SAND("Sand Crab",1,75,"None for Hosidius","Southern Hosidius coast",
-            "Travel to Hosidius, choose an unoccupied cluster, and train. Leave the area and return to reset aggression when needed.",
+            Text.of("travel-hosidius-choose"),
             "Melee loadout; food if needed; optional boosts.",
             "Sand_Crab"),
         ROCK("Rock Crab",1,70,"None for Rellekka coast","North of Rellekka",
-            "Travel to the northern Rellekka coast. Stand near a cluster and train. Reset aggression by moving away and returning.",
+            Text.of("travel-northern-rellekka"),
             "Melee loadout; food if needed; optional boosts.",
             "Rock_Crab");
         final String label,requirement,location,steps,supplies,wiki;

@@ -51,7 +51,7 @@ final class ManualMagicPreview {
         return new Result(plans,omitted,removedShields);
     }
     static String describe(Result result){
-        var text=new StringBuilder("Manual casting only — actively select each spell.\nFive-tick casts; normal rune costs; no built-in spell or weapon-charge credit.\nWorn supported accessories only; no bank accessory optimization.\nDirect-hit estimates; live manual casting/charge behavior still needs verification.\n\n");
+        var text=new StringBuilder(Text.of("manual-casting-only"));
         for(var p:result.plans){
             var w=p.kit.get(GearSlot.WEAPON);
             text.append(w.gear.getName()).append(" (uncharged #").append(w.gear.getId()).append(")\n")
@@ -61,7 +61,7 @@ final class ManualMagicPreview {
             if(removed!=null)text.append("Two-handed: worn shield #").append(removed).append(" removed from this comparison.\n");
             text.append("\n");
         }
-        if(result.plans.isEmpty())text.append("No eligible owned supported uncharged staff for this spell.\n");
+        if(result.plans.isEmpty())text.append(Text.of("no-eligible-owned"));
         if(!result.omitted.isEmpty())text.append("Partial accessory model — omitted IDs: ").append(result.omitted).append("\n");
         return text.toString();
     }

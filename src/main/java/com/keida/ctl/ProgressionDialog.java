@@ -21,9 +21,9 @@ final class ProgressionDialog {
         sell.setEnabled(false);buy.addActionListener(e->{sell.setEnabled(buy.isSelected());if(!buy.isSelected())sell.setSelected(false);});
         input.add(new JLabel("Level "+LevelProjection.levelForXp(xp)+" → "+target+" · "+source));
         input.add(new JLabel("Total available GP (gear AND expected supplies)"));input.add(cash);input.add(buy);input.add(credit);input.add(sell);
-        input.add(new JLabel("<html>Experimental snapshot only. Supported candidate pool and modeled mechanics; not a guaranteed route. Resale uses cached quotes less standard fee (no exemptions), not guaranteed proceeds. If enabled, fastest route wins, then greatest remaining cash; unused gear may be sold even if not needed for funding.<br>Selected fresh staff recipes and minimum powered-staff charges supported; owned base conversion, selected fresh treads/crystal recipes; partial treads, crystal reactivation/corruption and staff alternatives; no automatic conversion or automatic bank/pouch/quiver stock.<br>Fixed boosts; prayer restoration modeled, blessings omitted. Fractional expected costs, not guaranteed AFK time.<br>Large candidate or route searches may reach their safety limit.</html>"));
+        input.add(new JLabel(Text.of("experimental-snapshot-only")));
         var loaded=new JTextArea(3,32);
-        input.add(new JLabel("<html>Optional prepaid loaded weapon charges (owned exact ID=count).<br>Example: 11905=250 (Trident); 34715=300 (Obligator).<br>Blowpipe: 12926:12934=500 scales, 12926:11230=500 dragon darts.<br>Crystal: active item ID=count; armour needs incoming-hit assumption.<br>Corruption credits loaded charges and projected attack progress. Optional confirmed prior progress: 25865:progress=10000 (attacks already spent; not remaining charges). Base colours only.<br>Eye of Ayak: 31113=count; tome: 20714=count (burnt), 20714:28931=count (searing).<br>With purchases and Song of the Elves, compare whole crystal seed exchanges when shards are short.<br>Crediting carried supplies permits consuming carried seeds and demon tears; inspect the route before acting.<br>Eye refills may use both recipes sequentially, after previous charges are depleted.<br>One initial dart type per pipe. Expected reserves, not live loaded counts. Blank = no credit.</html>"));
+        input.add(new JLabel(Text.of("optional-prepaid-loaded")));
         input.add(new JScrollPane(loaded));
         var scroll=new JScrollPane(input);scroll.setPreferredSize(new Dimension(540,440));
         if(SessionDialogs.confirm(parent,scroll,"Training progression preview",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
@@ -43,7 +43,7 @@ final class ProgressionDialog {
                 try{text.setText(describe(get()));text.setCaretPosition(0);}
                 catch(java.util.concurrent.CancellationException e){text.setText("Cancelled.");}
                 catch(InterruptedException e){Thread.currentThread().interrupt();text.setText("Interrupted.");}
-                catch(java.util.concurrent.ExecutionException e){text.setText("Unable to calculate. Check synchronized XP/levels, prices and supported gear.");}
+                catch(java.util.concurrent.ExecutionException e){text.setText(Text.of("unable-calculate-check"));}
             }
         };
         button.addActionListener(e->dialog.dispose());
@@ -51,12 +51,12 @@ final class ProgressionDialog {
         dialog.pack();dialog.setLocationRelativeTo(parent);worker.execute();SessionDialogs.show(parent,dialog,()->worker.cancel(true));
     }
     static String describe(Result result){
-        var b=new StringBuilder("Experimental snapshot preview · expected costs\nUnverified effects may affect route selection (Barbed bolts, Hopper, Water Bolt/Tome; Obligator rounding). Check actual legality, charges and supply quantities before acting.\n");
-        if(!result.catalog.complete)return b.append("Candidate limit reached. No route recommendation. Try owned-only or a smaller budget / selected ammo or spell.").toString();
+        var b=new StringBuilder(Text.of("experimental-snapshot-preview"));
+        if(!result.catalog.complete)return b.append(Text.of("candidate-limit-reached")).toString();
         b.append(result.catalog.kits.size()).append(" modeled candidate setups\n");
         var route=result.route;
         if(route==null||route.status==ProgressionSearch.Status.LIMIT)return b.append("Route limit reached"+(route==null?"":": "+route.limitReason)+". No optimal route claimed.").toString();
-        if(route.excludedUnknown)b.append("Some alternatives were excluded because costs or resources were unknown.\n");
+        if(route.excludedUnknown)b.append(Text.of("some-alternatives-were"));
         var best=route.fastest();
         if(best.isEmpty())return b.append("No affordable supported route under these assumptions.").toString();
         var r=best.get();

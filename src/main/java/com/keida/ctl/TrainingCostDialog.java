@@ -14,25 +14,25 @@ final class TrainingCostDialog {
     private static String time(double value){return Double.isNaN(value)?"Unknown":Double.isInfinite(value)?"No limit in this model":String.format(Locale.US,"%.2f hr",value);}
     static void open(Component parent,long xpLeft,double xp,double upkeep,long capital,int points,int drain,int bonus,boolean restoreBoost,double ticks,double uptime,long observedPrayerDoses,ResourceLedger ledger,EquipmentSnapshot snapshot,LevelProjection.Projection projection){
         var panel=new JPanel();panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.add(new JLabel("<html><b>Selected kit · flat-rate scenario</b><br>Equipment outlay: "+(capital==Long.MAX_VALUE?"Unknown":gp(capital))+"<br>Modeled replacement upkeep: "+gp(upkeep)+"/hr<br>Not a purchase order or cash-on-hand guarantee.</html>"));
+        panel.add(new JLabel(Text.of("selected-kit-flat")+(capital==Long.MAX_VALUE?"Unknown":gp(capital))+"<br>Modeled replacement upkeep: "+gp(upkeep)+Text.of("hr-not-purchase")));
         if(projection!=null){
             String detail=projection.complete?"Time: "+time(projection.hours)+"<br>Replacement consumption: "+gp(projection.consumption):
                 "Unavailable at level "+projection.blockedLevel+" (check XP, eligibility and rate).";
-            panel.add(new JLabel("<html><br><b>With level-ups · same kit</b><br>"+detail+
-                "<br>Only selected skill increases; fixed stance, prayers and boosts.<br>Cashflow and stock calculations below use current rates.</html>"));
+            panel.add(new JLabel(Text.of("with-level-ups")+detail+
+                Text.of("only-selected-skill")));
         }
         var doses=new JSpinner(new SpinnerNumberModel(Math.min(100_000_000L,observedPrayerDoses),-1L,100_000_000L,1L));
         var attacks=new JSpinner(new SpinnerNumberModel(-1L,-1L,100_000_000L,100L));
-        panel.add(new JLabel("<html>Prayer potion doses (-1 unknown)<br>"+(observedPrayerDoses>=0?"Prefilled from carried unnoted potions; editable.":"Enter a known supply amount.")+"</html>"));panel.add(doses);
+        panel.add(new JLabel(Text.of("prayer-potion-doses")+(observedPrayerDoses>=0?"Prefilled from carried unnoted potions; editable.":"Enter a known supply amount.")+"</html>"));panel.add(doses);
         var prepaid=new JSpinner(new SpinnerNumberModel(0L,0L,100_000_000_000L,1000L));
-        panel.add(new JLabel("<html>Already-paid supplies / starter-charge credit (GP)<br>Optional; enter only value used during this plan.</html>"));panel.add(prepaid);
-        panel.add(new JLabel("Attacks/casts supported by remaining supplies (-1 unknown)"));panel.add(attacks);
-        panel.add(new JLabel("<html>Expected sale prices after training, one item per line.<br>Use ! after a price only for a confirmed tax-exempt item.<br>Leave blank to assume no liquidation.</html>"));
+        panel.add(new JLabel(Text.of("already-paid-supplies")));panel.add(prepaid);
+        panel.add(new JLabel(Text.of("attacks-casts-supported")));panel.add(attacks);
+        panel.add(new JLabel(Text.of("expected-sale-prices")));
         var sales=new JTextArea(4,22);panel.add(new JScrollPane(sales));
         var resourceInputs=new java.util.LinkedHashMap<String,JSpinner>();
         var resourceSummary=new JLabel();
         if(!ledger.lines().isEmpty()){
-            panel.add(new JSeparator());panel.add(new JLabel("<html><b>Expected resource usage</b><br>Visible inventory/equipped stacks prefilled; -1 unknown.<br>Pouch, secondary quiver and scanned bank shown separately.<br>Loaded charges require manual entry; horizons are estimates.</html>"));
+            panel.add(new JSeparator());panel.add(new JLabel(Text.of("expected-resource-usage")));
             for(var line:ledger.lines()){
                 long observed=line.physical?snapshot.carriedCount(line.itemId):-1;
                 var input=new JSpinner(new SpinnerNumberModel(Math.min(100_000_000L,observed),-1L,100_000_000L,1L));
@@ -43,7 +43,7 @@ final class TrainingCostDialog {
                     String bankAge=snapshot.observations.bankTime>0?java.time.format.DateTimeFormatter.ofPattern("MMM d HH:mm",Locale.US).withZone(java.time.ZoneId.systemDefault()).format(java.time.Instant.ofEpochMilli(snapshot.observations.bankTime)):"";
                     String extra=(pouch>0?"Pouch: "+pouch+" · ":"")+(quiver>0?"Secondary quiver container: "+quiver+" · ":"")+
                         (bank>=0?"Bank scan "+bankAge+": "+bank:"Bank quantity unknown");
-                    panel.add(new JLabel("<html>"+extra+"<br>Not included in editable stock automatically.</html>"));
+                    panel.add(new JLabel("<html>"+extra+Text.of("not-included-in")));
                 }
             }
             panel.add(resourceSummary);
@@ -68,7 +68,7 @@ final class TrainingCostDialog {
                 text+="<br><br>Prayer supply duration: "+time(prayerHours)+"<br>Attack supply duration: "+time(fuelHours)+
                     "<br>First modeled supply limit: "+time(first);
                 if(Double.isFinite(first)&&Double.isFinite(xp))text+="<br>XP before that modeled limit: "+String.format(Locale.US,"%,.0f",first*xp);
-                text+="<br><br>Assumes full starting Prayer, continuous selected prayer,<br>no wasted doses, fixed XP rate and entered supply counts.<br>Other interruption sources, automatic starter-charge credits,<br>future prices and unmodeled costs excluded.</html>";
+                text+=Text.of("assumes-full-starting");
                 result.setText(text);
                 StringBuilder supply=new StringBuilder("<html>");
                 double duration=xpLeft>=0&&Double.isFinite(xp)&&xp>0?xpLeft/xp:Double.NaN;
@@ -81,7 +81,7 @@ final class TrainingCostDialog {
                 }
                 for(String caveat:ledger.caveats())supply.append(caveat).append("<br>");
                 resourceSummary.setText(supply.append("</html>").toString());
-            }catch(IllegalArgumentException|ArithmeticException e){result.setText("<html>Invalid sale price input. Enter one whole GP value per line.</html>");}
+            }catch(IllegalArgumentException|ArithmeticException e){result.setText(Text.of("invalid-sale-price"));}
         };
         doses.addChangeListener(e->refresh.run());prepaid.addChangeListener(e->refresh.run());attacks.addChangeListener(e->refresh.run());
         sales.getDocument().addDocumentListener(new DocumentListener(){
