@@ -28,7 +28,7 @@ dependencies {
 }
 
 group = 'com.keida.ctl'
-version = '1.0.0'
+version = '1.6.0'
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
@@ -77,4 +77,14 @@ tasks.register('shadowJar', Jar) {
 	group = BasePlugin.BUILD_GROUP
 	archiveClassifier.set('shadow')
 	archiveFileName.set("${rootProject.name}-${project.version}-all.jar")
+}
+
+// Offline, opt-in measurements only. No benchmark dependencies in the plugin.
+tasks.register('xpBench', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.keida.ctl.XpBenchmark'
+    maxHeapSize = '512m'
+    jvmArgs '-Djava.awt.headless=true'
+    args (project.findProperty('fixture') ?: 'full'), (project.findProperty('runs') ?: '1')
 }

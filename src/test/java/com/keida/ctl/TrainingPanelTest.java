@@ -282,7 +282,7 @@ public class TrainingPanelTest {
         assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];
-            assertTrue(label(p,"Gear time to target").contains("hrs to level 99"));
+            assertTrue(label(p,"Gear time to target").contains("hrs to 99"));
             assertTrue(field(p,"Gear slot CAPE",JButton.class).getToolTipText().contains(UpgradePlannerTest.CAPE.entry.name));
             field(p,"Gear view WORN",JToggleButton.class).doClick();
             assertTrue(label(p,"Gear view status").contains("best eligible stance"));
@@ -456,7 +456,7 @@ public class TrainingPanelTest {
             original.cancelSearch();restored.cancelSearch();
         });
     }
-    @Test public void questToggleAllowsFutureRingButNeverUnderlevelScythe() throws Exception {
+    @Test public void budgetAllowsUnderlevelScytheButQuestToggleControlsRing() throws Exception {
         var ready=new java.util.concurrent.CountDownLatch(1);
         var legal=new java.util.concurrent.CountDownLatch(1);
         var future=new java.util.concurrent.CountDownLatch(1);
@@ -478,14 +478,17 @@ public class TrainingPanelTest {
         assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];var area=field(p,"Purchase results",JTextArea.class);
-            area.getDocument().addDocumentListener(listener(legal,area,"No supported purchase combination"));
-            if(area.getText().contains("No supported purchase combination"))legal.countDown();
+            area.getDocument().addDocumentListener(listener(legal,area,"Total purchase cost: 500,000,000 GP"));
+            if(area.getText().contains("Total purchase cost: 500,000,000 GP"))legal.countDown();
             assertFalse(field(p,"Include quest-locked gear",JCheckBox.class).isSelected());
         });
         assertTrue(legal.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];
-            assertTrue(field(p,"Gear slot WEAPON",JButton.class).getToolTipText().contains("Dragon scimitar"));
+            var weapon=field(p,"Gear slot WEAPON",JButton.class);
+            assertTrue(weapon.getToolTipText(),weapon.getToolTipText().contains("Scythe"));
+            assertTrue(weapon.getToolTipText(),weapon.getToolTipText().contains("Attack 80 (you: 79)"));
+            assertEquals(EquipmentGrid.LOCKED,((javax.swing.border.LineBorder)weapon.getBorder()).getLineColor());
             var area=field(p,"Purchase results",JTextArea.class);
             area.getDocument().addDocumentListener(listener(future,area,"Ultor ring"));
             field(p,"Include quest-locked gear",JCheckBox.class).doClick();
@@ -494,7 +497,10 @@ public class TrainingPanelTest {
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];
             assertTrue(label(p,"Gear view status").contains("Future setup"));
-            assertTrue(field(p,"Gear slot WEAPON",JButton.class).getToolTipText().contains("Dragon scimitar"));
+            var weapon=field(p,"Gear slot WEAPON",JButton.class);
+            assertTrue(weapon.getToolTipText(),weapon.getToolTipText().contains("Scythe"));
+            assertTrue(weapon.getToolTipText(),weapon.getToolTipText().contains("Attack 80 (you: 79)"));
+            assertEquals(EquipmentGrid.LOCKED,((javax.swing.border.LineBorder)weapon.getBorder()).getLineColor());
             var ring=field(p,"Gear slot RING",JButton.class);
             assertTrue(ring.getToolTipText().contains("Defeat Vardorvis"));
             assertEquals(EquipmentGrid.LOCKED,((javax.swing.border.LineBorder)ring.getBorder()).getLineColor());
@@ -527,6 +533,320 @@ public class TrainingPanelTest {
             assertTrue(field(p,"Unmodeled gear",JToggleButton.class).getParent().isVisible());
             assertTrue(SwingUtilities.isDescendingFrom(field(p,"Forget saved bank",JButton.class),field(p,"Unmodeled gear",JToggleButton.class).getParent()));
             p.resetSession();p.dispose();
+        });
+    }
+    @Test public void insightsLiveSessionCostsAndProjection() throws Exception {
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            var g=UpgradePlannerTest.SCIM;
+            var xp=TrainingMath.xpForLevel(80);
+            p.updateXp(new int[]{xp,xp,xp});
+            p.updateEquipment(java.util.List.of(g),new GearCatalog.Levels(80,80,80,80,80,80),"Test",
+                EquipmentSnapshot.empty().bank(java.util.Set.of(g.entry.id)).containers(java.util.Set.of(g.entry.id),java.util.Set.of()),java.util.List.of());
+            var output=field(p,"Recommendation",JTextArea.class);
+            output.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+                public void insertUpdate(javax.swing.event.DocumentEvent e){if(output.getText().contains("Dragon scimitar"))ready.countDown();}
+                public void removeUpdate(javax.swing.event.DocumentEvent e){}
+                public void changedUpdate(javax.swing.event.DocumentEvent e){}
+            });
+            field(p,"Find best supported gear",JButton.class).doClick();
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];
+            field(p,"Advanced settings",JToggleButton.class).doClick();
+            field(p,"Training insights",JToggleButton.class).doClick();
+            p.updateSupplyPrices(new TrainingUpkeep.Prices(10000,20000,8000,300,5000,2000000));
+            p.updateLiveBoosts(LiveBoosts.read(95,97,80,java.util.Set.of(net.runelite.api.Prayer.PIETY)));
+            assertTrue(label(p,"Observed boosts").contains("Attack 95 / 80"));
+            assertTrue(label(p,"Observed boosts").contains("PIETY"));
+            assertTrue(label(p,"Level-aware projection").contains("With level-ups"));
+            assertTrue(label(p,"Upkeep estimate").contains("Upkeep:"));
+            int xp=TrainingMath.xpForLevel(80);
+            p.updateXp(new int[]{xp+100,xp+100,xp+100});
+            assertTrue(label(p,"Session XP comparison").contains("100 XP"));
+            assertTrue(label(p,"Actual XP rate").contains("Measuring"));
+            assertEquals("— hrs to 99",label(p,"Actual time to target"));
+            field(p,"Reset XP session",JButton.class).doClick();
+            assertTrue(label(p,"Actual XP rate").contains("—"));
+            p.resetSession();assertFalse(field(p,"Reset XP session",JButton.class).isEnabled());
+            assertTrue(label(p,"Observed boosts").contains("Log in"));
+            p.dispose();
+        });
+    }
+    @Test public void combatStyleSelectorSwitchesAndTracksSelectedXp() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();
+            var selector=field(p,"Skill",JComboBox.class);
+            var lv=new GearCatalog.Levels(80,90,80,99,85,90);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(12926,27235,27238,27241,1381))
+                .containers(java.util.Set.of(12926),java.util.Set.of());
+            int[] xp={100,200,300,400,500};
+            p.updateXp(xp);
+            p.updateOtherStyles(lv,snap,java.util.Map.of(11230,1000L,12934,200L,558,10L),70,false,false,false,false);
+            selector.setSelectedItem(TrainingMath.Skill.RANGED);
+            assertFalse(field(p,"Advanced settings",JToggleButton.class).isVisible());
+            assertTrue(field(p,"Style potion",JCheckBox.class).getText().contains("ranging"));
+            p.updateXp(new int[]{100,200,300,500,500});
+            assertTrue(label(p,"Style actual XP").contains("Measuring"));
+            assertEquals("— hrs to 99",label(p,"Style actual time"));
+            selector.setSelectedItem(TrainingMath.Skill.MAGIC);
+            assertTrue(field(p,"Style potion",JCheckBox.class).getText().contains("magic"));
+            assertTrue(label(p,"Style actual XP").contains("—"));
+            p.updateXp(new int[]{100,200,300,500,600});
+            assertTrue(label(p,"Style actual XP").contains("Measuring"));
+            selector.setSelectedItem(TrainingMath.Skill.STRENGTH);
+            assertTrue(field(p,"Advanced settings",JToggleButton.class).isVisible());
+            assertTrue(label(p,"Actual XP rate").contains("—"));
+            p.resetSession();p.dispose();
+        });
+    }
+    @Test public void rangedSlotCardsPreviewAndReturn() throws Exception {
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
+            var lv=new GearCatalog.Levels(82,91,80,99,90,89);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(12926,27235,27238,27241,2491,26235,22109));
+            var estimate=field(p,"Style estimated XP",JLabel.class);
+            estimate.addPropertyChangeListener("text",e->{if(estimate.getText().contains("XP/hr"))ready.countDown();});
+            p.updateXp(new int[]{100,200,300,10000000,500});
+            p.updateOtherStyles(lv,snap,java.util.Map.of(11230,1000L,12934,200L),70,false,false,false,false);
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var hands=field(p,"Style gear HANDS",JButton.class);
+            assertTrue(hands.getToolTipText().contains("Zaryte vambraces"));
+            assertFalse(field(p,"Style slot alternatives",JPanel.class).isVisible());
+            hands.doClick();
+            assertTrue(field(p,"Style slot alternatives",JPanel.class).isVisible());
+            var preview=field(p,"Style preview 2491",JButton.class);
+            assertNotNull(preview);preview.doClick();
+            assertTrue(hands.getToolTipText().toLowerCase(java.util.Locale.ROOT).contains("d'hide"));
+            var exit=field(p,"Style exit preview",JButton.class);
+            assertTrue(exit.isVisible());exit.doClick();
+            assertTrue(hands.getToolTipText().contains("Zaryte vambraces"));assertFalse(exit.isVisible());
+            p.dispose();
+        });
+    }
+    @Test public void meleeEconomicPreviewUsesSelectedStanceAndReturnsToBest() throws Exception {
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        var compared=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.ATTACK);
+            var lv=new GearCatalog.Levels(99,99,99,99,99,99);
+            var whip=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4151),0,82,0,82);
+            var tentacle=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(12006),0,90,0,86);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(4151,12006));
+            var button=field(p,"Melee economic comparison",JButton.class);
+            button.addPropertyChangeListener("visible",e->{if(Boolean.TRUE.equals(e.getNewValue()))ready.countDown();});
+            button.addComponentListener(new java.awt.event.ComponentAdapter(){
+                public void componentShown(java.awt.event.ComponentEvent e){ready.countDown();}
+            });
+            p.updateSupplyPrices(new TrainingUpkeep.Prices(10000,20000,8000,300,5000,2000000));
+            p.updateEquipment(java.util.List.of(whip,tentacle),lv,"Test bank",snap,java.util.List.of());
+            field(p,"Find best supported gear",JButton.class).doClick();
+        });
+        // The component is headless; also poll the displayed result on EDT.
+        for(int i=0;i<100&&ready.getCount()!=0;i++){
+            SwingUtilities.invokeAndWait(()->{if(field(holder[0],"Melee economic comparison",JButton.class).isVisible())ready.countDown();});
+            if(ready.getCount()!=0)Thread.sleep(20);
+        }
+        assertEquals(0,ready.getCount());
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var button=field(p,"Melee economic comparison",JButton.class);
+            button.addPropertyChangeListener("enabled",e->{if(Boolean.TRUE.equals(e.getNewValue()))compared.countDown();});
+            button.doClick();
+        });
+        assertTrue(compared.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var results=field(p,"Melee economic results",JPanel.class);
+            JButton cheap=null;
+            for(var c:results.getComponents())if(c instanceof JButton&&((JButton)c).getText().contains("Lowest known GP/1m XP"))cheap=(JButton)c;
+            assertNotNull(cheap);assertTrue(cheap.getText().contains("Abyssal whip"));cheap.doClick();
+            assertTrue(field(p,"Exit swap preview",JButton.class).isVisible());
+            field(p,"Exit swap preview",JButton.class).doClick();
+            assertFalse(field(p,"Exit swap preview",JButton.class).isVisible());
+            p.dispose();
+        });
+    }
+    @Test public void economicPreviewIsOptInAndCanReturnToXpWinner() throws Exception {
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        var compared=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
+            var lv=new GearCatalog.Levels(99,99,99,99,99,99);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(861,10499,1718,19547));
+            var estimate=field(p,"Style estimated XP",JLabel.class);
+            estimate.addPropertyChangeListener("text",e->{if(estimate.getText().contains("XP/hr"))ready.countDown();});
+            var quotes=new java.util.HashMap<Integer,Long>();
+            for(var a:StyleIndex.RANGED.projectiles(OtherStyleOptimizer.ITEMS.get(861)))quotes.put(a.gear.getId(),1000L);
+            quotes.put(882,1L);
+            p.updateXp(new int[]{100,200,300,10000000,500});
+            p.updateOtherStyles(lv,snap,quotes,70,false,false,false,false);
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var results=field(p,"Style economic results",JPanel.class);
+            assertEquals(0,results.getComponentCount());
+            var button=field(p,"Style economic comparison",JButton.class);
+            assertTrue(button.isVisible());
+            button.addPropertyChangeListener("enabled",e->{if(Boolean.TRUE.equals(e.getNewValue()))compared.countDown();});
+            button.doClick();
+        });
+        assertTrue(compared.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var results=field(p,"Style economic results",JPanel.class);
+            JButton cheap=null;
+            for(var c:results.getComponents())if(c instanceof JButton&&((JButton)c).getText().contains("Lowest known GP/1m XP"))cheap=(JButton)c;
+            assertNotNull(cheap);cheap.doClick();
+            assertTrue(field(p,"Style exit preview",JButton.class).isVisible());
+            assertTrue(field(p,"Style gear AMMO",JButton.class).getToolTipText().contains("Bronze arrow"));
+            field(p,"Style exit preview",JButton.class).doClick();
+            assertFalse(field(p,"Style exit preview",JButton.class).isVisible());
+            p.dispose();
+        });
+    }
+    @Test public void wornUpgradeHintsAreDismissedByInspection() throws Exception{
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
+            field(p,"Style view 0",JToggleButton.class).doClick();
+            var lv=new GearCatalog.Levels(82,91,80,99,90,89);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(861,882,10499)).containers(java.util.Set.of(861,882,10499),java.util.Set.of());
+            var estimate=field(p,"Style estimated XP",JLabel.class);
+            estimate.addPropertyChangeListener("text",e->{if(estimate.getText().contains("XP/hr"))ready.countDown();});
+            p.updateXp(new int[]{100,200,300,10000000,500});
+            p.updateOtherStyles(lv,snap,java.util.Map.of(882,10L,892,100L),70,false,false,false,false);
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var cape=field(p,"Style gear CAPE",JButton.class);var ammo=field(p,"Style gear AMMO",JButton.class);
+            assertEquals(Boolean.TRUE,cape.getClientProperty("upgradeHint"));
+            assertEquals(Boolean.TRUE,ammo.getClientProperty("upgradeHint"));
+            cape.doClick();assertEquals(Boolean.FALSE,cape.getClientProperty("upgradeHint"));
+            ammo.doClick();assertEquals(Boolean.FALSE,ammo.getClientProperty("upgradeHint"));
+            p.dispose();
+        });
+    }
+    @Test public void rangedBudgetShowsLockedItemInGridWithMissingLevel() throws Exception{
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
+            field(p,"Style view 2",JToggleButton.class).doClick();
+            field(p,"Style budget slider",JSlider.class).setValue(field(p,"Style budget slider",JSlider.class).getMaximum());
+            var lv=new GearCatalog.Levels(82,91,80,82,81,89);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(12926,19547));
+            var estimate=field(p,"Style estimated XP",JLabel.class);
+            estimate.addPropertyChangeListener("text",e->{if(estimate.getText().contains("XP/hr"))ready.countDown();});
+            p.updateXp(new int[]{100,200,300,10000000,500});
+            p.updateOtherStyles(lv,snap,java.util.Map.of(33639,150_000_000L,11230,1000L,12934,200L),70,false,false,false,false);
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var neck=field(p,"Style gear NECK",JButton.class);
+            assertTrue(neck.getToolTipText(),neck.getToolTipText().contains("Necklace of rupture"));
+            assertTrue(neck.getToolTipText(),neck.getToolTipText().contains("Locked: 90 Hitpoints (you: 89)"));
+            assertEquals(EquipmentGrid.LOCKED,((javax.swing.border.LineBorder)neck.getBorder()).getLineColor());
+            p.dispose();
+        });
+    }
+    @Test public void blowpipeShowsPhysicalBlessingAndDartsUnderWeapon() throws Exception {
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
+            field(p,"Style view 0",JToggleButton.class).doClick();
+            var lv=new GearCatalog.Levels(82,91,80,99,90,89);
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(12926,20235,22947))
+                .containers(java.util.Set.of(12926,20235),java.util.Set.of(),java.util.Map.of(),20235,true);
+            var estimate=field(p,"Style estimated XP",JLabel.class);
+            estimate.addPropertyChangeListener("text",e->{if(estimate.getText().contains("XP/hr"))ready.countDown();});
+            p.updateXp(new int[]{100,200,300,10000000,500});
+            p.updateOtherStyles(lv,snap,java.util.Map.of(25849,300L,11230,1000L,12934,200L),70,false,false,false,false);
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var weapon=field(p,"Style gear WEAPON",JButton.class);
+            var ammo=field(p,"Style gear AMMO",JButton.class);var cape=field(p,"Style gear CAPE",JButton.class);
+            assertEquals(20235,ammo.getClientProperty("physicalAmmoId"));
+            assertTrue(ammo.getToolTipText().contains("Ancient blessing"));
+            assertTrue(weapon.getToolTipText().contains("Loaded darts (assumed)"));
+            assertEquals(Boolean.TRUE,cape.getClientProperty("upgradeHint"));
+            assertEquals(Boolean.FALSE,ammo.getClientProperty("upgradeHint"));
+            ammo.doClick();
+            assertFalse(field(p,"Style supply choice",JComboBox.class).isVisible());
+            var before=label(p,"Style estimated XP");
+            field(p,"Style blessing 22947",JButton.class).doClick();
+            assertTrue(ammo.getToolTipText().contains("Rada's blessing 4"));
+            assertEquals(before,label(p,"Style estimated XP"));
+            field(p,"Style exit preview",JButton.class).doClick();
+            assertEquals(20235,ammo.getClientProperty("physicalAmmoId"));
+            var darts=field(p,"Loaded blowpipe darts",JButton.class);
+            assertTrue(darts.isVisible());assertTrue(darts.getToolTipText().contains("Loaded (assumed)"));
+            var grid=darts.getParent();assertEquals(9,grid.getComponentZOrder(darts));
+            darts.doClick();
+            var supply=field(p,"Style supply choice",JComboBox.class);
+            assertTrue(supply.isVisible());
+            assertEquals("Auto loaded darts",supply.getItemAt(0));
+            cape.doClick();assertEquals(Boolean.FALSE,cape.getClientProperty("upgradeHint"));
+            p.dispose();
+        });
+    }
+    @Test public void magicSpellSelectorVisibleAndAncientsClearlyAvailable() throws Exception{
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.MAGIC);
+            var spell=field(p,"Magic spell selector",JComboBox.class);assertTrue(spell.isVisible());
+            var lv=new GearCatalog.Levels(99,99,99,99,99,99,java.util.Map.of("ancient",1));
+            p.updateOtherStyles(lv,EquipmentSnapshot.empty().bank(java.util.Set.of(4675)),java.util.Map.of(555,5L,560,200L,565,300L),70,false,false,false,false);
+            int ice=OtherStyleOptimizer.Spell.ICE_BARRAGE.ordinal()+1;
+            assertEquals("Ancient: Ice Barrage",spell.getItemAt(ice));spell.setSelectedIndex(ice);assertEquals(ice,spell.getSelectedIndex());
+            p.updateOtherStyles(UpgradePlannerTest.MAX,EquipmentSnapshot.empty(),java.util.Map.of(),70,false,false,false,false);
+            assertTrue(spell.getItemAt(ice).toString().contains("Locked"));
+            spell.setSelectedIndex(ice);assertEquals(0,spell.getSelectedIndex());
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.STRENGTH);assertFalse(spell.getParent().isVisible());p.dispose();
+        });
+    }
+    @Test public void meleeCapeRewardGlowAndManualPreview() throws Exception{
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        TrainingPanel[] holder=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();holder[0]=p;
+            var scim=UpgradePlannerTest.SCIM;
+            var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(scim.entry.id)).containers(java.util.Set.of(scim.entry.id),java.util.Set.of());
+            var area=field(p,"Recommendation",JTextArea.class);area.getDocument().addDocumentListener(listener(ready,area,"Dragon scimitar"));
+            p.updateEquipment(java.util.List.of(scim),UpgradePlannerTest.MAX,"Test bank",snap,java.util.List.of());
+        });
+        assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        var alternatives=new java.util.concurrent.CountDownLatch(1);
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var cape=field(p,"Gear slot CAPE",JButton.class);
+            assertTrue(Boolean.TRUE.equals(cape.getClientProperty("upgradeHint")));
+            var area=field(p,"Slot alternatives",JTextArea.class);
+            area.getDocument().addDocumentListener(listener(alternatives,area,"Infernal cape"));
+            cape.doClick();assertEquals(Boolean.FALSE,cape.getClientProperty("upgradeHint"));
+        });
+        assertTrue(alternatives.await(10,java.util.concurrent.TimeUnit.SECONDS));
+        SwingUtilities.invokeAndWait(()->{
+            var p=holder[0];var cape=field(p,"Gear slot CAPE",JButton.class);
+            field(p,"Preview swap 21295",JButton.class).doClick();
+            assertTrue(cape.getToolTipText().contains("Unowned reward"));
+            assertEquals(EquipmentGrid.LOCKED,((javax.swing.border.LineBorder)cape.getBorder()).getLineColor());
+            assertTrue(label(p,"Gear view status").contains("Unowned reward"));
+            p.dispose();
         });
     }
 }

@@ -45,4 +45,27 @@ public class GearExplanationTest {
         assertTrue(new GearCatalog.Levels(1,1,50,60,1,10).permits(cape));
         assertFalse(new GearCatalog.Levels(99,99,50,59,99,99).permits(cape));
     }
+    @Test public void reviewedSingleTargetAndRewardGearRequirements(){
+        var h=GearCatalog.ITEMS.get(34027);
+        assertNotNull(h);assertTrue(h.twoHanded);assertEquals(6,h.ticks);assertEquals(4,h.styles.size());
+        assertFalse(new GearCatalog.Levels(74,99,99,99,99,99).permits(h));
+        assertTrue(new GearCatalog.Levels(75,1,1,1,1,10).permits(h));
+        assertTrue(GearExplanation.scopeNote(34027).contains("no secondary cleave XP"));
+        for(int id=6773;id<=6779;id++){
+            var w=GearCatalog.ITEMS.get(id);assertTrue(w.twoHanded);assertEquals(5,w.ticks);assertEquals(3,w.styles.size());
+        }
+        for(int id=13141;id<=13144;id++){
+            var w=GearCatalog.ITEMS.get(id);assertFalse(w.twoHanded);assertEquals(5,w.ticks);assertEquals(3,w.styles.size());
+        }
+        for(int id:new int[]{25171,28945}){
+            int d=id==25171?30:75;
+            var low=new GearCatalog.Levels(99,99,d-1,99,99,99);
+            var high=new GearCatalog.Levels(99,99,d,99,99,99);
+            assertFalse(low.permits(GearCatalog.ITEMS.get(id)));assertTrue(high.permits(GearCatalog.ITEMS.get(id)));
+            var item=OtherStyleOptimizer.ITEMS.get(id);assertTrue(item.ownedOnly());assertFalse(item.eligible(low,true));assertTrue(item.eligible(high,true));
+        }
+        var echo=OtherStyleOptimizer.ITEMS.get(28945);
+        assertEquals(4,echo.gear.getBonuses().getPrayer());assertEquals(3,echo.gear.getBonuses().getStrength());
+        assertTrue(GearExplanation.scopeNote(28945).contains("recoil disabled"));
+    }
 }

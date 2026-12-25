@@ -21,7 +21,7 @@ final class GearCatalog {
         final Map<String,Integer> extra;
         Levels(int a,int s,int d,int r,int m,int h) {this(a,s,d,r,m,h,Map.of());}
         Levels(int a,int s,int d,int r,int m,int h,Map<String,Integer> extra) {attack=a;strength=s;defence=d;ranged=r;magic=m;hp=h;this.extra=Map.copyOf(extra);}
-        boolean permits(Entry e) {return attack>=e.a && strength>=e.s && defence>=e.d && ranged>=e.r && magic>=e.m && hp>=e.h && e.extra.entrySet().stream().allMatch(rq->extra.getOrDefault(rq.getKey(),0)>=rq.getValue());}
+        boolean permits(Entry e) {return EquipmentRequirements.permits(this,e.a,e.s,e.d,e.r,e.m,e.h,e.extra,false);}
     }
     static final class Entry {
         final int id; final String name; final Slot slot; final int a,s,d,r,m,h,ticks; final boolean twoHanded,moon;
@@ -84,6 +84,40 @@ final class GearCatalog {
         for(int i=1;i<=4;i++)armour(m,"Ardougne cloak "+i,Slot.CAPE,0,0,0,0,0,0,false,13120+i);
         armour(m,"Mixed hide cape",Slot.CAPE,0,0,50,60,0,0,false,29289);
         weapons(m,"Burning claws",60,0,4,true,Mechanic.NORMAL,categoryStyles("Claw"),29577);
+        weapons(m,"Ancient godsword",75,0,6,true,Mechanic.NORMAL,categoryStyles("2h Sword"),26233);
+        armour(m,"Aranea boots",Slot.FEET,0,0,0,0,0,0,false,29806);
+        armour(m,"Antler guard",Slot.SHIELD,0,0,0,0,0,0,false,31081);
+        // Preserve the Prayer requirement on this tribrid shield.
+        var antler=m.get(31081);m.put(31081,new Entry(antler.id,antler.name,antler.slot,0,0,0,0,0,0,0,false,false,Mechanic.NORMAL,List.of(),Map.of("prayer",50)));
+        armour(m,"Amulet of blood fury",Slot.NECK,0,0,0,0,0,0,false,24780);
+        armour(m,"Mixed hide top",Slot.BODY,0,0,50,60,0,0,false,29280);
+        armour(m,"Mixed hide legs",Slot.LEGS,0,0,0,60,0,0,false,29283);
+        armour(m,"Mixed hide boots",Slot.FEET,0,0,50,60,0,0,false,29286);
+        armour(m,"Rondache",Slot.SHIELD,0,0,80,0,0,0,false,34719);
+        for(int id:new int[]{11665,8839,8840,8842,13072,13073}){
+            Slot slot=id==11665?Slot.HEAD:id==8839||id==13072?Slot.BODY:id==8842?Slot.HANDS:Slot.LEGS;
+            String name=id==11665?"Void melee helm":id==8839?"Void knight top":id==8840?"Void knight robe":id==8842?"Void knight gloves":id==13072?"Elite void top":"Elite void robe";
+            m.put(id,new Entry(id,name,slot,42,42,42,42,42,42,0,false,false,Mechanic.NORMAL,List.of(),Map.of("prayer",22)));
+        }
+        var obligatorStyles=List.of(style("Thrust (accurate)",Damage.CRUSH,ACCURATE),style("Thrust",Damage.CRUSH,AGGRESSIVE),style("Smash",Damage.CRUSH,AGGRESSIVE));
+        weapons(m,"Obligator (charged)",85,0,5,true,Mechanic.NORMAL,obligatorStyles,34715);
+        weapons(m,"Obligator (uncharged)",85,0,5,true,Mechanic.NORMAL,obligatorStyles,34717);
+        weapons(m,"Dharok's greataxe",70,70,7,true,Mechanic.NORMAL,categoryStyles("Axe"),4718,4886,4887,4888,4889);
+        armour(m,"Dharok's helm",Slot.HEAD,0,0,70,0,0,0,false,4716,4880,4881,4882,4883);
+        armour(m,"Dharok's platebody",Slot.BODY,0,0,70,0,0,0,false,4720,4892,4893,4894,4895);
+        armour(m,"Dharok's platelegs",Slot.LEGS,0,0,70,0,0,0,false,4722,4898,4899,4900,4901);
+        weapons(m,"Guthan's warspear",70,0,5,true,Mechanic.NORMAL,categoryStyles("Spear"),4726,4910,4911,4912,4913);
+        weapons(m,"Torag's hammers",70,70,5,true,Mechanic.NORMAL,categoryStyles("Blunt"),4747,4958,4959,4960,4961);
+        weapons(m,"Verac's flail",70,0,5,true,Mechanic.NORMAL,categoryStyles("Spiked"),4755,4982,4983,4984,4985);
+        armour(m,"Guthan's helm",Slot.HEAD,0,0,70,0,0,0,false,4724,4904,4905,4906,4907);
+        armour(m,"Guthan's platebody",Slot.BODY,0,0,70,0,0,0,false,4728,4916,4917,4918,4919);
+        armour(m,"Guthan's chainskirt",Slot.LEGS,0,0,70,0,0,0,false,4730,4922,4923,4924,4925);
+        armour(m,"Torag's helm",Slot.HEAD,0,0,70,0,0,0,false,4745,4952,4953,4954,4955);
+        armour(m,"Torag's platebody",Slot.BODY,0,0,70,0,0,0,false,4749,4964,4965,4966,4967);
+        armour(m,"Torag's platelegs",Slot.LEGS,0,0,70,0,0,0,false,4751,4970,4971,4972,4973);
+        armour(m,"Verac's helm",Slot.HEAD,0,0,70,0,0,0,false,4753,4976,4977,4978,4979);
+        armour(m,"Verac's brassard",Slot.BODY,0,0,70,0,0,0,false,4757,4988,4989,4990,4991);
+        armour(m,"Verac's plateskirt",Slot.LEGS,0,0,70,0,0,0,false,4759,4994,4995,4996,4997);
         loadExpansion(m,"melee-catalog.tsv");
         loadExpansion(m,"melee-generated.tsv");
         // Only aliases of already supported gear can become active. Preserve
@@ -91,7 +125,7 @@ final class GearCatalog {
         for(var pair:ALIASES.entrySet()){
             Entry base=m.get(pair.getValue());
             Entry existing=m.get(pair.getKey());
-            if(base!=null && (existing==null || sameRequirements(existing,base))){
+            if(base!=null && pair.getKey()!=34715&&pair.getKey()!=34717 && (existing==null || sameRequirements(existing,base))){
 
                 int id=pair.getKey();
                 m.put(id,new Entry(id,base.name,base.slot,base.a,base.s,base.d,base.r,base.m,base.h,
@@ -102,6 +136,8 @@ final class GearCatalog {
     }
     private static List<Style> categoryStyles(String category) {
         switch(category) {
+            case "Bulwark": return List.of(style("Pummel",Damage.CRUSH,ACCURATE));
+            case "Salamander": return List.of(style("Scorch",Damage.SLASH,AGGRESSIVE));
             case "Slash Sword": case "Claw": return SCIM;
             case "Stab Sword": return FANG;
             case "Whip": return WHIP;
@@ -140,11 +176,39 @@ final class GearCatalog {
         }catch(IOException|RuntimeException ex){throw new IllegalStateException("Cannot load equipment aliases",ex);}
         return Collections.unmodifiableMap(result);
     }
+    static int dharokPiece(Entry e){
+        if(!e.name.startsWith("Dharok's ")&&!e.name.startsWith("Verac's "))return 0;
+        return e.slot==Slot.HEAD?16:e.slot==Slot.BODY?32:e.slot==Slot.LEGS?64:0;
+    }
+    static boolean barrows(Entry e){return e.name.startsWith("Dharok's ")||e.name.startsWith("Guthan's ")||e.name.startsWith("Torag's ")||e.name.startsWith("Verac's ");}
+    static boolean verac(Entry e){return e.name.startsWith("Verac's ");}
+    static int relevantBarrowsPiece(Entry e,int family){return family==1&&dharok(e)||family==2&&verac(e)?dharokPiece(e):0;}
+    static boolean dharok(Entry e){return e.name.startsWith("Dharok's ");}
+    static int dharokHp(Levels l){int assumed=l.extra.getOrDefault("dharok_hp",0);return assumed<=0?l.hp:Math.max(1,Math.min(l.hp,assumed));}
+    static Levels withDharokHp(Levels l,int hp){
+        if(l==null)return null;var extra=new HashMap<>(l.extra);if(hp>0)extra.put("dharok_hp",hp);else extra.remove("dharok_hp");
+        return new Levels(l.attack,l.strength,l.defence,l.ranged,l.magic,l.hp,extra);
+    }
+    static int voidPiece(Entry e){
+        switch(e.id){case 11665:case 26477:return 1;case 26463:case 8839:case 13072:case 26469:return 2;case 26465:case 8840:case 13073:case 26471:return 4;case 26467:case 8842:return 8;default:return 0;}
+    }
+    static int soulreaperStacks(Levels lv){return Math.max(0,Math.min(5,lv.extra.getOrDefault("ctl_soulreaper_stacks",5)));}
+    static Levels withSoulreaperStacks(Levels lv,int stacks){
+        if(lv==null)return null;var extra=new HashMap<>(lv.extra);extra.put("ctl_soulreaper_stacks",Math.max(0,Math.min(5,stacks)));
+        return new Levels(lv.attack,lv.strength,lv.defence,lv.ranged,lv.magic,lv.hp,extra);
+    }
     static boolean soulreaper(Entry e){return e.id==28338||e.id==33335;}
+    static boolean bulwark(Entry e){return e.id==21015||e.id==28682;}
+    static boolean chargedChainmace(Entry e){return e.id==22545||e.id==27660;}
+    static int fuel(Entry e){switch(e.id){case 10149:return 10142;case 10146:return 10143;case 10147:return 10144;case 10148:return 10145;case 28834:return 28837;default:return 0;}}
+    static boolean chargedSaeldor(Entry e){return e.id==23995;}
     static boolean chargedScythe(Entry e){return e.id==22325||e.id==25736||e.id==25739;}
-    static int purchaseId(Entry e){return chargedScythe(e)?22486:e.id;}
+    static boolean obligator(Entry e){return e.id==34715||e.id==34717;}
+    static boolean chargedObligator(Entry e){return e.id==34715;}
+    static int purchaseId(Entry e){return e.id==25736?25738:e.id==25739?25741:e.id==22325?22486:chargedObligator(e)?34717:e.id==22981?22983:e.id;}
     static int equivalentId(int id){
         if(id==33335)return 28338;
+        if(id==34715||id==34717)return id;
         // Only supported equivalents; never canonicalize broken/unsupported gear.
         int base=ALIASES.getOrDefault(id,id);
         Entry a=ITEMS.get(id),b=ITEMS.get(base);
@@ -195,6 +259,13 @@ final class GearCatalog {
     /** Half-percentage units of crush damage/accuracy from Inquisitor armour. */
     static int inquisitorUnits(Entry e) {
         return e.id==24419?1:e.id==24420||e.id==24421?2:0;
+    }
+    static boolean obsidianWeapon(Entry e){
+        String n=e.name.toLowerCase(Locale.ROOT);
+        return List.of("tzhaar-ket-em","tzhaar-ket-om","toktz-xil-ak","toktz-xil-ek","toktz-mej-tal").stream().anyMatch(n::contains);
+    }
+    static int berserkerEffect(Entry e){
+        return e.id==11128||e.id==23240?128:0;
     }
     static int obsidianPiece(Entry e) {
         String n=e.name.toLowerCase(Locale.ROOT);

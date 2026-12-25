@@ -1,0 +1,1309 @@
+# mode	id	name	slot	category	speed	2h	version	r	m	d	a	h	accuracyR	strengthR	accuracyM	damageM	extra	policy	meleeStrength	prayer
+R	78	Ice arrows	ammo	Arrow	0	0		40	0	0	0	0	0	16	0	0	-	owned	0	0
+B	426	Priest gown (top)	body		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	3
+B	428	Priest gown (bottom)	legs		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	3
+B	538	Druid's robe	legs		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	4
+B	540	Druid's robe top	body		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	4
+B	542	Monk's robe	legs		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	5
+B	544	Monk's robe top	body		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	6
+B	546	Shade robe top	body		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	5
+B	548	Shade robe	legs		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	4
+M	577	Blue wizard robe	body		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	579	Blue wizard hat	head		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	0
+M	581	Black robe	body		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+R	598	Bronze fire arrow	ammo	Arrow	0	0	Unlit	1	0	0	0	0	0	7	0	0	-	owned	0	0
+B	616	Beads of the Dead	neck		0	0		0	0	0	0	0	1	0	1	0	-	owned	1	1
+M	656	Pink hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	658	Green hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	660	Blue hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	662	Cream hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	664	Turquoise hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	740	Blue hat (Legends' Quest)	head		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	0
+R	767	Phoenix crossbow	weapon	Crossbow	6	0		0	0	0	0	0	6	0	0	0	-	buy	0	0
+A	775	Cooking gauntlets	hands		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	0
+A	776	Goldsmith gauntlets	hands		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	0
+M	777	Chaos gauntlets	hands		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	0
+A	778	Steel gauntlets	hands		0	0		0	0	5	0	0	0	0	0	0	-	buy	2	0
+R	806	Bronze dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	1	0	0	-	legacy	0	0
+R	807	Iron dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	2	0	0	-	legacy	0	0
+R	808	Steel dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	3	0	0	-	legacy	0	0
+R	809	Mithril dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	9	0	0	-	legacy	0	0
+R	810	Adamant dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	17	0	0	-	legacy	0	0
+R	811	Rune dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	26	0	0	-	legacy	0	0
+R	812	Bronze dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	1	0	0	-	legacy	0	0
+R	813	Iron dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	2	0	0	-	legacy	0	0
+R	814	Steel dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	3	0	0	-	legacy	0	0
+R	815	Mithril dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	9	0	0	-	legacy	0	0
+R	816	Adamant dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	17	0	0	-	legacy	0	0
+R	817	Rune dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	26	0	0	-	legacy	0	0
+R	825	Bronze javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	25	0	0	-	owned	0	0
+R	826	Iron javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	42	0	0	-	owned	0	0
+R	827	Steel javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	828	Mithril javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	85	0	0	-	owned	0	0
+R	829	Adamant javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	102	0	0	-	owned	0	0
+R	830	Rune javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	124	0	0	-	owned	0	0
+R	831	Bronze javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	25	0	0	-	owned	0	0
+R	832	Iron javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	42	0	0	-	owned	0	0
+R	833	Steel javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	834	Mithril javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	85	0	0	-	owned	0	0
+R	835	Adamant javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	102	0	0	-	owned	0	0
+R	836	Rune javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	124	0	0	-	owned	0	0
+R	837	Crossbow	weapon	Crossbow	6	0		0	0	0	0	0	6	0	0	0	-	buy	0	0
+R	839	Longbow	weapon	Bow	6	1		0	0	0	0	0	8	0	0	0	-	buy	0	0
+R	841	Shortbow	weapon	Bow	4	1		1	0	0	0	0	8	0	0	0	-	legacy	0	0
+R	843	Oak shortbow	weapon	Bow	4	1		5	0	0	0	0	14	0	0	0	-	legacy	0	0
+R	845	Oak longbow	weapon	Bow	6	1		5	0	0	0	0	14	0	0	0	-	legacy	0	0
+R	847	Willow longbow	weapon	Bow	6	1		20	0	0	0	0	20	0	0	0	-	buy	0	0
+R	849	Willow shortbow	weapon	Bow	4	1		20	0	0	0	0	20	0	0	0	-	legacy	0	0
+R	851	Maple longbow	weapon	Bow	6	1		30	0	0	0	0	29	0	0	0	-	buy	0	0
+R	853	Maple shortbow	weapon	Bow	4	1		30	0	0	0	0	29	0	0	0	-	legacy	0	0
+R	855	Yew longbow	weapon	Bow	6	1		40	0	0	0	0	47	0	0	0	-	buy	0	0
+R	857	Yew shortbow	weapon	Bow	4	1		40	0	0	0	0	47	0	0	0	-	legacy	0	0
+R	859	Magic longbow	weapon	Bow	6	1		50	0	0	0	0	69	0	0	0	-	buy	0	0
+R	861	Magic shortbow	weapon	Bow	4	1		50	0	0	0	0	69	0	0	0	-	legacy	0	0
+R	877	Bronze bolts	ammo	Bolt	0	0	Unpoisoned	0	0	0	0	0	0	10	0	0	-	owned	0	0
+R	878	Bronze bolts	ammo	Bolt	0	0	Poison	0	0	0	0	0	0	10	0	0	-	owned	0	0
+R	879	Opal bolts	ammo	Bolt	0	0		0	0	0	0	0	0	14	0	0	-	owned	0	0
+R	880	Pearl bolts	ammo	Bolt	0	0		0	0	0	0	0	0	48	0	0	-	owned	0	0
+R	881	Barbed bolts	ammo	Bolt	0	0		0	0	0	0	0	0	12	0	0	-	owned	0	0
+R	882	Bronze arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	7	0	0	-	legacy	0	0
+R	883	Bronze arrow	ammo		0	0	Poison	1	0	0	0	0	0	7	0	0	-	legacy	0	0
+R	884	Iron arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	10	0	0	-	legacy	0	0
+R	885	Iron arrow	ammo		0	0	Poison	1	0	0	0	0	0	10	0	0	-	legacy	0	0
+R	886	Steel arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	16	0	0	-	legacy	0	0
+R	887	Steel arrow	ammo		0	0	Poison	1	0	0	0	0	0	16	0	0	-	legacy	0	0
+R	888	Mithril arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	22	0	0	-	legacy	0	0
+R	889	Mithril arrow	ammo		0	0	Poison	1	0	0	0	0	0	22	0	0	-	legacy	0	0
+R	890	Adamant arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	31	0	0	-	legacy	0	0
+R	891	Adamant arrow	ammo		0	0	Poison	1	0	0	0	0	0	31	0	0	-	legacy	0	0
+R	892	Rune arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	49	0	0	-	legacy	0	0
+R	893	Rune arrow	ammo		0	0	Poison	1	0	0	0	0	0	49	0	0	-	legacy	0	0
+R	942	Bronze fire arrow	ammo	Arrow	0	0	Lit	1	0	0	0	0	0	7	0	0	-	owned	0	0
+M	1017	Wizard hat	head		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	0
+B	1033	Zamorak monk bottom	legs		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	3
+B	1035	Zamorak monk top	body		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	3
+R	1063	Leather vambraces	hands		0	0		0	0	0	0	0	4	0	0	0	-	buy	0	0
+R	1065	Green d'hide vambraces	hands		0	0		40	0	0	0	0	8	0	-10	0	-	legacy	0	0
+R	1095	Leather chaps	legs		0	0		0	0	0	0	0	4	0	0	0	-	buy	0	0
+R	1097	Studded chaps	legs		0	0		20	0	0	0	0	6	0	-5	0	-	owned	0	0
+R	1099	Green d'hide chaps	legs		0	0		40	0	0	0	0	8	0	-10	0	-	legacy	0	0
+R	1129	Leather body	body		0	0		0	0	0	0	0	2	0	-2	0	-	buy	0	0
+R	1131	Hardleather body	body		0	0		0	0	10	0	0	8	0	-4	0	-	owned	0	0
+R	1133	Studded body	body		0	0		20	0	20	0	0	8	0	-4	0	-	owned	0	0
+R	1135	Green d'hide body	body		0	0		40	0	40	0	0	15	0	-15	0	-	owned	0	0
+R	1167	Leather cowl	head		0	0		0	0	0	0	0	1	0	0	0	-	buy	0	0
+R	1169	Coif	head		0	0		20	0	0	0	0	2	0	-1	0	-	legacy	0	0
+M	1379	Staff	weapon	Staff	5	0		0	1	0	0	0	0	0	4	0	-	legacy	3	0
+M	1381	Staff of air	weapon	Staff	5	0		0	1	0	0	0	0	0	10	0	-	legacy	3	0
+M	1383	Staff of water	weapon	Staff	5	0		0	1	0	0	0	0	0	10	0	-	legacy	3	0
+M	1385	Staff of earth	weapon	Staff	5	0		0	1	0	0	0	0	0	10	0	-	legacy	5	0
+M	1387	Staff of fire	weapon	Staff	5	0		0	1	0	0	0	0	0	10	0	-	legacy	6	0
+M	1389	Magic staff	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	-	buy	7	0
+M	1391	Battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	buy	32	0
+M	1393	Fire battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	legacy	35	0
+M	1395	Water battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	buy	35	0
+M	1397	Air battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	buy	35	0
+M	1399	Earth battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	buy	35	0
+M	1401	Mystic fire staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	1403	Mystic water staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	1405	Mystic air staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	1407	Mystic earth staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	1409	Iban's staff	weapon	Staff	5	0	Regular	0	50	0	50	0	0	0	10	0	-	owned	50	0
+B	1478	Amulet of accuracy	neck		0	0		0	0	0	0	0	4	0	4	0	-	owned	0	0
+A	1495	Klank's gauntlets	hands		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	0
+B	1718	Holy symbol	neck		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	8
+B	1724	Unholy symbol	neck		0	0		0	0	0	0	0	2	0	2	0	-	buy	0	8
+A	1725	Amulet of strength	neck		0	0		0	0	0	0	0	0	0	0	0	-	buy	10	0
+M	1727	Amulet of magic	neck		0	0		0	0	0	0	0	0	0	10	0	-	buy	0	0
+B	1731	Amulet of power	neck		0	0		0	0	0	0	0	6	0	6	0	-	buy	6	1
+B	2412	Saradomin cape	cape		0	0		0	60	0	0	0	0	0	10	0	-	owned	0	0
+B	2413	Guthix cape	cape		0	0		0	60	0	0	0	0	0	10	0	-	owned	0	0
+B	2414	Zamorak cape	cape		0	0		0	60	0	0	0	0	0	10	0	-	owned	0	0
+M	2415	Saradomin staff	weapon	Staff	4	0		0	60	0	0	0	0	0	6	0	-	owned	2	0
+M	2416	Guthix staff	weapon	Staff	4	0		0	60	0	0	0	0	0	6	0	-	owned	2	0
+M	2417	Zamorak staff	weapon	Staff	4	0		0	60	0	0	0	0	0	6	0	-	owned	2	0
+R	2487	Blue d'hide vambraces	hands		0	0		50	0	0	0	0	9	0	-10	0	-	buy	0	0
+R	2489	Red d'hide vambraces	hands		0	0		60	0	0	0	0	10	0	-10	0	-	buy	0	0
+R	2491	Black d'hide vambraces	hands		0	0		70	0	0	0	0	11	0	-10	0	-	legacy	0	0
+R	2493	Blue d'hide chaps	legs		0	0		50	0	0	0	0	11	0	-10	0	-	buy	0	0
+R	2495	Red d'hide chaps	legs		0	0		60	0	0	0	0	14	0	-10	0	-	buy	0	0
+R	2497	Black d'hide chaps	legs		0	0		70	0	0	0	0	17	0	-10	0	-	legacy	0	0
+R	2499	Blue d'hide body	body		0	0		50	0	40	0	0	20	0	-15	0	-	owned	0	0
+R	2501	Red d'hide body	body		0	0		60	0	40	0	0	25	0	-15	0	-	owned	0	0
+R	2503	Black d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	0
+R	2532	Iron fire arrow	ammo	Arrow	0	0	Unlit	1	0	0	0	0	0	10	0	0	-	owned	0	0
+R	2533	Iron fire arrow	ammo	Arrow	0	0	Lit	1	0	0	0	0	0	10	0	0	-	owned	0	0
+R	2534	Steel fire arrow	ammo	Arrow	0	0	Unlit	5	0	0	0	0	0	16	0	0	-	owned	0	0
+R	2535	Steel fire arrow	ammo	Arrow	0	0	Lit	5	0	0	0	0	0	16	0	0	-	owned	0	0
+R	2536	Mithril fire arrow	ammo	Arrow	0	0	Unlit	20	0	0	0	0	0	22	0	0	-	owned	0	0
+R	2537	Mithril fire arrow	ammo	Arrow	0	0	Lit	20	0	0	0	0	0	22	0	0	-	owned	0	0
+R	2538	Adamant fire arrow	ammo	Arrow	0	0	Unlit	30	0	0	0	0	0	31	0	0	-	owned	0	0
+R	2539	Adamant fire arrow	ammo	Arrow	0	0	Lit	30	0	0	0	0	0	31	0	0	-	owned	0	0
+R	2540	Rune fire arrow	ammo	Arrow	0	0	Unlit	40	0	0	0	0	0	49	0	0	-	owned	0	0
+R	2541	Rune fire arrow	ammo	Arrow	0	0	Lit	40	0	0	0	0	0	49	0	0	-	owned	0	0
+R	2577	Ranger boots	feet		0	0		40	0	0	0	0	8	0	-10	0	-	buy	0	0
+M	2579	Wizard boots	feet		0	0		0	20	0	0	0	0	0	4	0	-	buy	0	0
+R	2581	Robin Hood hat	head		0	0		40	0	0	0	0	8	0	-10	0	-	buy	0	0
+B	2653	Zamorak platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	dragon_slayer=1	owned	0	1
+B	2655	Zamorak platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	2657	Zamorak full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	buy	0	1
+B	2659	Zamorak kiteshield	shield		0	0		0	0	40	0	0	-2	0	-8	0	-	buy	0	1
+B	2661	Saradomin platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	dragon_slayer=1	owned	0	1
+B	2663	Saradomin platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	2665	Saradomin full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	buy	0	1
+B	2667	Saradomin kiteshield	shield		0	0		0	0	40	0	0	-2	0	-8	0	-	buy	0	1
+B	2669	Guthix platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	dragon_slayer=1	owned	0	1
+B	2671	Guthix platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	2673	Guthix full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	buy	0	1
+B	2675	Guthix kiteshield	shield		0	0		0	0	40	0	0	-2	0	-8	0	-	buy	0	1
+R	2866	Ogre arrow	ammo	Bolt	0	0		0	0	0	0	0	0	22	0	0	-	owned	0	0
+R	2883	Ogre bow	weapon	Bow	8	1		30	0	0	0	0	38	0	0	0	chompy=1	owned	0	0
+M	2900	Grey hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	2910	Red hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	2920	Yellow hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	2930	Teal hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	2940	Purple hat	head		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	3053	Lava battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	3054	Mystic lava staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+A	3107	Spiked boots	feet		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	0
+M	3385	Splitbark helm	head		0	0		0	40	40	0	0	-2	0	3	0	-	owned	0	0
+M	3387	Splitbark body	body		0	0		0	40	40	0	0	-10	0	10	0	-	owned	0	0
+M	3389	Splitbark legs	legs		0	0		0	40	40	0	0	-7	0	7	0	-	owned	0	0
+M	3391	Splitbark gauntlets	hands		0	0		0	40	40	0	0	-1	0	2	0	-	owned	0	0
+M	3393	Splitbark boots	feet		0	0		0	40	40	0	0	-1	0	2	0	-	owned	0	0
+B	3478	Zamorak plateskirt	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	3479	Saradomin plateskirt	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	3480	Guthix plateskirt	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+R	3749	Archer helm	head		0	0		0	0	45	0	0	6	0	-5	0	-	owned	0	0
+M	3755	Farseer helm	head		0	0		0	0	45	0	0	-5	0	6	0	-	owned	0	0
+M	3797	Fremennik hat	head		0	0		0	0	0	0	0	0	0	3	0	-	owned	0	0
+B	3839	Damaged book (Saradomin)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	3840	Holy book	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	3841	Damaged book (Zamorak)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	3842	Unholy book	shield		0	0		0	0	0	0	0	8	0	8	0	-	owned	0	5
+B	3843	Damaged book (Guthix)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	3844	Book of Balance	shield		0	0		0	0	0	0	0	4	0	4	0	-	owned	0	5
+B	4081	Salve amulet	neck		0	0		0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+M	4089	Mystic hat	head		0	0		0	40	20	0	0	0	0	4	0	-	legacy	0	0
+M	4091	Mystic robe top	body		0	0		0	40	20	0	0	0	0	20	0	-	legacy	0	0
+M	4093	Mystic robe bottom	legs		0	0		0	40	20	0	0	0	0	15	0	-	legacy	0	0
+M	4095	Mystic gloves	hands		0	0		0	40	20	0	0	0	0	3	0	-	legacy	0	0
+M	4097	Mystic boots	feet		0	0		0	40	20	0	0	0	0	3	0	-	legacy	0	0
+M	4099	Mystic hat (dark)	head		0	0		0	40	20	0	0	0	0	4	0	-	buy	0	0
+M	4101	Mystic robe top (dark)	body		0	0		0	40	20	0	0	0	0	20	0	-	buy	0	0
+M	4103	Mystic robe bottom (dark)	legs		0	0		0	40	20	0	0	0	0	15	0	-	buy	0	0
+M	4105	Mystic gloves (dark)	hands		0	0		0	40	20	0	0	0	0	3	0	-	buy	0	0
+M	4107	Mystic boots (dark)	feet		0	0		0	40	20	0	0	0	0	3	0	-	buy	0	0
+M	4109	Mystic hat (light)	head		0	0		0	40	20	0	0	0	0	4	0	-	buy	0	0
+M	4111	Mystic robe top (light)	body		0	0		0	40	20	0	0	0	0	20	0	-	buy	0	0
+M	4113	Mystic robe bottom (light)	legs		0	0		0	40	20	0	0	0	0	15	0	-	buy	0	0
+M	4115	Mystic gloves (light)	hands		0	0		0	40	20	0	0	0	0	3	0	-	buy	0	0
+M	4117	Mystic boots (light)	feet		0	0		0	40	20	0	0	0	0	3	0	-	buy	0	0
+A	4129	Adamant boots	feet		0	0		0	0	30	0	0	-1	0	-3	0	-	buy	1	0
+A	4131	Rune boots	feet		0	0		0	0	40	0	0	-1	0	-3	0	-	buy	2	0
+R	4160	Broad arrows	ammo	Arrow	0	0		50	0	0	0	0	0	28	0	0	slayer=55	owned	0	0
+M	4170	Slayer's staff	weapon	Staff	4	0		0	50	0	0	0	0	0	12	0	slayer=55	owned	35	0
+R	4236	Signed oak bow	weapon	Bow	6	1		5	0	0	0	0	14	0	0	0	-	owned	0	0
+M	4675	Ancient staff	weapon	Staff	4	0		0	50	0	50	0	0	0	15	0	ancient=1	buy	50	-1
+M	4708	Ahrim's hood	head		0	0	Undamaged	0	70	70	0	0	-2	0	6	10	-	buy	0	0
+M	4710	Ahrim's staff	weapon	Staff	6	0	Undamaged	0	70	0	70	0	0	0	15	50	-	buy	68	0
+M	4712	Ahrim's robetop	body		0	0	Undamaged	0	70	70	0	0	-10	0	30	10	-	buy	0	0
+M	4714	Ahrim's robeskirt	legs		0	0	Undamaged	0	70	70	0	0	-7	0	22	10	-	buy	0	0
+R	4732	Karil's coif	head		0	0	Undamaged	70	0	70	0	0	7	0	-1	0	-	buy	0	0
+R	4734	Karil's crossbow	weapon	Crossbow	4	1	Undamaged	70	0	0	0	0	84	0	0	0	-	buy	0	0
+R	4736	Karil's leathertop	body		0	0	Undamaged	70	0	70	0	0	30	0	-15	0	-	buy	0	0
+R	4738	Karil's leatherskirt	legs		0	0	Undamaged	70	0	70	0	0	17	0	-10	0	-	buy	0	0
+R	4740	Bolt rack	ammo	Bolt	0	0		0	0	0	0	0	0	55	0	0	-	owned	0	0
+R	4773	Bronze brutal	ammo	Bolt	0	0		0	0	0	0	0	0	11	0	0	-	owned	0	0
+R	4778	Iron brutal	ammo	Bolt	0	0		0	0	0	0	0	0	13	0	0	-	owned	0	0
+R	4783	Steel brutal	ammo	Bolt	0	0		0	0	0	0	0	0	19	0	0	-	owned	0	0
+R	4788	Black brutal	ammo	Bolt	0	0		0	0	0	0	0	0	22	0	0	-	owned	0	0
+R	4793	Mithril brutal	ammo	Bolt	0	0		0	0	0	0	0	0	34	0	0	-	owned	0	0
+R	4798	Adamant brutal	ammo	Bolt	0	0		0	0	0	0	0	0	45	0	0	-	owned	0	0
+R	4803	Rune brutal	ammo	Bolt	0	0		0	0	0	0	0	0	60	0	0	-	owned	0	0
+R	4827	Comp ogre bow	weapon	Bow	5	1		30	0	0	0	0	38	0	0	0	zogre=1	buy	0	0
+M	4856	Ahrim's hood	head		0	0	100	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	4857	Ahrim's hood	head		0	0	75	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	4858	Ahrim's hood	head		0	0	50	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	4859	Ahrim's hood	head		0	0	25	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	4862	Ahrim's staff	weapon	Staff	6	0	100	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	4863	Ahrim's staff	weapon	Staff	6	0	75	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	4864	Ahrim's staff	weapon	Staff	6	0	50	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	4865	Ahrim's staff	weapon	Staff	6	0	25	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	4868	Ahrim's robetop	body		0	0	100	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	4869	Ahrim's robetop	body		0	0	75	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	4870	Ahrim's robetop	body		0	0	50	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	4871	Ahrim's robetop	body		0	0	25	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	4874	Ahrim's robeskirt	legs		0	0	100	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	4875	Ahrim's robeskirt	legs		0	0	75	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	4876	Ahrim's robeskirt	legs		0	0	50	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	4877	Ahrim's robeskirt	legs		0	0	25	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+R	4928	Karil's coif	head		0	0	100	70	0	70	0	0	7	0	-1	0	-	owned	0	0
+R	4929	Karil's coif	head		0	0	75	70	0	70	0	0	7	0	-1	0	-	owned	0	0
+R	4930	Karil's coif	head		0	0	50	70	0	70	0	0	7	0	-1	0	-	owned	0	0
+R	4931	Karil's coif	head		0	0	25	70	0	70	0	0	7	0	-1	0	-	owned	0	0
+R	4934	Karil's crossbow	weapon	Crossbow	4	1	100	70	0	0	0	0	84	0	0	0	-	owned	0	0
+R	4935	Karil's crossbow	weapon	Crossbow	4	1	75	70	0	0	0	0	84	0	0	0	-	owned	0	0
+R	4936	Karil's crossbow	weapon	Crossbow	4	1	50	70	0	0	0	0	84	0	0	0	-	owned	0	0
+R	4937	Karil's crossbow	weapon	Crossbow	4	1	25	70	0	0	0	0	84	0	0	0	-	owned	0	0
+R	4940	Karil's leathertop	body		0	0	100	70	0	70	0	0	30	0	-15	0	-	owned	0	0
+R	4941	Karil's leathertop	body		0	0	75	70	0	70	0	0	30	0	-15	0	-	owned	0	0
+R	4942	Karil's leathertop	body		0	0	50	70	0	70	0	0	30	0	-15	0	-	owned	0	0
+R	4943	Karil's leathertop	body		0	0	25	70	0	70	0	0	30	0	-15	0	-	owned	0	0
+R	4946	Karil's leatherskirt	legs		0	0	100	70	0	70	0	0	17	0	-10	0	-	owned	0	0
+R	4947	Karil's leatherskirt	legs		0	0	75	70	0	70	0	0	17	0	-10	0	-	owned	0	0
+R	4948	Karil's leatherskirt	legs		0	0	50	70	0	70	0	0	17	0	-10	0	-	owned	0	0
+R	4949	Karil's leatherskirt	legs		0	0	25	70	0	70	0	0	17	0	-10	0	-	owned	0	0
+B	5574	Initiate sallet	head		0	0		0	0	20	0	0	-3	0	-6	0	prayer=10,recruitment_drive=1	owned	0	3
+B	5575	Initiate hauberk	body		0	0		0	0	20	0	0	-15	0	-30	0	prayer=10,recruitment_drive=1	owned	0	6
+B	5576	Initiate cuisse	legs		0	0		0	0	20	0	0	-11	0	-21	0	prayer=10,recruitment_drive=1	owned	0	5
+R	5616	Bronze arrow	ammo		0	0	Poison+	1	0	0	0	0	0	7	0	0	-	legacy	0	0
+R	5617	Iron arrow	ammo		0	0	Poison+	1	0	0	0	0	0	10	0	0	-	legacy	0	0
+R	5618	Steel arrow	ammo		0	0	Poison+	1	0	0	0	0	0	16	0	0	-	legacy	0	0
+R	5619	Mithril arrow	ammo		0	0	Poison+	1	0	0	0	0	0	22	0	0	-	legacy	0	0
+R	5620	Adamant arrow	ammo		0	0	Poison+	1	0	0	0	0	0	31	0	0	-	legacy	0	0
+R	5621	Rune arrow	ammo		0	0	Poison+	1	0	0	0	0	0	49	0	0	-	legacy	0	0
+R	5622	Bronze arrow	ammo		0	0	Poison++	1	0	0	0	0	0	7	0	0	-	legacy	0	0
+R	5623	Iron arrow	ammo		0	0	Poison++	1	0	0	0	0	0	10	0	0	-	legacy	0	0
+R	5624	Steel arrow	ammo		0	0	Poison++	1	0	0	0	0	0	16	0	0	-	legacy	0	0
+R	5625	Mithril arrow	ammo		0	0	Poison++	1	0	0	0	0	0	22	0	0	-	legacy	0	0
+R	5626	Adamant arrow	ammo		0	0	Poison++	1	0	0	0	0	0	31	0	0	-	legacy	0	0
+R	5627	Rune arrow	ammo		0	0	Poison++	1	0	0	0	0	0	49	0	0	-	legacy	0	0
+R	5628	Bronze dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	1	0	0	-	legacy	0	0
+R	5629	Iron dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	2	0	0	-	legacy	0	0
+R	5630	Steel dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	3	0	0	-	legacy	0	0
+R	5632	Mithril dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	9	0	0	-	legacy	0	0
+R	5633	Adamant dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	17	0	0	-	legacy	0	0
+R	5634	Rune dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	26	0	0	-	legacy	0	0
+R	5635	Bronze dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	1	0	0	-	legacy	0	0
+R	5636	Iron dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	2	0	0	-	legacy	0	0
+R	5637	Steel dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	3	0	0	-	legacy	0	0
+R	5639	Mithril dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	9	0	0	-	legacy	0	0
+R	5640	Adamant dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	17	0	0	-	legacy	0	0
+R	5641	Rune dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	26	0	0	-	legacy	0	0
+R	5642	Bronze javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	25	0	0	-	owned	0	0
+R	5643	Iron javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	42	0	0	-	owned	0	0
+R	5644	Steel javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	5645	Mithril javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	85	0	0	-	owned	0	0
+R	5646	Adamant javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	102	0	0	-	owned	0	0
+R	5647	Rune javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	124	0	0	-	owned	0	0
+R	5648	Bronze javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	25	0	0	-	owned	0	0
+R	5649	Iron javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	42	0	0	-	owned	0	0
+R	5650	Steel javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	5651	Mithril javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	85	0	0	-	owned	0	0
+R	5652	Adamant javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	102	0	0	-	owned	0	0
+R	5653	Rune javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	124	0	0	-	owned	0	0
+R	6061	Bronze bolts	ammo	Bolt	0	0	Poison+	0	0	0	0	0	0	10	0	0	-	owned	0	0
+R	6062	Bronze bolts	ammo	Bolt	0	0	Poison++	0	0	0	0	0	0	10	0	0	-	owned	0	0
+M	6106	Ghostly boots	feet		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	0
+M	6107	Ghostly robe (top)	body		0	0		0	0	0	0	0	0	0	5	0	-	owned	0	0
+M	6108	Ghostly robe (bottom)	legs		0	0		0	0	0	0	0	0	0	4	0	-	owned	0	0
+M	6109	Ghostly hood	head		0	0		0	0	0	0	0	0	0	3	0	-	owned	0	0
+M	6110	Ghostly gloves	hands		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	0
+M	6111	Ghostly cloak	cape		0	0		0	0	0	0	0	0	0	5	0	-	owned	0	0
+R	6131	Spined helm	head		0	0		40	0	40	0	0	6	0	-6	0	-	owned	0	0
+R	6133	Spined body	body		0	0		40	0	40	0	0	15	0	-15	0	-	owned	0	0
+R	6135	Spined chaps	legs		0	0		40	0	40	0	0	8	0	-10	0	-	owned	0	0
+M	6137	Skeletal helm	head		0	0		0	40	40	0	0	-2	0	2	0	-	owned	0	0
+M	6139	Skeletal top	body		0	0		0	40	40	0	0	-10	0	8	0	-	owned	0	0
+M	6141	Skeletal bottoms	legs		0	0		0	40	40	0	0	-7	0	6	0	-	owned	0	0
+M	6215	Broodoo shield (poison)	shield		0	0	(10)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6217	Broodoo shield (poison)	shield		0	0	(9)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6219	Broodoo shield (poison)	shield		0	0	(8)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6221	Broodoo shield (poison)	shield		0	0	(7)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6223	Broodoo shield (poison)	shield		0	0	(6)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6225	Broodoo shield (poison)	shield		0	0	(5)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6227	Broodoo shield (poison)	shield		0	0	(4)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6229	Broodoo shield (poison)	shield		0	0	(3)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6231	Broodoo shield (poison)	shield		0	0	(2)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6233	Broodoo shield (poison)	shield		0	0	(1)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6235	Broodoo shield (poison)	shield		0	0	Uncharged	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6237	Broodoo shield (disease)	shield		0	0	(10)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6239	Broodoo shield (disease)	shield		0	0	(9)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6241	Broodoo shield (disease)	shield		0	0	(8)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6243	Broodoo shield (disease)	shield		0	0	(7)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6245	Broodoo shield (disease)	shield		0	0	(6)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6247	Broodoo shield (disease)	shield		0	0	(5)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6249	Broodoo shield (disease)	shield		0	0	(4)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6251	Broodoo shield (disease)	shield		0	0	(3)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6253	Broodoo shield (disease)	shield		0	0	(2)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6255	Broodoo shield (disease)	shield		0	0	(1)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6257	Broodoo shield (disease)	shield		0	0	Uncharged	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6259	Broodoo shield (combat)	shield		0	0	(10)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6261	Broodoo shield (combat)	shield		0	0	(9)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6263	Broodoo shield (combat)	shield		0	0	(8)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6265	Broodoo shield (combat)	shield		0	0	(7)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6267	Broodoo shield (combat)	shield		0	0	(6)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6269	Broodoo shield (combat)	shield		0	0	(5)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6271	Broodoo shield (combat)	shield		0	0	(4)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6273	Broodoo shield (combat)	shield		0	0	(3)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6275	Broodoo shield (combat)	shield		0	0	(2)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6277	Broodoo shield (combat)	shield		0	0	(1)	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+M	6279	Broodoo shield (combat)	shield		0	0	Uncharged	0	25	25	0	0	-7	0	3	0	-	owned	0	5
+R	6322	Snakeskin body	body		0	0		30	0	30	0	0	12	0	-5	0	-	owned	0	0
+R	6324	Snakeskin chaps	legs		0	0		30	0	30	0	0	6	0	-5	0	-	owned	0	0
+R	6326	Snakeskin bandana	head		0	0		30	0	30	0	0	4	0	-5	0	-	owned	0	0
+R	6328	Snakeskin boots	feet		0	0		30	0	30	0	0	3	0	-10	0	-	owned	0	0
+R	6330	Snakeskin vambraces	hands		0	0		30	0	30	0	0	6	0	-5	0	-	owned	0	0
+M	6526	Toktz-mej-tal	weapon	Staff	6	1		0	60	0	60	0	0	0	15	0	-	owned	55	5
+M	6562	Mud battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	6563	Mystic mud staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+B	6570	Fire cape	cape		0	0	Normal	0	0	0	0	0	1	0	1	0	-	owned	4	2
+B	6585	Amulet of fury	neck		0	0		0	0	0	0	0	10	0	10	0	-	buy	8	5
+M	6603	White magic staff	weapon	Staff	5	0		0	0	0	10	0	0	0	10	0	wanted=1	buy	7	1
+R	6724	Seercull	weapon	Bow	5	1		50	0	0	0	0	69	0	0	0	-	buy	0	0
+M	6731	Seers ring	ring		0	0		0	1	0	0	0	0	0	6	2	-	legacy	0	0
+R	6733	Archers ring	ring		0	0		1	0	0	0	0	4	0	0	0	-	legacy	0	0
+M	6889	Mage's book	shield		0	0		0	60	0	0	0	0	0	15	20	-	buy	0	0
+M	6908	Beginner wand	weapon	Staff	4	0		0	45	0	0	0	0	0	5	0	-	owned	0	0
+M	6910	Apprentice wand	weapon	Staff	4	0		0	50	0	0	0	0	0	10	0	-	owned	0	0
+M	6912	Teacher wand	weapon	Staff	4	0		0	50	0	0	0	0	0	15	0	-	owned	0	0
+M	6914	Master wand	weapon	Staff	4	0		0	60	0	0	0	0	0	20	100	-	owned	0	0
+M	6916	Infinity top	body		0	0		0	50	25	0	0	0	0	22	10	-	buy	0	0
+M	6918	Infinity hat	head		0	0		0	50	25	0	0	0	0	6	10	-	buy	0	0
+M	6920	Infinity boots	feet		0	0		0	50	25	0	0	0	0	5	0	-	buy	0	0
+M	6922	Infinity gloves	hands		0	0		0	50	25	0	0	0	0	5	0	-	buy	0	0
+M	6924	Infinity bottoms	legs		0	0		0	50	25	0	0	0	0	17	10	-	buy	0	0
+R	7362	Studded body (g)	body		0	0		20	0	20	0	0	8	0	-4	0	-	owned	0	0
+R	7364	Studded body (t)	body		0	0		20	0	20	0	0	8	0	-4	0	-	owned	0	0
+R	7366	Studded chaps (g)	legs		0	0		20	0	0	0	0	6	0	-5	0	-	owned	0	0
+R	7368	Studded chaps (t)	legs		0	0		20	0	0	0	0	6	0	-5	0	-	owned	0	0
+R	7370	Green d'hide body (g)	body		0	0		40	0	40	0	0	15	0	-15	0	-	owned	0	0
+R	7372	Green d'hide body (t)	body		0	0		40	0	40	0	0	15	0	-15	0	-	owned	0	0
+R	7374	Blue d'hide body (g)	body		0	0		50	0	40	0	0	20	0	-15	0	-	owned	0	0
+R	7376	Blue d'hide body (t)	body		0	0		50	0	40	0	0	20	0	-15	0	-	owned	0	0
+R	7378	Green d'hide chaps (g)	legs		0	0		40	0	0	0	0	8	0	-10	0	-	buy	0	0
+R	7380	Green d'hide chaps (t)	legs		0	0		40	0	0	0	0	8	0	-10	0	-	buy	0	0
+R	7382	Blue d'hide chaps (g)	legs		0	0		50	0	0	0	0	11	0	-10	0	-	buy	0	0
+R	7384	Blue d'hide chaps (t)	legs		0	0		50	0	0	0	0	11	0	-10	0	-	buy	0	0
+M	7390	Blue wizard robe (g)	body		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	7392	Blue wizard robe (t)	body		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	7394	Blue wizard hat (g)	head		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	0
+M	7396	Blue wizard hat (t)	head		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	0
+M	7398	Enchanted robe	legs		0	0		0	40	20	0	0	0	0	15	0	-	owned	0	0
+M	7399	Enchanted top	body		0	0		0	40	20	0	0	0	0	20	0	-	owned	0	0
+M	7400	Enchanted hat	head		0	0		0	40	20	0	0	0	0	4	0	-	owned	0	0
+B	7453	Hardleather gloves	hands		0	0		0	0	1	0	0	1	0	1	0	-	owned	1	0
+B	7454	Bronze gloves	hands		0	0		0	0	1	0	0	2	0	1	0	-	owned	2	0
+B	7455	Iron gloves	hands		0	0		0	0	1	0	0	3	0	2	0	-	owned	3	0
+B	7456	Steel gloves	hands		0	0		0	0	1	0	0	4	0	2	0	-	owned	4	0
+B	7457	Black gloves	hands		0	0		0	0	1	0	0	5	0	3	0	-	owned	5	0
+B	7458	Mithril gloves	hands		0	0		0	0	1	0	0	6	0	3	0	-	owned	6	0
+B	7459	Adamant gloves	hands		0	0		0	0	13	0	0	7	0	4	0	-	owned	7	0
+B	7460	Rune gloves	hands		0	0		0	0	34	0	0	8	0	4	0	-	owned	8	0
+B	7461	Dragon gloves	hands		0	0		0	0	34	0	0	9	0	5	0	-	owned	9	0
+B	7462	Barrows gloves	hands		0	0		0	0	0	0	0	12	0	6	0	-	owned	12	0
+A	7537	Crab claw	hands		0	0		0	0	0	0	0	0	0	0	0	-	owned	1	0
+M	7639	Rod of Ivandis	weapon	Staff	5	0	(10)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7640	Rod of Ivandis	weapon	Staff	5	0	(9)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7641	Rod of Ivandis	weapon	Staff	5	0	(8)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7642	Rod of Ivandis	weapon	Staff	5	0	(7)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7643	Rod of Ivandis	weapon	Staff	5	0	(6)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7644	Rod of Ivandis	weapon	Staff	5	0	(5)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7645	Rod of Ivandis	weapon	Staff	5	0	(4)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7646	Rod of Ivandis	weapon	Staff	5	0	(3)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7647	Rod of Ivandis	weapon	Staff	5	0	(2)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+M	7648	Rod of Ivandis	weapon	Staff	5	0	(1)	0	0	0	0	0	0	0	4	0	-	owned	3	0
+B	8839	Void knight top	body		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+B	8840	Void knight robe	legs		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+M	8841	Void knight mace	weapon	Staff	5	0	Normal	42	42	42	42	42	0	0	8	0	prayer=22,strength=42	owned	38	6
+B	8842	Void knight gloves	hands		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+R	8880	Dorgeshuun crossbow	weapon	Crossbow	5	0		28	0	0	0	0	42	0	0	0	-	owned	0	0
+R	8882	Bone bolts	ammo	Bolt	0	0		28	0	0	0	0	0	49	0	0	-	owned	0	0
+M	8923	Witchwood icon	neck		0	0		0	0	0	0	0	0	0	1	0	slayer=35	owned	0	1
+A	8929	Crabclaw hook	hands		0	0		0	0	0	0	0	0	0	0	0	-	owned	1	0
+M	9013	Skull sceptre	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	-	owned	3	0
+M	9068	Moonclan helm	head		0	0		0	0	0	0	0	-5	0	3	0	-	owned	0	0
+M	9069	Moonclan hat	head		0	0		0	0	0	0	0	-5	0	3	0	-	owned	0	0
+M	9070	Moonclan armour	body		0	0		0	0	0	0	0	-10	0	5	0	-	owned	0	0
+M	9071	Moonclan skirt	legs		0	0		0	0	0	0	0	-7	0	5	0	-	owned	0	0
+M	9072	Moonclan gloves	hands		0	0		0	0	0	0	0	-5	0	2	0	-	owned	0	0
+M	9073	Moonclan boots	feet		0	0		0	0	0	0	0	-5	0	2	0	-	owned	0	0
+M	9074	Moonclan cape	cape		0	0		0	0	0	0	0	-2	0	2	0	-	owned	0	0
+M	9084	Lunar staff	weapon	Staff	5	0		0	65	0	0	0	0	0	13	0	-	owned	15	3
+M	9096	Lunar helm	head		0	0		0	65	40	0	0	-2	0	3	0	-	owned	0	0
+M	9097	Lunar torso	body		0	0		0	65	40	0	0	-10	0	10	0	-	owned	0	0
+M	9098	Lunar legs	legs		0	0		0	65	40	0	0	-7	0	7	0	-	owned	0	0
+M	9099	Lunar gloves	hands		0	0		0	65	40	0	0	-1	0	4	0	-	owned	0	0
+M	9100	Lunar boots	feet		0	0		0	65	40	0	0	-1	0	2	0	-	owned	0	0
+M	9102	Lunar amulet	neck		0	0		0	65	40	0	0	0	0	1	0	-	owned	0	0
+M	9104	Lunar ring	ring		0	0		0	65	40	0	0	0	0	2	0	-	owned	0	0
+R	9139	Blurite bolts	ammo	Bolt	0	0	Unpoisoned	0	0	0	0	0	0	28	0	0	-	owned	0	0
+R	9140	Iron bolts	ammo		0	0	Unpoisoned	1	0	0	0	0	0	46	0	0	-	legacy	0	0
+R	9141	Steel bolts	ammo	Bolt	0	0	Unpoisoned	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	9142	Mithril bolts	ammo	Bolt	0	0	Unpoisoned	0	0	0	0	0	0	82	0	0	-	owned	0	0
+R	9143	Adamant bolts	ammo	Bolt	0	0	Unpoisoned	0	0	0	0	0	0	100	0	0	-	owned	0	0
+R	9144	Runite bolts	ammo	Bolt	0	0	Unpoisoned	0	0	0	0	0	0	115	0	0	-	owned	0	0
+R	9145	Silver bolts	ammo	Bolt	0	0	Unpoisoned	26	0	0	0	0	0	36	0	0	-	owned	0	0
+R	9174	Bronze crossbow	weapon	Crossbow	6	0		0	0	0	0	0	18	0	0	0	-	buy	0	0
+R	9176	Blurite crossbow	weapon	Crossbow	6	0		16	0	0	0	0	30	0	0	0	-	owned	0	0
+R	9177	Iron crossbow	weapon	Crossbow	6	0		26	0	0	0	0	42	0	0	0	-	buy	0	0
+R	9179	Steel crossbow	weapon	Crossbow	6	0		31	0	0	0	0	54	0	0	0	-	buy	0	0
+R	9181	Mithril crossbow	weapon	Crossbow	6	0		36	0	0	0	0	66	0	0	0	-	buy	0	0
+R	9183	Adamant crossbow	weapon	Crossbow	6	0		46	0	0	0	0	78	0	0	0	-	buy	0	0
+R	9185	Rune crossbow	weapon	Crossbow	6	0		61	0	0	0	0	90	0	0	0	-	legacy	0	0
+R	9236	Opal bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	14	0	0	-	owned	0	0
+R	9237	Jade bolts (e)	ammo	Bolt	0	0		16	0	0	0	0	0	30	0	0	-	owned	0	0
+R	9238	Pearl bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	48	0	0	-	owned	0	0
+R	9239	Topaz bolts (e)	ammo	Bolt	0	0		31	0	0	0	0	0	66	0	0	-	owned	0	0
+R	9240	Sapphire bolts (e)	ammo	Bolt	0	0		36	0	0	0	0	0	83	0	0	-	owned	0	0
+R	9241	Emerald bolts (e)	ammo	Bolt	0	0		36	0	0	0	0	0	85	0	0	-	owned	0	0
+R	9242	Ruby bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	103	0	0	-	owned	0	0
+R	9243	Diamond bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	105	0	0	-	owned	0	0
+R	9244	Dragonstone bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	117	0	0	-	owned	0	0
+R	9245	Onyx bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	120	0	0	-	owned	0	0
+R	9286	Blurite bolts	ammo	Bolt	0	0	Poison	0	0	0	0	0	0	28	0	0	-	owned	0	0
+R	9287	Iron bolts	ammo		0	0	Poison	1	0	0	0	0	0	46	0	0	-	legacy	0	0
+R	9288	Steel bolts	ammo	Bolt	0	0	Poison	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	9289	Mithril bolts	ammo	Bolt	0	0	Poison	0	0	0	0	0	0	82	0	0	-	owned	0	0
+R	9290	Adamant bolts	ammo	Bolt	0	0	Poison	0	0	0	0	0	0	100	0	0	-	owned	0	0
+R	9291	Runite bolts	ammo	Bolt	0	0	Poison	0	0	0	0	0	0	115	0	0	-	owned	0	0
+R	9292	Silver bolts	ammo	Bolt	0	0	Poison	26	0	0	0	0	0	36	0	0	-	owned	0	0
+R	9293	Blurite bolts	ammo	Bolt	0	0	Poison+	0	0	0	0	0	0	28	0	0	-	owned	0	0
+R	9294	Iron bolts	ammo		0	0	Poison+	1	0	0	0	0	0	46	0	0	-	legacy	0	0
+R	9295	Steel bolts	ammo	Bolt	0	0	Poison+	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	9296	Mithril bolts	ammo	Bolt	0	0	Poison+	0	0	0	0	0	0	82	0	0	-	owned	0	0
+R	9297	Adamant bolts	ammo	Bolt	0	0	Poison+	0	0	0	0	0	0	100	0	0	-	owned	0	0
+R	9298	Runite bolts	ammo	Bolt	0	0	Poison+	0	0	0	0	0	0	115	0	0	-	owned	0	0
+R	9299	Silver bolts	ammo	Bolt	0	0	Poison+	26	0	0	0	0	0	36	0	0	-	owned	0	0
+R	9300	Blurite bolts	ammo	Bolt	0	0	Poison++	0	0	0	0	0	0	28	0	0	-	owned	0	0
+R	9301	Iron bolts	ammo		0	0	Poison++	1	0	0	0	0	0	46	0	0	-	legacy	0	0
+R	9302	Steel bolts	ammo	Bolt	0	0	Poison++	0	0	0	0	0	0	64	0	0	-	owned	0	0
+R	9303	Mithril bolts	ammo	Bolt	0	0	Poison++	0	0	0	0	0	0	82	0	0	-	owned	0	0
+R	9304	Adamant bolts	ammo	Bolt	0	0	Poison++	0	0	0	0	0	0	100	0	0	-	owned	0	0
+R	9305	Runite bolts	ammo	Bolt	0	0	Poison++	0	0	0	0	0	0	115	0	0	-	owned	0	0
+R	9306	Silver bolts	ammo	Bolt	0	0	Poison++	26	0	0	0	0	0	36	0	0	-	owned	0	0
+R	9335	Jade bolts	ammo	Bolt	0	0		16	0	0	0	0	0	30	0	0	-	owned	0	0
+R	9336	Topaz bolts	ammo	Bolt	0	0		31	0	0	0	0	0	66	0	0	-	owned	0	0
+R	9337	Sapphire bolts	ammo	Bolt	0	0		36	0	0	0	0	0	83	0	0	-	owned	0	0
+R	9338	Emerald bolts	ammo	Bolt	0	0		46	0	0	0	0	0	85	0	0	-	owned	0	0
+R	9339	Ruby bolts	ammo	Bolt	0	0		46	0	0	0	0	0	103	0	0	-	owned	0	0
+R	9340	Diamond bolts	ammo	Bolt	0	0		61	0	0	0	0	0	105	0	0	-	owned	0	0
+R	9341	Dragonstone bolts	ammo	Bolt	0	0		61	0	0	0	0	0	117	0	0	-	owned	0	0
+R	9342	Onyx bolts	ammo	Bolt	0	0		61	0	0	0	0	0	120	0	0	-	owned	0	0
+B	9672	Proselyte sallet	head		0	0		0	0	30	0	0	-3	0	-6	0	prayer=20,slug_menace=1	owned	0	4
+B	9674	Proselyte hauberk	body		0	0		0	0	30	0	0	-15	0	-30	0	prayer=20,slug_menace=1	owned	0	8
+B	9676	Proselyte cuisse	legs		0	0		0	0	30	0	0	-11	0	-21	0	prayer=20,slug_menace=1	owned	0	6
+B	9678	Proselyte tasset	legs		0	0		0	0	30	0	0	-11	0	-21	0	prayer=20,slug_menace=1	owned	0	6
+R	9705	Training shortbow	weapon	Bow	4	1		0	0	0	0	0	8	0	0	0	-	owned	0	0
+R	9706	Training arrows	ammo	Arrow	0	0		0	0	0	0	0	0	7	0	0	-	owned	0	0
+B	9747	Attack cape	cape		0	0	Untrimmed	0	0	0	99	0	0	0	0	0	-	owned	0	0
+B	9748	Attack cape	cape		0	0	Trimmed	0	0	0	99	0	0	0	0	0	-	owned	0	4
+B	9750	Strength cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	strength=99	owned	0	0
+B	9751	Strength cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	strength=99	owned	0	4
+B	9753	Defence cape	cape		0	0	Untrimmed	0	0	99	0	0	0	0	0	0	-	owned	0	0
+B	9754	Defence cape	cape		0	0	Trimmed	0	0	99	0	0	0	0	0	0	-	owned	0	4
+B	9756	Ranging cape	cape		0	0	Untrimmed	99	0	0	0	0	0	0	0	0	-	owned	0	0
+B	9757	Ranging cape	cape		0	0	Trimmed	99	0	0	0	0	0	0	0	0	-	owned	0	4
+B	9759	Prayer cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	prayer=99	owned	0	0
+B	9760	Prayer cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	prayer=99	owned	0	4
+B	9762	Magic cape	cape		0	0	Untrimmed	0	99	0	0	0	0	0	0	0	-	owned	0	0
+B	9763	Magic cape	cape		0	0	Trimmed	0	99	0	0	0	0	0	0	0	-	owned	0	4
+B	9765	Runecraft cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	runecraft=99	owned	0	0
+B	9766	Runecraft cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	runecraft=99	owned	0	4
+B	9768	Hitpoints cape	cape		0	0	Untrimmed	0	0	0	0	99	0	0	0	0	-	owned	0	0
+B	9769	Hitpoints cape	cape		0	0	Trimmed	0	0	0	0	99	0	0	0	0	-	owned	0	4
+B	9771	Agility cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	agility=99	owned	0	0
+B	9772	Agility cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	agility=99	owned	0	4
+B	9774	Herblore cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	herblore=99	owned	0	0
+B	9775	Herblore cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	herblore=99	owned	0	4
+B	9777	Thieving cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	thieving=99	owned	0	0
+B	9778	Thieving cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	thieving=99	owned	0	4
+B	9780	Crafting cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	crafting=99	owned	0	0
+B	9781	Crafting cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	crafting=99	owned	0	4
+B	9783	Fletching cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	fletching=99	owned	0	0
+B	9784	Fletching cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	fletching=99	owned	0	4
+B	9786	Slayer cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	slayer=99	owned	0	0
+B	9787	Slayer cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	slayer=99	owned	0	4
+B	9789	Construct. cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	construction=99	owned	0	0
+B	9790	Construct. cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	construction=99	owned	0	4
+B	9792	Mining cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	mining=99	owned	0	0
+B	9793	Mining cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	mining=99	owned	0	4
+B	9795	Smithing cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	smithing=99	owned	0	0
+B	9796	Smithing cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	smithing=99	owned	0	4
+B	9798	Fishing cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	fishing=99	owned	0	0
+B	9799	Fishing cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	fishing=99	owned	0	4
+B	9801	Cooking cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	cooking=99	owned	0	0
+B	9802	Cooking cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	cooking=99	owned	0	4
+B	9804	Firemaking cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	firemaking=99	owned	0	0
+B	9805	Firemaking cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	firemaking=99	owned	0	4
+B	9807	Woodcutting cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	woodcutting=99	owned	0	0
+B	9808	Woodcutting cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	woodcutting=99	owned	0	4
+B	9810	Farming cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	farming=99	owned	0	0
+B	9811	Farming cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	farming=99	owned	0	4
+B	9948	Hunter cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	hunter=99	owned	0	0
+B	9949	Hunter cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	hunter=99	owned	0	4
+R	10077	Spiky vambraces	hands		0	0		0	0	0	0	0	4	0	0	0	-	buy	2	0
+R	10079	Green spiky vambraces	hands		0	0		40	0	0	0	0	8	0	-10	0	-	owned	2	0
+R	10081	Blue spiky vambraces	hands		0	0		50	0	0	0	0	9	0	-10	0	-	owned	2	0
+R	10083	Red spiky vambraces	hands		0	0		60	0	0	0	0	10	0	-10	0	-	owned	2	0
+R	10085	Black spiky vambraces	hands		0	0		70	0	0	0	0	11	0	-10	0	-	owned	2	0
+B	10142	Guam tar	ammo	Tar	0	0		0	0	0	0	0	0	16	0	0	-	owned	0	0
+B	10143	Marrentill tar	ammo	Tar	0	0		0	0	0	0	0	0	22	0	0	-	owned	0	0
+B	10144	Tarromin tar	ammo	Tar	0	0		0	0	0	0	0	0	31	0	0	-	owned	0	0
+B	10145	Harralander tar	ammo	Tar	0	0		0	0	0	0	0	0	49	0	0	-	owned	0	0
+B	10146	Orange salamander	weapon	Salamander	5	1		50	50	0	50	0	29	0	0	0	-	buy	31	0
+B	10147	Red salamander	weapon	Salamander	5	1		60	60	0	60	0	47	0	0	0	-	buy	49	0
+B	10148	Black salamander	weapon	Salamander	5	1		70	70	0	70	0	69	0	0	0	-	buy	71	0
+B	10149	Swamp lizard	weapon	Salamander	5	1		30	30	0	30	0	20	0	0	0	-	buy	22	0
+R	10156	Hunters' crossbow	weapon	Crossbow	4	0		50	0	0	0	0	55	0	0	0	-	buy	0	0
+R	10158	Kebbit bolts	ammo	Bolt	0	0		0	0	0	0	0	0	28	0	0	-	owned	0	0
+R	10159	Long kebbit bolts	ammo	Bolt	0	0		0	0	0	0	0	0	38	0	0	-	owned	0	0
+R	10280	Willow comp bow	weapon	Bow	5	1		20	0	0	0	0	22	0	0	0	-	buy	0	0
+R	10282	Yew comp bow	weapon	Bow	5	1		40	0	0	0	0	49	0	0	0	-	buy	0	0
+R	10284	Magic comp bow	weapon	Bow	5	1		50	0	0	0	0	71	0	0	0	-	owned	0	0
+R	10330	3rd Age range top	body		0	0		65	0	45	0	0	30	0	-15	0	-	buy	0	0
+R	10332	3rd Age range legs	legs		0	0		65	0	45	0	0	17	0	-10	0	-	buy	0	0
+R	10334	3rd Age range coif	head		0	0		65	0	45	0	0	9	0	-2	0	-	buy	0	0
+R	10336	3rd Age vambraces	hands		0	0		65	0	45	0	0	11	0	-10	0	-	buy	0	0
+M	10338	3rd Age robe top	body		0	0		0	65	30	0	0	0	0	24	10	-	buy	0	0
+M	10340	3rd Age robe	legs		0	0		0	65	30	0	0	0	0	19	10	-	buy	0	0
+M	10342	3rd Age mage hat	head		0	0		0	65	30	0	0	0	0	8	10	-	buy	0	0
+M	10344	3rd Age amulet	neck		0	0		0	65	30	0	0	0	0	15	0	-	buy	0	0
+A	10364	Strength amulet (t)	neck		0	0		0	0	0	0	0	0	0	0	0	-	buy	10	0
+M	10366	Amulet of magic (t)	neck		0	0		0	0	0	0	0	0	0	10	0	-	buy	0	0
+R	10368	Zamorak bracers	hands		0	0		70	0	40	0	0	11	0	-10	0	-	owned	0	1
+R	10370	Zamorak d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	1
+R	10372	Zamorak chaps	legs		0	0		70	0	40	0	0	17	0	-10	0	-	owned	0	1
+R	10374	Zamorak coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	owned	0	1
+R	10376	Guthix bracers	hands		0	0		70	0	40	0	0	11	0	-10	0	-	owned	0	1
+R	10378	Guthix d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	1
+R	10380	Guthix chaps	legs		0	0		70	0	40	0	0	17	0	-10	0	-	owned	0	1
+R	10382	Guthix coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	owned	0	1
+R	10384	Saradomin bracers	hands		0	0		70	0	40	0	0	11	0	-10	0	-	owned	0	1
+R	10386	Saradomin d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	1
+R	10388	Saradomin chaps	legs		0	0		70	0	40	0	0	17	0	-10	0	-	owned	0	1
+R	10390	Saradomin coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	owned	0	1
+M	10440	Saradomin crozier	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	prayer=60	owned	32	6
+M	10442	Guthix crozier	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	prayer=60	owned	32	6
+M	10444	Zamorak crozier	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	prayer=60	owned	32	6
+M	10446	Saradomin cloak	cape		0	0		0	0	0	0	0	0	0	1	0	prayer=40	owned	0	3
+M	10448	Guthix cloak	cape		0	0		0	0	0	0	0	0	0	1	0	prayer=40	owned	0	3
+M	10450	Zamorak cloak	cape		0	0		0	0	0	0	0	0	0	1	0	prayer=40	owned	0	3
+M	10452	Saradomin mitre	head		0	0		0	40	0	0	0	0	0	4	0	prayer=40	owned	0	5
+M	10454	Guthix mitre	head		0	0		0	40	0	0	0	0	0	4	0	prayer=40	owned	0	5
+M	10456	Zamorak mitre	head		0	0		0	40	0	0	0	0	0	4	0	prayer=40	owned	0	5
+M	10458	Saradomin robe top	body		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	6
+M	10460	Zamorak robe top	body		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	6
+M	10462	Guthix robe top	body		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	6
+M	10464	Saradomin robe legs	legs		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	5
+M	10466	Guthix robe legs	legs		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	5
+M	10468	Zamorak robe legs	legs		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	5
+M	10470	Saradomin stole	neck		0	0		0	0	0	0	0	0	0	2	0	prayer=60	owned	0	10
+M	10472	Guthix stole	neck		0	0		0	0	0	0	0	0	0	2	0	prayer=60	owned	0	10
+M	10474	Zamorak stole	neck		0	0		0	0	0	0	0	0	0	2	0	prayer=60	owned	0	10
+B	10498	Ava's attractor	cape		0	0		30	0	0	0	0	2	0	0	0	-	owned	0	0
+B	10499	Ava's accumulator	cape		0	0		50	0	0	0	0	4	0	0	0	-	owned	0	0
+M	10547	Healer hat	head		0	0	Normal	0	0	45	0	0	-5	0	6	0	-	owned	0	0
+R	10550	Ranger hat	head		0	0	Normal	0	0	45	0	0	6	0	-5	0	-	owned	0	0
+B	10552	Runner boots	feet		0	0		0	0	40	0	0	1	0	1	0	-	owned	0	0
+R	10555	Penance skirt	legs		0	0	Normal	60	0	40	0	0	15	0	-10	0	-	owned	0	0
+B	10588	Salve amulet (e)	neck		0	0		0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+R	10824	Yak-hide armour (legs)	legs		0	0		0	0	20	0	0	10	0	-5	0	-	owned	0	0
+R	10954	Frog-leather body	body		0	0		25	0	25	0	0	10	0	-5	0	-	owned	0	0
+R	10956	Frog-leather chaps	legs		0	0		25	0	25	0	0	2	0	-5	0	-	owned	0	0
+R	10958	Frog-leather boots	feet		0	0		25	0	25	0	0	2	0	-8	0	-	owned	0	0
+M	11014	Beacon ring	ring		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	0
+B	11118	Combat bracelet	hands		0	0	(4)	0	0	0	0	0	7	0	3	0	-	owned	6	0
+B	11120	Combat bracelet	hands		0	0	(3)	0	0	0	0	0	7	0	3	0	-	owned	6	0
+B	11122	Combat bracelet	hands		0	0	(2)	0	0	0	0	0	7	0	3	0	-	owned	6	0
+B	11124	Combat bracelet	hands		0	0	(1)	0	0	0	0	0	7	0	3	0	-	owned	6	0
+B	11126	Combat bracelet	hands		0	0	Uncharged	0	0	0	0	0	7	0	3	0	-	buy	6	0
+B	11128	Berserker necklace	neck		0	0		0	0	0	0	0	0	0	0	0	-	buy	7	3
+B	11133	Regen bracelet	hands		0	0		0	0	0	0	0	7	0	3	0	-	buy	7	0
+B	11136	Karamja gloves 1	hands		0	0		0	0	0	0	0	1	0	1	0	-	owned	1	0
+B	11138	Karamja gloves 2	hands		0	0		0	0	0	0	0	1	0	1	0	-	owned	1	0
+B	11140	Karamja gloves 3	hands		0	0		0	0	0	0	0	1	0	1	0	-	owned	1	0
+R	11212	Dragon arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	60	0	0	-	legacy	0	0
+R	11217	Dragon fire arrow	ammo	Arrow	0	0	Unlit	60	0	0	0	0	0	60	0	0	-	owned	0	0
+R	11222	Dragon fire arrow	ammo	Arrow	0	0	Lit	60	0	0	0	0	0	60	0	0	-	owned	0	0
+R	11227	Dragon arrow	ammo		0	0	Poison	1	0	0	0	0	0	60	0	0	-	legacy	0	0
+R	11228	Dragon arrow	ammo		0	0	Poison+	1	0	0	0	0	0	60	0	0	-	legacy	0	0
+R	11229	Dragon arrow	ammo		0	0	Poison++	1	0	0	0	0	0	60	0	0	-	legacy	0	0
+R	11230	Dragon dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	35	0	0	-	legacy	0	0
+R	11231	Dragon dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	35	0	0	-	legacy	0	0
+R	11233	Dragon dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	35	0	0	-	legacy	0	0
+R	11234	Dragon dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	35	0	0	-	legacy	0	0
+R	11235	Dark bow	weapon	Bow	9	1	Regular	60	0	0	0	0	95	0	0	0	-	buy	0	0
+M	11663	Void mage helm	head		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+R	11664	Void ranger helm	head		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+R	11708	Cursed goblin bow	weapon	Bow	6	1		0	0	0	0	0	0	0	0	0	-	owned	0	0
+M	11709	Cursed goblin staff	weapon	Staff	4	0		0	0	0	0	0	0	0	0	0	-	owned	0	0
+M	11770	Seers ring (i)	ring		0	0		0	1	0	0	0	0	0	12	5	-	legacy	0	0
+R	11771	Archers ring (i)	ring		0	0		1	0	0	0	0	8	0	0	0	-	legacy	0	0
+A	11773	Berserker ring (i)	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	8	0
+R	11785	Armadyl crossbow	weapon	Crossbow	6	0		70	0	0	0	0	100	0	0	0	-	buy	0	1
+M	11787	Steam battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	11789	Mystic steam staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	11791	Staff of the Dead	weapon	Bladed Staff	4	0		0	75	0	75	0	0	0	17	150	-	buy	72	0
+R	11826	Armadyl helmet	head		0	0		70	0	70	0	0	10	0	-5	0	-	owned	0	1
+R	11828	Armadyl chestplate	body		0	0		70	0	70	0	0	33	0	-15	0	-	owned	0	1
+R	11830	Armadyl chainskirt	legs		0	0		70	0	70	0	0	20	0	-10	0	-	owned	0	1
+A	11832	Bandos chestplate	body		0	0		0	0	65	0	0	-10	0	-15	0	-	buy	4	1
+A	11834	Bandos tassets	legs		0	0		0	0	65	0	0	-7	0	-21	0	-	buy	2	1
+B	11836	Bandos boots	feet		0	0		0	0	65	0	0	-3	0	-5	0	-	owned	0	1
+A	11840	Dragon boots	feet		0	0		0	0	60	0	0	-1	0	-3	0	-	buy	4	0
+B	11865	Slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	11875	Broad bolts	ammo	Bolt	0	0		61	0	0	0	0	0	100	0	0	slayer=55	owned	0	0
+M	11905	Trident of the Seas	weapon	Powered Staff	4	0	Charged	0	75	0	0	0	0	0	15	0	-	buy	0	0
+M	11907	Trident of the Seas	weapon	Powered Staff	4	0	Partially charged	0	75	0	0	0	0	0	15	0	-	owned	0	0
+M	11924	Malediction ward	shield		0	0		0	0	60	0	0	-12	0	12	20	-	buy	0	0
+R	11926	Odium ward	shield		0	0		0	0	60	0	0	12	4	-8	0	-	buy	0	0
+B	11972	Combat bracelet	hands		0	0	(6)	0	0	0	0	0	7	0	3	0	-	owned	6	0
+B	11974	Combat bracelet	hands		0	0	(5)	0	0	0	0	0	7	0	3	0	-	owned	6	0
+M	11998	Smoke battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	12000	Mystic smoke staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	12002	Occult necklace	neck		0	0		0	70	0	0	0	0	0	12	50	-	legacy	0	2
+B	12017	Salve amulet(i)	neck		0	0		0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+B	12018	Salve amulet(ei)	neck		0	0		0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+M	12193	Ancient robe top	body		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	6
+M	12195	Ancient robe legs	legs		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	5
+M	12197	Ancient cloak	cape		0	0		0	0	0	0	0	0	0	1	0	prayer=40	owned	0	3
+M	12199	Ancient crozier	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	prayer=60	owned	32	6
+M	12201	Ancient stole	neck		0	0		0	0	0	0	0	0	0	2	0	prayer=60	owned	0	10
+M	12203	Ancient mitre	head		0	0		0	40	0	0	0	0	0	4	0	prayer=40	owned	0	5
+M	12253	Armadyl robe top	body		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	6
+M	12255	Armadyl robe legs	legs		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	5
+M	12257	Armadyl stole	neck		0	0		0	0	0	0	0	0	0	2	0	prayer=60	owned	0	10
+M	12259	Armadyl mitre	head		0	0		0	40	0	0	0	0	0	4	0	prayer=40	owned	0	5
+M	12261	Armadyl cloak	cape		0	0		0	0	0	0	0	0	0	1	0	prayer=40	owned	0	3
+M	12263	Armadyl crozier	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	prayer=60	owned	32	6
+M	12265	Bandos robe top	body		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	6
+M	12267	Bandos robe legs	legs		0	0		0	0	0	0	0	0	0	4	0	prayer=20	owned	0	5
+M	12269	Bandos stole	neck		0	0		0	0	0	0	0	0	0	2	0	prayer=60	owned	0	10
+M	12271	Bandos mitre	head		0	0		0	40	0	0	0	0	0	4	0	prayer=40	owned	0	5
+M	12273	Bandos cloak	cape		0	0		0	0	0	0	0	0	0	1	0	prayer=40	owned	0	3
+M	12275	Bandos crozier	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	prayer=60	owned	32	6
+R	12327	Red d'hide body (g)	body		0	0		60	0	40	0	0	25	0	-15	0	-	owned	0	0
+R	12329	Red d'hide chaps (g)	legs		0	0		60	0	0	0	0	14	0	-10	0	-	buy	0	0
+R	12331	Red d'hide body (t)	body		0	0		60	0	40	0	0	25	0	-15	0	-	owned	0	0
+R	12333	Red d'hide chaps (t)	legs		0	0		60	0	0	0	0	14	0	-10	0	-	buy	0	0
+R	12381	Black d'hide body (g)	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	0
+R	12383	Black d'hide chaps (g)	legs		0	0		70	0	0	0	0	17	0	-10	0	-	buy	0	0
+R	12385	Black d'hide body (t)	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	0
+R	12387	Black d'hide chaps (t)	legs		0	0		70	0	0	0	0	17	0	-10	0	-	buy	0	0
+A	12391	Gilded boots	feet		0	0		0	0	40	0	0	-1	0	-3	0	-	buy	2	0
+M	12419	Light infinity hat	head		0	0		0	50	25	0	0	0	0	6	10	-	owned	0	0
+M	12420	Light infinity top	body		0	0		0	50	25	0	0	0	0	22	10	-	owned	0	0
+M	12421	Light infinity bottoms	legs		0	0		0	50	25	0	0	0	0	17	10	-	owned	0	0
+M	12422	3rd Age wand	weapon	Staff	4	0		0	65	0	0	0	0	0	20	0	-	buy	0	0
+R	12424	3rd Age bow	weapon	Bow	4	1		65	0	0	0	0	80	0	0	0	-	buy	0	0
+B	12436	Amulet of fury (or)	neck		0	0		0	0	0	0	0	10	0	10	0	-	owned	8	5
+B	12437	3rd Age cloak	cape		0	0		0	0	0	0	0	0	0	0	0	prayer=65	buy	0	5
+M	12449	Black wizard robe (g)	body		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	12451	Black wizard robe (t)	body		0	0		0	0	0	0	0	0	0	3	0	-	buy	0	0
+M	12453	Black wizard hat (g)	head		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	0
+M	12455	Black wizard hat (t)	head		0	0		0	0	0	0	0	0	0	2	0	-	buy	0	0
+M	12457	Dark infinity hat	head		0	0		0	50	25	0	0	0	0	6	10	-	owned	0	0
+M	12458	Dark infinity top	body		0	0		0	50	25	0	0	0	0	22	10	-	owned	0	0
+M	12459	Dark infinity bottoms	legs		0	0		0	50	25	0	0	0	0	17	10	-	owned	0	0
+B	12460	Ancient platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	dragon_slayer=1	owned	0	1
+B	12462	Ancient platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	12464	Ancient plateskirt	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	12466	Ancient full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	buy	0	1
+B	12468	Ancient kiteshield	shield		0	0		0	0	40	0	0	-2	0	-8	0	-	buy	0	1
+B	12470	Armadyl platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	dragon_slayer=1	owned	0	1
+B	12472	Armadyl platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	12474	Armadyl plateskirt	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	12476	Armadyl full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	buy	0	1
+B	12478	Armadyl kiteshield	shield		0	0		0	0	40	0	0	-2	0	-8	0	-	buy	0	1
+B	12480	Bandos platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	dragon_slayer=1	owned	0	1
+B	12482	Bandos platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	12484	Bandos plateskirt	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	buy	0	1
+B	12486	Bandos full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	buy	0	1
+B	12488	Bandos kiteshield	shield		0	0		0	0	40	0	0	-2	0	-8	0	-	buy	0	1
+R	12490	Ancient bracers	hands		0	0		70	0	40	0	0	11	0	-10	0	-	owned	0	1
+R	12492	Ancient d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	1
+R	12494	Ancient chaps	legs		0	0		70	0	40	0	0	17	0	-10	0	-	owned	0	1
+R	12496	Ancient coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	owned	0	1
+R	12498	Bandos bracers	hands		0	0		70	0	40	0	0	11	0	-10	0	-	owned	0	1
+R	12500	Bandos d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	1
+R	12502	Bandos chaps	legs		0	0		70	0	40	0	0	17	0	-10	0	-	owned	0	1
+R	12504	Bandos coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	owned	0	1
+R	12506	Armadyl bracers	hands		0	0		70	0	40	0	0	11	0	-10	0	-	owned	0	1
+R	12508	Armadyl d'hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	owned	0	1
+R	12510	Armadyl chaps	legs		0	0		70	0	40	0	0	17	0	-10	0	-	owned	0	1
+R	12512	Armadyl coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	owned	0	1
+R	12596	Rangers' tunic	body		0	0		40	0	0	0	0	15	0	-15	0	-	owned	0	0
+B	12598	Holy sandals	feet		0	0		0	0	0	0	0	0	0	0	0	prayer=31	buy	0	3
+B	12601	Ring of the gods	ring		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	4
+B	12607	Damaged book (Bandos)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	12608	Book of War	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	5
+B	12609	Damaged book (Armadyl)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	12610	Book of Law	shield		0	0		0	0	0	0	0	10	0	0	0	-	owned	0	5
+B	12611	Damaged book (Ancient)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	12612	Book of Darkness	shield		0	0		0	0	0	0	0	0	0	10	0	-	owned	0	5
+B	12637	Saradomin halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+B	12638	Zamorak halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+B	12639	Guthix halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+M	12658	Iban's staff (u)	weapon	Staff	5	0		0	50	0	50	0	0	0	10	0	-	owned	50	0
+R	12765	Dark bow	weapon	Bow	9	1	Green	60	0	0	0	0	95	0	0	0	-	owned	0	0
+R	12766	Dark bow	weapon	Bow	9	1	Blue	60	0	0	0	0	95	0	0	0	-	owned	0	0
+R	12767	Dark bow	weapon	Bow	9	1	Yellow	60	0	0	0	0	95	0	0	0	-	owned	0	0
+R	12768	Dark bow	weapon	Bow	9	1	White	60	0	0	0	0	95	0	0	0	-	owned	0	0
+R	12788	Magic shortbow (i)	weapon	Bow	4	1		50	0	0	0	0	75	0	0	0	-	legacy	0	0
+M	12795	Steam battlestaff (or)	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	12796	Mystic steam staff (or)	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	12806	Malediction ward (or)	shield		0	0		0	0	60	0	0	-12	0	12	20	-	buy	0	0
+R	12807	Odium ward (or)	shield		0	0		0	0	60	0	0	12	4	-8	0	-	buy	0	0
+B	12817	Elysian spirit shield	shield		0	0		0	0	75	0	0	0	0	0	0	prayer=75	buy	0	3
+B	12821	Spectral spirit shield	shield		0	0		0	65	75	0	0	0	0	0	0	prayer=70	buy	0	3
+M	12825	Arcane spirit shield	shield		0	0		0	65	75	0	0	0	0	20	30	prayer=70	owned	0	3
+B	12829	Spirit shield	shield		0	0		0	0	45	0	0	0	0	0	0	prayer=55	buy	0	1
+B	12831	Blessed spirit shield	shield		0	0		0	0	70	0	0	0	0	0	0	prayer=60	buy	0	3
+B	12851	Amulet of the Damned	neck		0	0	Full	0	0	0	0	0	10	0	10	0	-	buy	6	3
+B	12853	Amulet of the Damned	neck		0	0	Used	0	0	0	0	0	10	0	10	0	-	owned	6	3
+M	12899	Trident of the Swamp	weapon	Powered Staff	4	0	Charged	0	78	0	0	0	0	0	25	0	-	buy	0	0
+M	12902	Toxic Staff of the Dead	weapon	Bladed Staff	4	0	Uncharged	0	75	0	75	0	0	0	17	150	-	buy	72	0
+M	12904	Toxic Staff of the Dead	weapon	Bladed Staff	4	0	Charged	0	75	0	75	0	0	0	25	150	-	owned	72	0
+R	12926	Toxic blowpipe	weapon	Thrown	3	1	Charged	75	0	0	0	0	30	20	0	0	-	buy	0	0
+B	13068	Quest point cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	-	owned	0	4
+B	13069	Achievement diary cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	-	owned	0	4
+B	13072	Elite void top	body		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	3
+B	13073	Elite void robe	legs		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	3
+B	13103	Karamja gloves 4	hands		0	0		0	0	0	0	0	1	0	1	0	-	owned	1	0
+B	13117	Falador shield 1	shield		0	0		0	0	0	0	0	-2	0	-8	0	-	owned	0	1
+B	13118	Falador shield 2	shield		0	0		0	0	0	0	0	-2	0	-8	0	-	owned	0	3
+B	13119	Falador shield 3	shield		0	0		0	0	0	0	0	-2	0	-8	0	-	owned	0	4
+B	13120	Falador shield 4	shield		0	0		0	0	0	0	0	-2	0	-8	0	-	owned	0	5
+B	13121	Ardougne cloak 1	cape		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	2
+B	13122	Ardougne cloak 2	cape		0	0		0	0	0	0	0	0	0	4	0	-	owned	0	4
+B	13123	Ardougne cloak 3	cape		0	0		0	0	0	0	0	0	0	5	0	-	owned	0	5
+B	13124	Ardougne cloak 4	cape		0	0		0	0	0	0	0	0	0	6	0	-	owned	0	6
+B	13125	Explorer's ring 1	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+B	13126	Explorer's ring 2	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+B	13127	Explorer's ring 3	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+B	13128	Explorer's ring 4	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+B	13132	Fremennik sea boots 4	feet		0	0		0	0	0	0	0	1	0	1	0	-	owned	1	0
+B	13202	Ring of the gods (i)	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	8
+B	13222	Music cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	-	owned	0	4
+M	13235	Eternal boots	feet		0	0		0	75	75	0	0	0	0	8	10	-	legacy	0	0
+R	13237	Pegasian boots	feet		0	0		75	0	70	0	0	12	1	-12	0	-	legacy	0	0
+A	13239	Primordial boots	feet		0	0		0	0	75	0	0	-1	0	-4	0	strength=75	buy	5	0
+B	13329	Fire max cape	cape		0	0	Normal	99	99	99	99	99	1	0	1	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	4	2
+M	13331	Saradomin max cape	cape		0	0		99	99	99	99	99	0	0	10	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+M	13333	Zamorak max cape	cape		0	0		99	99	99	99	99	0	0	10	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+M	13335	Guthix max cape	cape		0	0		99	99	99	99	99	0	0	10	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+R	13337	Accumulator max cape	cape		0	0		99	99	99	99	99	4	0	0	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+B	13340	Agility cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	agility=99	owned	0	0
+B	13341	Agility cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	agility=99	owned	0	4
+B	13342	Max cape	cape		0	0	Worn	99	99	99	99	99	0	0	0	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	4
+R	13377	Shayzien gloves (5)	hands		0	0		0	0	20	0	0	6	0	-1	0	-	owned	3	0
+R	13378	Shayzien boots (5)	feet		0	0		0	0	20	0	0	4	0	-2	0	-	owned	0	0
+R	13379	Shayzien helm (5)	head		0	0		0	0	20	0	0	4	0	-6	0	-	owned	0	0
+R	13380	Shayzien greaves (5)	legs		0	0		0	0	20	0	0	6	0	-20	0	-	owned	0	0
+R	13381	Shayzien body (5)	body		0	0		0	0	20	0	0	10	0	-10	0	-	owned	0	0
+M	13385	Xerician hat	head		0	0		0	20	10	0	0	0	0	3	0	-	owned	0	0
+M	13387	Xerician top	body		0	0		0	20	10	0	0	0	0	6	0	-	owned	0	0
+M	13389	Xerician robe	legs		0	0		0	20	10	0	0	0	0	4	0	-	owned	0	0
+M	13392	Xeric's talisman	neck		0	0	Inert	0	0	0	0	0	0	0	2	0	-	owned	0	0
+M	13393	Xeric's talisman	neck		0	0	Charged	0	0	0	0	0	0	0	3	0	-	owned	0	0
+B	19476	Achievement diary cape	cape		0	0	Untrimmed	0	0	0	0	0	0	0	0	0	-	owned	0	4
+R	19478	Light ballista	weapon	Crossbow	7	1		65	0	0	0	0	110	0	0	0	-	buy	0	0
+R	19481	Heavy ballista	weapon	Crossbow	7	1		75	0	0	0	0	125	15	0	0	monkey2=1	owned	0	0
+R	19484	Dragon javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	150	0	0	-	owned	0	0
+R	19486	Dragon javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	150	0	0	-	owned	0	0
+R	19488	Dragon javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	150	0	0	-	owned	0	0
+R	19490	Dragon javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	150	0	0	-	owned	0	0
+M	19544	Tormented bracelet	hands		0	0		0	0	0	0	75	0	0	10	50	-	legacy	0	2
+R	19547	Necklace of anguish	neck		0	0		0	0	0	0	75	15	5	0	0	-	legacy	0	2
+B	19550	Ring of suffering	ring		0	0	Uncharged	0	0	0	0	75	0	0	0	0	-	owned	0	2
+A	19553	Amulet of torture	neck		0	0		0	0	0	0	75	0	0	0	0	-	buy	10	2
+B	19641	Black slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	19645	Green slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	19649	Red slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	19689	Clue hunter garb	body		0	0		0	0	0	0	0	2	0	-2	0	-	owned	0	0
+R	19693	Clue hunter trousers	legs		0	0		0	0	0	0	0	4	0	0	0	-	owned	0	0
+B	19707	Amulet of eternal glory	neck		0	0		0	0	0	0	0	10	0	10	0	-	buy	6	3
+B	19710	Ring of suffering (i)	ring		0	0	Uncharged	0	0	0	0	75	0	0	0	0	-	owned	0	4
+M	19720	Occult necklace (or)	neck		0	0		0	75	0	0	0	0	0	12	50	-	owned	0	2
+R	19921	Ancient d'hide boots	feet		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	19924	Bandos d'hide boots	feet		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	19927	Guthix d'hide boots	feet		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	19930	Armadyl d'hide boots	feet		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	19933	Saradomin d'hide boots	feet		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	19936	Zamorak d'hide boots	feet		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	19994	Ranger gloves	hands		0	0		40	0	0	0	0	11	0	-10	0	-	owned	0	0
+B	19997	Holy wraps	hands		0	0		0	0	0	0	0	0	0	0	0	prayer=31	buy	0	3
+B	20041	Samurai gloves	hands		0	0		0	0	35	0	0	2	0	2	0	-	owned	0	0
+M	20128	Hood of darkness	head		0	0		0	40	20	0	0	0	0	4	0	-	owned	0	0
+M	20131	Robe top of darkness	body		0	0		0	40	20	0	0	0	0	20	0	-	owned	0	0
+M	20134	Gloves of darkness	hands		0	0		0	40	20	0	0	0	0	3	0	-	owned	0	0
+M	20137	Robe bottom of darkness	legs		0	0		0	40	20	0	0	0	0	15	0	-	owned	0	0
+M	20140	Boots of darkness	feet		0	0		0	40	20	0	0	0	0	3	0	-	owned	0	0
+B	20199	Monk's robe top (g)	body		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	6
+B	20202	Monk's robe (g)	legs		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	5
+A	20366	Amulet of torture (or)	neck		0	0		0	0	0	0	75	0	0	0	0	-	owned	10	2
+M	20517	Elder chaos top	body		0	0		0	40	0	0	0	0	0	10	10	-	owned	0	0
+M	20520	Elder chaos robe	legs		0	0		0	40	0	0	0	0	0	6	10	-	owned	0	0
+M	20595	Elder chaos hood	head		0	0		0	40	0	0	0	0	0	5	10	-	owned	0	0
+B	20655	Ring of suffering	ring		0	0	Recoil	0	0	0	0	75	0	0	0	0	-	owned	0	2
+B	20657	Ring of suffering (i)	ring		0	0	Recoil	0	0	0	0	75	0	0	0	0	-	owned	0	4
+M	20714	Tome of Fire	shield		0	0	Charged	0	50	0	0	0	0	0	8	0	-	buy	0	0
+M	20716	Tome of Fire	shield		0	0	Empty	0	50	0	0	0	0	0	8	0	-	buy	0	0
+M	20730	Mist battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	20733	Mystic mist staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	20736	Dust battlestaff	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	20739	Mystic dust staff	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+B	20760	Ardougne max cape	cape		0	0		99	99	99	99	99	0	0	6	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	6
+R	20997	Twisted bow	weapon	Bow	6	1		85	0	0	0	0	70	20	0	0	-	buy	0	0
+R	21000	Twisted buckler	shield		0	0		75	0	75	0	0	18	10	-10	0	-	buy	0	0
+M	21006	Kodai wand	weapon	Staff	4	0		0	80	0	0	0	0	0	28	150	-	buy	0	0
+R	21012	Dragon hunter crossbow	weapon	Crossbow	6	0		70	0	0	0	0	95	0	0	0	-	buy	0	0
+M	21018	Ancestral hat	head		0	0		0	75	65	0	0	-2	0	8	30	-	legacy	0	0
+M	21021	Ancestral robe top	body		0	0		0	75	65	0	0	-8	0	35	30	-	legacy	0	0
+M	21024	Ancestral robe bottom	legs		0	0		0	75	65	0	0	-7	0	26	30	-	legacy	0	0
+M	21198	Lava battlestaff (or)	weapon	Staff	5	0		0	30	0	30	0	0	0	12	0	-	owned	35	0
+M	21200	Mystic lava staff (or)	weapon	Staff	5	0		0	40	0	40	0	0	0	14	0	-	buy	50	0
+M	21255	Slayer's staff (e)	weapon	Staff	4	0		0	50	0	0	0	0	0	12	0	slayer=55	owned	35	0
+B	21266	Purple slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+M	21276	Skull sceptre (i)	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	-	owned	3	0
+B	21285	Infernal max cape	cape		0	0	Normal	99	99	99	99	99	1	0	1	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	8	2
+B	21295	Infernal cape	cape		0	0	Normal	0	0	0	0	0	1	0	1	0	-	owned	8	2
+R	21316	Amethyst broad bolts	ammo	Bolt	0	0		61	0	0	0	0	0	115	0	0	slayer=65	owned	0	0
+R	21318	Amethyst javelin	ammo	Javelin	0	0	Unpoisoned	0	0	0	0	0	0	135	0	0	-	owned	0	0
+R	21320	Amethyst javelin	ammo	Javelin	0	0	Poison	0	0	0	0	0	0	135	0	0	-	owned	0	0
+R	21322	Amethyst javelin	ammo	Javelin	0	0	Poison+	0	0	0	0	0	0	135	0	0	-	owned	0	0
+R	21324	Amethyst javelin	ammo	Javelin	0	0	Poison++	0	0	0	0	0	0	135	0	0	-	owned	0	0
+R	21326	Amethyst arrow	ammo		0	0	Unpoisoned	1	0	0	0	0	0	55	0	0	-	legacy	0	0
+R	21328	Amethyst fire arrow	ammo	Arrow	0	0	Unlit	50	0	0	0	0	0	55	0	0	-	owned	0	0
+R	21330	Amethyst fire arrow	ammo	Arrow	0	0	Lit	50	0	0	0	0	0	55	0	0	-	owned	0	0
+R	21332	Amethyst arrow	ammo		0	0	Poison	1	0	0	0	0	0	55	0	0	-	legacy	0	0
+R	21334	Amethyst arrow	ammo		0	0	Poison+	1	0	0	0	0	0	55	0	0	-	legacy	0	0
+R	21336	Amethyst arrow	ammo		0	0	Poison++	1	0	0	0	0	0	55	0	0	-	legacy	0	0
+M	21633	Ancient wyvern shield	shield		0	0	Charged	0	70	75	0	0	-10	0	15	20	-	owned	-2	0
+M	21634	Ancient wyvern shield	shield		0	0	Uncharged	0	70	75	0	0	-10	0	15	20	-	owned	-2	0
+B	21760	Kharedst's memoirs	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+M	21776	Imbued Saradomin max cape	cape		0	0	Normal	99	99	99	99	99	0	0	15	20	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+M	21780	Imbued Zamorak max cape	cape		0	0	Normal	99	99	99	99	99	0	0	15	20	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+M	21784	Imbued Guthix max cape	cape		0	0	Normal	99	99	99	99	99	0	0	15	20	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+B	21791	Imbued Saradomin cape	cape		0	0	Normal	0	75	0	0	0	0	0	15	20	-	owned	0	0
+B	21793	Imbued Guthix cape	cape		0	0	Normal	0	75	0	0	0	0	0	15	20	-	owned	0	0
+B	21795	Imbued Zamorak cape	cape		0	0	Normal	0	75	0	0	0	0	0	15	20	-	owned	0	0
+M	21838	Shaman mask	head		0	0		0	0	0	0	0	-2	0	2	0	-	owned	0	0
+B	21890	Turquoise slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	21898	Assembler max cape	cape		0	0	Normal	99	99	99	99	99	8	2	0	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+R	21902	Dragon crossbow	weapon	Crossbow	6	0		64	0	0	0	0	94	0	0	0	-	buy	0	0
+R	21905	Dragon bolts	ammo		0	0	Unpoisoned	1	0	0	0	0	0	122	0	0	-	legacy	0	0
+R	21924	Dragon bolts	ammo		0	0	Poison	1	0	0	0	0	0	122	0	0	-	legacy	0	0
+R	21926	Dragon bolts	ammo		0	0	Poison+	1	0	0	0	0	0	122	0	0	-	legacy	0	0
+R	21928	Dragon bolts	ammo		0	0	Poison++	1	0	0	0	0	0	122	0	0	-	legacy	0	0
+R	21932	Opal dragon bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21934	Jade dragon bolts (e)	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21936	Pearl dragon bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21938	Topaz dragon bolts (e)	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21940	Sapphire dragon bolts (e)	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21942	Emerald dragon bolts (e)	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21944	Ruby dragon bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21946	Diamond dragon bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21948	Dragonstone dragon bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21950	Onyx dragon bolts (e)	ammo	Bolt	0	0		0	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21955	Opal dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21957	Jade dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21959	Pearl dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21961	Topaz dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21963	Sapphire dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21965	Emerald dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21967	Ruby dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21969	Diamond dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21971	Dragonstone dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	21973	Onyx dragon bolts	ammo	Bolt	0	0		64	0	0	0	0	0	122	0	0	-	owned	0	0
+R	22002	Dragonfire ward	shield		0	0	Charged	70	0	75	0	0	15	8	-10	0	ward_access=1	owned	-2	0
+R	22003	Dragonfire ward	shield		0	0	Uncharged	70	0	75	0	0	15	8	-10	0	ward_access=1	owned	-2	0
+B	22109	Ava's assembler	cape		0	0	Normal	70	0	0	0	0	8	2	0	0	-	owned	0	0
+B	22111	Dragonbone necklace	neck		0	0		0	0	0	0	0	10	0	10	0	prayer=80	owned	2	12
+A	22234	Dragon boots (g)	feet		0	0		0	0	60	0	0	-1	0	-3	0	-	buy	4	0
+R	22249	Necklace of anguish (or)	neck		0	0		0	0	0	0	75	15	5	0	0	-	legacy	0	2
+R	22269	Hard leather shield	shield		0	0		20	0	10	0	0	2	0	-10	0	-	owned	0	0
+R	22272	Snakeskin shield	shield		0	0		30	0	30	0	0	3	0	-10	0	-	owned	0	0
+R	22275	Green d'hide shield	shield		0	0		40	0	40	0	0	4	0	-10	0	-	buy	0	0
+R	22278	Blue d'hide shield	shield		0	0		50	0	40	0	0	5	0	-10	0	-	buy	0	0
+R	22281	Red d'hide shield	shield		0	0		60	0	40	0	0	6	0	-10	0	-	buy	0	0
+R	22284	Black d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	buy	0	0
+M	22288	Trident of the Seas (e)	weapon	Powered Staff	4	0	Charged	0	75	0	0	0	0	0	15	0	-	owned	0	0
+M	22292	Trident of the Swamp (e)	weapon	Powered Staff	4	0	Charged	0	78	0	0	0	0	0	25	0	-	owned	0	0
+M	22296	Staff of Light	weapon	Bladed Staff	4	0		0	75	0	75	0	0	0	17	150	-	buy	72	0
+M	22323	Sanguinesti staff	weapon	Powered Staff	4	0	Charged	0	82	0	0	0	-4	0	25	0	-	buy	0	0
+B	22326	Justiciar faceguard	head		0	0		0	0	75	0	0	-2	0	-6	0	-	buy	0	2
+B	22327	Justiciar chestguard	body		0	0		0	0	75	0	0	-20	0	-40	0	-	buy	0	4
+B	22328	Justiciar legguards	legs		0	0		0	0	75	0	0	-17	0	-31	0	-	buy	0	4
+M	22368	Bryophyta's staff	weapon	Staff	5	0	Uncharged	0	30	0	30	0	0	0	15	0	-	buy	50	0
+M	22398	Ivandis flail	weapon	Staff	5	0		0	0	0	40	0	0	0	8	0	-	owned	42	5
+R	22550	Craw's bow	weapon	Bow	4	1	Charged	60	0	0	0	0	75	60	0	0	-	buy	0	0
+M	22555	Thammaron's sceptre	weapon	Powered Staff	4	0	Charged	0	60	0	0	0	0	0	15	0	-	buy	0	0
+B	22557	Amulet of avarice	neck		0	0		0	0	0	0	0	10	0	10	0	-	buy	6	3
+B	22951	Boots of Brimstone	feet		0	0		70	70	70	0	0	5	0	3	0	slayer=44	owned	0	0
+B	22954	Devout boots	feet		0	0		0	0	0	0	0	0	0	0	0	prayer=60	buy	0	5
+B	22975	Brimstone ring	ring		0	0		0	0	0	0	0	4	0	6	0	-	buy	4	0
+A	22981	Ferocious gloves	hands		0	0		0	0	80	80	0	-16	0	-16	0	-	owned	14	0
+B	22986	Bonecrusher necklace	neck		0	0		0	0	0	0	0	10	0	10	0	prayer=80	owned	2	12
+M	23047	Mystic hat (dusk)	head		0	0		0	40	20	0	0	0	0	4	0	-	buy	0	0
+M	23050	Mystic robe top (dusk)	body		0	0		0	40	20	0	0	0	0	20	0	-	buy	0	0
+M	23053	Mystic robe bottom (dusk)	legs		0	0		0	40	20	0	0	0	0	15	0	-	buy	0	0
+M	23056	Mystic gloves (dusk)	hands		0	0		0	40	20	0	0	0	0	3	0	-	buy	0	0
+M	23059	Mystic boots (dusk)	feet		0	0		0	40	20	0	0	0	0	3	0	-	buy	0	0
+B	23075	Hydra slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	23188	Guthix d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	23191	Saradomin d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	23194	Zamorak d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	23197	Ancient d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	23200	Armadyl d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+R	23203	Bandos d'hide shield	shield		0	0		70	0	40	0	0	7	0	-10	0	-	owned	0	1
+B	23240	Berserker necklace (or)	neck		0	0		0	0	0	0	0	0	0	0	0	-	owned	7	3
+A	23246	Fremennik kilt	legs		0	0		0	0	0	0	0	-7	0	-21	0	-	buy	1	0
+R	23249	Rangers' tights	legs		0	0		40	0	0	0	0	15	0	-10	0	-	owned	0	0
+R	23258	Gilded coif	head		0	0		20	0	0	0	0	4	0	-1	0	-	buy	0	0
+R	23261	Gilded d'hide vambraces	hands		0	0		40	0	0	0	0	8	0	-10	0	-	owned	0	0
+R	23264	Gilded d'hide body	body		0	0		40	0	40	0	0	15	0	-15	0	-	owned	0	0
+R	23267	Gilded d'hide chaps	legs		0	0		40	0	0	0	0	8	0	-10	0	-	owned	0	0
+B	23336	3rd Age druidic robe top	body		0	0		0	0	65	0	0	0	0	0	0	prayer=65	buy	0	8
+B	23339	3rd Age druidic robe bottoms	legs		0	0		0	0	65	0	0	0	0	0	0	prayer=65	buy	0	6
+M	23342	3rd Age druidic staff	weapon	Staff	5	0		0	0	0	65	0	0	0	10	0	prayer=65	buy	32	6
+M	23345	3rd Age druidic cloak	cape		0	0		0	0	65	0	0	0	0	1	0	prayer=65	buy	0	3
+B	23354	Amulet of power (t)	neck		0	0		0	0	0	0	0	6	0	6	0	-	buy	6	1
+M	23363	Staff of Bob the Cat	weapon	Staff	5	0		0	0	0	0	0	0	0	10	0	-	buy	7	0
+R	23381	Leather body (g)	body		0	0		0	0	0	0	0	2	0	-2	0	-	buy	0	0
+R	23384	Leather chaps (g)	legs		0	0		0	0	0	0	0	4	0	0	0	-	buy	0	0
+M	23444	Tormented bracelet (or)	hands		0	0		0	0	0	0	75	0	0	10	50	-	owned	0	2
+M	23522	Mask of Ranul	head		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	0
+R	23971	Crystal helm	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	buy	0	2
+R	23975	Crystal body	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	buy	0	3
+R	23979	Crystal legs	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	buy	0	2
+R	23983	Crystal bow	weapon	Bow	5	1	Active	70	0	0	0	0	100	78	0	0	agility=50,roving=1	owned	0	0
+M	24144	Staff of Balance	weapon	Bladed Staff	4	0		0	75	0	75	0	0	0	17	150	-	owned	72	0
+B	24192	Armadyl halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+B	24195	Bandos halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+B	24198	Seren halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+B	24201	Ancient halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+B	24204	Brassica halo	head		0	0	Normal	0	0	0	0	0	0	0	0	0	-	owned	0	3
+A	24271	Neitiznot faceguard	head		0	0		0	0	70	0	0	0	0	0	0	-	owned	6	3
+M	24288	Dagon'hai hat	head		0	0		0	70	40	0	0	0	0	5	10	-	owned	0	2
+M	24291	Dagon'hai robe top	body		0	0		0	70	40	0	0	0	0	25	10	-	owned	0	2
+M	24294	Dagon'hai robe bottom	legs		0	0		0	70	40	0	0	0	0	18	10	-	owned	0	2
+M	24422	Nightmare staff	weapon	Staff	5	0		0	72	0	0	50	0	0	16	150	-	buy	0	0
+M	24423	Harmonised Nightmare staff	weapon	Staff	5	0		0	82	0	0	50	0	0	16	150	-	buy	0	0
+M	24424	Volatile Nightmare staff	weapon	Staff	5	0		0	75	0	0	50	0	0	16	150	-	buy	0	0
+M	24425	Eldritch Nightmare staff	weapon	Staff	5	0		0	75	0	0	50	0	0	16	150	-	buy	0	0
+B	24444	Twisted slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+M	24664	Twisted ancestral hat	head		0	0		0	75	65	0	0	-2	0	8	30	-	owned	0	0
+M	24666	Twisted ancestral robe top	body		0	0		0	75	65	0	0	-8	0	35	30	-	owned	0	0
+M	24668	Twisted ancestral robe bottom	legs		0	0		0	75	65	0	0	-7	0	26	30	-	owned	0	0
+M	24699	Blisterwood flail	weapon	Staff	5	0		0	0	0	50	0	0	0	8	0	-	owned	46	5
+B	24855	Mythical max cape	cape		0	0		99	99	99	99	99	0	0	0	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	1	1
+A	25171	Decorative boots (gold)	feet		0	0	Normal	0	0	30	0	0	-1	0	-3	0	-	owned	1	0
+B	25177	Slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25179	Black slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25181	Green slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25183	Red slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25185	Purple slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25187	Turquoise slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25189	Hydra slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25191	Twisted slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25246	Ring of suffering (i)	ring		0	0	Uncharged	0	0	0	0	75	0	0	0	0	-	owned	0	4
+B	25248	Ring of suffering (i)	ring		0	0	Recoil	0	0	0	0	75	0	0	0	0	-	owned	0	4
+B	25250	Salve amulet(i)	neck		0	0	Soul Wars	0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+B	25252	Ring of the gods (i)	ring		0	0	Soul Wars	0	0	0	0	0	0	0	0	0	-	owned	0	8
+M	25258	Seers ring (i)	ring		0	0	Soul Wars	0	1	0	0	0	0	0	12	5	-	owned	0	0
+R	25260	Archers ring (i)	ring		0	0	Soul Wars	1	0	0	0	0	8	0	0	0	-	owned	0	0
+A	25264	Berserker ring (i)	ring		0	0	Soul Wars	0	0	0	0	0	0	0	0	0	-	owned	8	0
+B	25278	Salve amulet(ei)	neck		0	0	Soul Wars	0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+B	25344	Soul cape	cape		0	0	Red	0	0	0	0	0	0	0	0	0	prayer=70	owned	0	8
+B	25346	Soul cape	cape		0	0	Blue	0	0	0	0	0	0	0	0	0	prayer=70	owned	0	8
+M	25389	Swampbark body	body		0	0		0	50	50	0	0	0	0	15	0	-	owned	0	0
+M	25392	Swampbark gauntlets	hands		0	0		0	50	50	0	0	0	0	3	0	-	owned	0	0
+M	25395	Swampbark boots	feet		0	0		0	50	50	0	0	0	0	3	0	-	owned	0	0
+M	25398	Swampbark helm	head		0	0		0	50	50	0	0	0	0	4	0	-	owned	0	0
+M	25401	Swampbark legs	legs		0	0		0	50	50	0	0	0	0	10	0	-	owned	0	0
+M	25404	Bloodbark body	body		0	0		0	60	60	0	0	0	0	21	10	-	owned	0	0
+M	25407	Bloodbark gauntlets	hands		0	0		0	60	60	0	0	0	0	4	0	-	owned	0	0
+M	25410	Bloodbark boots	feet		0	0		0	60	60	0	0	0	0	4	0	-	owned	0	0
+M	25413	Bloodbark helm	head		0	0		0	60	60	0	0	0	0	5	10	-	owned	0	0
+M	25416	Bloodbark legs	legs		0	0		0	60	60	0	0	0	0	16	10	-	owned	0	0
+B	25434	Zealot's robe top	body		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	7
+B	25436	Zealot's robe bottom	legs		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	6
+B	25438	Zealot's helm	head		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+B	25440	Zealot's boots	feet		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	1
+M	25574	Tome of Water	shield		0	0	Charged	0	50	0	0	0	0	0	8	0	-	buy	0	0
+M	25576	Tome of Water	shield		0	0	Empty	0	50	0	0	0	0	0	8	0	-	buy	0	0
+M	25731	Holy sanguinesti staff	weapon	Powered Staff	4	0	Charged	0	82	0	0	0	-4	0	25	0	-	owned	0	0
+B	25818	Book of the Dead	shield		0	0		0	0	0	0	0	0	0	6	0	kingdom=1	owned	0	3
+R	25849	Amethyst dart	ammo	Dart	0	0	Unpoisoned	0	0	0	0	0	0	28	0	0	-	legacy	0	0
+R	25851	Amethyst dart	ammo	Dart	0	0	Poison	0	0	0	0	0	0	28	0	0	-	legacy	0	0
+R	25855	Amethyst dart	ammo	Dart	0	0	Poison+	0	0	0	0	0	0	28	0	0	-	legacy	0	0
+R	25857	Amethyst dart	ammo	Dart	0	0	Poison++	0	0	0	0	0	0	28	0	0	-	legacy	0	0
+R	25865	Bow of Faerdhinen	weapon	Bow	5	1	Charged	80	0	0	0	0	128	106	0	0	agility=70,elves=1	buy	0	0
+R	25867	Bow of Faerdhinen (c)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25884	Bow of Faerdhinen (c) (Ithell)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25886	Bow of Faerdhinen (c) (Iorwerth)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25888	Bow of Faerdhinen (c) (Trahaearn)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25890	Bow of Faerdhinen (c) (Cadarn)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25892	Bow of Faerdhinen (c) (Crwys)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25894	Bow of Faerdhinen (c) (Meilyr)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+R	25896	Bow of Faerdhinen (c) (Amlodd)	weapon	Bow	5	1		80	0	0	0	0	128	106	0	0	agility=70,elves=1	owned	0	0
+B	25900	Tztok slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25902	Tztok slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25906	Vampyric slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25908	Vampyric slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25912	Tzkal slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	25914	Tzkal slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	25916	Dragon hunter crossbow (t)	weapon	Crossbow	6	0		70	0	0	0	0	95	0	0	0	-	owned	0	0
+R	25918	Dragon hunter crossbow (b)	weapon	Crossbow	6	0		70	0	0	0	0	95	0	0	0	-	owned	0	0
+M	25985	Elidinis' ward	shield		0	0		0	80	80	0	0	0	0	5	30	prayer=80	buy	0	1
+B	26221	Ancient ceremonial top	body		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	6
+B	26223	Ancient ceremonial legs	legs		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	5
+B	26225	Ancient ceremonial mask	head		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	2
+B	26227	Ancient ceremonial gloves	hands		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	1
+B	26229	Ancient ceremonial boots	feet		0	0		0	0	0	0	0	0	0	0	0	-	buy	0	1
+R	26235	Zaryte vambraces	hands		0	0		80	0	45	0	0	18	2	0	0	-	buy	0	1
+M	26241	Virtus mask	head		0	0		0	78	75	0	0	-3	0	8	20	-	buy	0	1
+M	26243	Virtus robe top	body		0	0		0	78	75	0	0	-11	0	35	20	-	buy	0	2
+M	26245	Virtus robe bottom	legs		0	0		0	78	75	0	0	-9	0	26	20	-	buy	0	1
+R	26374	Zaryte crossbow	weapon	Crossbow	6	0		80	0	0	0	0	110	0	0	0	-	buy	0	1
+B	26463	Void knight top	body		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+B	26465	Void knight robe	legs		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+B	26467	Void knight gloves	hands		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+B	26469	Elite void top	body		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	3
+B	26471	Elite void robe	legs		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	3
+M	26473	Void mage helm	head		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+R	26475	Void ranger helm	head		0	0	Normal	42	42	42	42	42	0	0	0	0	prayer=22,strength=42	owned	0	0
+R	26486	Rune crossbow (or)	weapon	Crossbow	6	0		61	0	0	0	0	90	0	0	0	-	owned	0	0
+B	26488	Book of Balance (or)	shield		0	0		0	0	0	0	0	4	0	4	0	-	owned	0	5
+B	26490	Book of Darkness (or)	shield		0	0		0	0	0	0	0	0	0	10	0	-	owned	0	5
+B	26492	Book of Law (or)	shield		0	0		0	0	0	0	0	10	0	0	0	-	owned	0	5
+B	26494	Book of War (or)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	2	5
+B	26496	Holy book (or)	shield		0	0		0	0	0	0	0	0	0	0	0	-	owned	0	5
+B	26498	Unholy book (or)	shield		0	0		0	0	0	0	0	8	0	8	0	-	owned	0	5
+M	26531	Mystic hat (or)	head		0	0		0	40	20	0	0	0	0	4	0	-	owned	0	0
+M	26533	Mystic robe top (or)	body		0	0		0	40	20	0	0	0	0	20	0	-	owned	0	0
+M	26535	Mystic robe bottom (or)	legs		0	0		0	40	20	0	0	0	0	15	0	-	owned	0	0
+M	26537	Mystic gloves (or)	hands		0	0		0	40	20	0	0	0	0	3	0	-	owned	0	0
+M	26539	Mystic boots (or)	feet		0	0		0	40	20	0	0	0	0	3	0	-	owned	0	0
+B	26674	Slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26675	Black slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26676	Green slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26677	Red slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26678	Purple slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26679	Turquoise slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26680	Hydra slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26681	Twisted slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26682	Tztok slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26683	Vampyric slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	26684	Tzkal slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	26712	Heavy ballista (or)	weapon	Crossbow	7	1		75	0	0	0	0	125	15	0	0	monkey2=1	owned	0	0
+A	26719	Bandos tassets (or)	legs		0	0		0	0	65	0	0	-7	0	-21	0	-	owned	2	1
+B	26720	Bandos boots (or)	feet		0	0		0	0	65	0	0	-3	0	-5	0	-	owned	0	1
+B	26761	Ring of suffering (i)	ring		0	0	Uncharged	0	0	0	0	75	0	0	0	0	-	owned	0	4
+B	26762	Ring of suffering (i)	ring		0	0	Recoil	0	0	0	0	75	0	0	0	0	-	owned	0	4
+B	26763	Salve amulet(i)	neck		0	0	Emir's Arena	0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+B	26764	Ring of the gods (i)	ring		0	0	Emir's Arena	0	0	0	0	0	0	0	0	0	-	owned	0	8
+M	26767	Seers ring (i)	ring		0	0	Emir's Arena	0	1	0	0	0	0	0	12	5	-	owned	0	0
+R	26768	Archers ring (i)	ring		0	0	Emir's Arena	1	0	0	0	0	8	0	0	0	-	owned	0	0
+A	26770	Berserker ring (i)	ring		0	0	Emir's Arena	0	0	0	0	0	0	0	0	0	-	owned	8	0
+B	26782	Salve amulet(ei)	neck		0	0	Emir's Arena	0	0	0	0	0	0	0	0	0	haunted_mine=1	owned	0	3
+M	27115	Elder chaos top (or)	body		0	0		0	40	0	0	0	0	0	10	10	-	owned	0	0
+M	27117	Elder chaos robe (or)	legs		0	0		0	40	0	0	0	0	0	6	10	-	owned	0	0
+M	27119	Elder chaos hood (or)	head		0	0		0	40	0	0	0	0	0	5	10	-	owned	0	0
+R	27226	Masori mask	head		0	0		80	0	30	0	0	12	2	-1	0	-	legacy	0	0
+R	27229	Masori body	body		0	0		80	0	30	0	0	43	4	-4	0	-	legacy	0	0
+R	27232	Masori chaps	legs		0	0		80	0	30	0	0	27	2	-2	0	-	legacy	0	0
+R	27235	Masori mask (f)	head		0	0		80	0	80	0	0	12	2	-1	0	-	legacy	0	1
+R	27238	Masori body (f)	body		0	0		80	0	80	0	0	43	4	-4	0	-	legacy	0	1
+R	27241	Masori chaps (f)	legs		0	0		80	0	80	0	0	27	2	-2	0	-	legacy	0	1
+M	27251	Elidinis' ward (f)	shield		0	0		0	80	80	0	0	0	0	25	50	prayer=80	owned	0	4
+B	27253	Elidinis' ward (or)	shield		0	0		0	80	80	0	0	0	0	25	50	prayer=80	owned	0	4
+M	27275	Tumeken's shadow	weapon	Powered Staff	5	1	Charged	0	85	0	0	0	0	0	35	0	-	buy	0	1
+R	27363	Masori assembler max cape	cape		0	0	Normal	99	99	99	99	99	8	2	0	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+R	27374	Masori assembler	cape		0	0	Normal	70	0	0	0	0	8	2	0	0	-	owned	0	0
+R	27610	Venator bow	weapon	Bow	5	1	Charged	80	0	0	0	0	90	25	0	0	-	owned	0	0
+R	27612	Venator bow	weapon	Bow	5	1	Uncharged	80	0	0	0	0	90	25	0	0	-	buy	0	0
+M	27624	Ancient sceptre	weapon	Staff	4	0	Normal	0	70	0	50	0	0	0	20	100	secrets=1,strength=60	owned	60	-1
+R	27655	Webweaver bow	weapon	Bow	4	1	Charged	70	0	0	0	0	85	65	0	0	-	buy	0	0
+M	27665	Accursed sceptre	weapon	Powered Staff	4	0	Charged	0	70	0	0	0	0	0	22	0	-	buy	0	0
+M	27676	Accursed sceptre (a)	weapon	Staff	5	0	Uncharged	0	70	0	0	0	0	0	22	0	-	owned	0	0
+M	27679	Accursed sceptre (a)	weapon	Staff	5	0	Charged	0	70	0	0	0	0	0	22	0	-	owned	0	0
+R	27697	Crystal body (Hefin)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27701	Crystal legs (Hefin)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27705	Crystal helm (Hefin)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+R	27709	Crystal body (Ithell)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27713	Crystal legs (Ithell)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27717	Crystal helm (Ithell)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+R	27721	Crystal body (Iorwerth)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27725	Crystal legs (Iorwerth)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27729	Crystal helm (Iorwerth)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+R	27733	Crystal body (Trahaearn)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27737	Crystal legs (Trahaearn)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27741	Crystal helm (Trahaearn)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+R	27745	Crystal body (Cadarn)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27749	Crystal legs (Cadarn)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27753	Crystal helm (Cadarn)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+R	27757	Crystal body (Crwys)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27761	Crystal legs (Crwys)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27765	Crystal helm (Crwys)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+R	27769	Crystal body (Amlodd)	body		0	0	Active	0	0	70	0	0	31	0	-18	0	agility=50,elves=1	owned	0	3
+R	27773	Crystal legs (Amlodd)	legs		0	0	Active	0	0	70	0	0	18	0	-12	0	agility=50,elves=1	owned	0	2
+R	27777	Crystal helm (Amlodd)	head		0	0	Active	0	0	70	0	0	9	0	-10	0	agility=50,elves=1	owned	0	2
+M	27785	Thammaron's sceptre (a)	weapon	Staff	5	0	Uncharged	0	60	0	0	0	0	0	15	0	-	owned	0	0
+M	27788	Thammaron's sceptre (a)	weapon	Staff	5	0	Charged	0	60	0	0	0	0	0	15	0	-	owned	0	0
+R	28053	Dragon crossbow (cr)	weapon	Crossbow	6	0		64	0	0	0	0	94	0	0	0	-	owned	0	0
+A	28055	Dragon boots (cr)	feet		0	0		0	0	60	0	0	-1	0	-3	0	-	owned	4	0
+M	28260	Blood ancient sceptre	weapon	Staff	4	0	Normal	0	75	0	50	0	0	0	20	100	secrets=1,strength=60	owned	60	-1
+M	28262	Ice ancient sceptre	weapon	Staff	4	0	Normal	0	75	0	50	0	0	0	20	100	secrets=1,strength=60	owned	60	-1
+M	28264	Smoke ancient sceptre	weapon	Staff	4	0	Normal	0	75	0	50	0	0	0	20	100	secrets=1,strength=60	owned	60	-1
+M	28266	Shadow ancient sceptre	weapon	Staff	4	0	Normal	0	75	0	50	0	0	0	20	100	secrets=1,strength=60	owned	60	-1
+A	28307	Ultor ring	ring		0	0		0	0	0	0	0	0	0	0	0	-	owned	12	0
+R	28310	Venator ring	ring		0	0		0	0	0	0	0	10	2	0	0	leviathan=1	buy	0	0
+M	28313	Magus ring	ring		0	0		0	0	0	0	0	0	0	15	20	duke=1	buy	0	0
+B	28327	Ring of shadows	ring		0	0	Charged	0	0	0	0	0	4	0	5	0	desert_treasure_ii=1	owned	2	2
+B	28329	Ring of shadows	ring		0	0	Uncharged	0	0	0	0	0	4	0	5	0	desert_treasure_ii=1	owned	2	2
+M	28585	Warped sceptre	weapon	Powered Staff	4	0	Charged	0	62	0	0	0	0	0	12	0	-	buy	0	0
+R	28688	Blazing blowpipe	weapon	Thrown	3	1	Charged	75	0	0	0	0	30	20	0	0	-	owned	0	0
+B	28834	Tecu salamander	weapon	Salamander	5	1		80	80	0	80	0	87	0	0	0	-	buy	91	0
+B	28837	Irit tar	ammo	Tar	0	0		0	0	0	0	0	0	60	0	0	-	owned	0	0
+R	28869	Hunters' sunlight crossbow	weapon	Crossbow	4	0		66	0	0	0	0	79	0	0	0	hunter=50	buy	0	0
+R	28872	Sunlight antler bolts	ammo	Bolt	0	0		0	0	0	0	0	0	55	0	0	-	owned	0	0
+R	28878	Moonlight antler bolts	ammo	Bolt	0	0		0	0	0	0	0	0	60	0	0	-	owned	0	0
+R	28902	Dizana's max cape	cape		0	0	Normal	99	99	99	99	99	18	3	0	0	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+R	28919	Tonalztics of Ralos	weapon	Thrown	7	0	Uncharged	75	0	0	0	0	115	55	0	0	-	buy	0	2
+R	28922	Tonalztics of Ralos	weapon	Thrown	7	0	Charged	75	0	0	0	0	115	55	0	0	-	buy	0	2
+B	28933	Sunfire fanatic helm	head		0	0		0	0	40	0	0	-3	0	-6	0	prayer=60	buy	0	6
+B	28936	Sunfire fanatic cuirass	body		0	0		0	0	40	0	0	-15	0	-30	0	prayer=60	buy	0	10
+B	28939	Sunfire fanatic chausses	legs		0	0		0	0	40	0	0	-11	0	-4	0	prayer=60	buy	0	8
+B	28945	Echo boots	feet		0	0		0	0	75	0	0	-1	0	-3	0	-	owned	3	4
+B	28947	Dizana's quiver	cape		0	0	Uncharged	75	0	0	0	0	18	3	0	0	-	owned	0	0
+B	28951	Dizana's quiver	cape		0	0	Charged	75	0	0	0	0	18	3	0	0	-	owned	0	0
+B	28955	Blessed Dizana's quiver	cape		0	0	Normal	75	0	0	0	0	18	3	0	0	-	owned	0	0
+M	28988	Blue Moon spear	weapon	Bladed Staff	5	1		0	75	0	70	0	0	0	30	50	-	buy	71	0
+R	28991	Atlatl dart	ammo	Atlatl dart	0	0		0	0	0	0	0	0	0	0	0	-	owned	0	0
+R	29000	Eclipse atlatl	weapon	Bow	4	1		75	0	0	50	0	87	0	0	0	strength=50	buy	40	0
+A	29004	Eclipse Moon chestplate	body		0	0	New	75	0	50	0	0	31	0	-15	0	-	buy	3	0
+A	29007	Eclipse Moon tassets	legs		0	0	New	75	0	50	0	0	17	0	-15	0	-	buy	1	0
+A	29010	Eclipse Moon helm	head		0	0	New	75	0	50	0	0	8	0	-6	0	-	buy	3	0
+M	29013	Blue Moon chestplate	body		0	0	New	0	75	50	0	0	0	0	30	10	-	buy	2	0
+M	29016	Blue Moon tassets	legs		0	0	New	0	75	50	0	0	0	0	22	10	-	buy	1	0
+M	29019	Blue Moon helm	head		0	0	New	0	75	50	0	0	0	0	6	10	-	buy	3	0
+A	29031	Eclipse Moon chestplate	body		0	0	Used	75	0	50	0	0	31	0	-15	0	-	owned	3	0
+A	29033	Eclipse Moon tassets	legs		0	0	Used	75	0	50	0	0	17	0	-15	0	-	owned	1	0
+A	29035	Eclipse Moon helm	head		0	0	Used	75	0	50	0	0	8	0	-6	0	-	owned	3	0
+M	29037	Blue Moon chestplate	body		0	0	Used	0	75	50	0	0	0	0	30	10	-	owned	2	0
+M	29039	Blue Moon tassets	legs		0	0	Used	0	75	50	0	0	0	0	22	10	-	owned	1	0
+M	29041	Blue Moon helm	head		0	0	Used	0	75	50	0	0	0	0	6	10	-	owned	3	0
+R	29280	Mixed hide top	body		0	0		60	0	50	0	0	27	0	-15	0	-	buy	2	0
+R	29283	Mixed hide legs	legs		0	0		60	0	0	0	0	14	0	-10	0	-	buy	0	0
+R	29286	Mixed hide boots	feet		0	0		60	0	50	0	0	5	0	-10	0	-	buy	2	0
+R	29289	Mixed hide cape	cape		0	0		60	0	50	0	0	5	0	-15	0	-	buy	1	0
+B	29560	Elite black full helm	head		0	0		0	0	40	0	0	-3	0	-6	0	-	owned	0	4
+B	29562	Elite black platebody	body		0	0		0	0	40	0	0	-15	0	-30	0	-	owned	0	8
+B	29564	Elite black platelegs	legs		0	0		0	0	40	0	0	-11	0	-21	0	-	owned	0	6
+M	29566	Dark squall hood	head		0	0		0	0	0	0	0	0	0	2	0	-	owned	0	0
+M	29568	Dark squall robe top	body		0	0		0	0	0	0	0	0	0	4	0	-	owned	0	0
+M	29570	Dark squall robe bottom	legs		0	0		0	0	0	0	0	0	0	3	0	-	owned	0	0
+R	29591	Scorching bow	weapon	Bow	5	1		77	0	0	0	0	124	40	0	0	while_guthix_sleeps=1	owned	0	0
+M	29594	Purging staff	weapon	Staff	5	0		0	77	0	50	0	0	0	37	100	-	buy	62	0
+A	29801	Amulet of rancour	neck		0	0		0	0	0	0	90	-8	0	-6	0	-	buy	12	2
+A	29804	Amulet of rancour (s)	neck		0	0		0	0	0	0	90	-8	0	-6	0	-	owned	12	2
+B	29806	Aranea boots	feet		0	0		0	0	0	0	0	6	0	5	0	-	buy	4	1
+B	29818	Araxyte slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	29820	Araxyte slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	29822	Araxyte slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+M	29892	Pendant of Ates	neck		0	0	Inert	0	0	0	0	0	0	0	2	0	-	owned	0	0
+B	29893	Pendant of Ates	neck		0	0	Charged	0	0	0	0	0	0	0	0	0	-	owned	0	2
+M	30064	Tome of Earth	shield		0	0	Charged	0	50	0	0	0	0	0	8	0	-	buy	0	0
+M	30066	Tome of Earth	shield		0	0	Empty	0	50	0	0	0	0	0	8	0	-	buy	0	0
+M	30070	Dragon hunter wand	weapon	Staff	4	0		0	65	0	0	0	0	0	16	100	-	buy	0	0
+B	30073	Hueycoatl hide coif	head		0	0		70	0	40	0	0	7	0	-1	0	-	buy	0	2
+B	30076	Hueycoatl hide body	body		0	0		70	0	40	0	0	30	0	-15	0	-	buy	0	3
+B	30079	Hueycoatl hide chaps	legs		0	0		70	0	0	0	0	17	0	-10	0	-	buy	0	2
+B	30082	Hueycoatl hide vambraces	hands		0	0		70	0	0	0	0	11	0	-10	0	-	buy	0	1
+A	30321	Zombie helmet	head		0	0		0	0	50	0	0	-2	0	-4	0	strength=50	buy	2	0
+R	30434	Venator bow	weapon	Bow	5	1	Charged	80	0	0	0	0	90	25	0	0	-	owned	0	0
+R	30436	Venator bow	weapon	Bow	5	1	Uncharged	80	0	0	0	0	90	25	0	0	-	owned	0	0
+M	30437	Virtus mask	head		0	0		0	78	75	0	0	-3	0	8	20	-	owned	0	1
+M	30439	Virtus robe top	body		0	0		0	78	75	0	0	-11	0	35	20	-	owned	0	2
+M	30441	Virtus robe bottom	legs		0	0		0	78	75	0	0	-9	0	26	20	-	owned	0	1
+M	30445	Ahrim's hood	head		0	0	Undamaged	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	30447	Ahrim's robetop	body		0	0	Undamaged	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	30449	Ahrim's robeskirt	legs		0	0	Undamaged	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	30519	Ahrim's hood	head		0	0	100	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	30521	Ahrim's robetop	body		0	0	100	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	30523	Ahrim's robeskirt	legs		0	0	100	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	30525	Ahrim's hood	head		0	0	75	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	30527	Ahrim's robetop	body		0	0	75	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	30529	Ahrim's robeskirt	legs		0	0	75	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	30531	Ahrim's hood	head		0	0	50	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	30533	Ahrim's robetop	body		0	0	50	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	30535	Ahrim's robeskirt	legs		0	0	50	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	30537	Ahrim's hood	head		0	0	25	0	70	70	0	0	-2	0	6	10	-	owned	0	0
+M	30539	Ahrim's robetop	body		0	0	25	0	70	70	0	0	-10	0	30	10	-	owned	0	0
+M	30541	Ahrim's robeskirt	legs		0	0	25	0	70	70	0	0	-7	0	22	10	-	owned	0	0
+M	30568	Ahrim's staff	weapon	Staff	6	0	Undamaged	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	30570	Ahrim's staff	weapon	Staff	6	0	100	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	30571	Ahrim's staff	weapon	Staff	6	0	75	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	30572	Ahrim's staff	weapon	Staff	6	0	50	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	30573	Ahrim's staff	weapon	Staff	6	0	25	0	70	0	70	0	0	0	15	50	-	owned	68	0
+M	30634	Twinflame staff	weapon	Staff	6	0		0	60	0	0	0	0	0	12	0	-	buy	22	0
+A	30750	Oathplate helm	head		0	0		0	0	78	0	0	-7	0	-2	0	-	buy	6	0
+A	30753	Oathplate chest	body		0	0		0	0	78	0	0	-18	0	-16	0	-	buy	4	0
+A	30756	Oathplate legs	legs		0	0		0	0	78	0	0	-14	0	-12	0	-	buy	2	0
+A	30777	Radiant oathplate helm	head		0	0		0	0	78	0	0	-7	0	-2	0	-	owned	6	0
+A	30779	Radiant oathplate chest	body		0	0		0	0	78	0	0	-18	0	-16	0	-	owned	4	0
+A	30781	Radiant oathplate legs	legs		0	0		0	0	78	0	0	-14	0	-12	0	-	owned	2	0
+B	31081	Antler guard	shield		0	0		0	0	0	0	0	9	2	9	0	prayer=50	buy	5	5
+B	31088	Avernic treads	feet		0	0		80	80	80	0	0	15	2	11	10	strength=80	buy	4	0
+B	31091	Avernic treads (pr)	feet		0	0		80	80	80	0	0	15	2	11	10	strength=80	buy	6	0
+B	31092	Avernic treads (pe)	feet		0	0		80	80	80	0	0	15	3	11	10	strength=80	buy	4	0
+B	31093	Avernic treads (et)	feet		0	0		80	80	80	0	0	15	2	11	20	strength=80	buy	4	0
+B	31094	Avernic treads (pr)(pe)	feet		0	0		80	80	80	0	0	15	3	11	10	strength=80	buy	6	0
+B	31095	Avernic treads (pr)(et)	feet		0	0		80	80	80	0	0	15	2	11	20	strength=80	buy	6	0
+B	31096	Avernic treads (pe)(et)	feet		0	0		80	80	80	0	0	15	3	11	20	strength=80	buy	4	0
+B	31097	Avernic treads (max)	feet		0	0		80	80	80	0	0	15	3	11	20	strength=80	buy	6	0
+M	31106	Confliction gauntlets	hands		0	0		0	0	0	0	90	-4	0	20	70	-	buy	0	2
+M	31113	Eye of Ayak	weapon	Powered Staff	3	0	Charged	0	83	0	0	0	0	0	30	0	-	buy	0	2
+B	31290	Sailing cape	cape		0	0	Trimmed	0	0	0	0	0	0	0	0	0	-	owned	0	4
+R	31575	Camphor blowpipe	weapon	Thrown	3	1	Charged	45	0	0	0	0	12	2	0	0	-	buy	0	0
+R	31579	Ironwood blowpipe	weapon	Thrown	3	1	Charged	55	0	0	0	0	16	4	0	0	-	buy	0	0
+R	31583	Rosewood blowpipe	weapon	Thrown	3	1	Charged	65	0	0	0	0	22	6	0	0	-	buy	0	0
+R	32879	Aquanite hopper	shield		0	0		60	0	0	0	0	12	1	-13	0	-	buy	0	0
+B	33002	Holy moleys	feet		0	0		0	0	0	0	0	0	0	0	0	prayer=31	owned	0	3
+B	33068	Hooded slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33070	Hooded slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33072	Hooded slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+M	33314	Trident of the Swamp (o)	weapon	Powered Staff	4	0	Charged	0	78	0	0	0	0	0	25	0	-	owned	0	0
+M	33318	Trident of the Swamp (e) (o)	weapon	Powered Staff	4	0	Charged	0	78	0	0	0	0	0	25	0	-	owned	0	0
+M	33322	Trident of the Seas (o)	weapon	Powered Staff	4	0	Partially charged	0	75	0	0	0	0	0	15	0	-	owned	0	0
+M	33323	Trident of the Seas (o)	weapon	Powered Staff	4	0	Fully charged	0	75	0	0	0	0	0	15	0	-	owned	0	0
+M	33326	Trident of the Seas (e) (o)	weapon	Powered Staff	4	0	Charged	0	75	0	0	0	0	0	15	0	-	owned	0	0
+M	33330	Iban's staff (o)	weapon	Staff	5	0	Regular	0	50	0	50	0	0	0	10	0	-	owned	50	0
+M	33332	Iban's staff (u) (o)	weapon	Staff	5	0		0	50	0	50	0	0	0	10	0	-	owned	50	0
+B	33439	Oathplate slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33441	Oathplate slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33443	Oathplate slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33445	Radiant slayer helmet (i)	head		0	0		0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33447	Radiant slayer helmet (i)	head		0	0	Soul Wars	0	0	10	0	0	3	0	3	0	-	owned	0	0
+B	33449	Radiant slayer helmet (i)	head		0	0	Emir's Arena	0	0	10	0	0	3	0	3	0	-	owned	0	0
+R	33553	Seeking bronze arrow	ammo	Arrow	0	0		0	0	0	0	0	20	7	0	0	-	owned	0	0
+R	33559	Seeking iron arrow	ammo	Arrow	0	0		0	0	0	0	0	20	10	0	0	-	owned	0	0
+R	33565	Seeking steel arrow	ammo	Arrow	0	0		0	0	0	0	0	20	16	0	0	-	owned	0	0
+R	33571	Seeking mithril arrow	ammo	Arrow	0	0		0	0	0	0	0	20	22	0	0	-	owned	0	0
+R	33577	Seeking adamant arrow	ammo	Arrow	0	0		0	0	0	0	0	20	31	0	0	-	owned	0	0
+R	33583	Seeking rune arrow	ammo	Arrow	0	0		0	0	0	0	0	20	49	0	0	-	owned	0	0
+R	33589	Seeking amethyst arrow	ammo	Arrow	0	0		0	0	0	0	0	20	55	0	0	-	owned	0	0
+R	33595	Seeking dragon arrow	ammo	Arrow	0	0		0	0	0	0	0	20	60	0	0	-	owned	0	0
+R	33601	Seeking broad arrows	ammo	Arrow	0	0		50	0	0	0	0	20	28	0	0	slayer=55	owned	0	0
+R	33639	Necklace of rupture	neck		0	0		0	0	0	0	90	20	8	0	0	-	buy	0	3
+R	34401	Necklace of Fangs	neck		0	0		0	0	0	0	0	12	1	0	0	-	owned	0	0
+M	34407	Amulet of air	neck		0	0		0	59	0	0	0	0	0	10	0	-	buy	0	0
+M	34413	Amulet of water	neck		0	0		0	59	0	0	0	0	0	10	0	-	buy	0	0
+M	34419	Amulet of earth	neck		0	0		0	59	0	0	0	0	0	10	0	-	buy	0	0
+M	34425	Amulet of fire	neck		0	0		0	59	0	0	0	0	0	10	0	-	buy	0	0
+M	34428	Elemental amulet	neck		0	0		0	59	0	0	0	0	0	10	0	-	buy	0	0
+M	34625	Imbued ancient max cape	cape		0	0	Normal	99	99	99	99	99	0	0	15	20	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,strength=99,thieving=99,woodcutting=99	owned	0	0
+M	34633	Imbued ancient cape	cape		0	0	Normal	0	75	0	0	0	0	0	15	20	-	owned	0	0
+R	34681	Ascension crossbows	weapon	Crossbow	3	1		80	0	0	0	0	34	0	3	0	-	buy	0	0
+R	34684	Ascension bolts	ammo	Ascension bolt	0	0		0	0	0	0	0	0	53	0	0	-	owned	0	0
+R	34690	Diamond ascension bolts	ammo	Ascension bolt	0	0		0	0	0	0	0	0	58	0	0	-	owned	0	0
+R	34696	Diamond ascension bolts (e)	ammo	Ascension bolt	0	0		0	0	0	0	0	0	58	0	0	-	owned	0	0
+R	34702	Onyx ascension bolts	ammo	Ascension bolt	0	0		0	0	0	0	0	0	58	0	0	-	owned	0	0
+R	34708	Onyx ascension bolts (e)	ammo	Ascension bolt	0	0		0	0	0	0	0	0	58	0	0	-	owned	0	0
+M	34725	Zorya's tome	weapon	Powered Book	3	1	Charged	0	85	0	0	0	0	0	45	150	-	buy	0	2
+R	34762	Amulet of sight	neck		0	0		0	0	0	0	0	10	0	0	0	-	buy	0	0
+R	34772	Painted shortbow	weapon	Bow	4	1		0	0	0	0	0	8	0	0	0	-	owned	0	0

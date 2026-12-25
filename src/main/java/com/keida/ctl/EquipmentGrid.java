@@ -12,6 +12,13 @@ import static com.keida.ctl.GearCatalog.Slot;
 final class EquipmentGrid extends JPanel {
     private final Map<Slot,JButton> buttons=new EnumMap<>(Slot.class);
     private final ItemManager images;
+    private final Set<Slot> hints=EnumSet.noneOf(Slot.class),inspected=EnumSet.noneOf(Slot.class);
+    private String hintKey="";
+    private int frame;
+    private final javax.swing.Timer pulse=new javax.swing.Timer(200,e->{
+        if(!isShowing()||hints.isEmpty()){((javax.swing.Timer)e.getSource()).stop();return;}
+        frame++;paintHints();if(frame>=40)((javax.swing.Timer)e.getSource()).stop();
+    });
     static final Color OWNED=new Color(0x70b978), PURCHASE=new Color(0xd5a64b), UNKNOWN=new Color(0x969696), LOCKED=new Color(0xc97575);
     private final Map<Slot,javax.swing.border.Border> defaultBorders=new EnumMap<>(Slot.class);
     private GearCatalog.Levels levels;
@@ -27,7 +34,7 @@ final class EquipmentGrid extends JPanel {
             Slot slot=layout[i];
             if(i==5){ammoButton.setName("Worn ammo");ammoButton.setEnabled(false);ammoButton.setVisible(false);add(ammoButton);continue;}
             if(slot==null){add(new JPanel());continue;}
-            JButton b=new JButton(shortName(slot));
+            JButton b=new UpgradeGlowButton(shortName(slot));
             b.setName("Gear slot "+slot.name());b.setMargin(new Insets(1,1,1,1));
             b.setPreferredSize(new Dimension(46,38));b.setFocusable(false);
             b.setFont(b.getFont().deriveFont(10f));b.setEnabled(false);
@@ -35,6 +42,24 @@ final class EquipmentGrid extends JPanel {
             b.addActionListener(e->select.accept(slot));buttons.put(slot,b);defaultBorders.put(slot,b.getBorder());add(b);
         }
         setMaximumSize(new Dimension(180,202));setAlignmentX(Component.LEFT_ALIGNMENT);
+    }
+    void hints(CrabOptimizer.Result kit,Set<Slot> upgrades){
+        String key=kit.gear.stream().map(g->String.valueOf(g.entry.id)).collect(java.util.stream.Collectors.joining(","))+"/"+kit.xp;
+        if(!key.equals(hintKey)){hintKey=key;inspected.clear();frame=0;}
+        hints.clear();hints.addAll(upgrades);hints.removeAll(inspected);paintHints();
+        if(!hints.isEmpty()&&frame<40)pulse.start();else pulse.stop();
+    }
+    void inspectHint(Slot slot){inspected.add(slot);hints.remove(slot);paintHints();if(hints.isEmpty())pulse.stop();}
+    void stopHints(){pulse.stop();hints.clear();inspected.clear();hintKey="";frame=0;paintHints();}
+    private void paintHints(){
+        for(var e:buttons.entrySet()){
+            var b=(UpgradeGlowButton)e.getValue();b.glow(hints.contains(e.getKey()),frame);
+        }
+    }
+    void rewardPreview(GearCatalog.Entry item){
+        JButton b=buttons.get(item.slot);if(b==null)return;
+        b.setBorder(BorderFactory.createLineBorder(LOCKED));
+        b.setToolTipText(item.name+" · Unowned reward · "+(item.id==21295?"Complete the Inferno":"Complete the Fight Caves"));
     }
     private static String shortName(Slot slot){
         switch(slot){
@@ -46,6 +71,7 @@ final class EquipmentGrid extends JPanel {
     }
     void showKit(CrabOptimizer.Result result){showKit(result,EquipmentSnapshot.empty(),java.util.List.of());}
     void showKit(CrabOptimizer.Result result,EquipmentSnapshot snapshot,java.util.List<UpgradePlanner.Quote> purchases){
+        if(result==null)stopHints();
         Map<Slot,CrabOptimizer.Gear> kit=new EnumMap<>(Slot.class);
         if(result!=null)for(var g:result.gear)kit.put(g.entry.slot,g);
         ammoButton.setVisible(false);

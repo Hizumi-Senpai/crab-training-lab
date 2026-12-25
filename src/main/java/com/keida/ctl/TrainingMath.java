@@ -2,10 +2,11 @@ package com.keida.ctl;
 
 /** Pure training calculations. DPS means damage which actually awards melee XP. */
 public final class TrainingMath {
-    public enum Skill { ATTACK, STRENGTH, DEFENCE }
+    public enum Skill { ATTACK, STRENGTH, DEFENCE, RANGED, MAGIC }
     public enum Stance {
         ACCURATE, AGGRESSIVE, DEFENSIVE, CONTROLLED;
         public double share(Skill skill) {
+            if(skill==Skill.RANGED||skill==Skill.MAGIC)return 0;
             if (this == CONTROLLED) return 1.0 / 3;
             return (this == ACCURATE && skill == Skill.ATTACK
                 || this == AGGRESSIVE && skill == Skill.STRENGTH

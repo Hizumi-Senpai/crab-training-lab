@@ -4,7 +4,7 @@
 
 Crab Training Lab is a free, independent RuneLite plugin for choosing gear to train at Gemstone Crab. It compares supported setups for your selected skill, levels, owned gear and GP budget.
 
-> **Availability:** Initial melee release submitted to the [RuneLite Plugin Hub](https://github.com/runelite/plugin-hub/pull/23031); approval pending.
+> **v1.6.0 draft candidate:** Not yet accepted or available through RuneLite Plugin Hub. See [draft submission #23031](https://github.com/runelite/plugin-hub/pull/23031) and [validation and limitations](docs/V1.6-DRAFT.md).
 
 ## Why XP-first?
 
@@ -17,19 +17,19 @@ The highest-damage setup is not always the fastest way to train a particular ski
 
 ## Getting started
 
-1. Choose Attack, Strength or Defence and your target level.
+1. Choose Attack, Strength, Defence, Ranged or Magic and your target level.
 2. Open your bank so the plugin can remember supported equipment.
 3. Choose Worn, Owned or Budget, then click gear slots to compare alternatives. Hover items for requirements and pricing.
 
-Estimates use modeled combat mechanics and cached GE prices. Boosts and stances are hypothetical; actual training rates may differ. Cost per hour saved excludes resale, fees and running costs. Unsupported gear effects are not guaranteed to be covered.
+Estimates use modeled combat mechanics and cached GE prices. Boosts and stances are hypothetical; actual training rates may differ. Cost per hour saved excludes resale, fees and running costs. Unsupported gear effects are not guaranteed to be covered. Best setup means best within the supported model and completed search, not independently verified best-in-game gear. Large searches can stop at safety limits; no optimal result is claimed when incomplete.
 
-## In development
+## Training-specific estimates
 
-Ranged and Magic training, observed XP comparisons, additional equipment mechanics and supply-cost estimates are being developed separately. These are not features of the submitted melee release.
+Compare observed and estimated XP/hr, distinct casting XP and damage XP, charged weapon supplies, and modeled upkeep. Future gear previews are hypothetical. See [validation and limitations](docs/V1.6-DRAFT.md). Special attacks, unverified effects and some charge recipes remain outside the model. Whole-kit cost comparisons are optional previews; progression, AFK equipment/profile comparisons and manual staff casting are experimental, not guaranteed training routes or uninterrupted windows. All are read-only.
 
 ## Privacy and safety
 
-Read-only: no automated game inputs, combat, equipping or purchases, telemetry, credential storage or direct network requests. Bank candidate IDs and scan time are saved per character/mode through RuneLite's ConfigManager; preferences follow RuneLite profile/settings-sync policy. Clear remembered bank data in Advanced settings.
+Read-only: no automated game inputs, combat, equipping or purchases, telemetry, credential storage or direct network requests. Bank candidate IDs and scan time are saved per character/mode through RuneLite's ConfigManager; preferences follow RuneLite profile/settings-sync policy. Clear remembered bank data in Advanced settings. Live scanning waits for RuneLite to match the current character and game mode to its profile. Account-specific scenario confirmations clear on session reset; open training snapshots close when the session ends.
 
 ## Credits and license
 

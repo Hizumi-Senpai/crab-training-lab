@@ -17,7 +17,7 @@ public class TrainingMathTest {
         assertEquals(0, xpPerHour(Skill.ATTACK, Stance.DEFENSIVE, 10, .875, 1), .0001);
     }
     @Test public void sharedXpPerSkill() {
-        for (Skill s : Skill.values()) assertEquals(39900, xpPerHour(s, Stance.CONTROLLED, 9.5, .875, 1), .0001);
+        for (Skill s : new Skill[]{Skill.ATTACK,Skill.STRENGTH,Skill.DEFENCE}) assertEquals(39900, xpPerHour(s, Stance.CONTROLLED, 9.5, .875, 1), .0001);
     }
     @Test public void uptimeScalesRate() {
         assertEquals(113400*.9, xpPerHour(Skill.STRENGTH, Stance.AGGRESSIVE, 9, .875, .9), .0001);

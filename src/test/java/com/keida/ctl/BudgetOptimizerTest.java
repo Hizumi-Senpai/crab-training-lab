@@ -172,4 +172,55 @@ public class BudgetOptimizerTest {
         assertEquals(28338,plan.result.gear.get(0).entry.id);
         assertTrue(plan.result.gear.stream().anyMatch(g->g.entry.id==30750));
     }
+    @Test public void futureAccessoriesUseCurrentStatsAndComponentAcquisition(){
+        var lv=new GearCatalog.Levels(79,89,79,99,99,89);
+        var owned=List.of(SCIM);
+        var quotes=List.of(q(g(29801,25,12),90_000_000),q(g(22981,16,14),8_000_000));
+        var strict=BudgetOptimizer.detailed(owned,Set.of(SCIM.entry.id),quotes,lv,STRENGTH,false,1,NONE,Long.MAX_VALUE).frontier;
+        assertEquals(0,last(strict).cost);
+        var future=last(BudgetOptimizer.detailed(owned,Set.of(SCIM.entry.id),quotes,lv,STRENGTH,false,1,NONE,Long.MAX_VALUE,true).frontier);
+        assertEquals(98_000_000,future.cost);
+        assertTrue(future.result.gear.stream().anyMatch(g->g.entry.id==29801));
+        assertTrue(future.result.gear.stream().anyMatch(g->g.entry.id==22981));
+        assertEquals(CrabOptimizer.score(future.result.gear,future.result.style,lv,STRENGTH,1,NONE).xp,future.result.xp,1e-8);
+        assertEquals(22983,GearCatalog.purchaseId(ITEMS.get(22981)));
+        assertTrue(GearExplanation.requiredQuests(ITEMS.get(22981)).contains(net.runelite.api.Quest.DRAGON_SLAYER_II));
+        assertEquals(80,ITEMS.get(34719).d);
+    }
+    @Test public void verifiedZeroGpAssemblyIsNotOwnedOrUnknown(){
+        var boots=g(31091,100,100);
+        var owned=List.of(SCIM);var ids=Set.of(SCIM.entry.id);
+        var assembly=new UpgradePlanner.Quote(boots,0,true);
+        var missing=new UpgradePlanner.Quote(boots,0);
+        var p=last(run(owned,List.of(assembly),1));
+        assertEquals(0,p.cost);assertEquals(1,p.purchases.size());assertTrue(p.purchases.get(0).assembly);
+        assertTrue(p.result.xp>best(owned).xp);
+        assertTrue(last(run(owned,List.of(missing),1)).purchases.isEmpty());
+        assertTrue(last(run(owned,List.of(assembly),0)).purchases.isEmpty());
+        assertEquals(1,UpgradePlanner.purchases(owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1,best(owned)).size());
+        var swap=SlotAlternatives.compare(best(owned),Slot.FEET,owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1).get(0);
+        assertTrue(TrainingComparison.swapPurchases(swap,List.of()).get(0).assembly);
+    }
+    @Test public void reviewedSingleHitWeaponsKeepExactBudgetFrontier(){
+        var random=new Random(314627);
+        int[] ids={6773,6779,13141,13144,34027,4587,25171,28945,22322};
+        for(int trial=0;trial<20;trial++){
+            var owned=new ArrayList<CrabOptimizer.Gear>();var quotes=new ArrayList<UpgradePlanner.Quote>();
+            var by=new EnumMap<Slot,List<BudgetOptimizer.Choice>>(Slot.class);
+            for(int id:ids){
+                var e=ITEMS.get(id);
+                var g=new CrabOptimizer.Gear(e,random.nextInt(100),random.nextInt(100),random.nextInt(100),random.nextInt(100));
+                long price=id==4587?0:random.nextInt(8);
+                if(price==0)owned.add(g);else quotes.add(q(g,price));
+                by.computeIfAbsent(e.slot,k->new ArrayList<>()).add(new BudgetOptimizer.Choice(g,price));
+            }
+            long budget=trial%12;
+            var expected=new TreeMap<Long,Double>();enumerate(new ArrayList<>(by.values()),0,new ArrayList<>(),0,budget,expected);
+            var frontier=new TreeMap<Long,Double>();double peak=-1;
+            for(var e:expected.entrySet())if(e.getValue()>peak){frontier.put(e.getKey(),e.getValue());peak=e.getValue();}
+            var actual=run(owned,quotes,budget);
+            assertEquals(frontier.keySet(),new TreeSet<>(actual.stream().map(p->p.cost).collect(java.util.stream.Collectors.toList())));
+            for(var p:actual)assertEquals(frontier.get(p.cost),p.result.xp,1e-8);
+        }
+    }
 }

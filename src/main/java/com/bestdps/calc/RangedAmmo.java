@@ -2,14 +2,31 @@
 package com.bestdps.calc;
 
 import com.bestdps.data.GearItem;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
-final class RangedAmmo
+public final class RangedAmmo
 {
-	private RangedAmmo()
+	private static final Map<Integer,Integer> POISON_BASE=loadPoisonBases();
+    private static Map<Integer,Integer> loadPoisonBases(){
+        var map=new HashMap<Integer,Integer>();
+        try(var in=RangedAmmo.class.getResourceAsStream("/com/keida/ctl/poison-ammo-aliases.tsv")){
+            if(in==null)throw new IOException("Missing poisoned ammo compatibility table");
+            try(var reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+                for(String line;(line=reader.readLine())!=null;)if(!line.startsWith("#")&&!line.isBlank()){
+                    var v=line.split("\t");map.put(Integer.parseInt(v[0]),Integer.parseInt(v[1]));
+                }
+            }
+        }catch(IOException e){throw new IllegalStateException(e);}
+        return Collections.unmodifiableMap(map);
+    }
+    static int projectileBase(int id){return POISON_BASE.getOrDefault(id,id);}
+    private RangedAmmo()
 	{
 	}
 
-	static boolean compatible(GearItem ammo, GearItem weapon)
+	public static boolean compatible(GearItem ammo, GearItem weapon)
 	{
 		if (ammo == null)
 		{
@@ -23,7 +40,7 @@ final class RangedAmmo
 		return !weaponUsesProjectileAmmo(weapon) && (ammo.getId() == 78 || passiveAmmoSlotItem(ammo));
 	}
 
-	static boolean strengthApplies(GearItem ammo, GearItem weapon)
+	public static boolean strengthApplies(GearItem ammo, GearItem weapon)
 	{
 		return ammo != null && projectileMatches(ammo, weapon);
 	}
@@ -35,7 +52,7 @@ final class RangedAmmo
 			return false;
 		}
 		int weaponId = weapon.getId();
-		return isBlowpipe(weapon) || arrowTierForWeapon(weaponId) > 0
+		return weaponId == 34681 || isBlowpipe(weapon) || arrowTierForWeapon(weaponId) > 0
 			|| boltTierForWeapon(weaponId) > 0
 			|| weaponId == 9705
 			|| weaponId == 2883
@@ -66,19 +83,32 @@ final class RangedAmmo
 		{
 			return false;
 		}
-		if (isBlowpipe(weapon)) return isDart(ammo);
+		if (weapon.getId() == 34681) return ammo.getId() == 34684 || ammo.getId() == 34690 || ammo.getId() == 34702 || ammo.getId() == 34696 || ammo.getId() == 34708;
+        if (ammo.getId() == 34684 || ammo.getId() == 34690 || ammo.getId() == 34702 || ammo.getId() == 34696 || ammo.getId() == 34708) return false;
+        if (isBlowpipe(weapon)) {
+            if(!isDart(ammo))return false;
+            int id=weapon.getId(),dart=projectileBase(ammo.getId());
+            // Camphor adamant loading is documented as a bug; conservatively use intended mithril cap.
+            if(id==31575)return dart>=806&&dart<=809;
+            if(id==31579)return dart>=806&&dart<=810;
+            if(id==31583)return dart>=806&&dart<=811;
+            return true;
+        }
 		if (ammo.getNormalizedName().startsWith("seeking "))
 		{
 			int allowed = arrowTierForWeapon(weapon.getId());
 			int tier = seekingTier(ammo.getNormalizedName());
 			return tier > 0 && tier <= allowed;
 		}
-		int ammoId = ammo.getId();
+		int ammoId = projectileBase(ammo.getId());
 		int weaponId = weapon.getId();
 
 		switch (weaponId)
 		{
-			case 9705:
+			case 767:
+            case 837:
+                return ammoId==877;
+            case 9705:
 				return ammoId == 9706;
 			case 2883:
 				return ammoId == 2866 || ammoId == 4773 || ammoId == 4778 || ammoId == 4783
@@ -149,6 +179,7 @@ final class RangedAmmo
 		{
 			case 839:
 			case 841:
+            case 34772:
 			case 11708:
 			case 23357:
 				return 1;
@@ -307,6 +338,7 @@ final class RangedAmmo
 			case 877:
 			case 878:
 			case 879:
+            case 881:
 			case 6061:
 			case 6062:
 			case 9236:

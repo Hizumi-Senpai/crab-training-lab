@@ -11,6 +11,7 @@ import java.util.Map;
 public final class Loadout
 {
 	private final EnumMap<GearSlot, GearItem> gear;
+	private final String[] names;
 	private final StatBlock offensive;
 	private final StatBlock bonuses;
 	private final int cost;
@@ -23,12 +24,15 @@ public final class Loadout
 		int[] offensiveTotal = new int[9];
 		int[] bonusTotal = new int[9];
 		long totalCost = 0;
+		names = new String[this.gear.size()];
+		int index = 0;
 		for (GearItem item : this.gear.values())
 		{
 			if (item == null)
 			{
 				continue;
 			}
+			names[index++] = item.getNormalizedName();
 			add(offensiveTotal, item.getOffensive());
 			add(bonusTotal, item.getBonuses());
 			totalCost += item.getPriceOrZero();
@@ -54,6 +58,16 @@ public final class Loadout
 	private static StatBlock stats(int[] total)
 	{
 		return new StatBlock(total[0], total[1], total[2], total[3], total[4], total[5], total[6], total[7], total[8]);
+	}
+
+	// Preserve substring semantics without allocating map entries per effect.
+	boolean containsName(String marker)
+	{
+		for (String name : names)
+		{
+			if (name != null && name.contains(marker)) return true;
+		}
+		return false;
 	}
 
 	public GearItem get(GearSlot slot)

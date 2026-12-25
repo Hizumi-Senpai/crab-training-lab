@@ -6,7 +6,6 @@ import com.bestdps.data.GearSlot;
 import com.bestdps.data.MonsterStats;
 import com.bestdps.data.SpellStats;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.IntToDoubleFunction;
 
 /** Normal-attack distributions using OSRS Wiki combat formulae and target rules.
@@ -15,6 +14,10 @@ import java.util.function.IntToDoubleFunction;
  */
 public final class DpsCalculator
 {
+    private final boolean includeNonXpDamage;
+    public DpsCalculator(){this(true);}
+    public DpsCalculator(boolean includeNonXpDamage){this.includeNonXpDamage=includeNonXpDamage;}
+
 	public DpsResult calculate(OptimizationRequest request, Loadout loadout)
 	{
 		switch (request.getStyle())
@@ -159,13 +162,28 @@ public final class DpsCalculator
 		{
 			return unavailable(loadout, rejection.isEmpty() ? "Weapon needs compatible ammunition" : rejection);
 		}
-		DpsResult rapid = rangedVariant(request, loadout, levels, prayers, 0, true);
+		DpsResult rapid = rangedVariant(request, loadout, levels, prayers, 0, true, false);
 		DpsResult accurate = "salamander".equalsIgnoreCase(loadout.getWeapon().getCategory()) ? rapid
-			: rangedVariant(request, loadout, levels, prayers, 3, false);
+			: rangedVariant(request, loadout, levels, prayers, 3, false, false);
 		return best(rapid, accurate);
 	}
 
-	private DpsResult rangedVariant(OptimizationRequest request, Loadout loadout, PlayerLevels levels, PrayerBonuses prayers, int stanceBonus, boolean rapid)
+	/** Explicit longrange attack: no Accurate bonus and no Rapid speed reduction. */
+    public DpsResult compareRangedStance(OptimizationRequest request, Loadout loadout,boolean rapid){
+        if(loadout.getWeapon()==null||!RangedAmmo.compatible(loadout.get(GearSlot.AMMO),loadout.getWeapon())||
+            !EncounterRules.rejectionReason(request.getMonster(),loadout,"ranged",null).isEmpty()||
+            !rapid&&loadout.getWeapon().getCategory().equalsIgnoreCase("Salamander"))
+            return unavailable(loadout,"No supported ranged attack");
+        return rangedVariant(request,loadout,request.getLevels(),request.getPrayers(),rapid?0:3,rapid,false);
+    }
+    public DpsResult compareRangedLongrange(OptimizationRequest request, Loadout loadout){
+        if(loadout.getWeapon()==null||loadout.getWeapon().getCategory().equalsIgnoreCase("Salamander")||
+            !RangedAmmo.compatible(loadout.get(GearSlot.AMMO),loadout.getWeapon())||
+            !EncounterRules.rejectionReason(request.getMonster(),loadout,"ranged",null).isEmpty())
+            return unavailable(loadout,"No supported longrange attack");
+        return rangedVariant(request,loadout,request.getLevels(),request.getPrayers(),0,false,true);
+    }
+    private DpsResult rangedVariant(OptimizationRequest request, Loadout loadout, PlayerLevels levels, PrayerBonuses prayers, int stanceBonus, boolean rapid, boolean longrange)
 	{
 		int effectiveAccuracy = RollMath.effectiveLevel(levels.getRanged(), prayers.getRangedAccuracy(), stanceBonus);
 		boolean strengthWeapon = wearing(loadout, "eclipse atlatl") || wearing(loadout, "hunter's spear");
@@ -182,6 +200,12 @@ public final class DpsCalculator
 		long attackRoll = RollMath.attackRoll(effectiveAccuracy, loadout.getOffensive().getRanged() + (quiverApplies(loadout) ? 10 : 0));
 		int maxHit = RollMath.maxHitFromEffective(effectiveDamage, strengthWeapon ? loadout.getBonuses().getStrength() : effectiveRangedStrength(loadout));
 		attackRoll = applyRangedAccuracyBonuses(request, loadout, attackRoll);
+        boolean chin=loadout.getWeapon().getCategory().equalsIgnoreCase("Chinchompas");
+        if(chin){
+            int distance=request.getCombatContext().getChinchompaDistance();
+            int numerator=longrange?(distance<4?2:distance<7?3:4):rapid?(distance>=4&&distance<=6?4:3):(distance>=7?2:distance>=4?3:4);
+            attackRoll=multiply(attackRoll,numerator,4);
+        }
 		attackRoll *= EncounterRules.attackRollMultiplier(request.getMonster(), "ranged");
 		String weaponName = name(loadout.getWeapon());
 		if (weaponName.equals("ogre bow") || weaponName.equals("comp ogre bow"))
@@ -210,13 +234,15 @@ public final class DpsCalculator
 			accuracy = 1;
 		}
 		int speed = attackSpeed(loadout, CombatStyle.RANGED);
-		if (rapid && !"salamander".equalsIgnoreCase(loadout.getWeapon().getCategory())) speed = Math.max(1, speed - 1);
+		if (rapid) speed = Math.max(1, speed - 1);
 		double expected = rangedExpected(request, loadout, accuracy, minHit, maxHit, speed);
+        boolean hopper=hopperApplies(loadout)&&request.getMonster().normalizedName().equals("gemstone crab");
+        if(hopper)expected+=hopperExtra(request,loadout,accuracy,minHit,maxHit,speed);
 		if (wearing(loadout, "dark bow") || (wearing(loadout, "tonalztics of ralos") && "charged".equalsIgnoreCase(loadout.getWeapon().getVersion())))
 		{
 			expected *= 2;
 		}
-		if (fullSet(loadout, "karil's crossbow", "karil's coif", "karil's leathertop", "karil's leatherskirt", "amulet of the damned"))
+		if (includeNonXpDamage && fullSet(loadout, "karil's crossbow", "karil's coif", "karil's leathertop", "karil's leatherskirt", "amulet of the damned"))
 		{
 			expected += expectedScaledHit(request, loadout, "ranged", accuracy, minHit, maxHit, 1, 2, speed) * 0.25;
 		}
@@ -224,14 +250,22 @@ public final class DpsCalculator
 		int damageTicks = speed;
 		speed = EncounterRules.attackSpeed(request.getMonster(), loadout, "ranged", null, speed);
 		int maximum = attackMaximum(request, loadout, "ranged", maxHit, damageTicks);
+        if(hopper&&maxHit>0)maximum+=Math.max(1,maxHit/3);
 		if (EncounterRules.guaranteedMaximumHit(request.getMonster(), loadout, "ranged")) expected = accuracy * maximum;
 		int instant = EncounterRules.instantKillHit(request.getMonster(), loadout, "ranged", null);
 		if (instant >= 0) { maximum = instant; expected = accuracy * instant; }
-		return new DpsResult(loadout, expected / (speed * RollMath.SECONDS_PER_TICK), accuracy, expected, maximum, speed, rapid ? "ranged rapid" : "ranged accurate", attackRoll, defenceRoll);
+		return new DpsResult(loadout, expected / (speed * RollMath.SECONDS_PER_TICK), accuracy, expected, maximum, speed, longrange?(chin?"ranged long fuse":"ranged longrange"):chin?(rapid?"ranged medium fuse":"ranged short fuse"):loadout.getWeapon().getCategory().equalsIgnoreCase("Salamander")?"ranged Flare":rapid ? "ranged rapid" : "ranged accurate", attackRoll, defenceRoll);
 	}
 
-	private DpsResult calculateMagic(OptimizationRequest request, Loadout loadout)
-	{
+	private DpsResult calculateMagic(OptimizationRequest request, Loadout loadout){return magicVariant(request,loadout,false);}
+    /** Defensive autocast / powered longrange: no powered Accurate +2. */
+    public DpsResult compareMagicDefensive(OptimizationRequest request,Loadout loadout){
+        if(loadout.getWeapon()==null||loadout.getWeapon().getCategory().equalsIgnoreCase("Salamander"))
+            return unavailable(loadout,"No supported defensive magic attack");
+        return magicVariant(request,loadout,true);
+    }
+    private DpsResult magicVariant(OptimizationRequest request, Loadout loadout,boolean defensive)
+    {
 		OptimizationRequest effectiveRequest = request;
 		boolean powered = request.getSpell() == null && isPoweredStaff(loadout);
 		String rejection = EncounterRules.rejectionReason(request.getMonster(), loadout, "magic", effectiveRequest.getSpell());
@@ -245,7 +279,7 @@ public final class DpsCalculator
 		}
 		PlayerLevels levels = effectiveRequest.getLevels();
 		PrayerBonuses prayers = effectiveRequest.getPrayers();
-		int effectiveAccuracy = RollMath.prayerLevel(levels.getMagic(), prayers.getMagicAccuracy()) + (powered ? 11 : 9);
+		int effectiveAccuracy = RollMath.prayerLevel(levels.getMagic(), prayers.getMagicAccuracy()) + (powered && !defensive ? 11 : 9);
 		if (isWearingMagicVoid(loadout))
 		{
 			effectiveAccuracy = multiply(effectiveAccuracy, 29, 20);
@@ -259,6 +293,8 @@ public final class DpsCalculator
 		long attackRoll = RollMath.attackRoll(effectiveAccuracy, magicAttackBonus);
 		int maxHit = magicMaxHit(effectiveRequest, loadout);
 		attackRoll = applyMagicAccuracyBonuses(effectiveRequest, loadout, attackRoll);
+        int sunfireMin=effectiveRequest.getSpell()!=null&&effectiveRequest.getSpell().isSunfire()&&"fire".equals(effectiveRequest.getSpell().getElement())
+            ?applyMagicDamageBonuses(effectiveRequest,loadout,maxHit,false)/10:0;
 		maxHit = applyMagicDamageBonuses(effectiveRequest, loadout, maxHit);
 		long defenceRoll = npcDefenceRoll(effectiveRequest, "magic", loadout.getWeapon());
 		double accuracy = RollMath.normalAccuracy(attackRoll, defenceRoll);
@@ -271,7 +307,7 @@ public final class DpsCalculator
 				: RollMath.normalAccuracy(attackRoll, reducedDefence)) * 0.25;
 		}
 		accuracy = EncounterRules.forcedAccuracy(request.getMonster(), loadout, "magic", effectiveRequest.getSpell(), accuracy);
-		int minHit = EncounterRules.minimumHit(request.getMonster(), loadout, "magic", maxHit);
+		int minHit = Math.max(sunfireMin,EncounterRules.minimumHit(request.getMonster(), loadout, "magic", maxHit));
 		if (EncounterRules.isWardenPhaseTwo(request.getMonster()))
 		{
 			int modifier = wardensModifier(attackRoll, defenceRoll);
@@ -288,7 +324,7 @@ public final class DpsCalculator
 		{
 			expected = expected * 0.8 + expectedHit(effectiveRequest, loadout, "magic", accuracy, minHit + 8, maxHit + 8) * 0.2;
 		}
-		if (isStandardSpell(effectiveRequest) && wearing(loadout, "twinflame staff")
+		if (includeNonXpDamage && isStandardSpell(effectiveRequest) && wearing(loadout, "twinflame staff")
 			&& (effectiveRequest.getSpell().getName().endsWith("Bolt") || effectiveRequest.getSpell().getName().endsWith("Blast") || effectiveRequest.getSpell().getName().endsWith("Wave")))
 		{
 			expected += expectedTwinflameHit(effectiveRequest, loadout, accuracy, minHit, maxHit);
@@ -310,9 +346,10 @@ public final class DpsCalculator
 		int speed = nominalSpeed(effectiveRequest, loadout, "magic");
 		speed = EncounterRules.attackSpeed(request.getMonster(), loadout, "magic", effectiveRequest.getSpell(), speed);
 		String spellName = effectiveRequest.getSpell() == null ? "" : effectiveRequest.getSpell().getName();
-		String poweredName = spellName.isEmpty() && isPoweredStaff(loadout) && loadout.getWeapon() != null ? loadout.getWeapon().getName() : "";
+		String poweredName = spellName.isEmpty() && (isPoweredStaff(loadout)||loadout.getWeapon()!=null&&loadout.getWeapon().getCategory().equalsIgnoreCase("Salamander")) && loadout.getWeapon() != null ? loadout.getWeapon().getName() : "";
 		String attackType = spellName.isEmpty() ? poweredName.isEmpty() ? "magic" : "magic: " + poweredName : "magic: " + spellName;
-		int maximum = attackMaximum(effectiveRequest, loadout, "magic", maxHit, nominalSpeed(effectiveRequest, loadout, "magic"));
+		if(defensive)attackType=powered?"magic longrange: "+poweredName:"defensive autocast: "+spellName;
+        int maximum = attackMaximum(effectiveRequest, loadout, "magic", maxHit, nominalSpeed(effectiveRequest, loadout, "magic"));
 		if (EncounterRules.guaranteedMaximumHit(request.getMonster(), loadout, "magic")) expected = accuracy * maximum;
 		int instant = EncounterRules.instantKillHit(request.getMonster(), loadout, "magic", effectiveRequest.getSpell());
 		if (instant >= 0) { maximum = instant; expected = accuracy * instant; }
@@ -328,6 +365,14 @@ public final class DpsCalculator
 		int magicLevel = request.getLevels().getMagic();
 		SpellStats spell = request.getSpell();
 		boolean poweredStaff = spell == null && isPoweredStaff(loadout);
+        if(spell==null&&weapon!=null&&weapon.getCategory().equalsIgnoreCase("Salamander")){
+            if(!RangedAmmo.strengthApplies(loadout.get(GearSlot.AMMO),weapon))return 0;
+            int bonus;
+            switch(weapon.getId()){
+                case 10149:bonus=56;break;case 10146:bonus=59;break;case 10147:bonus=77;break;case 10148:bonus=92;break;case 28834:bonus=104;break;default:return 0;
+            }
+            return (magicLevel*(64+bonus)+320)/640;
+        }
 		if (spell != null)
 		{
 			if (magicLevel < spell.getMagicLevel()) return 0;
@@ -336,7 +381,7 @@ public final class DpsCalculator
 				int base = magicLevel / 10 + 10;
 				return wearing(loadout, "slayer's staff (e)") && isSlayerTaskEligible(request) ? magicLevel / 6 + 13 : base;
 			}
-			return elementalMaxHit(spell, magicLevel);
+			return elementalMaxHit(spell, magicLevel) + (isStandardSpell(request)&&!spell.getElement().isEmpty()?spell.getElementalUnlockBonus():0);
 		}
 		if (!poweredStaff)
 		{
@@ -372,6 +417,7 @@ public final class DpsCalculator
 		}
 		if (weaponName.contains("dawnbringer")) return Math.max(1, magicLevel / 3 - 2);
 		if (weaponName.contains("eye of ayak")) return Math.max(1, magicLevel / 3 - 6);
+        if (weaponName.contains("zorya's tome")) return Math.max(1, magicLevel / 3 - 10);
 		if (weaponName.contains("starter staff")) return 8;
 		if (weaponName.contains("staff") && (weaponName.contains("crystal") || weaponName.contains("corrupted")))
 		{
@@ -392,9 +438,7 @@ public final class DpsCalculator
 		int bonus;
 		if ("ranged".equals(attackType))
 		{
-			bonus = weapon != null && "salamander".equalsIgnoreCase(weapon.getCategory())
-				? (monster.getDefensive().get("light") + monster.getDefensive().get("standard") + monster.getDefensive().get("heavy")) / 3
-				: monster.getDefensive().get(rangedDefenceType(weapon));
+			bonus = monster.getDefensive().get(rangedDefenceType(weapon));
 		}
 		else
 		{
@@ -630,16 +674,22 @@ public final class DpsCalculator
 			if (wearing(loadout, "purging staff")) bonus *= 2;
 			roll = multiply(roll, 100 + demonbaneBonus(request, bonus), 100);
 		}
-		if (request.getSpell() != null && "water".equals(request.getSpell().getElement()) && wearing(loadout, "tome of water"))
-		{
-			roll = multiply(roll, 6, 5);
-		}
+        GearItem waterTome=loadout.get(GearSlot.SHIELD);
+        if (isStandardSpell(request) && "water".equals(request.getSpell().getElement()) && waterTome!=null
+            && "charged".equalsIgnoreCase(waterTome.getVersion()) && name(waterTome).equals("tome of water"))
+        {
+            roll = multiply(roll, 11, 10);
+        }
 		if (revenantWeapon(request, loadout)) roll = multiply(roll, 3, 2);
 		if (matchesWeakness(request)) roll += multiply(baseRoll, request.getMonster().getWeaknessSeverity(), 100);
 		return roll;
 	}
 
 	private int applyMagicDamageBonuses(OptimizationRequest request, Loadout loadout, int maxHit)
+    {
+        return applyMagicDamageBonuses(request,loadout,maxHit,true);
+    }
+    private int applyMagicDamageBonuses(OptimizationRequest request, Loadout loadout, int maxHit,boolean applyTome)
 	{
 		if (maxHit <= 0) return 0;
 		if (request.getSpell() != null && request.getSpell().getName().endsWith("Bolt") && wearing(loadout, "chaos gauntlets")) maxHit += 3;
@@ -680,7 +730,7 @@ public final class DpsCalculator
 		if (matchesWeakness(request)) maxHit += multiply(baseMaxHit, request.getMonster().getWeaknessSeverity(), 100);
 		// Demonbane spells gain accuracy natively; extra damage requires Mark of Darkness.
 		GearItem shield = loadout.get(GearSlot.SHIELD);
-		if (request.getSpell() != null && shield != null && "charged".equalsIgnoreCase(shield.getVersion())
+		if (applyTome && isStandardSpell(request) && shield != null && "charged".equalsIgnoreCase(shield.getVersion())
 			&& name(shield).equals("tome of " + request.getSpell().getElement())) maxHit = multiply(maxHit, 11, 10);
 		return maxHit;
 	}
@@ -700,16 +750,7 @@ public final class DpsCalculator
 
 	private static boolean wearing(Loadout loadout, String marker)
 	{
-		String needle = marker;
-		for (Map.Entry<GearSlot, GearItem> entry : loadout.getGear().entrySet())
-		{
-			GearItem item = entry.getValue();
-			if (item != null && item.getNormalizedName().contains(needle))
-			{
-				return true;
-			}
-		}
-		return false;
+		return loadout.containsName(marker);
 	}
 
 	private static String name(GearItem item)
@@ -798,8 +839,8 @@ public final class DpsCalculator
 		GearItem weapon = loadout.getWeapon();
 		String weaponName = name(weapon);
 		String category = weapon == null ? "" : weapon.getCategory().toLowerCase(Locale.ROOT);
-		if (weaponName.contains("accursed sceptre (a)")) return false;
-		return category.contains("powered staff")
+		if (weaponName.contains("accursed sceptre (a)")||weaponName.contains("thammaron's sceptre (a)")) return false;
+		return category.contains("powered staff") || category.contains("powered book")
 			|| weaponName.contains("trident")
 			|| weaponName.contains("thammaron")
 			|| weaponName.contains("accursed sceptre")
@@ -884,13 +925,13 @@ public final class DpsCalculator
 		return wearing(loadout, "smoke battlestaff") || wearing(loadout, "mystic smoke staff") || wearing(loadout, "twinflame staff");
 	}
 
-	private static boolean quiverApplies(Loadout loadout)
+	public static boolean quiverApplies(Loadout loadout)
 	{
 		GearItem cape = loadout.get(GearSlot.CAPE);
 		GearItem ammo = loadout.get(GearSlot.AMMO);
 		if (cape == null || ammo == null || !RangedAmmo.strengthApplies(ammo, loadout.getWeapon())) return false;
 		String ammunition = name(ammo);
-		if (!ammunition.contains("arrow") && !ammunition.contains("bolt")) return false;
+		if ((!ammunition.contains("arrow") && !ammunition.contains("bolt")) || ammo.getId()==4740) return false;
 		String name = name(cape);
 		return name.contains("blessed dizana") || name.contains("dizana's max cape")
 			|| name.contains("dizana's quiver") && cape.getVersion().equalsIgnoreCase("charged");
@@ -1052,7 +1093,7 @@ public final class DpsCalculator
 				maximum = Math.max(maximum, displayedMax(request, loadout, type, procMax, ticks));
 				if (ammo.startsWith("ruby") && request.getCombatContext().getCurrentHp() >= 10)
 				{
-					int hp = request.getMonster().getHitpoints() * request.getEncounterContext().getTargetHpPercent() / 100;
+					int hp = request.getMonster().normalizedName().equals("gemstone crab") ? 300 : request.getMonster().getHitpoints() * request.getEncounterContext().getTargetHpPercent() / 100;
 					int ruby = Math.min(zaryte ? 110 : 100, multiply(hp, zaryte ? 22 : 20, 100));
 					int proc = request.getMonster().normalizedName().equals("corporeal beast") ? ruby : EncounterRules.maximumHit(request, loadout, type, ruby);
 					maximum = Math.max(maximum, Math.max(0, proc - request.getMonster().getDefensive().getFlatArmour()));
@@ -1166,7 +1207,7 @@ public final class DpsCalculator
 			: new HitEffects(dharok, berserker, silverRing, vampireBonus, 0, 100, 1);
 	}
 
-	private static int elementalMaxHit(SpellStats spell, int magic)
+	public static int elementalMaxHit(SpellStats spell, int magic)
 	{
 		String name = spell.getName();
 		if (spell.getElement().isEmpty()) return spell.getMaxHit();
@@ -1195,7 +1236,7 @@ public final class DpsCalculator
 		return attackSpeed(loadout, "ranged".equals(attackType) ? CombatStyle.RANGED : CombatStyle.MELEE);
 	}
 
-	private static double conflictionAccuracy(long attack, long defence)
+	public static double conflictionAccuracy(long attack, long defence)
 	{
 		double one = RollMath.normalAccuracy(attack, defence);
 		double two = RollMath.fangAccuracy(attack, defence);
@@ -1218,6 +1259,51 @@ public final class DpsCalculator
 			|| weapon.contains("webweaver") || weapon.contains("thammaron") || weapon.contains("accursed sceptre");
 	}
 
+    /** Current Hopper effect applies only to one-handed crossbows.
+     * CTL's single-target estimate is scoped to Gemstone Crab. */
+    public static boolean hopperApplies(Loadout loadout){
+        GearItem shield=loadout.get(GearSlot.SHIELD),weapon=loadout.getWeapon();
+        return shield!=null&&shield.getId()==32879&&weapon!=null&&!weapon.isTwoHanded()
+            &&"crossbow".equalsIgnoreCase(weapon.getCategory());
+    }
+    public static final double HOPPER_CHANCE=.11;
+    // The published effect specifies reduced accuracy/damage/proc chance,
+    // not rounding order. Estimate 2/3 hit probability and scale each
+    // successful damage roll by 1/3; clamp a successful hit to one.
+    // These assumptions require independent live confirmation.
+    private static double hopperExtra(OptimizationRequest request,Loadout loadout,double accuracy,int minHit,int maxHit,int ticks){
+        double a=accuracy*2/3;
+        double ordinary=expectedScaledHit(request,loadout,"ranged",a,minHit,maxHit,1,3,ticks);
+        String ammo=name(loadout.get(GearSlot.AMMO));
+        if(!ammo.endsWith("(e)"))return HOPPER_CHANCE*ordinary;
+        boolean zaryte=wearing(loadout,"zaryte crossbow");
+        double diary=request.getCombatContext().isKandarinDiary()?1.1:1;
+        double p=0,proc=ordinary;
+        if(ammo.startsWith("ruby")&&request.getCombatContext().getCurrentHp()>=10){
+            p=.06*diary;
+            proc=Math.min(zaryte?110:100,(zaryte?22:20)*300/100)/3;
+        }else if(ammo.startsWith("diamond")){
+            p=.10*diary;
+            proc=expectedScaledHit(request,loadout,"ranged",1,0,multiply(maxHit,zaryte?126:115,100),1,3,ticks);
+        }else if(ammo.startsWith("onyx")&&!isUndead(request)){
+            p=.11*diary;
+            proc=expectedScaledHit(request,loadout,"ranged",a,0,multiply(maxHit,zaryte?132:120,100),1,3,ticks);
+        }else if(ammo.startsWith("dragonstone")&&!isDragon(request)&&!request.getMonster().hasAttribute("fiery")){
+            p=.06*diary;
+            int bonus=request.getLevels().getRanged()*2/(zaryte?9:10);
+            proc=expectedScaledHit(request,loadout,"ranged",a,bonus,maxHit+bonus,1,3,ticks);
+        }else if(ammo.startsWith("opal")||ammo.startsWith("pearl")){
+            boolean opal=ammo.startsWith("opal");p=(opal?.05:.06)*diary;
+            int divisor=opal?10:request.getMonster().hasAttribute("fiery")?15:20;
+            if(zaryte)divisor-=opal?1:2;
+            int bonus=request.getLevels().getRanged()/divisor;
+            proc=expectedScaledHit(request,loadout,"ranged",a,minHit+bonus,maxHit+bonus,1,3,ticks)
+                +(1-a)*(bonus/3);
+        }
+        // Conditional: first bolt must not proc for a second proc to occur.
+        return HOPPER_CHANCE*(ordinary+(1-p)*p/3*(proc-ordinary));
+    }
+
 	/** Enchanted bolt normal-attack procs; the optional Kandarin diary boosts proc chance by 10%. */
 	private static double rangedExpected(OptimizationRequest request, Loadout loadout, double accuracy, int minHit, int maxHit, int ticks)
 	{
@@ -1226,11 +1312,12 @@ public final class DpsCalculator
 		if (!ammo.endsWith("(e)")) return ordinary;
 		boolean zaryte = wearing(loadout, "zaryte crossbow");
 		double sixPercent = request.getCombatContext().isKandarinDiary() ? 0.066 : 0.06;
-		double tenPercent = request.getCombatContext().isKandarinDiary() ? 0.11 : 0.10;
-		double elevenPercent = request.getCombatContext().isKandarinDiary() ? 0.121 : 0.11;
+		double ascensionFactor = wearing(loadout, "ascension crossbows") ? 0.5 : 1.0;
+        double tenPercent = (request.getCombatContext().isKandarinDiary() ? 0.11 : 0.10) * ascensionFactor;
+		double elevenPercent = (request.getCombatContext().isKandarinDiary() ? 0.121 : 0.11) * ascensionFactor;
 		if (ammo.startsWith("ruby") && request.getCombatContext().getCurrentHp() >= 10)
 		{
-			int hp = request.getMonster().getHitpoints() * request.getEncounterContext().getTargetHpPercent() / 100;
+			int hp = request.getMonster().normalizedName().equals("gemstone crab") ? 300 : request.getMonster().getHitpoints() * request.getEncounterContext().getTargetHpPercent() / 100;
 			int procHit = Math.min(zaryte ? 110 : 100, multiply(hp, zaryte ? 22 : 20, 100));
 			// Corp's resistance precedes Blood Forfeit; its ruby proc is not halved.
 			double procDamage = request.getMonster().getName().equalsIgnoreCase("Corporeal Beast") ? procHit

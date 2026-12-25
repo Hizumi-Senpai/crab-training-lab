@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.6.0 — draft candidate (2026-12-25)
+
+- Add Ranged and Magic alongside melee XP optimization, defensive styles,
+  spell and projectile selection, and broader equipment coverage.
+- Accelerate candidate searches with exact bounds and cache reuse.
+- Add bounded cost previews, experimental progression, AFK and manual
+  staff comparisons; explicit assumptions and unknown-cost handling.
+- Improve account isolation, cancellation, cached results, and warnings.
+- Preserve attribution and independent reference evidence.
+
+Live QA and distribution confirmation pending. See docs/V1.6-DRAFT.md.
+
+## 1.0.0
+Initial melee-only Plugin Hub draft submission.

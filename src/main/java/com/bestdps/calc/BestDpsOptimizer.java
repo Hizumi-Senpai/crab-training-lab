@@ -966,6 +966,7 @@ public final class BestDpsOptimizer
 	{
 		String category = weapon == null ? "" : weapon.getCategory().toLowerCase(Locale.ROOT);
 		String name = label(weapon);
+        if(name.contains("accursed sceptre (a)")||name.contains("thammaron's sceptre (a)"))return false;
 		return category.contains("powered staff")
 			|| name.contains("trident")
 			|| name.contains("thammaron")

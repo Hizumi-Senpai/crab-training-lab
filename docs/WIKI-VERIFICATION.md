@@ -4,7 +4,7 @@
 
 ## Reference and reproducibility
 Reference: https://github.com/weirdgloop/osrs-dps-calc at commit 69eb3b45194c34c35a7f6aa976baea4f9b925ac4.
-Separate development clone: /path/to/references/osrs-dps-calc.
+Separate development clone: a separate local checkout of osrs-dps-calc.
 The upstream pinned Yarn 4.9.2 installer completed with peer-dependency warnings. No upstream implementation is linked, copied into CTL production, or needed to run CTL.
 The original CTL reference harness in scripts/reference/CTLReference.test.ts imports and executes the upstream calculator in its own checkout.
 
@@ -31,3 +31,6 @@ https://oldschool.runescape.wiki/w/Weapons/Categories
 
 ## Remaining gaps
 No independent boosted-scenario matrix yet; earlier Best DPS integration checks remain. The Obligator is on the next equipment audit list: new weapon with different stance speeds, large-target passive and charge state; do not score it as ordinary crush gear. Need independent fixture and ownership/price mapping before recommending. No claim of universal best in slot, full unlock coverage, verified live item stats or in-client QA. Source attribution and final distribution licensing review remain required.
+
+## v1.6 release re-verification (2026-12-25)
+Use the pinned separate checkout; copy all seven scripts/reference/CTL*.test.ts, regenerate ctl-style-evidence.tsv and ctl-weapon-inputs.tsv, and set CTL_GENERATED_FIXTURE to the absolute path of the committed wiki-generated-vectors.tsv. Run all seven Jest suites, then python3 -B scripts/reference/verify_fresh_vectors.py /absolute/path/to/reference-checkout from CTL. The verifier compares fresh outputs, never changes committed evidence. All 6,433 numeric rows reproduced, including known disputes and conditional proxies.

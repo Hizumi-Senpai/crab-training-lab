@@ -11,16 +11,22 @@ public final class CombatContext
 	private final boolean markOfDarkness;
 	private final boolean kandarinDiary;
 	private final boolean wilderness;
+	private final int chinchompaDistance;
 
 	public CombatContext(int currentHp, int maxHp, int soulreaperStacks, boolean markOfDarkness,
 		boolean kandarinDiary, boolean wilderness)
 	{
+        this(currentHp,maxHp,soulreaperStacks,markOfDarkness,kandarinDiary,wilderness,1);
+    }
+    public CombatContext(int currentHp,int maxHp,int soulreaperStacks,boolean markOfDarkness,boolean kandarinDiary,boolean wilderness,int chinchompaDistance)
+    {
 		this.maxHp = Math.max(1, Math.min(99, maxHp));
 		this.currentHp = Math.max(1, Math.min(126, currentHp));
 		this.soulreaperStacks = Math.max(0, Math.min(5, soulreaperStacks));
 		this.markOfDarkness = markOfDarkness;
 		this.kandarinDiary = kandarinDiary;
 		this.wilderness = wilderness;
+        this.chinchompaDistance=Math.max(1,Math.min(7,chinchompaDistance));
 	}
 
 	public int getCurrentHp() { return currentHp; }
@@ -28,5 +34,6 @@ public final class CombatContext
 	public int getSoulreaperStacks() { return soulreaperStacks; }
 	public boolean isMarkOfDarkness() { return markOfDarkness; }
 	public boolean isKandarinDiary() { return kandarinDiary; }
+	public int getChinchompaDistance(){return chinchompaDistance;}
 	public boolean isWilderness() { return wilderness; }
 }

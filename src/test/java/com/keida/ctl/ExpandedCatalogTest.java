@@ -15,9 +15,9 @@ public class ExpandedCatalogTest {
     @Test public void requirementsAndLegalStyles() {
         assertTrue(ITEMS.size()>350);
         assertEquals(5100,DISCOVERED.size());
-        assertTrue(DISCOVERED.contains(34715));assertFalse(ITEMS.containsKey(34715));
+        assertTrue(DISCOVERED.contains(34715));assertTrue(ITEMS.containsKey(34715));assertEquals(85,get(34715).a);assertEquals(34717,purchaseId(get(34715)));
         assertEquals(80,get(22325).a);assertEquals(90,get(22325).s);
-        assertFalse(ITEMS.containsKey(22486));
+        assertTrue(ITEMS.containsKey(22486));
         assertEquals(80,get(22324).a);assertEquals(80,get(24417).a);
         assertEquals(65,get(28810).a);assertEquals(90,get(29801).h);
         assertEquals(0,get(13576).a);assertEquals(60,get(13576).s);
@@ -77,7 +77,8 @@ public class ExpandedCatalogTest {
         assertEquals(base.name,alias.name);assertEquals(base.styles,alias.styles);
         assertEquals(base.a,alias.a);assertFalse(new Levels(69,99,99,99,99,99).permits(alias));
         assertFalse(ALIASES.containsKey(24143)); // locked dragon defender
-        assertFalse(ITEMS.containsKey(22486)); // uncharged scythe
+        assertTrue(ITEMS.containsKey(22486)); // weaker, usable uncharged scythe
+        assertFalse(chargedScythe(get(22486)));
         assertFalse(CrabOptimizer.best(List.of(g(26482,82,82)),MAX,STRENGTH,false,1).isPresent());
         assertEquals(26482,CrabOptimizer.best(List.of(g(26482,82,82)),MAX,ATTACK,false,1).orElseThrow().gear.get(0).entry.id);
         assertEquals(28031,UpgradePlanner.worn(List.of(g(28031,67,66)),Set.of(28031),MAX,STRENGTH,false,1,CrabOptimizer.Boost.NONE).orElseThrow().gear.get(0).entry.id);
@@ -95,12 +96,64 @@ public class ExpandedCatalogTest {
     }
     @Test public void endgameWeaponPurchaseAndLevelGates(){
         assertEquals(22486,purchaseId(get(22325)));
-        assertEquals(22486,purchaseId(get(25736)));
+        assertEquals(25738,purchaseId(get(25736)));
+        assertEquals(25741,purchaseId(get(25739)));
         assertEquals(26219,purchaseId(get(26219)));
         assertEquals(28338,equivalentId(33335));
         assertTrue(new Levels(80,80,99,99,99,99).permits(get(28338)));
         assertFalse(new Levels(79,99,99,99,99,99).permits(get(28338)));
         assertFalse(new Levels(81,99,99,99,99,99).permits(get(26219)));
         assertFalse(new Levels(99,89,99,99,99,99).permits(get(22325)));
+    }
+    @Test public void obligatorModesMatchIndependentCrabDistribution(){
+        var charged=g(34715,120,40);var uncharged=g(34717,120,40);
+        var thrust=CrabOptimizer.score(List.of(charged),charged.entry.styles.get(1),MAX,STRENGTH,1);
+        var smash=CrabOptimizer.score(List.of(charged),charged.entry.styles.get(2),MAX,STRENGTH,1);
+        var plain=CrabOptimizer.score(List.of(uncharged),uncharged.entry.styles.get(1),MAX,STRENGTH,1);
+        assertEquals(5,thrust.ticks,1e-8);assertEquals(3,smash.ticks,1e-8);assertEquals(5,plain.ticks,1e-8);
+        assertEquals(plain.maxHit*14/10,thrust.maxHit);
+        assertEquals(plain.maxHit,smash.maxHit);
+        double sum=0;for(int a=0;a<=thrust.maxHit;a++)for(int b=0;b<=thrust.maxHit;b++)sum+=Math.max(1,Math.max(a,b));
+        double expected=sum/Math.pow(thrust.maxHit+1,2);
+        assertEquals(expected*thrust.accuracy/3,thrust.dps,1e-10);
+        assertEquals(plain.dps*5/3,smash.dps,1e-10);
+        assertNotEquals(equivalentId(34715),equivalentId(34717));
+        assertTrue(CrabOptimizer.best(List.of(charged),new Levels(84,99,99,99,99,99),STRENGTH,false,1).isEmpty());
+        var prices=new TrainingUpkeep.Prices(0,0,0,0,0,0,900,100,200);
+        assertEquals(630*1200,TrainingUpkeep.obligator(prices,5,1),1e-8);
+        assertEquals(18900,TrainingUpkeep.obligatorStarter(900,100,200));
+    }
+    @Test public void meleeVoidSetSurvivesDominance(){
+        var lv=new Levels(99,99,99,99,99,99,Map.of("prayer",99));
+        var w=g(4587,67,66);
+        var voidSet=List.of(g(11665,0,0),g(8839,0,0),g(8840,0,0),g(8842,0,0));
+        var pool=new ArrayList<CrabOptimizer.Gear>();pool.add(w);pool.addAll(voidSet);
+        pool.addAll(List.of(g(10828,1,1),g(11832,1,1),g(11834,1,1),g(7462,1,1)));
+        var result=CrabOptimizer.rank(pool,lv,STRENGTH,false,1).get(0);
+        assertEquals(4,result.gear.stream().filter(q->voidPiece(q.entry)>0).count());
+        var budget=BudgetOptimizer.detailed(pool,Set.of(),List.of(),lv,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
+        assertEquals(result.xp,budget.result.xp,1e-8);
+        assertFalse(MAX.permits(get(11665)));
+    }
+    @Test public void dharokHealthAndCompleteSetAreSeparateFromNormalDamage(){
+        var axe=g(4718,103,105);
+        var set=List.of(axe,g(4716,0,0),g(4720,0,0),g(4722,0,0));
+        var style=axe.entry.styles.get(1);
+        var full=CrabOptimizer.score(set,style,MAX,STRENGTH,1);
+        var low=withDharokHp(MAX,1);
+        var boosted=CrabOptimizer.score(set,style,low,STRENGTH,1);
+        assertEquals((int)(full.maxHit*19702L/10000),boosted.maxHit);
+        double sum=0;for(int hit=0;hit<=full.maxHit;hit++)sum+=Math.max(1,hit*19702/10000);
+        assertEquals(sum/(full.maxHit+1)*boosted.accuracy/(7*.6),boosted.dps,1e-10);
+        assertEquals(CrabOptimizer.score(List.of(axe),style,MAX,STRENGTH,1).xp,CrabOptimizer.score(List.of(axe),style,low,STRENGTH,1).xp,1e-8);
+        var candidates=new ArrayList<>(set);candidates.addAll(List.of(g(10828,1,1),g(11832,1,1),g(11834,1,1)));
+        var best=CrabOptimizer.best(candidates,low,STRENGTH,false,1).orElseThrow();
+        assertEquals(4,best.gear.stream().filter(q->dharok(q.entry)).count());
+        var budget=BudgetOptimizer.detailed(candidates,Set.of(),List.of(),low,STRENGTH,false,1,CrabOptimizer.Boost.NONE,0).frontier.get(0);
+        assertEquals(best.xp,budget.result.xp,1e-8);
+        assertEquals(22000,TrainingUpkeep.barrows(set,1),0);
+        assertFalse(ITEMS.containsKey(4890));assertTrue(ITEMS.containsKey(4889));
+        assertEquals(99,dharokHp(MAX));assertEquals(1,dharokHp(low));
+        assertEquals(70,get(4718).a);assertEquals(70,get(4718).s);
     }
 }
