@@ -27,7 +27,21 @@ final class OtherStyleOptimizer {
                 new StatBlock(0,0,0,0,0,v.length>19?Integer.parseInt(v[19]):0,Integer.parseInt(v[14]),Integer.parseInt(v[16]),v.length>20?Integer.parseInt(v[20]):0),GearRequirements.NONE);
         }
         boolean matches(boolean range){return mode.equals("B")||mode.equals(range?"R":"M")||range&&mode.equals("A")||mode.equals("AM");}
-        boolean eligible(GearCatalog.Levels l,boolean range){return matches(range)&&EquipmentRequirements.permits(l,a,0,d,r,m,h,extra,false);}
+        // Items are shared by concurrent workers. Both caches are safe under
+        // races: the mask is one int derived from immutable names/IDs, and a
+        // permit pairs an immutable Levels with its answer in final fields.
+        private int runeMask=-1;
+        private Permit permit;
+        private static final class Permit {
+            final GearCatalog.Levels levels;final boolean allowed;
+            Permit(GearCatalog.Levels levels,boolean allowed){this.levels=levels;this.allowed=allowed;}
+        }
+        boolean eligible(GearCatalog.Levels l,boolean range){
+            if(!matches(range))return false;
+            var p=permit;
+            if(p==null||p.levels!=l)permit=p=new Permit(l,EquipmentRequirements.permits(l,a,0,d,r,m,h,extra,false));
+            return p.allowed;
+        }
         // Level previews do not raise the player's damage-calculation stats.
         boolean previewEligible(GearCatalog.Levels l,boolean range,boolean allowLevels){
             if(!allowLevels)return eligible(l,range);
@@ -400,7 +414,18 @@ final class OtherStyleOptimizer {
     static double ayakCharge(Map<Integer,Long> prices){
         var cost=new TrainingResources.Cost(prices);TrainingResources.ayak(cost,1,prices);return cost.total;
     }
+    // Cached bits: air, water, earth, fire. No other rune is ever supplied.
     static boolean suppliesRune(Item staff,int rune){
+        int bit=rune==556?1:rune==555?2:rune==557?4:rune==554?8:0;
+        if(bit==0)return false;
+        int mask=staff.runeMask;
+        if(mask<0){
+            mask=(resolveRuneSupply(staff,556)?1:0)|(resolveRuneSupply(staff,555)?2:0)|(resolveRuneSupply(staff,557)?4:0)|(resolveRuneSupply(staff,554)?8:0);
+            staff.runeMask=mask;
+        }
+        return (mask&bit)!=0;
+    }
+    private static boolean resolveRuneSupply(Item staff,int rune){
         String n=staff.gear.getNormalizedName();
         if(staff.gear.getId()==30634)return rune==554||rune==555;
         if(staff.gear.getId()==21006)return rune==555;

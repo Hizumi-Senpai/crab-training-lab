@@ -3,58 +3,64 @@ package com.keida.ctl;
 import java.util.*;
 import java.util.function.*;
 
-/** Shared completed-kit Pareto frontier. No partial-state XP dominance.
- * Unknown modeled upkeep cannot dominate known, or vice versa. */
+/** Shared completed-kit Pareto frontier. Flat primitive capital bands; same
+ * dominance, unknown-cost separation and insertion-order ties as before.
+ * Not thread-safe: covered() reorders entries. Unknown upkeep never dominates known. */
 final class EconomicFrontier<T> {
-    private static final class Point<T> {
-        final T value;final double xp,upkeep,sustain;final long capital;
-        Point(T v,double x,long c,double u,double s){value=v;xp=x;capital=c;upkeep=u;sustain=s;}
-    }
-    // Capital bands bound all complete equipment contexts in that band.
-    // Extrema are conservative even after removals: stale extrema can only
-    // cause extra comparisons, never erase an actual dominating point.
-    private static final class Band<T> {
-        final NavigableMap<Long,List<Point<T>>> buckets=new TreeMap<>();
+    private static final class Band {
+        final long key;
+        long[] cap=new long[16];double[] xp=new double[16],up=new double[16],su=new double[16];Object[] val=new Object[16];int n;
         double maxXp=Double.NEGATIVE_INFINITY,maxSustain=Double.NEGATIVE_INFINITY,minUpkeep=Double.POSITIVE_INFINITY;
         double minXp=Double.POSITIVE_INFINITY,minSustain=Double.POSITIVE_INFINITY,maxUpkeep=Double.NEGATIVE_INFINITY;
-        void add(Point<T> p){
-            buckets.computeIfAbsent(p.capital,k->new ArrayList<>()).add(p);
-            if(!Double.isNaN(p.xp)&&!Double.isNaN(p.sustain)){
-                maxXp=Math.max(maxXp,p.xp);minXp=Math.min(minXp,p.xp);
-                maxSustain=Math.max(maxSustain,p.sustain);minSustain=Math.min(minSustain,p.sustain);
-                if(Double.isFinite(p.upkeep)){minUpkeep=Math.min(minUpkeep,p.upkeep);maxUpkeep=Math.max(maxUpkeep,p.upkeep);}
+        Band(long key){this.key=key;}
+        void add(Object v,double x,long c,double u,double s){
+            if(n==cap.length){int m=n*2;cap=Arrays.copyOf(cap,m);xp=Arrays.copyOf(xp,m);up=Arrays.copyOf(up,m);su=Arrays.copyOf(su,m);val=Arrays.copyOf(val,m);}
+            cap[n]=c;xp[n]=x;up[n]=u;su[n]=s;val[n++]=v;
+            if(!Double.isNaN(x)&&!Double.isNaN(s)){
+                maxXp=Math.max(maxXp,x);minXp=Math.min(minXp,x);maxSustain=Math.max(maxSustain,s);minSustain=Math.min(minSustain,s);
+                if(Double.isFinite(u)){minUpkeep=Math.min(minUpkeep,u);maxUpkeep=Math.max(maxUpkeep,u);}
             }
         }
-        boolean couldCover(double x,double u,double s){
-            return maxXp>=x&&maxSustain>=s&&(Double.isNaN(u)||minUpkeep<=u);
-        }
-        boolean couldRemove(double x,double u,double s){
-            return minXp<=x&&minSustain<=s&&(Double.isNaN(u)||maxUpkeep>=u);
+        void remove(int i){n--;cap[i]=cap[n];xp[i]=xp[n];up[i]=up[n];su[i]=su[n];val[i]=val[n];val[n]=null;}
+        void promote(int i){
+            if(i==0)return;int j=i/2;
+            long c=cap[i];cap[i]=cap[j];cap[j]=c;double d=xp[i];xp[i]=xp[j];xp[j]=d;d=up[i];up[i]=up[j];up[j]=d;d=su[i];su[i]=su[j];su[j]=d;
+            Object o=val[i];val[i]=val[j];val[j]=o;
         }
     }
-    // Sixteen subdivisions per power of two. No price-scale assumption,
-    // no overflow for Long.MAX_VALUE and no rounding of actual capital.
+    private static final class Index {
+        Band[] bands=new Band[16];int n;
+        int floor(long key){int lo=0,hi=n-1;while(lo<=hi){int m=(lo+hi)>>>1;if(bands[m].key<=key)lo=m+1;else hi=m-1;}return hi;}
+        Band get(long key){
+            int i=floor(key);if(i>=0&&bands[i].key==key)return bands[i];
+            if(n==bands.length)bands=Arrays.copyOf(bands,n*2);
+            System.arraycopy(bands,i+1,bands,i+2,n-i-1);n++;return bands[i+1]=new Band(key);
+        }
+        void drop(int i){System.arraycopy(bands,i+1,bands,i,n-i-1);bands[--n]=null;}
+    }
     private static long band(long c){
         if(c<=0)return c;
         long step=Math.max(1,Long.highestOneBit(c)>>>4);
         return c&-step;
     }
-    private final Set<Point<T>> kept=new LinkedHashSet<>();
-    private final NavigableMap<Long,Band<T>> known=new TreeMap<>(),unknown=new TreeMap<>(),other=new TreeMap<>();
+    // Insertion order is the published tie order.
+    private static final class Entry<T> { final T value;final long seq;Entry(T v,long s){value=v;seq=s;} }
+    private long seq;private int size;
+    private final Index known=new Index(),unknown=new Index(),other=new Index();
     private final ToDoubleFunction<T> xp,upkeep,sustain;
     private final ToLongFunction<T> capital;
     EconomicFrontier(ToDoubleFunction<T> xp,ToLongFunction<T> capital,ToDoubleFunction<T> upkeep,ToDoubleFunction<T> sustain){
         this.xp=xp;this.capital=capital;this.upkeep=upkeep;this.sustain=sustain;
     }
-    private NavigableMap<Long,Band<T>> index(double u){
-        return Double.isFinite(u)?known:Double.isNaN(u)?unknown:other;
-    }
+    private Index index(double u){return Double.isFinite(u)?known:Double.isNaN(u)?unknown:other;}
     boolean covered(double x,long c,double u,double s){
         if(Double.isNaN(x)||Double.isNaN(s)||!Double.isFinite(u)&&!Double.isNaN(u))return false;
-        for(var block:index(u).headMap(band(c),true).values()){
-            if(!block.couldCover(x,u,s))continue;
-            for(var bucket:block.buckets.headMap(c,true).values())for(var p:bucket)
-                if(p.xp>=x&&p.sustain>=s&&(Double.isNaN(u)||p.upkeep<=u))return true;
+        boolean nan=Double.isNaN(u);var idx=index(u);
+        for(int b=idx.floor(band(c));b>=0;b--){
+            var k=idx.bands[b];
+            if(!(k.maxXp>=x&&k.maxSustain>=s&&(nan||k.minUpkeep<=u)))continue;
+            var kx=k.xp;var ks=k.su;var ku=k.up;var kc=k.cap;
+            for(int i=0,n=k.n;i<n;i++)if(kx[i]>=x&&kc[i]<=c&&ks[i]>=s&&(nan||ku[i]<=u)){k.promote(i);return true;}
         }
         return false;
     }
@@ -62,33 +68,25 @@ final class EconomicFrontier<T> {
         double x=xp.applyAsDouble(candidate),u=upkeep.applyAsDouble(candidate),s=sustain.applyAsDouble(candidate);
         long c=capital.applyAsLong(candidate);
         if(covered(x,c,u,s))return;
-        var idx=index(u);
-        if(!Double.isNaN(x)&&!Double.isNaN(s)&&(Double.isFinite(u)||Double.isNaN(u))){
-            var bands=idx.tailMap(band(c),true).entrySet().iterator();
-            while(bands.hasNext()){
-                var block=bands.next().getValue();
-                if(!block.couldRemove(x,u,s))continue;
-                var buckets=block.buckets.tailMap(c,true).entrySet().iterator();
-                while(buckets.hasNext()){
-                    var bucket=buckets.next().getValue();
-                    var it=bucket.iterator();
-                    while(it.hasNext()){
-                        var p=it.next();
-                        if(x>=p.xp&&s>=p.sustain&&(Double.isNaN(u)||u<=p.upkeep)){
-                            it.remove();kept.remove(p);
-                        }
-                    }
-                    if(bucket.isEmpty())buckets.remove();
-                }
-                if(block.buckets.isEmpty())bands.remove();
+        var idx=index(u);boolean nan=Double.isNaN(u);
+        if(!Double.isNaN(x)&&!Double.isNaN(s)&&(Double.isFinite(u)||nan)){
+            int first=idx.floor(band(c));if(first<0||idx.bands[first].key<band(c))first++;
+            for(int b=idx.n-1;b>=first;b--){
+                var k=idx.bands[b];
+                if(!(k.minXp<=x&&k.minSustain<=s&&(nan||k.maxUpkeep>=u)))continue;
+                for(int i=k.n-1;i>=0;i--)if(x>=k.xp[i]&&c<=k.cap[i]&&s>=k.su[i]&&(nan||u<=k.up[i])){k.remove(i);size--;}
+                if(k.n==0)idx.drop(b);
             }
         }
-        var point=new Point<>(candidate,x,c,u,s);kept.add(point);
-        idx.computeIfAbsent(band(c),k->new Band<>()).add(point);
+        idx.get(band(c)).add(new Entry<>(candidate,seq++),x,c,u,s);size++;
     }
-    int size(){return kept.size();}
+    int size(){return size;}
+    @SuppressWarnings("unchecked")
     List<T> options(){
-        var out=new ArrayList<T>(kept.size());for(var p:kept)out.add(p.value);return List.copyOf(out);
+        var all=new ArrayList<Entry<T>>(size);
+        for(var idx:List.of(known,unknown,other))for(int b=0;b<idx.n;b++)for(int i=0;i<idx.bands[b].n;i++)all.add((Entry<T>)idx.bands[b].val[i]);
+        all.sort(Comparator.comparingLong(e->e.seq));
+        var out=new ArrayList<T>(size);for(var e:all)out.add(e.value);return List.copyOf(out);
     }
     static <T> Optional<T> best(List<T> options,TrainingEconomics.Order order,ToDoubleFunction<T> xp,ToLongFunction<T> capital,ToDoubleFunction<T> upkeep){
         var known=new ArrayList<>(options);

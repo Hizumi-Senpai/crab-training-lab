@@ -7,6 +7,7 @@
 - Unify seven sidebar search-worker lifecycles.
 - Separate progression resource settlement, inventory transitions and
   retained routes from route searching; results and work counts unchanged.
+- Faster whole-kit Ranged/Magic economic comparisons with identical results.
 - GitHub-backed development, pinned RuneLite dependency and CI.
 
 ## 1.6.0 — draft candidate (2026-12-25)

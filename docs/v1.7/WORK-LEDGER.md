@@ -137,3 +137,31 @@ Environment: this checkpoint was validated headless outside Bazzite,
 JDK 21 with --release 11, using minimal stand-ins for RuneLite client/UI
 types. CombatTrainingLabPlugin itself was not compiled there and is
 unchanged. The Gradle build, CI and live QA remain authoritative.
+
+## P2.1 — economic search hot path
+
+Profiled economic-magic-capacity. At v1.6 sources, suppliesRune rebuilt
+family-name strings for every cost check (~30% of sampled allocation),
+item requirement maps were re-iterated for the same Levels (~14%), and
+EconomicFrontier walked nested TreeMap views. Changes: per-item cached
+rune mask and last-Levels eligibility answer; EconomicFrontier uses
+sorted primitive capital bands, same dominance, unknown-cost separation
+and insertion-order ties. No bound, cap, traversal or scorer change.
+
+Same headless host, third run, before -> after (ms), visits unchanged:
+fixed spell 20m 6444 -> 3907; fixed spell unlimited 11677 -> 6248; all
+spells 10m 5358 -> 3918; fixed ammo unlimited 2051 -> 1061; all ammo 10m
+4390 -> 3322. 183 capacity/budget/attack/XP rows, including objective
+hashes and visits, identical; all 149 baseline rows match. Ordinary
+guarded-full Magic timing was too noisy to claim a change; its warm
+allocation fell about 5%. Compare again on Bazzite before relying on times.
+
+Still open: all-spell unlimited Magic stops at 5m visits, and faster
+visits do not raise the production 100k/1m limits. The sidebar displays
+four winners, but the search retains a four-axis frontier (6,293 options
+in the fixed-spell unlimited fixture). A prototype on v1.6 sources that
+searched maximum XP alone, dropping prayer and repair axes, used 47,766
+rather than 1,725,239 visits there with the same XP and cost, and
+completed 33 of 36 test scenarios against 24. It is not implemented here:
+each displayed objective needs its own projection, bounds and tie proof
+(the frontier implicitly breaks equal XP/cost ties by lower upkeep).
