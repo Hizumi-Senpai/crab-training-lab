@@ -109,3 +109,31 @@ Next: progression inventory transitions and targeted Magic profile.
 Further UI separation should focus on actual snapshot/result state,
 not more abstractions for their own sake. No public source, PR or
 license changes; live QA and P8 outstanding.
+
+## P1.4 — progression settlement, inventory and route boundaries
+
+Rollback 9632264. ProgressionSearch 856 -> 397 lines. New owners:
+ProgressionSettlement (319), ProgressionInventory (235),
+ProgressionFrontier (66), ProgressionStage (36), ProgressionWork (27).
+Total lines rise from 856 to 1080; this is responsibility separation,
+not a size reduction. Internal methods that passed 13-16 arguments now
+take a stage and a settled outcome. No recipe, price, charge, dominance,
+cap, ordering or public search contract changed. The two former resale
+block-skip implementations are one; the single-item rule still requires
+the block's own digit to be unset, so visit counts are unchanged.
+
+Evidence: a randomized dump of status, visits, flags, limit reason,
+ordered routes and every step field was captured from 9632264 and
+compared byte for byte. 18,000 searches (full, uncompressed and
+fastest-only; two generators, the second with equal-value unused bank
+gear), about 2.0m route steps, covering prepaid charges, seed exchange,
+Eye refills, component recipes, resale and limits: identical. A planted
+charge-refill defect was detected by the same comparison. Eight new
+direct tests (ProgressionComponentsTest): 474 Java tests / 89 suites and
+149 deterministic benchmark rows match. Route fixture timings are within
+noise; no speed claim.
+
+Environment: this checkpoint was validated headless outside Bazzite,
+JDK 21 with --release 11, using minimal stand-ins for RuneLite client/UI
+types. CombatTrainingLabPlugin itself was not compiled there and is
+unchanged. The Gradle build, CI and live QA remain authoritative.

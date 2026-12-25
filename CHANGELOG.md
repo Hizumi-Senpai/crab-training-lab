@@ -5,6 +5,8 @@
 - Separate acquisition, candidate, spell and fixed-kit scoring policies.
 - Share fixed charge recipes and Crystal/Treads crafting facts.
 - Unify seven sidebar search-worker lifecycles.
+- Separate progression resource settlement, inventory transitions and
+  retained routes from route searching; results and work counts unchanged.
 - GitHub-backed development, pinned RuneLite dependency and CI.
 
 ## 1.6.0 — draft candidate (2026-12-25)

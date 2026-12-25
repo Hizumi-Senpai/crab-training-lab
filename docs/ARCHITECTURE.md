@@ -343,3 +343,7 @@ Spell owns supported spell definitions and legality; StyleScoring owns fixed-kit
 ### v1.7 shared crafting and worker lifecycle
 
 CraftingFacts owns fixed crystal and Treads creation facts. Acquisition, shared material ledger and progression retain different quote/settlement contracts. SearchWorkerSlot is EDT-owned and shared by all seven sidebar workers: detach before cancellation, current-task-only publication and completion. No new executor or worker pool.
+
+### v1.7 progression boundaries
+
+ProgressionSearch owns route inputs, results, stage offers and acquisition-variant enumeration. ProgressionStage is one immutable decision (route, kit, level, purchases). ProgressionSettlement turns it into fully paid resource outcomes: starter obligations, loaded charges, refills, alternate recipes, seed exchange and supply purchases. ProgressionInventory turns each paid outcome into owned-component and resale choices. ProgressionFrontier keeps nondominated routes per exact owned-gear set and enforces the resident limit. They stream to each other in a fixed order and charge one shared ProgressionWork, so the split adds no work allowance and buffers no outcomes. Settlement must not sell gear; inventory must not price supplies; neither chooses a winner.

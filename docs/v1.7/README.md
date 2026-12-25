@@ -44,8 +44,9 @@ caps and exactness proofs differ between XP, economics, AFK and routes.
   recipe facts, different accounting semantics retained.
 - Extract shared UI result/session state and snapshot adapters from
   TrainingPanel/OtherStylePanel; maintain exact cancellation and
-  character isolation. Split progression inventory transitions from
-  stage enumeration only with exhaustive state/oracle parity.
+  character isolation.
+- P1.4 implemented progression settlement, inventory transition, retained
+  route and shared work-budget boundaries with exhaustive output parity.
 
 ### P2 — Performance
 
