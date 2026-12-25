@@ -1,7 +1,7 @@
 package com.keida.ctl;
 
-import com.bestdps.calc.*;
-import com.bestdps.data.*;
+import com.bestdps.reference.calc.*;
+import com.bestdps.reference.data.*;
 import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -58,7 +58,7 @@ public class BestDpsParityTest {
         var kit=List.of(gear(DUAL_MACUAHUITL,115,-4,121,81),gear(BLOOD_MOON_HELM,0,0,0,4),
             gear(BLOOD_MOON_CHESTPLATE,0,0,0,4),gear(BLOOD_MOON_TASSETS,0,0,0,2));
         var l=new Levels(80,80,80,80,80,80);
-        var s=GearCatalog.MACS.get(1);
+        var s=GearCatalog.categoryStyles("Spiked").get(1);
         var ctl=CrabOptimizer.score(kit,s,l,STRENGTH,1);var ref=reference(kit,s,l);
         double p=ctl.accuracy;
         // Shared engine carries CTL's exact 33/100 correction.
@@ -70,7 +70,7 @@ public class BestDpsParityTest {
     }
     @Test public void allBoostScenariosMatchReferenceAndPreserveRequirements() {
         var kit=List.of(gear(DRAGON_SCIMITAR,8,67,-2,66));
-        var s=GearCatalog.SCIM.get(1);
+        var s=GearCatalog.categoryStyles("Slash Sword").get(1);
         var lv=new Levels(80,80,80,80,80,80);
         assertEquals(97,CrabOptimizer.Boost.SUPER.level(80));
         assertEquals(118,CrabOptimizer.Boost.SUPER.level(99));

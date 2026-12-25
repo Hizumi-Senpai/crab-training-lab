@@ -11,6 +11,8 @@
 - New exact Magic and melee whole-kit comparisons: separate searches for
   the four displayed winners. Unlimited budgets now finish.
 - Equal-cost winners no longer lose XP to floating-point rounding noise.
+- Smaller source: the bundled Best DPS calculator now holds only Gemstone
+  Crab rules, checked for exact equality against the full calculator.
 - GitHub-backed development, pinned RuneLite dependency and CI.
 
 ## 1.6.0 — draft candidate (2026-12-25)

@@ -9,60 +9,29 @@ public final class SpellStats
 	private final String spellbook;
 	private final String element;
 	private final int elementalUnlockBonus;
-    private final boolean sunfire;
+	private final boolean sunfire;
 
 	public SpellStats(String name, int maxHit, int magicLevel, String spellbook, String element)
 	{
-        this(name,maxHit,magicLevel,spellbook,element,0);
-    }
+		this(name, maxHit, magicLevel, spellbook, element, 0, false);
+	}
 
-    public SpellStats(String name,int maxHit,int magicLevel,String spellbook,String element,int elementalUnlockBonus)
-    {
-        this(name,maxHit,magicLevel,spellbook,element,elementalUnlockBonus,false);
-    }
-
-    public SpellStats(String name,int maxHit,int magicLevel,String spellbook,String element,int elementalUnlockBonus,boolean sunfire)
-    {
-        this.sunfire=sunfire;
-        this.elementalUnlockBonus=elementalUnlockBonus;
-		this.name = name == null ? "" : name;
+	public SpellStats(String name, int maxHit, int magicLevel, String spellbook, String element, int elementalUnlockBonus, boolean sunfire)
+	{
+		this.name = name;
 		this.maxHit = maxHit;
 		this.magicLevel = magicLevel;
-		this.spellbook = spellbook == null ? "" : spellbook;
-		this.element = element == null ? "" : element;
+		this.spellbook = spellbook;
+		this.element = element;
+		this.elementalUnlockBonus = elementalUnlockBonus;
+		this.sunfire = sunfire;
 	}
 
-	public String getName()
-	{
-		return name;
-	}
-
-	public int getMaxHit()
-	{
-		return maxHit;
-	}
-
-	public int getMagicLevel()
-	{
-		return magicLevel;
-	}
-
-	public String getSpellbook()
-	{
-		return spellbook;
-	}
-
-    public int getElementalUnlockBonus(){return elementalUnlockBonus;}
-    public boolean isSunfire(){return sunfire;}
-
-	public String getElement()
-	{
-		return element;
-	}
-
-	@Override
-	public String toString()
-	{
-		return name;
-	}
+	public String getName() { return name; }
+	public int getMaxHit() { return maxHit; }
+	public int getMagicLevel() { return magicLevel; }
+	public String getSpellbook() { return spellbook; }
+	public String getElement() { return element; }
+	public int getElementalUnlockBonus() { return elementalUnlockBonus; }
+	public boolean isSunfire() { return sunfire; }
 }

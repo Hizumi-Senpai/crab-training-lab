@@ -33,7 +33,7 @@ public class ExpandedCatalogTest {
         var w=g(29084,70,64);
         var s=w.entry.styles.get(1);
         var r=CrabOptimizer.score(List.of(w),s,MAX,STRENGTH,1);
-        double expect=r.accuracy*(CrabOptimizer.meanHit(r.maxHit/2)+CrabOptimizer.meanHit(r.maxHit-r.maxHit/2));
+        double expect=r.accuracy*(meanHit(r.maxHit/2)+meanHit(r.maxHit-r.maxHit/2));
         assertEquals(expect/(r.ticks*.6),r.dps,1e-12);
     }
     @Test public void frontierMatchesExhaustiveOnRandomTradeoffs() {
@@ -156,4 +156,5 @@ public class ExpandedCatalogTest {
         assertEquals(99,dharokHp(MAX));assertEquals(1,dharokHp(low));
         assertEquals(70,get(4718).a);assertEquals(70,get(4718).s);
     }
+    private static double meanHit(int max){return com.bestdps.calc.RollMath.expectedHit(1,0,max,1);}
 }

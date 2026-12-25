@@ -1,6 +1,7 @@
 package com.keida.ctl;
 
 import java.util.*;
+import com.bestdps.calc.DpsCalculator;
 import com.bestdps.calc.RollMath;
 import java.util.concurrent.CancellationException;
 import static com.keida.ctl.GearCatalog.*;
@@ -174,7 +175,7 @@ final class BudgetOptimizer {
         if(fullVoid)effective=effective*11/10;
         int max=RollMath.maxHitFromEffective(effective,strength);
         if(style.damage==Damage.CRUSH)max=max*205/200;
-        return TrainingMath.xpPerHour(skill,style.stance,RollMath.expectedHitAfterArmour(1,0,max,0)/(weapon.ticks*.6),.875,uptime);
+        return TrainingMath.xpPerHour(skill,style.stance,RollMath.expectedHit(1,0,max,1)/(weapon.ticks*.6),.875,uptime);
     }
     static double ordinaryAccuracyCeiling(Entry weapon,Style style,int attack,int strength,boolean fullVoid,
             Levels levels,TrainingMath.Skill skill,double uptime,CrabOptimizer.Boost boost){
@@ -183,7 +184,7 @@ final class BudgetOptimizer {
         if(fullVoid)effective=effective*11/10;
         long roll=RollMath.attackRoll(effective,attack);
         if(style.damage==Damage.CRUSH&&roll>0)roll=roll*205/200;
-        double accuracy=RollMath.normalAccuracy(roll,CrabOptimizer.DEFENCE_ROLL);
+        double accuracy=RollMath.normalAccuracy(roll,DpsCalculator.DEFENCE_ROLL);
         return ordinaryCeiling(weapon,style,strength,fullVoid,levels,skill,uptime,boost)*accuracy;
     }
     static Map<Slot,List<Choice>> eligibleChoices(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,Levels levels,long budget,boolean futureLevels){

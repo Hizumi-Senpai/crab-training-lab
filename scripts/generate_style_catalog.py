@@ -317,7 +317,8 @@ def main(best,wiki):
             row=pool[base].copy();row[1]=str(i);row[7]=x["version"]
             pool[i]=row
             if pool is rows and row[3]=="ammo":ammo_links[i]=base
-    (OUT/"poison-ammo-aliases.tsv").write_text("# poisoned projectile id\tbase compatibility id\n"+"".join(f"{i}\t{base}\n" for i,base in ammo_links.items()))
+    # Test-only evidence; the plugin reads the expanded ranged-ammo.tsv.
+    (OUT.resolve().parents[4]/"test/resources/com/keida/ctl/poison-ammo-aliases.tsv").write_text("# poisoned projectile id\tbase compatibility id\n"+"".join(f"{i}\t{base}\n" for i,base in ammo_links.items()))
     (OUT/"thrown-weapons.tsv").write_text(header+"".join("\t".join(thrown[i])+"\n" for i in sorted(thrown)))
     # Override stale pre-Sailing requirements even on reviewed/special rows.
     # Plain cape inventory ID 13280 is absent from the pinned numerical

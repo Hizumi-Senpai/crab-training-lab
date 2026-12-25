@@ -22,9 +22,9 @@ final class OtherStyleOptimizer {
             int id=Integer.parseInt(v[1]);
             var ex=new HashMap<String,Integer>();if(v.length>17&&!v[17].equals("-"))for(String part:v[17].split(",")){String[] kv=part.split("=");ex.put(kv[0],Integer.parseInt(kv[1]));}
             extra=Map.copyOf(ex);policy=v.length>18?v[18]:"legacy";
-            gear=new GearItem(id,v[2],v[7],GearSlot.fromJson(v[3]),v[4],Integer.parseInt(v[5]),v[6].equals("1"),true,false,0,
+            gear=new GearItem(id,v[2],v[7],GearSlot.valueOf(v[3].toUpperCase(Locale.ROOT)),v[4],Integer.parseInt(v[5]),v[6].equals("1"),
                 new StatBlock(0,0,0,Integer.parseInt(v[15]),Integer.parseInt(v[13]),0,0,0,0),StatBlock.ZERO,
-                new StatBlock(0,0,0,0,0,v.length>19?Integer.parseInt(v[19]):0,Integer.parseInt(v[14]),Integer.parseInt(v[16]),v.length>20?Integer.parseInt(v[20]):0),GearRequirements.NONE);
+                new StatBlock(0,0,0,0,0,v.length>19?Integer.parseInt(v[19]):0,Integer.parseInt(v[14]),Integer.parseInt(v[16]),v.length>20?Integer.parseInt(v[20]):0));
         }
         boolean matches(boolean range){return mode.equals("B")||mode.equals(range?"R":"M")||range&&mode.equals("A")||mode.equals("AM");}
         // Items are shared by concurrent workers. Both caches are safe under
@@ -184,17 +184,12 @@ final class OtherStyleOptimizer {
     static void insert(Map<Integer,Item> rows,Item item){
         var gear=item.gear;
         if(gear.getId()<=0||!Set.of("R","M","A","AM","B").contains(item.mode)||
-            !Set.of("owned","buy","legacy","worn").contains(item.policy)||gear.getSlot()==null||
-            gear.getSlot()==GearSlot.WEAPON&&gear.getSpeed()<=0||rows.putIfAbsent(gear.getId(),item)!=null)
+            !Set.of("owned","buy","legacy","worn").contains(item.policy)||gear.getSlot()==GearSlot.WEAPON&&gear.getSpeed()<=0||rows.putIfAbsent(gear.getId(),item)!=null)
             throw new IllegalArgumentException("Invalid or duplicate style row "+gear.getId());
     }
     static Map<Integer,Item> load(String resource){
         Map<Integer,Item> out=new LinkedHashMap<>();
-        try(var in=OtherStyleOptimizer.class.getResourceAsStream(resource);var rd=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
-            for(String line;(line=rd.readLine())!=null;)if(!line.startsWith("#")&&!line.isBlank()){
-                Item i=new Item(line.split("\t",-1));insert(out,i);
-            }
-        }catch(IOException ex){throw new IllegalStateException(ex);}
+        for(var row:Tables.rows(resource))insert(out,new Item(row));
         return Collections.unmodifiableMap(out);
     }
     static int godCape(Item cape){

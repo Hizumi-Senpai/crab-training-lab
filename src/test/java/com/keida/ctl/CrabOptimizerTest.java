@@ -26,7 +26,7 @@ public class CrabOptimizerTest {
         assertEquals("Deflect",CrabOptimizer.best(List.of(WHIP),L,DEFENCE,false,1).get().style.name);
     }
     @Test public void bloodMoonPublishedStatVector() {
-        var r=CrabOptimizer.score(List.of(MACS,HELM,BODY,LEGS),GearCatalog.MACS.get(1),L,STRENGTH,1);
+        var r=CrabOptimizer.score(List.of(MACS,HELM,BODY,LEGS),GearCatalog.categoryStyles("Spiked").get(1),L,STRENGTH,1);
         // Independently calculated from 80/80, 121 crush, 91 total str,
         // 640 defence roll, two conditional hits and 33% per-hit proc.
         assertEquals(22,r.maxHit);assertEquals(.9802837663534181,r.accuracy,1e-12);
@@ -40,11 +40,11 @@ public class CrabOptimizerTest {
         assertEquals(DUAL_MACUAHUITL,r.gear.get(0).entry.id);
         assertEquals(4,r.gear.size());
         assertFalse(r.gear.stream().anyMatch(g->g.entry.slot==Slot.SHIELD));
-        var incomplete=CrabOptimizer.score(List.of(MACS,HELM,BODY),GearCatalog.MACS.get(1),L,STRENGTH,1);
+        var incomplete=CrabOptimizer.score(List.of(MACS,HELM,BODY),GearCatalog.categoryStyles("Spiked").get(1),L,STRENGTH,1);
         assertEquals(4,incomplete.ticks,0);assertTrue(r.dps>incomplete.dps);
     }
     @Test public void dragonScimitarVectorAndRank() {
-        var r=CrabOptimizer.score(List.of(SCIM),GearCatalog.SCIM.get(1),L,STRENGTH,1);
+        var r=CrabOptimizer.score(List.of(SCIM),GearCatalog.categoryStyles("Slash Sword").get(1),L,STRENGTH,1);
         assertEquals(18,r.maxHit);assertEquals(3.666908619453917,r.dps,1e-12);
         var ranked=CrabOptimizer.rank(List.of(WHIP,MACS,SCIM,HELM,BODY,LEGS),L,STRENGTH,false,0);
         assertEquals(2,ranked.size());assertEquals(DUAL_MACUAHUITL,ranked.get(0).gear.get(0).entry.id);assertEquals(0,ranked.get(0).xp,0);
@@ -57,16 +57,16 @@ public class CrabOptimizerTest {
     @Test public void fangStabRerollAndDamageBounds() {
         var fang=gear(OSMUMTENS_FANG,105,75,0,103);
         var levels=new Levels(82,80,80,80,80,80);
-        var r=CrabOptimizer.score(List.of(fang),GearCatalog.FANG.get(1),levels,STRENGTH,1);
-        assertTrue(r.accuracy>CrabOptimizer.hitChance(90*169,640));
+        var r=CrabOptimizer.score(List.of(fang),GearCatalog.categoryStyles("Stab Sword").get(1),levels,STRENGTH,1);
+        assertTrue(r.accuracy>com.bestdps.calc.RollMath.normalAccuracy(90*169,640));
         assertTrue(r.dps>0); // capped displayed maximum verified against independent Wiki fixtures
         assertEquals("Lunge",CrabOptimizer.best(List.of(fang),levels,STRENGTH,false,1).get().style.name);
     }
     @Test public void ordinaryAccuracyAgainstZeroAndEqualRolls() {
-        assertEquals(.5,CrabOptimizer.hitChance(1,0),0);
-        assertEquals(.25,CrabOptimizer.hitChance(1,1),0);
-        assertEquals(.75,CrabOptimizer.fangChance(1,0),0);
-        assertEquals(0,CrabOptimizer.meanHit(0),0);
+        assertEquals(.5,com.bestdps.calc.RollMath.normalAccuracy(1,0),0);
+        assertEquals(.25,com.bestdps.calc.RollMath.normalAccuracy(1,1),0);
+        assertEquals(.75,com.bestdps.calc.RollMath.fangAccuracy(1,0),0);
+        assertEquals(0,com.bestdps.calc.RollMath.expectedHit(1,0,0,1),0);
     }
     @Test public void bankSnapshotImmutableAndReset() {
         Set<Integer> ids=new HashSet<>(List.of(ABYSSAL_WHIP));

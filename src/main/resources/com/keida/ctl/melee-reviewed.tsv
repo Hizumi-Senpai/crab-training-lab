@@ -1,0 +1,153 @@
+# Hand-reviewed rows; these take precedence over the generated tables
+# id	name	slot	category	ticks	twoHanded	mechanic	attack	strength	defence	ranged	magic	hitpoints	extraRequirements
+4151	Abyssal whip	WEAPON	Whip	4	false	NORMAL	70	0	0	0	0	0	-
+12773	Abyssal whip	WEAPON	Whip	4	false	NORMAL	70	0	0	0	0	0	-
+12774	Abyssal whip	WEAPON	Whip	4	false	NORMAL	70	0	0	0	0	0	-
+4587	Dragon scimitar	WEAPON	Slash Sword	4	false	NORMAL	60	0	0	0	0	0	-
+20000	Dragon scimitar	WEAPON	Slash Sword	4	false	NORMAL	60	0	0	0	0	0	-
+26219	Osmumten's fang	WEAPON	Stab Sword	5	false	FANG	82	0	0	0	0	0	-
+27246	Osmumten's fang	WEAPON	Stab Sword	5	false	FANG	82	0	0	0	0	0	-
+28997	Dual macuahuitl	WEAPON	Spiked	4	true	MACUAHUITL	70	75	0	0	0	0	-
+29028	Blood Moon helm	HEAD		0	false	NORMAL	0	75	50	0	0	0	-
+29047	Blood Moon helm	HEAD		0	false	NORMAL	0	75	50	0	0	0	-
+29022	Blood Moon chestplate	BODY		0	false	NORMAL	0	75	50	0	0	0	-
+29043	Blood Moon chestplate	BODY		0	false	NORMAL	0	75	50	0	0	0	-
+29025	Blood Moon tassets	LEGS		0	false	NORMAL	0	75	50	0	0	0	-
+29045	Blood Moon tassets	LEGS		0	false	NORMAL	0	75	50	0	0	0	-
+11832	Bandos chestplate	BODY		0	false	NORMAL	0	0	65	0	0	0	-
+11834	Bandos tassets	LEGS		0	false	NORMAL	0	0	65	0	0	0	-
+10828	Helm of neitiznot	HEAD		0	false	NORMAL	0	0	55	0	0	0	-
+6570	Fire cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+19553	Amulet of torture	NECK		0	false	NORMAL	0	0	0	0	0	75	-
+6585	Amulet of fury	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+11773	Berserker ring (i)	RING		0	false	NORMAL	0	0	0	0	0	0	-
+25264	Berserker ring (i)	RING		0	false	NORMAL	0	0	0	0	0	0	-
+6737	Berserker ring	RING		0	false	NORMAL	0	0	0	0	0	0	-
+11126	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11124	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11122	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11120	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11118	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11974	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11972	Combat bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11133	Regen bracelet	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+7462	Barrows gloves	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11840	Dragon boots	FEET		0	false	NORMAL	0	0	60	0	0	0	-
+13239	Primordial boots	FEET		0	false	NORMAL	0	75	75	0	0	0	-
+31097	Avernic treads (max)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+12954	Dragon defender	SHIELD		0	false	NORMAL	60	0	60	0	0	0	-
+22322	Avernic defender	SHIELD		0	false	NORMAL	70	0	70	0	0	0	-
+24419	Inquisitor's great helm	HEAD		0	false	NORMAL	0	70	30	0	0	0	-
+24420	Inquisitor's hauberk	BODY		0	false	NORMAL	0	70	30	0	0	0	-
+24421	Inquisitor's plateskirt	LEGS		0	false	NORMAL	0	70	30	0	0	0	-
+31088	Avernic treads	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+31091	Avernic treads (pr)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+31092	Avernic treads (pe)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+31093	Avernic treads (et)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+31094	Avernic treads (pr)(pe)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+31095	Avernic treads (pr)(et)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+31096	Avernic treads (pe)(et)	FEET		0	false	NORMAL	0	80	80	80	80	0	-
+28338	Soulreaper axe	WEAPON	Axe	5	true	NORMAL	80	80	0	0	0	0	-
+33335	Soulreaper axe	WEAPON	Axe	5	true	NORMAL	80	80	0	0	0	0	-
+13121	Ardougne cloak 1	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+13122	Ardougne cloak 2	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+13123	Ardougne cloak 3	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+13124	Ardougne cloak 4	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+29289	Mixed hide cape	CAPE		0	false	NORMAL	0	0	50	60	0	0	-
+29577	Burning claws	WEAPON	Slash Sword	4	true	NORMAL	60	0	0	0	0	0	-
+26233	Ancient godsword	WEAPON	2h Sword	6	true	NORMAL	75	0	0	0	0	0	-
+29806	Aranea boots	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+31081	Antler guard	SHIELD		0	false	NORMAL	0	0	0	0	0	0	prayer=50
+24780	Amulet of blood fury	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+29280	Mixed hide top	BODY		0	false	NORMAL	0	0	50	60	0	0	-
+29283	Mixed hide legs	LEGS		0	false	NORMAL	0	0	0	60	0	0	-
+29286	Mixed hide boots	FEET		0	false	NORMAL	0	0	50	60	0	0	-
+34719	Rondache	SHIELD		0	false	NORMAL	0	0	80	0	0	0	-
+11665	Void melee helm	HEAD		0	false	NORMAL	42	42	42	42	42	42	prayer=22
+8839	Void knight top	BODY		0	false	NORMAL	42	42	42	42	42	42	prayer=22
+8840	Void knight robe	LEGS		0	false	NORMAL	42	42	42	42	42	42	prayer=22
+8842	Void knight gloves	HANDS		0	false	NORMAL	42	42	42	42	42	42	prayer=22
+13072	Elite void top	BODY		0	false	NORMAL	42	42	42	42	42	42	prayer=22
+13073	Elite void robe	LEGS		0	false	NORMAL	42	42	42	42	42	42	prayer=22
+34715	Obligator (charged)	WEAPON	Obligator	5	true	NORMAL	85	0	0	0	0	0	-
+34717	Obligator (uncharged)	WEAPON	Obligator	5	true	NORMAL	85	0	0	0	0	0	-
+4718	Dharok's greataxe	WEAPON	Axe	7	true	NORMAL	70	70	0	0	0	0	-
+4886	Dharok's greataxe	WEAPON	Axe	7	true	NORMAL	70	70	0	0	0	0	-
+4887	Dharok's greataxe	WEAPON	Axe	7	true	NORMAL	70	70	0	0	0	0	-
+4888	Dharok's greataxe	WEAPON	Axe	7	true	NORMAL	70	70	0	0	0	0	-
+4889	Dharok's greataxe	WEAPON	Axe	7	true	NORMAL	70	70	0	0	0	0	-
+4716	Dharok's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4880	Dharok's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4881	Dharok's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4882	Dharok's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4883	Dharok's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4720	Dharok's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4892	Dharok's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4893	Dharok's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4894	Dharok's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4895	Dharok's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4722	Dharok's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4898	Dharok's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4899	Dharok's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4900	Dharok's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4901	Dharok's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4726	Guthan's warspear	WEAPON	Spear	5	true	NORMAL	70	0	0	0	0	0	-
+4910	Guthan's warspear	WEAPON	Spear	5	true	NORMAL	70	0	0	0	0	0	-
+4911	Guthan's warspear	WEAPON	Spear	5	true	NORMAL	70	0	0	0	0	0	-
+4912	Guthan's warspear	WEAPON	Spear	5	true	NORMAL	70	0	0	0	0	0	-
+4913	Guthan's warspear	WEAPON	Spear	5	true	NORMAL	70	0	0	0	0	0	-
+4747	Torag's hammers	WEAPON	Blunt	5	true	NORMAL	70	70	0	0	0	0	-
+4958	Torag's hammers	WEAPON	Blunt	5	true	NORMAL	70	70	0	0	0	0	-
+4959	Torag's hammers	WEAPON	Blunt	5	true	NORMAL	70	70	0	0	0	0	-
+4960	Torag's hammers	WEAPON	Blunt	5	true	NORMAL	70	70	0	0	0	0	-
+4961	Torag's hammers	WEAPON	Blunt	5	true	NORMAL	70	70	0	0	0	0	-
+4755	Verac's flail	WEAPON	Spiked	5	true	NORMAL	70	0	0	0	0	0	-
+4982	Verac's flail	WEAPON	Spiked	5	true	NORMAL	70	0	0	0	0	0	-
+4983	Verac's flail	WEAPON	Spiked	5	true	NORMAL	70	0	0	0	0	0	-
+4984	Verac's flail	WEAPON	Spiked	5	true	NORMAL	70	0	0	0	0	0	-
+4985	Verac's flail	WEAPON	Spiked	5	true	NORMAL	70	0	0	0	0	0	-
+4724	Guthan's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4904	Guthan's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4905	Guthan's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4906	Guthan's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4907	Guthan's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4728	Guthan's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4916	Guthan's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4917	Guthan's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4918	Guthan's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4919	Guthan's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4730	Guthan's chainskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4922	Guthan's chainskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4923	Guthan's chainskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4924	Guthan's chainskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4925	Guthan's chainskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4745	Torag's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4952	Torag's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4953	Torag's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4954	Torag's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4955	Torag's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4749	Torag's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4964	Torag's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4965	Torag's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4966	Torag's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4967	Torag's platebody	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4751	Torag's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4970	Torag's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4971	Torag's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4972	Torag's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4973	Torag's platelegs	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4753	Verac's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4976	Verac's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4977	Verac's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4978	Verac's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4979	Verac's helm	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
+4757	Verac's brassard	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4988	Verac's brassard	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4989	Verac's brassard	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4990	Verac's brassard	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4991	Verac's brassard	BODY		0	false	NORMAL	0	0	70	0	0	0	-
+4759	Verac's plateskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4994	Verac's plateskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4995	Verac's plateskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4996	Verac's plateskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-
+4997	Verac's plateskirt	LEGS		0	false	NORMAL	0	0	70	0	0	0	-

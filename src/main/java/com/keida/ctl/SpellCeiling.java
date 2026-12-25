@@ -15,7 +15,7 @@ import static com.keida.ctl.StyleScoring.*;
 final class SpellCeiling {
     private final Spell spell;
     private final int base,bonus,ticks,tome,effective;
-    private static final long DEFENCE=RollMath.defenceRoll(CRAB.getMagic()+9,CRAB.getDefensive().get("magic"));
+    private static final long DEFENCE=DpsCalculator.DEFENCE_ROLL;
     private final String amulet;
     private final boolean bolt,smoke,defensive;
     private final double uptime;
@@ -83,7 +83,7 @@ final class SpellCeiling {
         }
         hit+=Math.floorDiv(hit*damage,1000);
         if(tomeRune(kit.get(GearSlot.SHIELD))==tome)hit=hit*11/10;
-        if(scratch==null)return targetRate(RollMath.expectedHitAfterArmour(1,0,hit,0)/(ticks*.6));
+        if(scratch==null)return targetRate(RollMath.expectedHit(1,0,hit,1)/(ticks*.6));
         long attack=RollMath.attackRoll(mageVoid?effective*29/20:effective,state.accuracy);
         if(smoke)attack=Math.floorDiv(attack*11,10);
         if(tome==555&&tomeRune(kit.get(GearSlot.SHIELD))==555)attack=Math.floorDiv(attack*11,10);
@@ -91,7 +91,7 @@ final class SpellCeiling {
         double accuracy=chance(attack,DEFENCE,confliction);
         if(id(state,GearSlot.RING)==22975)accuracy=accuracy*.75+chance(attack,DEFENCE*9/10,confliction)*.25;
         scratch.hit=hit;scratch.ticks=ticks;scratch.accuracy=accuracy;
-        scratch.expected=RollMath.expectedHitAfterArmour(accuracy,0,hit,0);
+        scratch.expected=RollMath.expectedHit(accuracy,0,hit,1);
         scratch.xp=targetRate(scratch.expected/(ticks*.6));
         return scratch.xp;
     }

@@ -44,7 +44,7 @@ final class ProjectileCeiling {
     private double ceiling(int level,int strength,boolean gloves,int minimum,int ticks){
         // Allow the stronger Elite Void modifier even when the gloves are the only piece.
         int hit=RollMath.maxHitFromEffective(gloves?level*9/8:level,strength);
-        double dps=RollMath.expectedHitAfterArmour(1,0,hit,0,minimum)/(ticks*.6);
+        double dps=RollMath.expectedHit(1,0,hit,minimum)/(ticks*.6);
         return defensive?defenceRate(true,dps,uptime):rate(true,dps,ticks,0,uptime);
     }
 }

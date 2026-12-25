@@ -12,7 +12,6 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
  */
 final class StyleScoring {
     private StyleScoring(){}
-    static final MonsterStats CRAB=new MonsterStats(14779,"Gemstone Crab","",160,50000,5,1,1,0,MonsterDefences.ZERO,List.of(),false,"",0);
     static final DpsCalculator ENGINE=new DpsCalculator(), XP_ENGINE=new DpsCalculator(false);
     static final class Plan {
         final Map<GearSlot,Item> kit;final DpsResult result;final Spell spell;final double xp,upkeep;final long cost;
@@ -46,8 +45,8 @@ final class StyleScoring {
         if(!range&&!manual&&spell!=null&&!spell.allowed(w,lv,kit))return null;
         Map<GearSlot,GearItem> gear=new EnumMap<>(GearSlot.class);kit.forEach((k,v)->gear.put(k,v.gear));
         int rl=lv.ranged+(potion?4+lv.ranged/10:0),ml=lv.magic+(potion?4:0);
-        var req=new OptimizationRequest(CRAB,range?CombatStyle.RANGED:CombatStyle.MAGIC,new PlayerLevels(lv.attack,lv.strength+(w.atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0?5+lv.strength*15/100:0),lv.defence,rl,ml,1,lv.hp),prayers,spell==null?null:effectiveSpell(spell,lv,kit),0,CandidateMode.OWNED_ONLY,true,false,OwnedItems.EMPTY,1);
-        req=req.withCombatContext(new CombatContext(lv.extra.getOrDefault("ctl_ruby_low_hp",0)>0?Math.min(9,lv.hp):lv.hp,lv.hp,0,false,lv.extra.getOrDefault("kandarin_hard",0)>0,false,lv.extra.getOrDefault("ctl_chin_distance",1)));
+        var req=new AttackRequest(new PlayerLevels(lv.attack,lv.strength+(w.atlatl()&&lv.extra.getOrDefault("ctl_atlatl_boost",0)>0?5+lv.strength*15/100:0),rl,ml),prayers,spell==null?null:effectiveSpell(spell,lv,kit),
+            new CombatContext(lv.extra.getOrDefault("ctl_ruby_low_hp",0)>0?Math.min(9,lv.hp):lv.hp,lv.hp,0,lv.extra.getOrDefault("kandarin_hard",0)>0,lv.extra.getOrDefault("ctl_chin_distance",1)));
         var loadout=new Loadout(gear);
         boolean defensive=defenceTraining(lv);
         if(defensive&&(w.salamander()||spell!=null&&spell.manualCast(w)))return null;
@@ -57,10 +56,10 @@ final class StyleScoring {
         double xpDps=(range&&barrowsSet(kit,"karil's")&&damned(kit)||!range&&w.gear.getId()==30634)?styleResult(XP_ENGINE,req,loadout,range,defensive,stance).getDps():result.getDps();
         return new Plan(kit,result,spell,defensive?defenceRate(range,xpDps,uptime):rate(range,xpDps,result.getAttackSpeed(),spell==null?0:spell.baseXp,uptime),upkeep,cost);
     }
-    private static DpsResult styleResult(DpsCalculator engine,OptimizationRequest req,Loadout loadout,boolean range,boolean defensive,RangedStance stance){
-        if(defensive)return range?engine.compareRangedLongrange(req,loadout):engine.compareMagicDefensive(req,loadout);
-        if(range&&stance!=RangedStance.AUTO)return engine.compareRangedStance(req,loadout,stance==RangedStance.RAPID);
-        return engine.calculate(req,loadout);
+    private static DpsResult styleResult(DpsCalculator engine,AttackRequest req,Loadout loadout,boolean range,boolean defensive,RangedStance stance){
+        if(defensive)return range?engine.rangedLongrange(req,loadout):engine.magicDefensive(req,loadout);
+        if(range&&stance!=RangedStance.AUTO)return engine.rangedStance(req,loadout,stance==RangedStance.RAPID);
+        return range?engine.ranged(req,loadout):engine.magic(req,loadout);
     }
     static SpellStats effectiveSpell(Spell spell,GearCatalog.Levels lv){
         var s=spell.stats;int bonus=!s.getElement().isEmpty()&&lv.extra.getOrDefault("fragment_"+s.getElement(),0)>0?2:0;

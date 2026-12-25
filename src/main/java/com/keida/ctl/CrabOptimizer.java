@@ -7,17 +7,14 @@ import static com.keida.ctl.GearCatalog.*;
 
 /** Exact XP-score frontier search over supported owned candidates for Gemstone Crab. */
 final class CrabOptimizer {
-    private static final MonsterStats CRAB=new MonsterStats(net.runelite.api.gameval.NpcID.GEMSTONE_CRAB,
-        "Gemstone Crab","",160,50000,5,1,1,0,MonsterDefences.ZERO,List.of(),false,"",0);
     private static final DpsCalculator ENGINE=new DpsCalculator();
-    static final int DEFENCE_ROLL=640; // (1 + 9) * (0 + 64)
     static final class Gear {
         final Entry entry; final int stab,slash,crush,str,defence,prayer; final GearItem engineItem;
         Gear(Entry e,int stab,int slash,int crush,int str) {this(e,stab,slash,crush,str,0,0,0,0,0);}
         Gear(Entry e,int stab,int slash,int crush,int str,int dstab,int dslash,int dcrush,int drange,int prayer) {
             entry=e;this.stab=stab;this.slash=slash;this.crush=crush;this.str=str;this.defence=dstab+dslash+dcrush+drange;this.prayer=prayer;
-            engineItem=new GearItem(e.id,e.name,"",GearSlot.valueOf(e.slot.name()),"",e.ticks,e.twoHanded,true,false,0,
-                new StatBlock(stab,slash,crush,0,0,0,0,0,0),new StatBlock(dstab,dslash,dcrush,0,drange,0,0,0,0),new StatBlock(0,0,0,0,0,str,0,0,prayer),GearRequirements.NONE);}
+            engineItem=new GearItem(e.id,e.name,"",GearSlot.valueOf(e.slot.name()),"",e.ticks,e.twoHanded,
+                new StatBlock(stab,slash,crush,0,0,0,0,0,0),new StatBlock(dstab,dslash,dcrush,0,drange,0,0,0,0),new StatBlock(0,0,0,0,0,str,0,0,prayer));}
         int frontierStrength(boolean bulwarkScaled){return bulwarkScaled?12*str+defence:str;}
         int attack(Damage d) {return d==Damage.STAB?stab:d==Damage.SLASH?slash:crush;}
     }
@@ -27,9 +24,6 @@ final class CrabOptimizer {
             this.gear=List.copyOf(gear);this.style=style;this.dps=dps;this.xp=xp;this.accuracy=accuracy;this.ticks=ticks;this.maxHit=maxHit;
         }
     }
-    static double hitChance(long a,long d) {return RollMath.normalAccuracy(a,d);}
-    static double fangChance(long a,long d) {return RollMath.fangAccuracy(a,d);}
-    static double meanHit(int max) {return RollMath.normalExpectedHit(1,max);}
     enum Boost {
         NONE("No boosts",false,1,1), SUPER("Super combat (peak)",true,1,1),
         BURST("Burst of Strength",false,1,1.05), SUPER_BURST("Super + Burst of Strength",true,1,1.05),
@@ -57,17 +51,15 @@ final class CrabOptimizer {
     static Result scoreEffective(List<Gear> gear,Style style,Levels levels,TrainingMath.Skill skill,double uptime,int attackLevel,int strengthLevel,double accuracyMultiplier,double strengthMultiplier){
         Gear weapon=gear.get(0);
         if(weapon.entry.slot!=Slot.WEAPON || !weapon.entry.styles.contains(style))throw new IllegalArgumentException("invalid weapon style");
-        var request=new OptimizationRequest(CRAB,CombatStyle.MELEE,
-            new PlayerLevels(attackLevel,strengthLevel,levels.defence,levels.ranged,levels.magic,1,levels.hp),
-            new PrayerBonuses(accuracyMultiplier,strengthMultiplier,1,1,1),null,0,CandidateMode.OWNED_ONLY,true,false,OwnedItems.EMPTY,1);
         // Sustained training scenario: Soulreaper stacks are hypothetical,
         // not inferred from live HP or combat state. No spec or HP cost modeled.
-        request=request.withCombatContext(new CombatContext(dharokHp(levels),levels.hp,soulreaper(weapon.entry)?soulreaperStacks(levels):0,false,false,false));
+        var request=new AttackRequest(new PlayerLevels(attackLevel,strengthLevel,levels.ranged,levels.magic),new PrayerBonuses(accuracyMultiplier,strengthMultiplier,1,1,1,0),null,
+            new CombatContext(dharokHp(levels),levels.hp,soulreaper(weapon.entry)?soulreaperStacks(levels):0,false,1));
         Map<GearSlot,GearItem> items=new EnumMap<>(GearSlot.class);
         for(var g:gear)items.put(g.engineItem.getSlot(),g.engineItem);
         int attack=style.stance==TrainingMath.Stance.ACCURATE?3:style.stance==TrainingMath.Stance.CONTROLLED?1:0;
         int strength=style.stance==TrainingMath.Stance.AGGRESSIVE?3:style.stance==TrainingMath.Stance.CONTROLLED?1:0;
-        DpsResult r=ENGINE.compareMeleeStance(request,new Loadout(items),style.damage.name().toLowerCase(Locale.ROOT),attack,strength);
+        DpsResult r=ENGINE.melee(request,new Loadout(items),style.damage.name().toLowerCase(Locale.ROOT),attack,strength);
         // Gemstone Crab has equal melee defences and size 5. Charged Thrust
         // gets two damage rolls and +40% max hit; Smash is one roll at 3 ticks.
         // Reference calculator applies size bonus before rolls; live rounding needs confirmation.
