@@ -91,7 +91,7 @@ final class TrainingPanel extends PluginPanel {
     private final JButton meleeProgressionButton=new JButton("Progression (experimental)");
     private final JButton meleeCashflowButton=new JButton("Training costs & supplies");
     private final JPanel meleeEconomicResults=new JPanel();
-    private final SearchWorkerSlot<MeleeEconomicSearch.Result> meleeEconomicWorker=new SearchWorkerSlot<>();
+    private final SearchWorkerSlot<WholeKitWinners<MeleeEconomicSearch.Option>> meleeEconomicWorker=new SearchWorkerSlot<>();
     private final JLabel liveBoostStatus=new JLabel(),upkeepStatus=new JLabel();
     private final JComboBox<String> potionType=new JComboBox<>(new String[]{"Divine super combat","Regular super combat"});
     private final JSpinner potionDoses=new JSpinner(new SpinnerNumberModel(12.0,0.0,60.0,1.0));
@@ -845,17 +845,17 @@ final class TrainingPanel extends PluginPanel {
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         final double fixed=(potion.isSelected()?TrainingUpkeep.doses(potionType.getSelectedIndex()==0?p.divine:p.superCombat,potionType.getSelectedIndex()==0?12:number(potionDoses)):0)+TrainingUpkeep.doses(p.prayer,number(restoreDoses));
         meleeEconomicWorker.start(new SwingWorker<>(){
-            protected MeleeEconomicSearch.Result doInBackground(){
-                return MeleeEconomicSearch.search(owned,ids,priced,lv,goal,allow,active,scenario,limit,budgetView&&limit>0,p,fixed,EconomicSearch.DEFAULT_LIMIT,true,autoPrayer,restoreBoost);
+            protected WholeKitWinners<MeleeEconomicSearch.Option> doInBackground(){
+                return WholeKitWinners.melee(owned,ids,priced,lv,goal,allow,active,scenario,limit,budgetView&&limit>0,p,fixed,autoPrayer,restoreBoost);
             }
             protected void done(){
                 if(!meleeEconomicWorker.finish(this))return;meleeEconomicButton.setEnabled(true);meleeEconomicResults.removeAll();
                 try{
                     var result=get();
                     if(!result.complete)meleeEconomicResults.add(new JLabel("<html>Comparison limit reached. Narrow the budget. No optimal result claimed.</html>"));
-                    else if(result.options.isEmpty())meleeEconomicResults.add(new JLabel("No supported positive-XP kits."));
+                    else if(result.empty)meleeEconomicResults.add(new JLabel("No supported positive-XP kits."));
                     else{
-                        meleeEconomicResults.add(new JLabel("<html><b>Compared "+rate(result.scored)+" modeled attacks</b><br>Modeled charges/repairs and prayer restoration; supply quantities unverified.</html>"));
+                        meleeEconomicResults.add(new JLabel("<html><b>"+result.summary+"</b><br>Modeled charges/repairs and prayer restoration; supply quantities unverified.</html>"));
                         addMeleeEconomicOption("Maximum XP",result.best(TrainingEconomics.Order.XP),base);
                         addMeleeEconomicOption("Lowest known GP/hr",result.best(TrainingEconomics.Order.UPKEEP),base);
                         addMeleeEconomicOption("Lowest known GP/1m XP",result.best(TrainingEconomics.Order.GP_PER_XP),base);

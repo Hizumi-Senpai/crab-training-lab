@@ -26,7 +26,7 @@ final class OtherStylePanel extends JPanel {
     private final JButton progressionButton=new JButton("Progression (experimental)");
     private final JButton cashflowButton=new JButton("Training costs & supplies");
     private final JPanel economicResults=new JPanel();
-    private final SearchWorkerSlot<WholeKitWinners> economicWorker=new SearchWorkerSlot<>();
+    private final SearchWorkerSlot<WholeKitWinners<EconomicSearch.Option>> economicWorker=new SearchWorkerSlot<>();
     private final JButton exitPreview=new JButton("Return to best setup");
     private WornEvaluator worn;
     private String failure;
@@ -340,8 +340,8 @@ final class OtherStylePanel extends JPanel {
         final int drain=PrayerSupply.styleDrain(r,boosts);
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
         economicWorker.start(new SwingWorker<>(){
-            protected WholeKitWinners doInBackground(){
-                return WholeKitWinners.search(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,extended,restoreBoost,weaponScope);
+            protected WholeKitWinners<EconomicSearch.Option> doInBackground(){
+                return WholeKitWinners.style(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,extended,restoreBoost,weaponScope);
             }
             protected void done(){
                 if(!economicWorker.finish(this))return;economicButton.setEnabled(true);economicWeaponOnly.setEnabled(true);economicExtended.setEnabled(true);economicResults.removeAll();

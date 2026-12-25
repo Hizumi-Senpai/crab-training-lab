@@ -202,3 +202,33 @@ per effect or accounting rule, are each detected by the new tests.
 This proves agreement with the project's scorer, not with live play.
 Equal XP and capital can still select different equal gear than the
 frontier would. Ranged and melee are unchanged. Live QA outstanding.
+
+## P2.3 — shared winner engine and exact melee winner search
+
+Rollback 5f56af5. WinnerSearch now owns the style-neutral search from
+P2.2; MagicWinnerSearch keeps only its projection. New MeleeWinnerSearch
+supplies melee attacks. WholeKitWinners selects both, and falls back to
+MeleeEconomicSearch or EconomicSearch if a winner fails full rescoring.
+Reference searches, their limits and Ranged behavior are unchanged.
+
+Baseline with real catalog entries and invented bonuses/quotes: every
+budgeted melee comparison tried stopped at the 100k production limit and
+again at 3m. The new search completed 150 full-shop cases, median about
+0.11 s and worst 3.5 s headless, at most 1.39m of its 3m work limit.
+
+Defects found and fixed during development: rounding noise around 1e-12
+GP could choose an equal-cost style with a third of the XP (also possible
+in P2.2); and the running-cost bound credited the most prayer and a
+restore boost even when both needed one slot, which was exact but left
+large shops with 12+ drain prayers unfinished. Both have regressions.
+
+Evidence: melee 5,600 winner comparisons with the uncompressed reference
+and Magic 16,000, no difference. Full-shop XP winners also equal
+BudgetOptimizer's independent XP frontier. MeleeWinnerModelTest checks
+every melee catalog name against CrabOptimizer.score. Twelve planted melee
+defects are each detected. 497 Java tests / 94 suites; 149 benchmark
+rows unchanged.
+
+Fixture melee bonuses are invented because RuneLite supplies real ones at
+runtime, so timings with real gear still need checking in the client.
+Agreement is with the project's scorer, not live play. Next: Ranged.

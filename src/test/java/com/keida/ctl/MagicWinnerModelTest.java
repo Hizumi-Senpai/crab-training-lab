@@ -15,8 +15,8 @@ public class MagicWinnerModelTest {
     private static final class Kit {
         final EnumMap<GearSlot,OtherStyleOptimizer.Item> items=new EnumMap<>(GearSlot.class);
         long cost;int accuracy,damage,prayer,repair,flags;
-        Kit(MagicWinnerSearch.Attack a){cost=a.cost;items.put(GearSlot.WEAPON,a.weapon);if(a.ammo!=null)items.put(GearSlot.AMMO,a.ammo);}
-        void add(MagicWinnerSearch.Choice c){
+        Kit(MagicWinnerSearch.Cast a){cost=a.cost;items.put(GearSlot.WEAPON,a.weapon);if(a.ammo!=null)items.put(GearSlot.AMMO,a.ammo);}
+        void add(WinnerSearch.Choice<OtherStyleOptimizer.Item> c){
             cost=CraftingLedger.add(cost,c.cost);accuracy+=c.accuracy;damage+=c.damage;prayer+=c.prayer;repair+=c.repair;flags|=c.flags;
             for(var i:new OtherStyleOptimizer.Item[]{c.first,c.second})if(i!=null)items.put(i.gear.getSlot(),i);
         }
@@ -39,11 +39,11 @@ public class MagicWinnerModelTest {
             var owned=new HashSet<Integer>(Set.of(31109));
             for(var i:new TreeMap<>(OtherStyleOptimizer.ITEMS).values())if(i.ownedOnly()||g.nextInt(8)==0)owned.add(i.gear.getId());
             var search=new MagicWinnerSearch(lv,owned,prices,Long.MAX_VALUE,potion,PrayerBonuses.NONE,.9,null,false,99,12,Long.MAX_VALUE,1,true,false,0);
-            var attacks=search.attacks();var rows=new HashMap<List<Object>,List<List<MagicWinnerSearch.Choice>>>();
+            var attacks=search.attacks();var rows=new HashMap<List<Object>,List<List<WinnerSearch.Choice<OtherStyleOptimizer.Item>>>>();
             assertFalse(attacks.isEmpty());
             for(var a:attacks){
                 var key=Arrays.<Object>asList(a.twoHanded,a.set,a.tome,a.spell,a.charged,a.weapon.gear.getId()==31113);
-                var choices=rows.computeIfAbsent(key,k->search.choices(a));
+                var choices=rows.computeIfAbsent(key,k->a.choices());
                 if(choices.stream().anyMatch(List::isEmpty))continue;
                 {
                     var kit=new Kit(a);for(var row:choices)kit.add(row.get(g.nextInt(row.size())));
@@ -67,11 +67,11 @@ public class MagicWinnerModelTest {
         assertEquals("Magic items never compared with the full scorer",Set.of(),expected);
         System.out.println("magic projection checked "+kits+" kits");
     }
-    private static void check(MagicWinnerSearch.Attack a,Kit k,List<MagicWinnerSearch.Attack> attacks,MagicWinnerSearch search,
+    private static void check(MagicWinnerSearch.Cast a,Kit k,List<MagicWinnerSearch.Cast> attacks,MagicWinnerSearch search,
             GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,boolean potion){
         String label=a.spell+" "+a.set+" charged="+a.charged+" "+k.items.values().stream().map(i->i.gear.getName()+"#"+i.gear.getId()).collect(java.util.stream.Collectors.toList());
         assertEquals("capital "+label,StyleAcquisition.kitCost(k.items,owned,prices,lv),k.cost);
-        double xp=a.xp(k.flags,k.accuracy,k.damage);
+        double xp=a.xp(k.flags,k.accuracy,k.damage,0);
         var plan=StyleScoring.score(k.items,false,lv,potion,PrayerBonuses.NONE,.9,a.spell,0,prices,false);
         if(plan==null){assertFalse("scorer rejects "+label,xp>0);return;}
         // A kit that happens to complete a set is undervalued here, but its
@@ -81,13 +81,13 @@ public class MagicWinnerModelTest {
         for(var i:k.items.values()){prayer+=i.gear.getBonuses().getPrayer();restore|=PrayerSupply.equippedBoost(i.gear.getId());}
         assertTrue("prayer "+label,near(PrayerSustain.minutes(99,12,prayer),a.minutes(k.prayer)));
         double upkeep=plan.upkeep+PrayerSupply.gpPerHour(prices.get(2434),99,12,prayer,restore);
-        assertTrue("upkeep "+upkeep+" vs "+a.upkeep(k.repair,k.prayer,k.flags)+" "+label,
-            near(Double.isFinite(upkeep)?upkeep:Double.POSITIVE_INFINITY,a.upkeep(k.repair,k.prayer,k.flags)));
+        assertTrue("upkeep "+upkeep+" vs "+a.upkeep(k.repair,k.prayer,k.flags,k.accuracy,k.damage)+" "+label,
+            near(Double.isFinite(upkeep)?upkeep:Double.POSITIVE_INFINITY,a.upkeep(k.repair,k.prayer,k.flags,k.accuracy,k.damage)));
     }
     private static int blessing(Set<Integer> owned){return OtherStyleOptimizer.blessingPrayer(OtherStyleOptimizer.bestBlessing(owned,0));}
-    private static boolean setCaseCovers(MagicWinnerSearch.Attack a,Kit k,List<MagicWinnerSearch.Attack> attacks,double xp){
+    private static boolean setCaseCovers(MagicWinnerSearch.Cast a,Kit k,List<MagicWinnerSearch.Cast> attacks,double xp){
         for(var b:attacks)if(b.set.ordinal()>a.set.ordinal()&&b.weapon==a.weapon&&b.ammo==a.ammo&&b.spell==a.spell&&b.tome==a.tome&&b.charged==a.charged
-            &&b.fixed.keySet().stream().allMatch(k.items::containsKey)&&k.items.values().stream().allMatch(i->MagicWinnerSearch.inSet(i,b.set))&&near(b.xp(k.flags,k.accuracy,k.damage),xp))return true;
+            &&b.fixed.keySet().stream().allMatch(k.items::containsKey)&&k.items.values().stream().allMatch(i->MagicWinnerSearch.inSet(i,b.set))&&near(b.xp(k.flags,k.accuracy,k.damage,0),xp))return true;
         return false;
     }
 }

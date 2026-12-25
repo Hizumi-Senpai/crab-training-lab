@@ -5,7 +5,7 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import static com.keida.ctl.MagicWinnerSearch.Goal;
+import static com.keida.ctl.WinnerSearch.Goal;
 
 /** Every winner is compared with EconomicSearch, compression disabled. */
 public class MagicWinnerSearchTest {
@@ -13,15 +13,15 @@ public class MagicWinnerSearchTest {
     private static MagicWinnerSearch search(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,boolean allow,int drain,long limit,int live,int weapon){
         return new MagicWinnerSearch(lv,owned,prices,budget,false,PrayerBonuses.NONE,.9,spell,allow,99,drain,limit,live,true,false,weapon);
     }
-    private static MagicWinnerSearch.Result run(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,int drain){
-        return search(lv,owned,prices,budget,spell,false,drain,MagicWinnerSearch.DEFAULT_LIMIT,MagicWinnerSearch.DEFAULT_LIVE_KITS,0).run();
+    private static WinnerSearch.Result<EconomicSearch.Option> run(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,int drain){
+        return search(lv,owned,prices,budget,spell,false,drain,WinnerSearch.DEFAULT_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS,0).run();
     }
     /** Returns how many goals had a winner. */
     private static int compare(GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,Spell spell,boolean allow,int drain,int weapon){
         var want=EconomicSearch.search(false,lv,owned,prices,budget,false,PrayerBonuses.NONE,.9,0,spell,allow,99,drain,2_000_000,false,true,false,weapon);
         String label=owned+" "+prices+" "+budget+" "+spell+" "+drain+" "+lv.extra;
         assertTrue(want.limitReason+label,want.complete);
-        var got=search(lv,owned,prices,budget,spell,allow,drain,MagicWinnerSearch.DEFAULT_LIMIT,MagicWinnerSearch.DEFAULT_LIVE_KITS,weapon).run();
+        var got=search(lv,owned,prices,budget,spell,allow,drain,WinnerSearch.DEFAULT_LIMIT,WinnerSearch.DEFAULT_LIVE_KITS,weapon).run();
         assertTrue(got.limitReason+label,got.complete&&got.verified);
         int winners=0;
         for(var goal:Goal.values()){
@@ -146,13 +146,13 @@ public class MagicWinnerSearchTest {
         for(boolean range:new boolean[]{false,true}){
             var owned=range?Set.of(861):Set.of(1387);
             var ref=EconomicSearch.search(range,lv,owned,q,5_000_000,false,PrayerBonuses.NONE,.9,range?882:0,range?null:Spell.FIRE_STRIKE,false,99,12,1_000_000,true,true,false,0);
-            var got=WholeKitWinners.search(range,lv,owned,q,5_000_000,false,PrayerBonuses.NONE,.9,range?882:0,range?null:Spell.FIRE_STRIKE,false,99,12,true,false,0);
+            var got=WholeKitWinners.style(range,lv,owned,q,5_000_000,false,PrayerBonuses.NONE,.9,range?882:0,range?null:Spell.FIRE_STRIKE,false,99,12,true,false,0);
             assertTrue(ref.complete&&got.complete&&!got.empty);
             for(var order:TrainingEconomics.Order.values())assertEquals(ref.best(order).orElseThrow().plan.xp,got.best(order).orElseThrow().plan.xp,1e-6);
             assertEquals(ref.longestPrayer().orElseThrow().prayerMinutes,got.longestPrayer().orElseThrow().prayerMinutes,1e-9);
             assertEquals(range,got.summary.startsWith("Compared "));
         }
-        var none=WholeKitWinners.search(false,new GearCatalog.Levels(1,1,1,1,1,1,Map.of()),Set.of(),Map.of(),0,false,PrayerBonuses.NONE,.9,0,null,false,1,0,false,false,0);
+        var none=WholeKitWinners.style(false,new GearCatalog.Levels(1,1,1,1,1,1,Map.of()),Set.of(),Map.of(),0,false,PrayerBonuses.NONE,.9,0,null,false,1,0,false,false,0);
         assertTrue(none.complete&&none.empty);
     }
     @Test public void interruptedWorkerStops(){
