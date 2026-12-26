@@ -3,7 +3,7 @@
 **A free RuneLite plugin that finds the gear giving you the most XP per hour at the Gemstone Crab**, using what you own, or what you could buy with the GP you choose.
 
 > [!NOTE]
-> **Not on the Plugin Hub yet.** Version 1.7.0 is being prepared. Version 1.6.0 was [submitted for review](https://github.com/runelite/plugin-hub/pull/23031) first.
+> **Not on the Plugin Hub yet.** Version 1.7.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
 
 <img src="docs/images/budget-slider.svg" alt="Illustration with example numbers: as the budget slider moves up, the suggested gear and the estimated XP per hour change" width="100%">
 
