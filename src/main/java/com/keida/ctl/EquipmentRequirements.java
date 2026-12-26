@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /** Shared level/unlock rules. Preview relaxes skill levels, not quest or state flags.
  * Requirements remain style-specific source records until each profile is reviewed.

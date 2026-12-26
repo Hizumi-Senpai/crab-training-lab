@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import com.keida.ctl.CrabOptimizer.Result;
-import com.keida.ctl.CrabOptimizer.Gear;
+import com.keida.ctl.CrabOptimizer.*;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
 

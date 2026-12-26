@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import com.keida.ctl.CrabOptimizer.Boost;
-import com.keida.ctl.CrabOptimizer.Gear;
+import com.keida.ctl.CrabOptimizer.*;
 import com.keida.ctl.TrainingMath.Skill;
 import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;

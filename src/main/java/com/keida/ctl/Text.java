@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import com.bestdps.data.Tables;
 
 /** Longer sidebar explanations, kept in text.tsv. */

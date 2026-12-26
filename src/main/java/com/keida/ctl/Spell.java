@@ -1,10 +1,8 @@
 package com.keida.ctl;
 
 import com.keida.ctl.GearCatalog.Levels;
-
 import java.util.*;
-import com.bestdps.data.GearSlot;
-import com.bestdps.data.SpellStats;
+import com.bestdps.data.*;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 

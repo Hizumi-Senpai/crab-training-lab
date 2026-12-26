@@ -1,12 +1,8 @@
 /* Derived from Best DPS by Noid (2026), BSD-2-Clause. Full notice: META-INF/licenses/best-dps.txt. Pinned source 1ee5b22ba1475ce31cd671e4c08bf83ab16a9c56. */
 package com.bestdps.calc;
 
-import com.bestdps.data.GearItem;
-import com.bestdps.data.Tables;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import com.bestdps.data.*;
+import java.util.*;
 
 /** Which projectiles each weapon can fire, from ranged-ammo.tsv. */
 public final class RangedAmmo

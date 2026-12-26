@@ -1,10 +1,10 @@
 package com.keida.ctl;
 
 import java.util.stream.Collectors;
+import java.util.*;
 import java.util.List;
 import com.keida.ctl.CrabOptimizer.Result;
 import java.awt.*;
-import java.util.*;
 import java.util.function.Consumer;
 import javax.swing.*;
 import net.runelite.client.game.ItemManager;

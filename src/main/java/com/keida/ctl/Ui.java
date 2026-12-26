@@ -1,10 +1,8 @@
 package com.keida.ctl;
 
-import java.awt.Component;
-import java.awt.Dimension;
+import java.awt.*;
 import java.util.Optional;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.*;
 import java.util.function.BiConsumer;
 import javax.swing.*;
 

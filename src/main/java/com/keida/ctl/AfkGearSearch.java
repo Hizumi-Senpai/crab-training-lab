@@ -1,10 +1,8 @@
 package com.keida.ctl;
 
 import com.keida.ctl.TrainingMath.Skill;
-import com.keida.ctl.GearCatalog.Slot;
-import com.keida.ctl.GearCatalog.Levels;
-import com.keida.ctl.CrabOptimizer.Gear;
-import com.keida.ctl.CrabOptimizer.Boost;
+import com.keida.ctl.GearCatalog.*;
+import com.keida.ctl.CrabOptimizer.*;
 import com.keida.ctl.AfkTraining.Inputs;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;

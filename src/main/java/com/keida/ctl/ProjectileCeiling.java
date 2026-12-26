@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import com.bestdps.calc.PrayerBonuses;
-import com.bestdps.calc.RollMath;
+import com.bestdps.calc.*;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;

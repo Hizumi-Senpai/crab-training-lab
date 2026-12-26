@@ -2,7 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 import java.util.function.*;
-import javax.swing.SwingWorker;
+import javax.swing.*;
 import javax.swing.Timer;
 
 /** Works out complete budget ranges before they are asked for, one at a time and

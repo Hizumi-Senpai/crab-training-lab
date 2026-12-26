@@ -1,40 +1,62 @@
-# Crab Training Lab
+<img src="docs/images/banner.svg" alt="Crab Training Lab: find the gear that trains you fastest, with the GP you have" width="100%">
 
-**Train for XP, not just best-in-slot DPS.**
+**A free RuneLite plugin that finds the gear giving you the most XP per hour at the Gemstone Crab**, using what you own, or what you could buy with the GP you choose.
 
-Crab Training Lab is a free, independent RuneLite plugin for choosing gear to train at Gemstone Crab. It compares supported setups for your selected skill, levels, owned gear and GP budget.
+> [!NOTE]
+> **Not on the Plugin Hub yet.** Version 1.7.0 is being prepared. Version 1.6.0 was [submitted for review](https://github.com/runelite/plugin-hub/pull/23031) first.
 
-> **Development branch — v1.7.0-dev.** Unreleased, unsupported development snapshots. The frozen v1.6.0 [Plugin Hub submission](https://github.com/runelite/plugin-hub/pull/23031) is ready for review; live QA and data distribution confirmation remain open. See [v1.7 engineering plan](docs/v1.7/README.md) and [development workflow](docs/DEVELOPMENT.md).
+<img src="docs/images/budget-slider.svg" alt="Illustration with example numbers: as the budget slider moves up, the suggested gear and the estimated XP per hour change" width="100%">
 
-## Why XP-first?
+## Why not just wear best-in-slot?
 
-The highest-damage setup is not always the fastest way to train a particular skill. Attack styles, XP sharing, gear requirements and acquisition costs matter.
+The setup with the highest DPS isn't always the fastest way to train the skill you picked. Attack style, shared XP, spell XP, level requirements and price all matter. This plugin compares whole setups by **XP per hour in your chosen skill**.
 
-- **Worn:** estimate training with your equipped gear.
-- **Owned:** find a faster setup using items you already have.
-- **Budget:** compare upgrades within your chosen GP limit.
-- **Compare:** see XP/hr, estimated hours to your target, purchase cost and hours saved.
+| View | What it answers |
+|---|---|
+| **Worn** | How fast am I training right now? |
+| **Owned** | What's the fastest setup already in my bank? |
+| **Budget** | What should I buy with this much GP? |
+
+It covers Attack, Strength, Defence, Ranged and Magic, with prayers, potions and spells. Click any gear slot to see alternatives and why they are better or worse.
+
+## New in 1.7.0
+
+- **The budget slider answers right away.** Budgets for every style are worked out in the background while the panel is open, and remembered when you switch.
+- **Casting spells or drinking potions no longer restarts the calculations.**
+- **Whole-kit cost comparisons now work without a budget limit.** They show the fastest setup, the cheapest to run, the best value and the one where prayer lasts longest.
+- **A cleaner sidebar.** Defence training no longer pushes the panel sideways.
+
+See the [changelog](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/CHANGELOG.md) for everything.
 
 ## Getting started
 
-1. Choose Attack, Strength, Defence, Ranged or Magic and your target level.
-2. Open your bank so the plugin can remember supported equipment.
-3. Choose Worn, Owned or Budget, then click gear slots to compare alternatives. Hover items for requirements and pricing.
+Once it's on the Plugin Hub:
 
-Estimates use modeled combat mechanics and cached GE prices. Boosts and stances are hypothetical; actual training rates may differ. Cost per hour saved excludes resale, fees and running costs. Unsupported gear effects are not guaranteed to be covered. Best setup means best within the supported model and completed search, not independently verified best-in-game gear. Large searches can stop at safety limits; no optimal result is claimed when incomplete.
+1. Pick a skill and your target level.
+2. Open your bank once, so the plugin knows which training gear you own.
+3. Choose **Worn**, **Owned** or **Budget**, then drag the slider.
 
-## Training-specific estimates
+## Good to know
 
-Compare observed and estimated XP/hr, distinct casting XP and damage XP, charged weapon supplies, and modeled upkeep. Future gear previews are hypothetical. See [validation and limitations](docs/V1.6-DRAFT.md). Special attacks, unverified effects and some charge recipes remain outside the model. Whole-kit cost comparisons are optional previews; progression, AFK equipment/profile comparisons and manual staff casting are experimental, not guaranteed training routes or uninterrupted windows. All are read-only.
+- Numbers are **estimates** from modelled combat and RuneLite's cached Grand Exchange prices. Your real rate can differ.
+- Boosts, stances and gear you haven't unlocked are "what if" setups. "Best" means best among the gear and effects the plugin supports.
+- Costs leave out resale value and trading fees. A few item effects are still unconfirmed and are marked where they matter.
+- Progression routes, AFK profiles and manual casting are **experimental**.
+
+[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V1.7.0.md)
 
 ## Privacy and safety
 
-Read-only: no automated game inputs, combat, equipping or purchases, telemetry, credential storage or direct network requests. Bank candidate IDs and scan time are saved per character/mode through RuneLite's ConfigManager; preferences follow RuneLite profile/settings-sync policy. Clear remembered bank data in Advanced settings. Live scanning waits for RuneLite to match the current character and game mode to its profile. Account-specific scenario confirmations clear on session reset; open training snapshots close when the session ends.
+The plugin only reads and shows information. It never clicks, fights, equips or buys anything, sends no telemetry and makes no network requests of its own. The gear IDs from your last bank visit are saved per character through RuneLite, and you can clear them in **Advanced settings**.
+
+## Help
+
+[Report an issue](https://github.com/Hizumi-Senpai/crab-training-lab/issues). For wrong gear or numbers, please include your levels, the skill, the view and the item names.
+
+**Developers:** Java 11 target, built with JDK 21: `./gradlew test build`. See [how development works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/DEVELOPMENT.md) and [the architecture](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/ARCHITECTURE.md).
 
 ## Credits and license
 
-Maintained by **Hizumi-Senpai** with AI-assisted development. Java code is [BSD-2-Clause](LICENSE), including the attributed [Best DPS](https://github.com/guccifurs/best-dps) shared engine by Noid. Equipment data credits OSRS Wiki contributors; applicable Wiki-derived data is separately licensed CC BY-NC-SA 3.0. See [third-party notices](THIRD-PARTY-NOTICES.md) for source revisions, original notices and the pending data-licensing review. Free, noncommercial independent fan project; no endorsement by Jagex, RuneLite, Best DPS or the OSRS Wiki.
+Made by **Hizumi-Senpai** with AI-assisted development. Java code is [BSD-2-Clause](LICENSE), including the attributed [Best DPS](https://github.com/guccifurs/best-dps) engine by Noid. Equipment data credits the OSRS Wiki contributors; Wiki-derived data is licensed separately under CC BY-NC-SA 3.0 where applicable, and its distribution is still under review. See the [third-party notices](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/THIRD-PARTY-NOTICES.md).
 
-[Report an issue](https://github.com/Hizumi-Senpai/crab-training-lab/issues) · [Validation](docs/VALIDATION.md) · [Budget optimizer](docs/BUDGET-OPTIMIZER.md) · [Roadmap](docs/FUTURE-ADDITIONS.md)
-
-For developers: Java 11 target; run `./gradlew test build` with a compatible Gradle JDK.
+This is a free, noncommercial, independent fan project. It is not endorsed by Jagex, RuneLite, Best DPS or the OSRS Wiki.

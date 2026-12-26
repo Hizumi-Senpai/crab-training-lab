@@ -5,8 +5,7 @@ import com.keida.ctl.GearCatalog.Levels;
 import com.keida.ctl.CrabOptimizer.Result;
 import java.util.*;
 import com.bestdps.data.GearSlot;
-import com.bestdps.calc.DpsCalculator;
-import com.bestdps.calc.Loadout;
+import com.bestdps.calc.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 

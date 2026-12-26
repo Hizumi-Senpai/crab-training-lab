@@ -2,9 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 import java.math.BigInteger;
-import com.keida.ctl.ProgressionSearch.Kit;
-import com.keida.ctl.ProgressionSearch.Quote;
-import com.keida.ctl.ProgressionSearch.Route;
+import com.keida.ctl.ProgressionSearch.*;
 import com.keida.ctl.ProgressionStage.Settled;
 
 /** Gear-identity transitions for one paid stage: which owned components a

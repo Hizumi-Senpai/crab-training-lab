@@ -2,11 +2,8 @@ package com.keida.ctl;
 
 import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
-import com.bestdps.data.Tables;
-import com.bestdps.calc.DpsCalculator;
-import com.bestdps.calc.PrayerBonuses;
-import com.bestdps.calc.RollMath;
-import com.bestdps.data.GearSlot;
+import com.bestdps.data.*;
+import com.bestdps.calc.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 

@@ -1,8 +1,7 @@
 package com.keida.ctl;
 
 import java.util.*;
-import java.util.function.ToDoubleFunction;
-import java.util.function.ToLongFunction;
+import java.util.function.*;
 
 /** Fixed-rate economics for already evaluated alternatives, NOT a global
  * economics optimizer. Keep unknown prices out of monetary dominance.

@@ -1,13 +1,10 @@
 package com.keida.ctl;
 
 import com.keida.ctl.TrainingMath.Skill;
-import com.keida.ctl.ProgressionSearch.Quote;
-import com.keida.ctl.ProgressionSearch.Kit;
+import com.keida.ctl.ProgressionSearch.*;
 import com.keida.ctl.ProgressionCandidates.PrayerScenario;
-import com.keida.ctl.GearCatalog.Slot;
-import com.keida.ctl.GearCatalog.Levels;
-import com.keida.ctl.CrabOptimizer.Gear;
-import com.keida.ctl.CrabOptimizer.Boost;
+import com.keida.ctl.GearCatalog.*;
+import com.keida.ctl.CrabOptimizer.*;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;

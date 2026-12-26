@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import com.keida.ctl.TrainingMath.Stance;
-import com.keida.ctl.TrainingMath.Skill;
+import com.keida.ctl.TrainingMath.*;
 import java.util.*;
 import com.bestdps.calc.*;
 import com.bestdps.data.*;

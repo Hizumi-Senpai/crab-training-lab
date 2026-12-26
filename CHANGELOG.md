@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased — v1.7.0-dev
+## 1.7.0 — release candidate (2026-12-25)
+
+- Budgets load by themselves: once the panel is open, every style and both
+  quest-gear choices are worked out in the background and remembered, so the
+  slider, style and quest changes answer at once.
+- Faster melee budget search with identical kits; large budgets no longer stop
+  with "search too large".
+- Casting spells and drinking potions no longer restart the calculations.
+- Each style keeps its own potion and prayer choice when switching.
+- Defence no longer pushes the sidebar to the right, and the gear colour key
+  shows "Locked".
+
+Behind the scenes:
 
 - Separate acquisition, candidate, spell and fixed-kit scoring policies.
 - Share fixed charge recipes and Crystal/Treads crafting facts.
@@ -13,15 +25,6 @@
 - Equal-cost winners no longer lose XP to floating-point rounding noise.
 - Smaller source: the bundled Best DPS calculator now holds only Gemstone
   Crab rules, checked for exact equality against the full calculator.
-- Budgets load by themselves: once the panel is open, every style and both
-  quest-gear choices are worked out in the background and remembered, so the
-  slider, style and quest changes answer at once.
-- Faster melee budget search with identical kits; large budgets no longer stop
-  with "search too large".
-- Casting spells and drinking potions no longer restart the calculations.
-- Each style keeps its own potion and prayer choice when switching.
-- Defence no longer pushes the sidebar to the right, and the gear colour key
-  shows "Locked".
 - GitHub-backed development, pinned RuneLite dependency and CI.
 
 ## 1.6.0 — draft candidate (2026-12-25)

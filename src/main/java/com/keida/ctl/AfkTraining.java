@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-import com.keida.ctl.StyleScoring.RangedStance;
-import com.keida.ctl.StyleScoring.Plan;
+import com.keida.ctl.StyleScoring.*;
 import com.keida.ctl.GearCatalog.Levels;
 import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;

@@ -2,8 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 import com.keida.ctl.ProgressionInventory.Transition;
-import com.keida.ctl.ProgressionSearch.Route;
-import com.keida.ctl.ProgressionSearch.Step;
+import com.keida.ctl.ProgressionSearch.*;
 
 /** Routes retained after one level, grouped by exact owned gear.
  * Reaching the resident limit stops the search; it never drops a route

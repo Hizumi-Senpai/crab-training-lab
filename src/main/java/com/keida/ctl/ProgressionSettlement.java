@@ -2,8 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 import java.util.function.BiConsumer;
-import com.keida.ctl.ProgressionSearch.ChargeUse;
-import com.keida.ctl.ProgressionSearch.Quote;
+import com.keida.ctl.ProgressionSearch.*;
 import com.keida.ctl.ProgressionStage.Settled;
 
 /** Physical-resource accounting for one stage: starter obligations, loaded
