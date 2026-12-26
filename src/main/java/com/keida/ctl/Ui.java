@@ -17,6 +17,8 @@ final class Ui {
     static void height(JComponent c,int most){c.setMaximumSize(new Dimension(Integer.MAX_VALUE,most));}
     static void readOnly(JTextArea text){text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);}
     static JLabel label(String text,java.awt.Color color){var l=new JLabel(text);l.setForeground(color);return l;}
+    /** For GP and other large amounts. Plain long arguments would select the decimal model, whose arrows reject whole numbers. */
+    static JSpinner whole(long value,long least,long most,long step){return new JSpinner(new SpinnerNumberModel(Long.valueOf(value),Long.valueOf(least),Long.valueOf(most),Long.valueOf(step)));}
     /** A button that appears only when its action is possible. */
     static void tool(JButton b,String name,Runnable action){b.setName(name);b.setVisible(false);b.addActionListener(e->action.run());}
     /** A folded part of the sidebar. The title says whether it opens or closes. */

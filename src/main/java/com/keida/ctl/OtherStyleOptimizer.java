@@ -81,6 +81,8 @@ final class OtherStyleOptimizer {
             return out.isEmpty()?"No modeled level requirement":String.join(", ",out);
         }
         boolean ancientStaff(){return ANCIENT_STAVES.contains(gear.getId());}
+        /** Charged and uncharged versions share a name. */
+        String label(){return gear.getName()+(gear.getVersion().equals("Uncharged")?" (uncharged)":"");}
         boolean rewardCape(){return gear.getSlot()==GearSlot.CAPE&&ownedOnly();}
         String capeUnlock(){
             int id=gear.getId();

@@ -46,6 +46,17 @@ public class DashboardTest {
             assertEquals(37_500_000L,((Number)exact.getValue()).longValue());
         });
     }
+    @Test public void budgetArrowsAndTypingWorkAfterTheSliderMoved() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var d=new Dashboard();var exact=get(d,"Purchase budget GP",JSpinner.class);
+            get(d,"Budget slider",JSlider.class).setValue(BudgetScale.position(50_000_000L));
+            exact.setValue(exact.getNextValue());assertEquals(51_000_000L,d.budget);
+            exact.setValue(exact.getPreviousValue());exact.setValue(exact.getPreviousValue());assertEquals(49_000_000L,d.budget);
+            ((JSpinner.DefaultEditor)exact.getEditor()).getTextField().setText("37,500,000");
+            try{exact.commitEdit();}catch(java.text.ParseException e){throw new AssertionError(e);}
+            assertEquals(37_500_000L,d.budget);
+        });
+    }
     @Test public void attentionNamesOnlyWhatNeedsIt(){
         assertEquals("",Ui.attention(0,0,false));
         assertTrue(Ui.attention(2,1,false).contains("2 to buy"));assertTrue(Ui.attention(2,1,false).contains("1 not usable yet"));

@@ -28,7 +28,7 @@ final class AfkDialog {
             // A carried stack may not be the active ammo slot. Require manual
             // confirmation rather than crediting unready bank/pouch/quiver items.
             long observed=line.physical?snapshot.carriedCount(line.itemId):-1;
-            var spin=new JSpinner(new SpinnerNumberModel(-1L,-1L,100_000_000L,1L));
+            var spin=Ui.whole(-1L,-1L,100_000_000L,1L);
             panel.add(new JLabel(line.label+" · ready quantity (-1 unknown)"));
             if(observed>=0)panel.add(new JLabel("Carried observed: "+observed+" (enter usable amount)"));
             panel.add(spin);inputs.put(line.key,spin);

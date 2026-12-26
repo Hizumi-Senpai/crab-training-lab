@@ -41,7 +41,7 @@ class TrainingPanel extends PluginPanel {
     private final JSpinner baseline = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 100.0, 0.1));
     private final JSpinner alternative = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 100.0, 0.1));
     private final JSpinner uptime = new JSpinner(new SpinnerNumberModel(90, 0, 100, 1));
-    private final JSpinner netGp = new JSpinner(new SpinnerNumberModel(0L, 0L, Long.MAX_VALUE/2, 100000L));
+    private final JSpinner netGp = Ui.whole(0L, 0L, Long.MAX_VALUE/2, 100000L);
     private final JLabel xpLeft = new JLabel(), baseRate = new JLabel(), altRate = new JLabel();
     private final JLabel baseTime = new JLabel(), altTime = new JLabel(), savings = new JLabel(), efficiency = new JLabel();
     private final JLabel status = new JLabel();

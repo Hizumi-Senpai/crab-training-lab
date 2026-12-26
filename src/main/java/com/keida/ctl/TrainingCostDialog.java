@@ -20,10 +20,10 @@ final class TrainingCostDialog {
             panel.add(new JLabel(Text.of("with-level-ups")+detail+
                 Text.of("only-selected-skill")));
         }
-        var doses=new JSpinner(new SpinnerNumberModel(Math.min(100_000_000L,observedPrayerDoses),-1L,100_000_000L,1L));
-        var attacks=new JSpinner(new SpinnerNumberModel(-1L,-1L,100_000_000L,100L));
+        var doses=Ui.whole(Math.min(100_000_000L,observedPrayerDoses),-1L,100_000_000L,1L);
+        var attacks=Ui.whole(-1L,-1L,100_000_000L,100L);
         panel.add(new JLabel(Text.of("prayer-potion-doses")+(observedPrayerDoses>=0?"Prefilled from carried unnoted potions; editable.":"Enter a known supply amount.")+"</html>"));panel.add(doses);
-        var prepaid=new JSpinner(new SpinnerNumberModel(0L,0L,100_000_000_000L,1000L));
+        var prepaid=Ui.whole(0L,0L,100_000_000_000L,1000L);
         panel.add(new JLabel(Text.of("already-paid-supplies")));panel.add(prepaid);
         panel.add(new JLabel(Text.of("attacks-casts-supported")));panel.add(attacks);
         panel.add(new JLabel(Text.of("expected-sale-prices")));
@@ -34,7 +34,7 @@ final class TrainingCostDialog {
             panel.add(new JSeparator());panel.add(new JLabel(Text.of("expected-resource-usage")));
             for(var line:ledger.lines()){
                 long observed=line.physical?snapshot.carriedCount(line.itemId):-1;
-                var input=new JSpinner(new SpinnerNumberModel(Math.min(100_000_000L,observed),-1L,100_000_000L,1L));
+                var input=Ui.whole(Math.min(100_000_000L,observed),-1L,100_000_000L,1L);
                 panel.add(new JLabel(line.label+" · "+String.format(Locale.US,"%,.2f/hr",line.rate)));panel.add(input);
                 resourceInputs.put(line.key,input);
                 if(line.physical){

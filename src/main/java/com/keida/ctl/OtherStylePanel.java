@@ -460,7 +460,7 @@ final class OtherStylePanel extends JPanel {
         if(item.slot==GearSlot.AMMO){selectedAmmo=item.id;schedule();return;}
         selectedSlot=null;
         String missing=owns(snapshot.owned(),item.id)?"":" · "+(item.rewardCape()?item.capeUnlock().split(";")[0]:BudgetScale.compact(acquisition(item,snapshot.owned(),prices,levels))+" not counted");
-        dash.pins.pin(item.slot,item.id,item.gear.getName(),missing,item.gear.isTwoHanded());
+        dash.pins.pin(item.slot,item.id,item.label(),missing,item.gear.isTwoHanded());
     }
     private void refreshHints(){
         pulse.stop();hints.clear();pulseFrame=0;
@@ -669,7 +669,7 @@ final class OtherStylePanel extends JPanel {
             }
             about.append("<br>").append(candidate.result.getMaxHit()).append(String.format(Locale.US," max · %.1f DPS",candidate.result.getDps()));
             if(candidate.kit.values().stream().anyMatch(x->!x.eligible(levels,range)))about.append("<br><font color=#d98585>Not usable yet</font>");
-            var card=Ui.card(images,item.id,item.gear.getName(),candidate.xp-current.xp,about.toString(),view()==0,()->use(candidate,item));
+            var card=Ui.card(images,item.id,item.label(),candidate.xp-current.xp,about.toString(),view()==0,()->use(candidate,item));
             card.setToolTipText("<html>"+(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels))+"<br>"+ReleaseModelNotes.style(candidate)+"</html>");
             alternatives.add(card);alternatives.add(Box.createVerticalStrut(2));
         }

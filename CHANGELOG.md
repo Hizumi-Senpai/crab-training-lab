@@ -18,6 +18,8 @@
 - "Allow shared XP" is gone. Styles that split XP are now used only when nothing
   better trains your skill, and the panel says so.
 - Larger Plugin Hub icon and a clearer description.
+- Fixed: the arrows on the exact budget box stopped working after the slider moved.
+- Uncharged items that share a name with the charged version now say so.
 - Settings and extra tools are folded away at the bottom.
 
 ## 1.7.0 — release candidate (2026-12-25)

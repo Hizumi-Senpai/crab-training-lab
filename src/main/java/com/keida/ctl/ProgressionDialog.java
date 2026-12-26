@@ -14,7 +14,7 @@ final class ProgressionDialog {
     private ProgressionDialog(){}
     static void open(Component parent,int xp,int target,long suggestedCash,String source,Calculate calculation){
         var input=new JPanel();Ui.column(input);
-        var cash=new JSpinner(new SpinnerNumberModel(Math.max(0,Math.min(100_000_000_000L,suggestedCash)),0L,100_000_000_000L,100_000L));
+        var cash=Ui.whole(Math.max(0,Math.min(100_000_000_000L,suggestedCash)),0L,100_000_000_000L,100_000L);
         var buy=new JCheckBox("Include known purchases and supported recipes");
         var credit=new JCheckBox("Credit observed carried supplies");
         var sell=new JCheckBox("Allow modeled resale of unused gear (after GE fee)");

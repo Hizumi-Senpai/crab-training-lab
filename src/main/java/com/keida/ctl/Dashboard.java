@@ -18,7 +18,7 @@ final class Dashboard extends JPanel {
     private final JToggleButton[] views=new JToggleButton[3];
     private final JPanel budgetBox=new JPanel();
     private final JSlider slider=new JSlider(0,BudgetScale.last());
-    private final JSpinner exact=new JSpinner(new SpinnerNumberModel(0L,0L,100_000_000_000L,1_000_000L));
+    private final JSpinner exact=Ui.whole(0L,0L,100_000_000_000L,1_000_000L);
     private final JLabel unlimited=named("Budget selection",Color.WHITE,0);
     private final JButton next=new JButton();
     private final Hashtable<Integer,Mark> dots=new Hashtable<>();

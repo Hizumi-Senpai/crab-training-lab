@@ -18,7 +18,7 @@ final class AfkGearDialog {
         var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
         var target=new JSpinner(new SpinnerNumberModel(5.0,.5,10.0,.5));
         var other=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
-        var budget=new JSpinner(new SpinnerNumberModel(0L,0L,100_000_000_000L,100_000L));
+        var budget=Ui.whole(0L,0L,100_000_000_000L,100_000L);
         panel.add(new JLabel(Text.of("equipment-gp-budget")));panel.add(budget);
         var confirmed=new JCheckBox("Confirmed other limit for every candidate");
         panel.add(new JLabel("Minutes until crab relocation (assumed)"));panel.add(reset);
