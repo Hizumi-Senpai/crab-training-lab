@@ -139,3 +139,4 @@ total-damage-dps	Total damage DPS includes non-XP extra hits; estimated XP exclu
 use-item	Keep this item on and build the rest of the kit around it.
 pinned	Stays on while you move the budget or change options, and is not in the GP cost. Click to unpin.
 pins-block	No kit fits your pinned gear. Click a pinned item above to unpin it.
+split-xp	This attack style splits its XP between Attack, Strength and Defence.

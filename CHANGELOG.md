@@ -13,6 +13,9 @@
   budget, and the rest of the kit is built around it. Good for capes and other
   gear you earn instead of buy. Its price is never hidden: the pinned row says
   what is not counted. Click the row to unpin.
+- "Allow shared XP" is gone. Styles that split XP are now used only when nothing
+  better trains your skill, and the panel says so.
+- Larger Plugin Hub icon and a clearer description.
 - Settings and extra tools are folded away at the bottom.
 
 ## 1.7.0 — release candidate (2026-12-25)

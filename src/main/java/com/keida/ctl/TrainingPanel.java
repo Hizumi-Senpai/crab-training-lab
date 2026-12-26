@@ -118,7 +118,6 @@ class TrainingPanel extends PluginPanel {
     private final JToggleButton catalogDetails=new JToggleButton("Unsupported items (details)");
     private final JTextArea catalogText=new JTextArea(6,18);
     private final JScrollPane catalogPane=new JScrollPane(catalogText);
-    private final JCheckBox shared=new JCheckBox("Allow shared XP");
     private final JComboBox<Boost> boost=new JComboBox<>(Boost.values());
     private final JTextArea recommendation=new JTextArea(6,20);
     private final JButton optimize=new JButton("Find best owned gear");
@@ -189,7 +188,6 @@ class TrainingPanel extends PluginPanel {
         add(Ui.section("Settings",settings));add(settings);add(Ui.section("More tools",tools));add(tools);
 
         skill.addActionListener(e -> {clearSample();switchMode();refresh();});
-        shared.addActionListener(e->{invalidateSearch();scheduleOwned();});
         boost.addActionListener(e->{invalidateSearch();scheduleOwned();});
         uptime.addChangeListener(e->{invalidateSearch();scheduleOwned();});
         target.addChangeListener(e->refreshGearTime());
@@ -198,7 +196,7 @@ class TrainingPanel extends PluginPanel {
         alternativeStyle.addActionListener(e -> refresh());
         for (JSpinner s : new JSpinner[]{target,current,baseline,alternative,uptime,netGp})
             s.addChangeListener(e -> refresh());
-        for(var button:new AbstractButton[]{live,shared,optimizeWeaponKit,advancedToggle,purchaseDetailsToggle})
+        for(var button:new AbstractButton[]{live,optimizeWeaponKit,advancedToggle,purchaseDetailsToggle})
             button.addItemListener(e->savePreferences());
         boost.addActionListener(e->savePreferences());skill.addActionListener(e->savePreferences());
         target.addChangeListener(e->savePreferences());uptime.addChangeListener(e->savePreferences());
@@ -250,7 +248,7 @@ class TrainingPanel extends PluginPanel {
         prayer.setToolTipText(Text.of("uses-strongest-supported"));
         potion.addActionListener(e->{applyAvailableBoost();savePreferences();});
         prayer.addActionListener(e->{applyAvailableBoost();savePreferences();});
-        addAll(settings,potion,prayer,shared,questGear,otherStyle.options,advancedToggle,advanced);
+        addAll(settings,potion,prayer,questGear,otherStyle.options,advancedToggle,advanced);
 
         live.setName("Use live skill XP");advanced.add(live);row(advanced,"Current XP",current);advanced.add(status);
         row(advanced,"Combat uptime (%)",uptime);advanced.setVisible(false);
@@ -321,7 +319,7 @@ class TrainingPanel extends PluginPanel {
     void setPreferencesSink(Consumer<Preferences> sink){preferencesSink=sink;}
     Preferences preferences(){
         return new SavedState.Preferences(goal(),integer(target),integer(uptime),live.isSelected()?0:integer(current),
-            live.isSelected(),shared.isSelected(),(prayer.isSelected()?Boost.PIETY:Boost.NONE).withPotion(potion.isSelected()),dash.budget,dash.view.name(),
+            live.isSelected(),false,(prayer.isSelected()?Boost.PIETY:Boost.NONE).withPotion(potion.isSelected()),dash.budget,dash.view.name(),
             optimizeWeaponKit.isSelected(),advancedToggle.isSelected(),purchaseDetailsToggle.isSelected(),0,questGear.isSelected());
     }
     private void savePreferences(){
@@ -333,7 +331,7 @@ class TrainingPanel extends PluginPanel {
         restoringPreferences=true;
         try{
             skill.setSelectedItem(prefs.skill);target.setValue(prefs.target);uptime.setValue(prefs.uptime);
-            live.setSelected(prefs.live);shared.setSelected(prefs.shared);
+            live.setSelected(prefs.live);
             if(!prefs.live)current.setValue(prefs.manualXp);
             potion.setSelected(prefs.boost.potion);
             prayer.setSelected(prefs.boost.prayer());
@@ -485,7 +483,7 @@ class TrainingPanel extends PluginPanel {
         clearSlot();renderView();
         if(allowPriceRequest&&dash.budget>0&&quotes.isEmpty()){pendingSlot=slot;fetchPrices();}
         var base=displayed;var owned=budgetCandidates();var ids=snapshot.owned();var priced=quotes;var lv=levels;
-        var goal=goal();boolean allow=shared.isSelected();double active=uptime();
+        var goal=goal();boolean allow=true;double active=uptime();
         var scenario=scenario();long limit=dash.budget;
         boolean full=slot==Slot.WEAPON&&optimizeWeaponKit.isSelected();
         var cached=cachedWeaponPlans;boolean futureLevels=budgetView()&&limit>0;
@@ -556,7 +554,7 @@ class TrainingPanel extends PluginPanel {
                 String why=!levels.permits(e)?"Requires "+String.join(", ",GearExplanation.missingLevels(e,levels)):
                     questLocks.containsKey(e.id)?questLocks.get(e.id):
                     quotes.stream().anyMatch(q->q.gear.entry.id==e.id&&q.price>dash.budget)?"Above current budget":
-                    e.styles.stream().noneMatch(st->st.stance.share(goal())>0&&(shared.isSelected()||st.stance!=Stance.CONTROLLED))&&slot==Slot.WEAPON?"No eligible training stance":
+                    e.styles.stream().noneMatch(st->st.stance.share(goal())>0)&&slot==Slot.WEAPON?"No eligible training stance":
                     eligibility.getOrDefault(e.id,"No eligible priced or owned candidate; or dominated equivalent.");
                 var unavailable=Ui.label("<html>"+e.name+"<br>"+why+"</html>",EquipmentGrid.LOCKED);slotCards.add(unavailable);
                 if(++count>=8)break;
@@ -608,7 +606,7 @@ class TrainingPanel extends PluginPanel {
         boolean range=goal()==Skill.RANGED||defence&&defenceMethod.getSelectedIndex()==1;
         defenceMethod.setVisible(defence);dash.upgrades(null);pinPreview=null;if(!other)dash.pins.style("melee");
         meleePanel.setVisible(!other);
-        for(var part:new JComponent[]{potion,prayer,shared,advancedToggle,upkeepStatus,meleeEconomicResults})part.setVisible(!other);
+        for(var part:new JComponent[]{potion,prayer,advancedToggle,upkeepStatus,meleeEconomicResults})part.setVisible(!other);
         advanced.setVisible(!other&&advancedToggle.isSelected());
         if(other)for(var part:new JComponent[]{meleeProgressionButton,meleeAfkButton,meleeAfkGearButton,meleeEconomicButton,meleeCashflowButton})part.setVisible(false);
         otherStyle.setVisible(other);otherStyle.options.setVisible(other);otherStyle.tools.setVisible(other);
@@ -643,7 +641,7 @@ class TrainingPanel extends PluginPanel {
         Result next=null;
         String message="";
         if(wornView()){
-            if(levels!=null&&snapshot.missingMeleeFuel()==0)next=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,goal(),shared.isSelected(),uptime(),scenario()).orElse(null);
+            if(levels!=null&&snapshot.missingMeleeFuel()==0)next=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,goal(),true,uptime(),scenario()).orElse(null);
             message=snapshot.missingMeleeFuel()!=0?"Scorch requires "+ITEMS.get(snapshot.missingMeleeFuel()).gear.getName()+" in the ammo slot.":next==null?Text.of("equipped-gear-shown"):"Worn · best eligible stance"+(snapshot.neutralAmmo&&snapshot.ammo!=0?(GearCatalog.fuel(next.gear.get(0).entry)!=0?" · tar checked":" · ammo excluded"):"");
         }else if(ownedView()){
             next=best;message=snapshot.bankScanned?"Best owned":"Owned · worn/inventory only";
@@ -662,6 +660,7 @@ class TrainingPanel extends PluginPanel {
             message="<b>"+next.style.name+"</b> · "+message;
             attention(next,budgetView()?affordablePurchases.size():0);
         }
+        if(next!=null&&next.style.stance==Stance.CONTROLLED)message+="<br>"+Text.of("split-xp");
         if(next!=null&&GearCatalog.dharok(next.gear.get(0).entry))message+="<br>Dharok assumed HP: "+GearCatalog.dharokHp(levels)+"/"+levels.hp;
         RateLayout.setupHeading(viewStatus,message);
         showEstimated(next);
@@ -677,7 +676,7 @@ class TrainingPanel extends PluginPanel {
     }
     private void refreshMeleeHints(Result kit){
         if(kit==null||levels==null||otherMode()){equipmentGrid.stopHints();return;}
-        var goal=goal();boolean allow=shared.isSelected();double active=uptime();
+        var goal=goal();boolean allow=true;double active=uptime();
         var scenario=scenario();
         var available=budgetView()?budgetCandidates():candidates;
         long limit=budgetView()?dash.budget:0;
@@ -694,7 +693,7 @@ class TrainingPanel extends PluginPanel {
         clearMeleeEconomics();meleeEconomicButton.setEnabled(false);
         meleeEconomicResults.add(new JLabel("Comparing whole kits…"));meleeEconomicResults.revalidate();
         final var lv=levels;final var goal=goal();
-        final var scenario=scenario();final boolean allow=shared.isSelected();
+        final var scenario=scenario();final boolean allow=true;
         final double active=uptime();final boolean buying=budgetView();
         final long limit=buying?dash.budget:0;
         final var owned=buying?budgetCandidates():candidates;final var ids=dash.pins.with(snapshot.owned(),"melee");
@@ -807,12 +806,12 @@ class TrainingPanel extends PluginPanel {
         String text="<html>Attack "+b.attack+" / "+levels.attack+"<br>Strength "+b.strength+" / "+levels.strength+"<br>Defence "+b.defence+" / "+levels.defence+"<br>Offensive prayers: "+b.prayer;
         if(insights.isVisible()){
             var goal=goal();double active=uptime();
-            var worn=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,goal,shared.isSelected(),active,Boost.NONE);
+            var worn=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,goal,true,active,Boost.NONE);
             if(snapshot.missingMeleeFuel()==0&&worn.isPresent()&&b.attack>0&&b.strength>0){
                 var r=worn.get();
                 double bestRate=0;
                 for(var st:r.gear.get(0).entry.styles){
-                    if(st.stance.share(goal)==0||!shared.isSelected()&&st.stance==Stance.CONTROLLED)continue;
+                    if(st.stance.share(goal)==0)continue;
                     bestRate=Math.max(bestRate,CrabOptimizer.scoreEffective(r.gear,st,levels,goal,active,b.attack,b.strength,b.accuracy,b.multiplier).xp);
                 }
                 text+="<br>Worn, current boosts: "+rate(bestRate)+" XP/hr";
@@ -824,7 +823,7 @@ class TrainingPanel extends PluginPanel {
         if(otherMode()||levels==null)return;
         var lv=levels;var owned=Set.copyOf(snapshot.owned());var pool=List.copyOf(candidates);var priced=allQuotes.stream().filter(q->!questLocks.containsKey(q.gear.entry.id)).collect(Collectors.toList());
         var selected=goal();var b=scenario();
-        boolean allow=shared.isSelected(),divine=potionType.getSelectedIndex()==0;
+        boolean allow=true,divine=potionType.getSelectedIndex()==0;
         double doses=divine?12:number(potionDoses);
         AfkGearDialog.open(this,lv.get("prayer"),snapshot,(inputs,target,budget)->
             AfkGearSearch.melee(pool,owned,lv,selected,allow,b,divine,doses,inputs,target,AfkGearSearch.LIMIT,priced,budget));
@@ -845,7 +844,7 @@ class TrainingPanel extends PluginPanel {
         var p=supplyPrices;var prices=new HashMap<Integer,Long>(p.weaponPrices());
         prices.put(12695,p.superCombat);prices.put(23685,p.divine);prices.put(2434,p.prayer);
         var frozenPrices=Map.copyOf(prices);var raw=rawRecipePrices;
-        boolean allow=shared.isSelected(),divine=potionType.getSelectedIndex()==0;
+        boolean allow=true,divine=potionType.getSelectedIndex()==0;
         double active=uptime(),doses=divine?12:number(potionDoses),restores=number(restoreDoses);
         ProgressionDialog.open(this,xp,goalLevel,dash.budget==Long.MAX_VALUE?0:dash.budget,snap.bankLabel(),(cash,buy,credit,sell,loaded)->
             ProgressionPreview.melee(xp,goalLevel,lv,selected,snap,owned,priced,locks,frozenPrices,cash,buy,credit,sell,
@@ -1018,9 +1017,9 @@ class TrainingPanel extends PluginPanel {
     private Skill goal(){return (Skill)skill.getSelectedItem();}
     private Boost scenario(){return (Boost)boost.getSelectedItem();}
     private double uptime(){return number(uptime)/100;}
-    private MeleeQuery ownedQuery(Skill goal){return CrabOptimizer.ownedQuery(candidates,levels,goal,shared.isSelected(),scenario());}
+    private MeleeQuery ownedQuery(Skill goal){return CrabOptimizer.ownedQuery(candidates,levels,goal,true,scenario());}
     private MeleeQuery budgetQuery(Skill goal,boolean quest){
-        return new MeleeQuery(budgetCandidates(quest),searchOwned(),filteredQuotes(allQuotes,quest),levels,goal,shared.isSelected(),uptime(),scenario(),true);
+        return new MeleeQuery(budgetCandidates(quest),searchOwned(),filteredQuotes(allQuotes,quest),levels,goal,true,uptime(),scenario(),true);
     }
     /** What the user can reach from here with one click, nearest first: the
      * selected style, then the same with the quest option changed, then the others. */
@@ -1129,7 +1128,7 @@ class TrainingPanel extends PluginPanel {
         if(nothingToBuy())return;
         if(quotes.isEmpty()){fetchPrices();purchases.setText("Read cached prices, then retry single-item upgrades.");return;}
         var owned=budgetCandidates();var ownedIds=dash.pins.with(snapshot.owned(),"melee");var priced=quotes;var lv=levels;
-        var goal=goal();boolean allow=shared.isSelected();double active=uptime();
+        var goal=goal();boolean allow=true;double active=uptime();
         var scenario=scenario();long limit=dash.budget;
         var baselineResult=best;boolean xpKnown=!live.isSelected()||liveXp!=null;
         long left=xpKnown?remaining(integer(current),integer(target)):0;

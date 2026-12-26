@@ -33,7 +33,7 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.util.ImageUtil;
 
-@PluginDescriptor(name = "Crab Training Lab", internalName = "crab-training-lab", description = "Plan Gemstone Crab melee, Ranged and Magic XP and gear upgrades", tags = {"combat", "training", "xp", "gear"})
+@PluginDescriptor(name = "Crab Training Lab", internalName = "crab-training-lab", description = "Best gear and XP/hr for Gemstone Crab training, for any budget", tags = {"combat", "training", "xp", "gear"})
 public class CombatTrainingLabPlugin extends Plugin {
     private static final Map<String,Quest> QUESTS=Map.ofEntries(Map.entry("final_dawn",Quest.THE_FINAL_DAWN),
         Map.entry("elves",Quest.SONG_OF_THE_ELVES),

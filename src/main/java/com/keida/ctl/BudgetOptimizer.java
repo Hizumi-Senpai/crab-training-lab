@@ -260,6 +260,8 @@ final class BudgetOptimizer {
             for(var style:entry.styles){
                 if(!obligator(entry)&&!seenStances.add(style.damage.name()+":"+style.stance.name()))continue;
                 if(style.stance.share(skill)==0||!shared&&style.stance==Stance.CONTROLLED)continue;
+                // Split XP is a third; the same attack with all XP in one skill always beats it.
+                if(style.stance==Stance.CONTROLLED&&entry.styles.stream().anyMatch(s->s.damage==style.damage&&s.stance.share(skill)==1))continue;
                 if(dominatedEquivalentStance(w,style,weapons))continue;
                 boolean moonRelevant=entry.name.toLowerCase(Locale.ROOT).contains("dual macuahuitl");
                 boolean obsidianRelevant=obsidianWeapon(entry);

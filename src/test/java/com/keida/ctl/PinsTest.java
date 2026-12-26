@@ -150,6 +150,19 @@ public class PinsTest {
             assertFalse(XpBenchmark.field(ref[0],"Unpin CAPE",JButton.class).getText().contains("Not owned"));ref[0].dispose();
         });
     }
+    /** A whip has no Strength-only style. It is still answered, with a note. */
+    @Test(timeout=30000) public void splitXpStylesAreUsedOnlyWhenNeededAndExplained() throws Exception {
+        var whip=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4151),0,82,0,82);var ref=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=ref[0]=new TrainingPanel();assertEquals(TrainingMath.Skill.STRENGTH,XpBenchmark.field(p,"Skill",JComboBox.class).getSelectedItem());
+            p.updateEquipment(List.of(whip),MAX,"Ready",EquipmentSnapshot.empty().containers(Set.of(4151),Set.of(4151)).bank(Set.of(4151)),List.of());
+        });
+        var status=XpBenchmark.field(ref[0],"Gear view status",JLabel.class);var weapon=XpBenchmark.field(ref[0],"Gear slot WEAPON",JButton.class);
+        until(()->status.getText().contains("splits its XP")&&weapon.getToolTipText().contains("whip"));
+        SwingUtilities.invokeAndWait(()->ref[0].updateEquipment(List.of(whip,SCIM),MAX,"Ready",EquipmentSnapshot.empty().containers(Set.of(4151),Set.of(4151,4587)).bank(Set.of(4151,4587)),List.of()));
+        until(()->!status.getText().contains("splits its XP")&&weapon.getToolTipText().contains("scimitar"));
+        SwingUtilities.invokeAndWait(ref[0]::dispose);
+    }
     @Test(timeout=30000) public void impossiblePinsAreExplained() throws Exception {
         var ref=new TrainingPanel[1];
         SwingUtilities.invokeAndWait(()->{
