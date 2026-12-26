@@ -1,6 +1,7 @@
 package com.keida.ctl;
 
 import java.awt.*;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.*;
 import java.util.function.BiConsumer;
@@ -14,14 +15,27 @@ final class Ui {
     static void height(JComponent c,int most){c.setMaximumSize(new Dimension(Integer.MAX_VALUE,most));}
     static void readOnly(JTextArea text){text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);}
     static JLabel label(String text,java.awt.Color color){var l=new JLabel(text);l.setForeground(color);return l;}
-    /** What the gear borders mean. Two rows, since four names do not fit side by side. */
-    static JPanel legend(String unknown){
-        var keys=new JPanel(new java.awt.GridLayout(2,2,4,0));
-        keys.add(label("Owned",EquipmentGrid.OWNED));keys.add(label("Buy / charge",EquipmentGrid.PURCHASE));
-        keys.add(label(unknown,EquipmentGrid.UNKNOWN));keys.add(label("Locked",EquipmentGrid.LOCKED));
-        for(var key:keys.getComponents())((JLabel)key).setHorizontalAlignment(JLabel.CENTER);
-        keys.setBorder(BorderFactory.createEmptyBorder(2,0,3,0));height(keys,42);
-        return keys;
+    /** A folded part of the sidebar. The title says whether it opens or closes. */
+    static JToggleButton section(String title,JComponent body){
+        var b=new JToggleButton("+ "+title);b.setName(title);b.setHorizontalAlignment(JButton.LEFT);height(b,30);body.setVisible(false);
+        b.addItemListener(e->{body.setVisible(b.isSelected());b.setText((b.isSelected()?"– ":"+ ")+title);body.revalidate();});
+        return b;
+    }
+    /** XP gained, time saved and cost next to each other. */
+    static String tiles(double gain,double hours,double cost){
+        String good="#8fd397",bad="#d98585";
+        return "<html><table width=211 cellspacing=2 cellpadding=4><tr>"+tile(gain<0?bad:good,String.format(Locale.US,"%+,.0f",gain),"XP/hr")
+            +tile(hours<0?bad:good,Double.isFinite(hours)?String.format(Locale.US,"%.1f",Math.abs(hours)):"—",hours<0?"hrs lost":"hrs saved")
+            +tile("#e2b85e",BudgetScale.compact(cost),"GP cost")+"</tr></table>";
+    }
+    private static String tile(String color,String value,String label){
+        return "<td bgcolor=#1e1e1e align=center width=33%><font color="+color+"><b>"+value+"</b></font><br>"+label+"</td>";
+    }
+    /** Explains the only gear borders that need attention. */
+    static String attention(int buy,int locked,boolean hint){
+        String text=buy>0?"<font color=#d5a64b>"+buy+" to buy</font>":"";
+        if(locked>0)text+=(buy>0?" · ":"")+"<font color=#d98585>"+locked+" not usable yet</font>";
+        return text+(hint?(text.isEmpty()?"":"<br>")+"<font color=#e2b85e>Glowing: click for a better one</font>":"");
     }
     /** Every row of a column and of the columns inside it. One centred row would push the others aside. */
     static void alignLeft(java.awt.Container panel){

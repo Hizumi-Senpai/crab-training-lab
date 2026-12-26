@@ -2,7 +2,10 @@ package com.keida.ctl;
 
 /** Pure training calculations. DPS means damage which actually awards melee XP. */
 public final class TrainingMath {
-    public enum Skill { ATTACK, STRENGTH, DEFENCE, RANGED, MAGIC }
+    public enum Skill {
+        ATTACK, STRENGTH, DEFENCE, RANGED, MAGIC;
+        @Override public String toString(){return name().charAt(0)+name().substring(1).toLowerCase(java.util.Locale.ROOT);}
+    }
     public enum Stance {
         ACCURATE, AGGRESSIVE, DEFENSIVE, CONTROLLED;
         public double share(Skill skill) {

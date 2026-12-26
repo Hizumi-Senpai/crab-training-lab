@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0 — in development
+
+- New look: XP/hr, hours to your goal, max hit, hit chance and DPS at the top,
+  with your real rate underneath. Every style shares it.
+- The budget slider starts with small steps (1m, 2m, 3m, 5m…) that grow.
+  Gold marks show where your gear really improves, and "Next upgrade" jumps there.
+- Budget and Worn / Owned / Budget stay the same when you change style.
+- Only gear you still have to buy or unlock gets a coloured border. A slot
+  with a better option shows gold sun rays; changed slots flash briefly.
+- Settings and extra tools are folded away at the bottom.
+
 ## 1.7.0 — release candidate (2026-12-25)
 
 - Budgets load by themselves: once the panel is open, every style and both

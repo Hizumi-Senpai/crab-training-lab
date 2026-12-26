@@ -48,8 +48,8 @@ public final class XpBenchmark {
             javax.swing.SwingUtilities.invokeAndWait(()->{
                 var p=new OtherStylePanel(null);panel[0]=p;
                 p.mode(true);
-                field(p,"Style view 0",javax.swing.JToggleButton.class).doClick(0);
-                var label=field(p,"Style estimated XP",javax.swing.JLabel.class);
+                field(p,"Gear view WORN",javax.swing.JToggleButton.class).doClick(0);
+                var label=field(p,"Gear summary",javax.swing.JLabel.class);
                 label.addPropertyChangeListener("text",e->{if(label.getText().contains("XP/hr"))ready.complete(System.nanoTime());});
                 p.snapshot(MAX,EquipmentSnapshot.empty().containers(Set.of(861,882,10499),Set.of()),Map.of());
             });

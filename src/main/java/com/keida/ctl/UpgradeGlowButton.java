@@ -1,34 +1,58 @@
 package com.keida.ctl;
 
 import java.awt.*;
+import java.awt.geom.Path2D;
 import javax.swing.*;
+import net.runelite.client.ui.ColorScheme;
 
-/** Small painted rays inside the slot, avoiding layout changes or extra input targets. */
+/** Gear slot. Sun rays behind the item invite a click; a short flash shows that the item changed. */
 final class UpgradeGlowButton extends JButton {
-    UpgradeGlowButton(String text){super(text);}
+    private static final int RAYS=12;
+    private int item,flash;
+    private final Timer fade=new Timer(60,e->{
+        if(--flash<=0||!isShowing()){flash=0;((Timer)e.getSource()).stop();}
+        repaint();
+    });
+    UpgradeGlowButton(String text){
+        super(text);setFont(getFont().deriveFont(10f));setMargin(new Insets(1,1,1,1));setPreferredSize(new Dimension(46,38));
+        setFocusable(false);setContentAreaFilled(false);setBackground(ColorScheme.DARKER_GRAY_COLOR);
+    }
+    /** Owned gear stays quiet, so gear to buy or unlock stands out. */
+    void outline(Color status){
+        boolean notable=status==EquipmentGrid.PURCHASE||status==EquipmentGrid.LOCKED;
+        setBorder(BorderFactory.createLineBorder(notable?status:EquipmentGrid.QUIET));
+    }
+    void item(int id){
+        if(id!=item&&item!=0&&id!=0&&isShowing()){flash=8;fade.restart();}
+        item=id;
+    }
     void glow(boolean enabled,int frame){
         putClientProperty("upgradeHint",enabled);putClientProperty("glowFrame",frame);repaint();
     }
     @Override protected void paintComponent(Graphics g){
-        super.paintComponent(g);
-        if(!Boolean.TRUE.equals(getClientProperty("upgradeHint")))return;
-        int f=getClientProperty("glowFrame") instanceof Integer?(Integer)getClientProperty("glowFrame"):0;
-        float brightness=f>=40?.65f:(float)(.45+.40*(.5+.5*Math.sin(f*Math.PI/6)));
         Graphics2D p=(Graphics2D)g.create();
-        try{
+        int w=getWidth(),h=getHeight();
+        p.setColor(isEnabled()&&getModel().isRollover()?ColorScheme.DARK_GRAY_HOVER_COLOR:getBackground());p.fillRect(0,0,w,h);
+        if(Boolean.TRUE.equals(getClientProperty("upgradeHint"))){
+            int f=getClientProperty("glowFrame") instanceof Integer?(Integer)getClientProperty("glowFrame"):0;
+            double strength=f>=40?.8:.65+.35*Math.sin(f*Math.PI/6);
             p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-            int w=getWidth(),h=getHeight();
-            p.setColor(new Color(98,218,176,(int)(brightness*225)));
-            p.setStroke(new BasicStroke(1.4f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
-            // Rays at corners, contained in existing slot bounds.
-            for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1}){
-                int x=sx<0?5:w-6,y=sy<0?5:h-6;
-                p.drawLine(x,y,x+sx*3,y+sy*3);
-                p.drawLine(x-sx*3,y,x-sx*5,y+sy*2);
-                p.drawLine(x,y-sy*3,x+sx*2,y-sy*5);
+            float reach=Math.max(w,h)*.62f;
+            p.setPaint(new RadialGradientPaint(w/2f,h/2f,reach,new float[]{0,1},new Color[]{gold(strength*190),gold(strength*30)}));
+            var rays=new Path2D.Double();
+            for(int i=0;i<RAYS;i++){
+                double a=2*Math.PI*i/RAYS,half=Math.PI/RAYS/2;
+                rays.moveTo(w/2.0,h/2.0);
+                rays.lineTo(w/2.0+w*Math.cos(a-half),h/2.0+w*Math.sin(a-half));
+                rays.lineTo(w/2.0+w*Math.cos(a+half),h/2.0+w*Math.sin(a+half));
+                rays.closePath();
             }
-            p.setColor(new Color(98,218,176,(int)(brightness*100)));
-            p.drawRoundRect(2,2,Math.max(0,w-5),Math.max(0,h-5),5,5);
-        }finally{p.dispose();}
+            p.fill(rays);
+            p.setColor(gold(strength*230));p.drawRect(1,1,w-3,h-3);
+        }
+        if(flash>0){p.setColor(new Color(255,255,255,flash*14));p.fillRect(0,0,w,h);}
+        p.dispose();
+        super.paintComponent(g);
     }
+    private static Color gold(double alpha){return new Color(226,184,94,(int)alpha);}
 }

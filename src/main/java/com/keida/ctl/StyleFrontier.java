@@ -30,6 +30,7 @@ final class StyleFrontier implements ResultCache.Entry {
     }
     @Override public long envelope(){return envelope;}
     @Override public int points(){return points;}
+    @Override public double[][] steps(){return global.stream().map(p->new double[]{p.cost,p.xp}).toArray(double[][]::new);}
     static void append(List<Plan> changes,Plan p){
         int n=changes.size();
         if(n>0&&changes.get(n-1).cost==p.cost)changes.set(n-1,p);

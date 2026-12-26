@@ -36,7 +36,7 @@ public class ReleaseLifecycleTest {
             p.snapshot(null,EquipmentSnapshot.empty(),Map.of());
             for(String name:names)assertFalse(name,XpBenchmark.field(p,name,JCheckBox.class).isSelected());
             assertEquals(0,quiver.getSelectedIndex());assertEquals(-1,hits.getValue());
-            assertFalse(XpBenchmark.field(p,"Style estimated XP",JLabel.class).getText().contains("XP/hr"));
+            assertFalse(XpBenchmark.field(p,"Gear summary",JLabel.class).getText().contains("XP/hr"));
             p.cancel();
         });
     }

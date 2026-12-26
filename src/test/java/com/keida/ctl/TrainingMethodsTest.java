@@ -15,20 +15,16 @@ public class TrainingMethodsTest {
         assertEquals(BudgetScale.last()-1,BudgetScaleCalls.floorIndex(3_000_000_000L));
         for(int i=0;i<=BudgetScale.last();i++)assertEquals(i,BudgetScaleCalls.floorIndex(BudgetScale.at(i)));
     }
-    @Test public void budgetSliderUsesFiftyMillionSteps(){
-        assertEquals(50_000_000L,BudgetScale.at(1));
-        assertEquals(300_000_000L,BudgetScale.at(6));
-        assertEquals(1_000_000_000L,BudgetScale.at(20));
-        assertEquals(21,BudgetScale.last());
-        for(int i=1;i<BudgetScale.last();i++)assertEquals(50_000_000L,BudgetScale.at(i)-BudgetScale.at(i-1));
-        assertEquals(0,BudgetScaleCalls.floorIndex(37_500_000L));
-        assertEquals(6,BudgetScaleCalls.floorIndex(325_000_000L));
-        assertEquals(20,BudgetScaleCalls.floorIndex(2_500_000_000L));
+    @Test public void budgetSliderStartsWithSmallStepsThatGrow(){
+        assertEquals(1_000_000L,BudgetScale.at(1));
+        assertEquals(5_000_000L,BudgetScale.at(4));
+        assertEquals(1_000_000_000L,BudgetScale.at(18));
+        assertEquals(19,BudgetScale.last());
+        for(int i=2;i<BudgetScale.last();i++)assertTrue(BudgetScale.at(i)>BudgetScale.at(i-1));
         assertEquals(1,BudgetScale.position(1));
-        assertEquals(1,BudgetScale.position(37_500_000L));
-        assertEquals(7,BudgetScale.position(325_000_000L));
-        assertEquals(20,BudgetScale.position(2_500_000_000L));
-        assertEquals(21,BudgetScale.position(Long.MAX_VALUE));
+        assertEquals(9,BudgetScale.position(37_500_000L));
+        assertEquals(BudgetScale.last(),BudgetScale.position(Long.MAX_VALUE));
+        assertEquals("45.2m",BudgetScale.compact(45_200_000L));
     }
     @Test public void crabXpRatesRespectMultiplierAndRealization() {
         assertEquals(126000,Method.GEM.rate(Skill.STRENGTH,Stance.AGGRESSIVE,10,100),1e-9);

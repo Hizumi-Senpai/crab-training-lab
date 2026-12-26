@@ -180,6 +180,7 @@ final class BudgetOptimizer {
             return budget==envelope?this:new SearchResult(budget,steps,families,scorer);
         }
         @Override public long envelope(){return envelope;}
+        @Override public double[][] steps(){return steps.stream().map(s->new double[]{s.cost,s.xp}).toArray(double[][]::new);}
         @Override public int points(){return families.stream().mapToInt(List::size).sum();}
     }
     private static boolean dominatedEquivalentStance(Choice w,Style style,List<Choice> weapons){

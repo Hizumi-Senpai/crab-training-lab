@@ -9,6 +9,7 @@ import static org.junit.Assert.*;
 
 public class PreloadTest {
     private static final class Range implements ResultCache.Entry {
+        public double[][] steps(){return new double[0][];}
         final int size;
         Range(int size){this.size=size;}
         @Override public long envelope(){return Long.MAX_VALUE;}

@@ -14,6 +14,8 @@ final class ResultCache {
     interface Entry {
         long envelope();
         int points();
+        /** Cost and XP of each better kit overall, cheapest first. */
+        double[][] steps();
     }
     private final LinkedHashMap<Query<?>,Entry> entries=new LinkedHashMap<>(16,.75f,true);
     private final int maxEntries,maxPoints;

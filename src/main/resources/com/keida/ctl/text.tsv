@@ -6,7 +6,6 @@ peak-5-15	Peak +5 +15% Attack and Strength. Super attack/strength separately giv
 uses-strongest-supported	Uses the strongest supported unlocked offensive melee prayer(s); assumes sustained prayer points.
 bounded-whole-kit	Bounded whole-kit comparison; modeled costs only, no resale or supply quantity guarantee.
 compare-each-weapon	Compare each weapon with its own best supported kit within the total budget
-50m-gp-steps	50m GP steps up to 1b; enter any exact amount below or choose No limit.
 show-highest-xp	Show the highest-XP result in the main gear grid; does not buy or equip anything.
 gross-cached-prices	<html>Gross cached prices; no resale, fees or upkeep. Open bank to refresh ownership.</html>
 bank-snapshot-may	<html>Bank snapshot may become stale. Supported model only; some effects and unlocks unverified.</html>
@@ -19,7 +18,6 @@ no-listed-alternative	<html>No listed alternative improves this setup under thes
 bank-ownership-not	<html>Bank ownership not confirmed.</html>
 equipped-gear-shown	Equipped gear shown; estimate unavailable (unsupported item or stance).
 charged-thrust-2	<br>Charged Thrust · 2 rolls assumed (live validation pending)
-estimated-no-estimate	<html>Estimated<br>No estimate</html>
 estimated-xp-hr	Estimated XP/hr for the displayed kit and selected boost scenario, including configured uptime.
 future-setup-unlocks	<b>Future setup — unlocks needed</b><br>
 clear-current-selected	Clear the current selected-skill sample and begin again on the next XP gain.
@@ -39,14 +37,12 @@ requires-supported-setup	<html>Requires a supported setup and live skill XP.</ht
 hrs-with-level	 hrs<br>With level-ups: <b>
 best-value-set	<html><b>Best value</b><br>Set a budget to find cost-effective upgrades.</html>
 best-value-at	<html><b>Best value at current levels</b><br>
-compared-with-best	<html><b>Compared with best usable owned</b><br>
 cost-per-hour	<br><br><b>Cost per hour saved</b><br>
 gp-spent-remove	GP spent to remove one hour of training<br>on the way to your selected target level.<br>
 formula-gross-purchase	Formula: gross purchase cost ÷ hours saved.<br>
 example-100m-gp	Example: 100m GP ÷ 10 hrs = 10m GP/hr saved.<br>
 lower-more-cost	Lower is more cost-efficient; this is not profit.<br>
 excludes-resale-value	Excludes resale value, fees and ongoing supplies.<br>
-estimated-calculating	<html>Estimated<br>Calculating…</html>
 no-supported-single	No supported single-item purchase improves your owned setup within this budget.
 bank-not-scanned	Bank not scanned: open your bank to scan automatically. Items may already be owned.\n
 gp-nbest-xp	 GP)\n\nBest XP gain per million GP:\n
@@ -54,7 +50,6 @@ no-supported-purchase	No supported purchase combination improves your owned setu
 nbank-not-scanned	\nBank not scanned: open your bank to scan automatically. Items may already be owned.\n
 nbest-xp-gain	\n\nBest XP gain per 1m GP:\n
 cost-rate-trade	 cost/rate trade-offs found. Estimates use cached prices.
-include-modeled-quest	Include modeled quest/boss unlocks in Budget previews. Level-locked gear is always eligible for Budget previews; estimates use current stats.
 hypothetical-strength-boost	Hypothetical Strength boost for Eclipse atlatl and hunter’s spear; cost is separate from Ranged potion.
 account-wide-upgrade	Account-wide upgrade, manually confirmed; unchecked assumes 72% recovery.
 select-ava-upgrade	Select the Ava upgrade you applied to your quiver; not automatically detected. Unconfirmed assumes no recovery.
@@ -87,8 +82,6 @@ one-revenant-ether	 · One revenant ether per attack; purchase includes activati
 ruby-proc-60	 · Ruby proc: 60 damage (66 Zaryte), grants Ranged XP, costs player HP. Estimate assumes HP stays at least 10; healing/downtime not included.
 normal-attacks-only	 · Normal attacks only; 3 astral + 2 nature runes per cast
 standard-spell-bonus	 · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost
-estimated	<html>Estimated<br>—</html>
-total-damage-dps	Total damage DPS includes non-XP extra hits; estimated XP excludes them.
 unverified	<br><b>Unverified:</b> 
 future-setup-unlocks-needed	<br><b>Future setup — unlocks needed</b><br>Estimate at current stats
 ammo-runes-charges	</b><br>• Ammo / runes / charges
@@ -142,3 +135,6 @@ one-revenant-ether-per	<br>One revenant ether per attack; no Wilderness bonus at
 nblood-moon-pieces	\nBlood Moon pieces may enable the full-set effect.
 ancient-blessing-1	Ancient blessing (+1 Prayer); no direct melee DPS bonus
 modeled-charges-repairs	Modeled charges/repairs and prayer restoration; supply quantities unverified.
+budget-marks	Gold marks show where your gear really improves. Type any exact amount above.
+next-upgrade	The next budget that raises XP by 1% or more. Click to go there.
+total-damage-dps	Total damage DPS includes non-XP extra hits; estimated XP excludes them.

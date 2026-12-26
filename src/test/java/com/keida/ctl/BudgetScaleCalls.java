@@ -6,7 +6,6 @@ import static com.keida.ctl.BudgetScale.*;
 final class BudgetScaleCalls {
     private BudgetScaleCalls(){}
     static int floorIndex(long gp){
-        if(gp==UNLIMITED)return last();
-        return (int)Math.max(0,Math.min(MAX_FINITE,gp)/STEP);
+        int i=last();while(at(i)>Math.max(0,gp))i--;return i;
     }
 }

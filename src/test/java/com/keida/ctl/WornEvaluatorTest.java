@@ -45,12 +45,12 @@ public class WornEvaluatorTest {
         var ref=new OtherStylePanel[1];
         javax.swing.SwingUtilities.invokeAndWait(()->{
             var p=new OtherStylePanel(null);ref[0]=p;p.mode(true);
-            XpBenchmark.field(p,"Style view 0",javax.swing.JToggleButton.class).doClick(0);
+            XpBenchmark.field(p,"Gear view WORN",javax.swing.JToggleButton.class).doClick(0);
             p.snapshot(XpBenchmark.MAX,EquipmentSnapshot.empty().containers(Set.of(861,882),Set.of()),Map.of());
             p.snapshot(null,EquipmentSnapshot.empty(),Map.of());
         });
         javax.swing.SwingUtilities.invokeAndWait(()->{
-            var label=XpBenchmark.field(ref[0],"Style estimated XP",javax.swing.JLabel.class);
+            var label=XpBenchmark.field(ref[0],"Gear summary",javax.swing.JLabel.class);
             assertFalse(label.getText().contains("XP/hr"));
             ref[0].cancel();
         });

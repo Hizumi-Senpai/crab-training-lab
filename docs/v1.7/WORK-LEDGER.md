@@ -291,3 +291,17 @@ under 45 ms; 22 MB heap after collection. 513 Java tests / 99 suites; 149
 benchmark rows unchanged. Estimated review size 195.9k, just under the guard.
 Bonuses and prices are invented, so live timings and in-game behaviour still
 need checking. Submitted v1.6.0 untouched.
+
+## 1.8.0-dev: new look, part 1
+
+v1.7.0 (`16e3477`) is submitted and frozen on release/v1.7.0-draft; this branch
+goes on as 1.8.0-dev.
+
+- One Dashboard for all styles replaces the two copies of rate labels, view
+  buttons and budget controls.
+- The budget and the view now follow the user from style to style.
+- No scoring or search code changed.
+
+Evidence: 518 Java tests / 100 suites, 149 benchmark rows unchanged, sidebar
+painted and looked at for every style and Defence method. The paint tool uses a
+stand-in dark theme and no item icons, so the real client still needs a look.
