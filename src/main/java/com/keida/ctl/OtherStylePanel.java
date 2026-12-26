@@ -146,10 +146,7 @@ final class OtherStylePanel extends JPanel {
                 grid.add(loadedDarts);
             }else grid.add(new JPanel());continue;}var b=new UpgradeGlowButton(slot==GearSlot.WEAPON?"Wep":slot==GearSlot.SHIELD?"Off":slot.name().substring(0,1)+slot.name().substring(1).toLowerCase(Locale.ROOT));b.setFont(b.getFont().deriveFont(10f));b.setMargin(new Insets(1,1,1,1));b.setPreferredSize(new Dimension(46,38));b.setName("Style gear "+slot);b.addActionListener(e->{dartInspect=false;selectedSlot=selectedSlot==slot?null:slot;inspected.add(slot);hints.remove(slot);applyHints();shownAlternatives=8;renderSelection();});buttons.put(slot,b);grid.add(b);}
         grid.setMaximumSize(new Dimension(180,202));add(RateLayout.centeredGrid(grid));
-        var legend=new JPanel(new FlowLayout(FlowLayout.CENTER,3,0));
-        String[] keys={"Owned","Buy / charge","Supply","Locked"};Color[] colors={EquipmentGrid.OWNED,EquipmentGrid.PURCHASE,EquipmentGrid.UNKNOWN,EquipmentGrid.LOCKED};
-        for(int j=0;j<keys.length;j++){var key=new JLabel(keys[j]);key.setForeground(colors[j]);legend.add(key);}
-        Ui.height(legend,36);add(legend);add(comparison);
+        add(Ui.legend("Supply"));add(comparison);
         upkeep.setBorder(BorderFactory.createEmptyBorder(5,0,0,0));add(upkeep);
         economicButton.setName("Style economic comparison");
         economicButton.setToolTipText(Text.of("exact-bounded-comparison"));

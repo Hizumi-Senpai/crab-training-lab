@@ -20,6 +20,8 @@
   with "search too large".
 - Casting spells and drinking potions no longer restart the calculations.
 - Each style keeps its own potion and prayer choice when switching.
+- Defence no longer pushes the sidebar to the right, and the gear colour key
+  shows "Locked".
 - GitHub-backed development, pinned RuneLite dependency and CI.
 
 ## 1.6.0 — draft candidate (2026-12-25)

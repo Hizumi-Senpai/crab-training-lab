@@ -905,4 +905,25 @@ public class TrainingPanelTest {
             p.dispose();
         });
     }
+    private static void checkRows(Container column){
+        for(var row:column.getComponents()){
+            if(column.getLayout() instanceof BoxLayout)assertEquals("centred rows push the others aside: "+row.getName()+" "+row.getClass(),Component.LEFT_ALIGNMENT,row.getAlignmentX(),0);
+            if(row instanceof Container)checkRows((Container)row);
+        }
+    }
+    private static void layOut(Container c){c.doLayout();for(var x:c.getComponents())if(x instanceof Container)layOut((Container)x);}
+    @Test public void everyRowUsesTheFullWidthForEveryTrainingMethod() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();checkRows(p);
+            field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.DEFENCE);
+            var method=field(p,"Defence method",JComboBox.class);
+            for(int i=0;i<method.getItemCount();i++){
+                method.setSelectedIndex(i);p.setSize(225,3000);layOut(p);
+                int left=method.getParent().getX();
+                assertTrue(method.isVisible()&&method.getWidth()>180);
+                for(var row:p.getComponents())if(row.isVisible())assertEquals(String.valueOf(row.getName()),left,row.getX());
+            }
+            p.dispose();
+        });
+    }
 }

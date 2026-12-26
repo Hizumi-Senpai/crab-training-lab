@@ -35,7 +35,6 @@ import java.util.function.Consumer;
 import java.util.concurrent.ExecutionException;
 import java.awt.event.HierarchyEvent;
 import java.awt.Insets;
-import java.awt.FlowLayout;
 import java.awt.Cursor;
 import java.awt.GridLayout;
 import java.util.List;
@@ -55,7 +54,7 @@ class TrainingPanel extends PluginPanel {
     private final JLabel modeHeading=new JLabel("Gemstone Crab · Melee");
     private final JComboBox<Skill> skill = new JComboBox<>(Skill.values());
     private final JComboBox<String> defenceMethod=new JComboBox<>(new String[]{"Melee","Ranged (longrange)","Magic (defensive)"});
-    private final JPanel defenceControls=new JPanel(new BorderLayout());
+    private final JPanel defenceControls;
     private final JComboBox<Stance> baselineStyle = new JComboBox<>(Stance.values());
     private final JComboBox<Stance> alternativeStyle = new JComboBox<>(Stance.values());
     private final JSpinner target = new JSpinner(new SpinnerNumberModel(99, 1, 99, 1));
@@ -214,8 +213,7 @@ class TrainingPanel extends PluginPanel {
         baselineStyle.setSelectedItem(Stance.AGGRESSIVE);
         alternativeStyle.setSelectedItem(Stance.AGGRESSIVE);
         row("Skill", skill);
-        defenceControls.add(new JLabel("Defence method"),BorderLayout.WEST);defenceControls.add(defenceMethod,BorderLayout.CENTER);
-        defenceControls.setVisible(false);add(defenceControls);
+        defenceControls=row("Defence method",defenceMethod);defenceControls.setVisible(false);
         defenceMethod.addActionListener(e->{switchMode();refresh();});
         row("Target level", target);
         int advancedStart=getComponentCount();
@@ -288,12 +286,7 @@ class TrainingPanel extends PluginPanel {
         exitPreview.addActionListener(e->{selectedSwap=null;selectedSwapBase=null;swapPreview.setVisible(false);
             showSwapKit.setSelected(false);showSwapKit.setVisible(false);swapKitPane.setVisible(false);exitPreview.setVisible(false);renderView();});
         add(exitPreview);add(RateLayout.centeredGrid(equipmentGrid));
-        JPanel legend=new JPanel(new FlowLayout(FlowLayout.CENTER,4,0));
-        JLabel ownedLegend=new JLabel("Owned"),buyLegend=new JLabel("Buy / charge"),unknownLegend=new JLabel("Unknown");
-        ownedLegend.setForeground(EquipmentGrid.OWNED);buyLegend.setForeground(EquipmentGrid.PURCHASE);unknownLegend.setForeground(EquipmentGrid.UNKNOWN);
-        for(var l:new JLabel[]{ownedLegend,buyLegend,unknownLegend})legend.add(l);
-        var lockedLegend=Ui.label("Locked",EquipmentGrid.LOCKED);legend.add(lockedLegend);
-        Ui.height(legend,42);legend.setBorder(BorderFactory.createEmptyBorder(2,0,3,0));add(legend);
+        add(Ui.legend("Unknown"));
         comparison.setName("Automatic upgrade comparison");comparison.setVisible(false);add(comparison);
         buildInsights();upkeepStatus.setBorder(BorderFactory.createEmptyBorder(5,0,0,0));add(upkeepStatus);
         meleeEconomicButton.setName("Melee economic comparison");meleeEconomicButton.setVisible(false);
@@ -461,7 +454,7 @@ class TrainingPanel extends PluginPanel {
         JToggleButton manualToggle=new JToggleButton("Manual DPS calculator & guide");manualToggle.setName("Manual calculator");
         manualToggle.addActionListener(e->{manualPanel.setVisible(manualToggle.isSelected());revalidate();});
         advanced.add(manualToggle);advanced.add(manualPanel);
-        gear.setAlignmentX(Component.LEFT_ALIGNMENT);meleePanel=gear;add(gear);add(otherStyle);
+        gear.setAlignmentX(Component.LEFT_ALIGNMENT);meleePanel=gear;add(gear);add(otherStyle);Ui.alignLeft(this);
     }
     void setForgetBankAction(Runnable action){forgetBankAction=action;}
     void setPreferencesSink(Consumer<Preferences> sink){preferencesSink=sink;}
@@ -1399,7 +1392,7 @@ class TrainingPanel extends PluginPanel {
         methodGuide.setText(m.location+"\nAccess: "+state+" ("+m.requirement+")\nSupplies: "+m.supplies+"\n"+m.steps);
         methodGuide.setCaretPosition(0);
     }
-    private void row(String label, JComponent field) {
+    private JPanel row(String label, JComponent field) {
         field.setName(label);
         JPanel p = new JPanel();Ui.column(p);
         JLabel caption=new JLabel(label);caption.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -1407,7 +1400,7 @@ class TrainingPanel extends PluginPanel {
         p.add(caption);p.add(field);
         Ui.height(p,caption.getPreferredSize().height+field.getPreferredSize().height+4);
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
-        add(p);
+        add(p);return p;
     }
     void resetSession() {
         SessionDialogs.invalidate(this);
