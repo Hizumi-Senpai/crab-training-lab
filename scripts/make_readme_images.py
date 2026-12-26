@@ -1,6 +1,5 @@
-"""Draw the home page pictures from icon.png. Output: docs/images/*.svg.
+"""Draw the home page banner from the small crab icon. Output: docs/images/banner.svg.
 
-The panel picture is an illustration with example numbers, not a screenshot.
 Needs Pillow, which nothing else in the project uses.
 """
 import pathlib
@@ -14,7 +13,7 @@ CREAM, SOFT, ORANGE, TEAL, GOLD, GREEN = "#f6e9d8", "#c9b6a3", "#f2701d", "#6cc4
 
 
 def crab(x, y, size):
-    im = Image.open(ROOT / "icon.png").convert("RGBA")
+    im = Image.open(ROOT / "src/main/resources/com/keida/ctl/icon.png").convert("RGBA")
     out = []
     for row in range(im.height):
         col = 0
@@ -58,52 +57,6 @@ STATES = (("Free", "62,400", "137.0", 0, ""), ("50,000,000", "71,900", "118.9", 
 SLOTS = {"head": (1, 0), "cape": (0, 1), "neck": (1, 1), "weapon": (0, 2), "body": (1, 2), "shield": (2, 2), "legs": (1, 3), "hands": (0, 4), "feet": (1, 4), "ring": (2, 4)}
 
 
-def slider():
-    n, total = len(STATES), 14
-    css = [f".s{{opacity:0;animation-duration:{total}s;animation-iteration-count:infinite;animation-timing-function:step-end}}"]
-    move = []
-    for i, state in enumerate(STATES):
-        a, b = 100 * i / n, 100 * (i + 1) / n
-        css.append(f".s{i}{{animation-name:k{i}}}@keyframes k{i}{{0%{{opacity:{int(i == 0)}}}{a:g}%{{opacity:1}}{b:g}%{{opacity:{int(b == 100)}}}}}")
-        move.append(f"{a:g}%,{b - 5:g}%{{transform:translateX({state[3]}px)}}")
-    css.append(f".h{{animation:m {total}s ease-in-out infinite}}@keyframes m{{{''.join(move)}100%{{transform:translateX({STATES[0][3]}px)}}}}")
-    css.append("@media (prefers-reduced-motion:reduce){.s,.h{animation:none}.s2{opacity:1}.h{transform:translateX(128px)}}")
-    x, y, w = 70, 40, 368
-    out = [f'<rect x="{x}" y="{y}" width="{w}" height="600" rx="8" fill="#2b2b2b" stroke="{LINE}"/>',
-           text(x + 24, y + 38, "Crab Training Lab", 19, GOLD, 600), text(x + 24, y + 62, "Gemstone Crab · Melee", 15, "#b9b9b9")]
-    for i, tab in enumerate(("Worn", "Owned", "Budget")):
-        out.append(f'<rect x="{x + 24 + i * 108}" y="{y + 80}" width="104" height="32" fill="{"#4b4b4b" if i == 2 else "#1f1f1f"}"/>' + text(x + 76 + i * 108, y + 102, tab, 15, "#e8e8e8", 400, 'text-anchor="middle"'))
-    out.append(text(x + 24, y + 142, "Budget (GP)", 15, "#d0d0d0"))
-    out.append(f'<rect x="{x + 32}" y="{y + 164}" width="304" height="4" fill="#555"/><g class="h"><path d="M{x + 24} {y + 155}h16v14l-8 9l-8-9z" fill="{ORANGE}"/></g>')
-    for i, (budget, xp, hours, _, bought) in enumerate(STATES):
-        g = [text(x + 344, y + 142, budget, 15, "#f0f0f0", 600, 'text-anchor="end"'),
-             text(x + 24, y + 226, xp, 32, GOLD, 700), text(x + 344, y + 226, hours + " hrs", 22, "#e0e0e0", 600, 'text-anchor="end"')]
-        for name, (cx, cy) in SLOTS.items():
-            sx, sy = x + 76 + cx * 76, y + 252 + cy * 58
-            two_handed = name == "shield" and i >= 2
-            colour = "#4a4a4a" if two_handed else GOLD if name in bought.split() else GREEN
-            g.append(f'<rect x="{sx}" y="{sy}" width="68" height="50" fill="#1d1d1d" stroke="{colour}" stroke-width="2"/>' + text(sx + 34, sy + 31, name.capitalize(), 14, "#777" if two_handed else "#e4e4e4", 400, 'text-anchor="middle"'))
-        out.append(f'<g class="s s{i}">{"".join(g)}</g>')
-    out.append(text(x + 24, y + 194, "Estimated XP/hr", 13, "#a5a5a5") + text(x + 344, y + 194, "to level 99", 13, "#a5a5a5", 400, 'text-anchor="end"'))
-    out.append(f'<rect x="{x + 84}" y="{y + 556}" width="14" height="14" fill="none" stroke="{GREEN}" stroke-width="2"/>' + text(x + 106, y + 568, "Owned", 14, "#cfcfcf"))
-    out.append(f'<rect x="{x + 196}" y="{y + 556}" width="14" height="14" fill="none" stroke="{GOLD}" stroke-width="2"/>' + text(x + 218, y + 568, "To buy", 14, "#cfcfcf"))
-    notes = (("Pick a skill and target level", "Attack, Strength, Defence, Ranged or Magic."),
-             ("Open your bank once", "The plugin remembers which training gear you own."),
-             ("Slide your budget", "The best kit it can find changes as you drag."),
-             ("See what each upgrade is worth", "XP per hour, time saved and total cost."))
-    for i, (head, body) in enumerate(notes):
-        ty = 128 + i * 122
-        out.append(f'<rect x="520" y="{ty - 34}" width="48" height="48" fill="{ORANGE if i == 2 else PANEL}" stroke="{ORANGE}" stroke-width="2"/>' + text(544, ty - 1, str(i + 1), 24, CREAM, 700, 'text-anchor="middle"'))
-        out.append(text(594, ty - 10, head, 27, CREAM, 600) + text(594, ty + 20, body, 20, SOFT))
-    out.append(text(594, 616, "Illustration with example numbers.", 16, "#9c8a7a"))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-label="Illustration: as the budget slider moves up, the suggested gear and the estimated XP per hour change">
-<style>{"".join(css)}</style><rect width="1200" height="680" rx="18" fill="{INK}"/>
-{chr(10).join(out)}
-</svg>
-'''
-
-
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "banner.svg").write_text(banner(), encoding="utf-8")
-    (OUT / "budget-slider.svg").write_text(slider(), encoding="utf-8")

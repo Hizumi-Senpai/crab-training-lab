@@ -3,13 +3,21 @@
 **A free RuneLite plugin that finds the gear giving you the most XP per hour at the Gemstone Crab**, using what you own, or what you could buy with the GP you choose.
 
 > [!NOTE]
-> **Not on the Plugin Hub yet.** Version 1.7.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
+> **Not on the Plugin Hub yet.** Version 2.0.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
 
-<img src="docs/images/budget-slider.svg" alt="Illustration with example numbers: as the budget slider moves up, the suggested gear and the estimated XP per hour change" width="100%">
+<p align="center"><img src="docs/images/panel.png" width="290" alt="Screenshot of the sidebar: 108,433 estimated XP per hour for Strength, 3.7 hours to level 93, 58 max hit, the budget slider with gold upgrade marks, and the suggested gear with a glowing cape slot"><br><em>A real screenshot. Your numbers depend on your levels, gear and prices.</em></p>
+
+## See it at a glance
+
+- **Your XP per hour**, hours to your goal, max hit, hit chance and DPS, with your real rate right below.
+- **A budget slider with gold marks** where your gear really gets better. **Next upgrade** jumps to the next one.
+- **Borders that mean something:** gold is gear to buy, red is gear you can't use yet.
+- **A glowing slot** has a better option. Click it to see what and how to get it.
+- **Pin any item** and the rest of the kit is built around it. Handy for a cape you plan to earn.
 
 ## Why not just wear best-in-slot?
 
-The setup with the highest DPS isn't always the fastest way to train the skill you picked. Attack style, shared XP, spell XP, level requirements and price all matter. This plugin compares whole setups by **XP per hour in your chosen skill**.
+The setup with the highest DPS isn't always the fastest way to train the skill you picked. Attack style, spell XP, level requirements and price all matter. This plugin compares whole setups by **XP per hour in your chosen skill**.
 
 | View | What it answers |
 |---|---|
@@ -19,12 +27,13 @@ The setup with the highest DPS isn't always the fastest way to train the skill y
 
 It covers Attack, Strength, Defence, Ranged and Magic, with prayers, potions and spells. Click any gear slot to see alternatives and why they are better or worse.
 
-## New in 1.7.0
+## New in 2.0
 
-- **The budget slider answers right away.** Budgets for every style are worked out in the background while the panel is open, and remembered when you switch.
-- **Casting spells or drinking potions no longer restarts the calculations.**
-- **Whole-kit cost comparisons now work without a budget limit.** They show the fastest setup, the cheapest to run, the best value and the one where prayer lasts longest.
-- **A cleaner sidebar.** Defence training no longer pushes the panel sideways.
+- **A completely new look**, shared by every combat style.
+- **Budgets answer right away.** They are worked out in the background and remembered.
+- **Pinned gear** that stays on while you move the budget, and is still there next time.
+- **Small steps for small budgets:** 1m, 2m, 3m, 5m and up, or type any amount.
+- **Lighter on the game** while you play.
 
 See the [changelog](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/CHANGELOG.md) for everything.
 
@@ -32,22 +41,24 @@ See the [changelog](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/
 
 Once it's on the Plugin Hub:
 
-1. Pick a skill and your target level.
+1. Pick a skill, and set your target level next to **hours to**.
 2. Open your bank once, so the plugin knows which training gear you own.
-3. Choose **Worn**, **Owned** or **Budget**, then drag the slider.
+3. Choose **Worn**, **Owned** or **Budget**. In Budget, drag the slider or press **Next upgrade**.
+4. Click a gear slot to compare, and **Use** to pin an item.
 
 ## Good to know
 
 - Numbers are **estimates** from modelled combat and RuneLite's cached Grand Exchange prices. Your real rate can differ.
 - Boosts, stances and gear you haven't unlocked are "what if" setups. "Best" means best among the gear and effects the plugin supports.
+- Budget can include gear you can't use yet. It has a red border, and hovering shows what it needs.
 - Costs leave out resale value and trading fees. A few item effects are still unconfirmed and are marked where they matter.
 - Progression routes, AFK profiles and manual casting are **experimental**.
 
-[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V1.7.0.md)
+[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V2.0.0.md)
 
 ## Privacy and safety
 
-The plugin only reads and shows information. It never clicks, fights, equips or buys anything, sends no telemetry and makes no network requests of its own. The gear IDs from your last bank visit are saved per character through RuneLite, and you can clear them in **Advanced settings**.
+The plugin only reads and shows information. It never clicks, fights, equips or buys anything, sends no telemetry and makes no network requests of its own. The gear IDs from your last bank visit are saved per character through RuneLite, and you can clear them in **Advanced settings**. Pinned items and your settings are saved through RuneLite too.
 
 ## Help
 

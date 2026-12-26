@@ -329,3 +329,9 @@ unchanged, estimated review size 195.8k. Not checked in the real client yet.
 
 Evidence: results and work counts of all 149 benchmark rows unchanged.
 Per-tick savings are by design and not measured in the real client.
+
+## 2.0.0 release candidate
+
+Home page rewritten for the new look with a real screenshot from the
+maintainer. Frozen on release/v2.0.0-draft, which replaces the unpublished
+v1.7.0 in the Plugin Hub submission. See docs/V2.0.0.md.

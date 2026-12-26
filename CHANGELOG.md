@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 — in development
+## 2.0.0 — release candidate (2026-12-25)
 
 - New look: XP/hr, hours to your goal, max hit, hit chance and DPS at the top,
   with your real rate underneath. Every style shares it.
