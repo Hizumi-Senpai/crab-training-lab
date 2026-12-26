@@ -62,7 +62,7 @@ final class WornEvaluator {
             }
         }
         var w=kit.get(GearSlot.WEAPON);
-        if(w==null)return new WornEvaluator(null,omitted,range?"You are not wearing a Ranged weapon.":"You are not wearing a Magic weapon.");
+        if(w==null)return new WornEvaluator(null,List.of(),range?"You are not wearing a Ranged weapon.":"You are not wearing a Magic weapon.");
         for(var slot:new ArrayList<>(kit.keySet())){
             var item=kit.get(slot);
             if(supportsWeapon(item,w,range))continue;
