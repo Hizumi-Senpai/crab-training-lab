@@ -305,3 +305,16 @@ goes on as 1.8.0-dev.
 Evidence: 518 Java tests / 100 suites, 149 benchmark rows unchanged, sidebar
 painted and looked at for every style and Defence method. The paint tool uses a
 stand-in dark theme and no item icons, so the real client still needs a look.
+
+## 1.8.0-dev: pinned gear
+
+- "Use" on a slot card pins an item for its style; unowned reward capes can be
+  pinned too. Gain and cost tiles cover purchases only, so both leave pins out.
+- Both slot lists share one card. Removed: a slot list that was never visible
+  and the text copy of a previewed kit, which the gear grid already shows.
+
+Evidence: 120 random melee and 60 random Ranged/Magic shops with one or two pins
+match an enumeration of every legal kit; planted mistakes in each of the five
+places that force a slot are detected. Pins survive a world hop, and an
+impossible pin is explained. 525 Java tests / 101 suites, 149 benchmark rows
+unchanged, estimated review size 195.8k. Not checked in the real client yet.

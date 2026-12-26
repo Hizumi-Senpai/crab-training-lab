@@ -12,7 +12,6 @@ bank-snapshot-may	<html>Bank snapshot may become stale. Supported model only; so
 all-estimates-use	<html>All estimates use the same combat uptime setting. Adjust it for breaks and lost damage; it is not a measured XP rate.</html>
 excluded-by-ctl	Excluded by CTL, not a restriction on your character.\n\n
 no-cached-eligible	No cached eligible GE prices yet. Try Read GE prices again.
-within-current-per	Within current per-swap budget; not a full-set search.
 full-kit-search	Full-kit search unavailable; reduce budget or turn off full-kit mode.
 no-listed-alternative	<html>No listed alternative improves this setup under these assumptions.</html>
 bank-ownership-not	<html>Bank ownership not confirmed.</html>
@@ -83,7 +82,6 @@ ruby-proc-60	 · Ruby proc: 60 damage (66 Zaryte), grants Ranged XP, costs playe
 normal-attacks-only	 · Normal attacks only; 3 astral + 2 nature runes per cast
 standard-spell-bonus	 · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost
 unverified	<br><b>Unverified:</b> 
-future-setup-unlocks-needed	<br><b>Future setup — unlocks needed</b><br>Estimate at current stats
 ammo-runes-charges	</b><br>• Ammo / runes / charges
 hopper-extra-shot	Hopper extra shot: estimated; XP, rounding / consumption unverified<br>
 gp-supply-availability	 GP. Supply availability not verified. Quiver recovery and crystal incoming hits use the selected assumptions.
@@ -138,3 +136,6 @@ modeled-charges-repairs	Modeled charges/repairs and prayer restoration; supply q
 budget-marks	Gold marks show where your gear really improves. Type any exact amount above.
 next-upgrade	The next budget that raises XP by 1% or more. Click to go there.
 total-damage-dps	Total damage DPS includes non-XP extra hits; estimated XP excludes them.
+use-item	Keep this item on and build the rest of the kit around it.
+pinned	Stays on while you move the budget or change options, and is not in the GP cost. Click to unpin.
+pins-block	No kit fits your pinned gear. Click a pinned item above to unpin it.

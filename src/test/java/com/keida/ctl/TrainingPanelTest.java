@@ -7,7 +7,22 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TrainingPanelTest {
-    private static Component find(Container parent, String name) {
+    private static String cards(TrainingPanel p){
+        var out=new StringBuilder();var todo=new java.util.ArrayDeque<Container>();todo.add(field(p,"Visual slot alternatives",JPanel.class));
+        while(!todo.isEmpty())for(var c:todo.pop().getComponents()){if(c instanceof JLabel)out.append(((JLabel)c).getText()).append("\n");if(c instanceof Container)todo.add((Container)c);}
+        return out.toString();
+    }
+    private static void waitForCards(TrainingPanel p,java.util.concurrent.CountDownLatch ready,String text){
+        field(p,"Visual slot alternatives",JPanel.class).addContainerListener(new java.awt.event.ContainerAdapter(){
+            @Override public void componentAdded(java.awt.event.ContainerEvent e){if(cards(p).contains(text))ready.countDown();}
+        });
+    }
+    /** Click a slot card: a quick look at one changed item. */
+    private static void look(TrainingPanel p,int id){
+        var card=field(p,"Preview swap "+id,JPanel.class);
+        for(var l:card.getMouseListeners())l.mouseClicked(new java.awt.event.MouseEvent(card,java.awt.event.MouseEvent.MOUSE_CLICKED,0,java.awt.event.InputEvent.BUTTON1_DOWN_MASK,1,1,1,false,java.awt.event.MouseEvent.BUTTON1));
+    }
+    static Component find(Container parent, String name) {
         for (Component c : parent.getComponents()) {
             if (name.equals(c.getName())) return c;
             if (c instanceof Container) {
@@ -231,25 +246,21 @@ public class TrainingPanelTest {
             var snap=EquipmentSnapshot.empty().bank(java.util.Set.of(scim.entry.id)).containers(java.util.Set.of(scim.entry.id),java.util.Set.of(123456));
             p.updateEquipment(java.util.List.of(scim),UpgradePlannerTest.MAX,"Price snapshot",snap,java.util.List.of(new UpgradePlanner.Quote(UpgradePlannerTest.AXE,2_000_000)));
             assertTrue(field(p,"Gear slot WEAPON",JButton.class).isEnabled());
-            var area=field(p,"Slot alternatives",JTextArea.class);
-            area.getDocument().addDocumentListener(listener(slots,area,"Zombie axe"));
+            waitForCards(p,slots,"Zombie axe");
             field(p,"Gear slot WEAPON",JButton.class).doClick();
         });
         assertTrue(slots.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
-            var p=holder[0];assertTrue(field(p,"Slot alternatives",JTextArea.class).getText().contains("2,000,000 GP"));
+            var p=holder[0];assertTrue(cards(p).contains("2,000,000 GP"));
             assertTrue(field(p,"Visual slot alternatives",JPanel.class).getComponentCount()>0);
-            field(p,"Preview swap 28810",JButton.class).doClick();
-            assertTrue(label(p,"Swap preview").contains("Zombie axe"));
-            assertTrue(label(p,"Swap preview").contains("Total kit cost"));
+            look(p,28810);
+            assertTrue(label(p,"Gear view status").contains("2,000,000 GP total"));
             assertTrue(field(p,"Gear slot WEAPON",JButton.class).getToolTipText().contains("Zombie axe"));
             assertTrue(label(p,"Gear view status").contains("Preview"));
             assertTrue(label(p,"Automatic upgrade comparison").contains("<b>2m</b>"));
             field(p,"Exit swap preview",JButton.class).doClick();
             assertTrue(field(p,"Gear slot WEAPON",JButton.class).getToolTipText().contains("Dragon scimitar"));
-            field(p,"Preview swap 28810",JButton.class).doClick();
-            field(p,"Show preview equipment",JToggleButton.class).doClick();
-            assertTrue(field(p,"Preview equipment",JTextArea.class).getText().contains("Zombie axe"));
+            look(p,28810);
             p.updateCatalogAudit(java.util.List.of("Test item — missing-requirements"));
             assertTrue(field(p,"Unmodeled gear",JToggleButton.class).isVisible());
             assertTrue(label(p,"Automatic upgrade comparison").contains("<b>2m</b>"));
@@ -258,7 +269,7 @@ public class TrainingPanelTest {
             field(p,"Search slot alternatives",JTextField.class).setText("zombie");
             assertNotNull(find((Container)p,"Preview swap 28810"));
             p.resetSession();assertFalse(field(p,"Gear slot WEAPON",JButton.class).isEnabled());
-            assertEquals("",field(p,"Slot alternatives",JTextArea.class).getText());
+            assertEquals("",cards(p));
         });
     }
     @Test public void automaticOwnedSearchAndGearViews() throws Exception {
@@ -407,16 +418,15 @@ public class TrainingPanelTest {
         });
         assertTrue(ready.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
-            var p=holder[0];var area=field(p,"Slot alternatives",JTextArea.class);
-            area.getDocument().addDocumentListener(listener(initial,area,"Zombie axe"));
+            var p=holder[0];
+            waitForCards(p,initial,"Zombie axe");
             field(p,"Gear slot WEAPON",JButton.class).doClick();
         });
         assertTrue(initial.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];
-            field(p,"Preview swap 28810",JButton.class).doClick();
-            var area=field(p,"Slot alternatives",JTextArea.class);
-            area.getDocument().addDocumentListener(listener(refreshed,area,"No eligible alternatives"));
+            look(p,28810);
+            waitForCards(p,refreshed,"No eligible alternatives");
             field(p,"Purchase budget GP",JSpinner.class).setValue(1_000_000L);
         });
         assertTrue(refreshed.await(10,java.util.concurrent.TimeUnit.SECONDS));
@@ -622,12 +632,11 @@ public class TrainingPanelTest {
             assertFalse(field(p,"Style slot alternatives",JPanel.class).isVisible());
             hands.doClick();
             assertTrue(field(p,"Style slot alternatives",JPanel.class).isVisible());
-            var preview=field(p,"Style preview 2491",JButton.class);
+            var preview=field(p,"Use 2491",JButton.class);
             assertNotNull(preview);preview.doClick();
             assertTrue(hands.getToolTipText().toLowerCase(java.util.Locale.ROOT).contains("d'hide"));
-            var exit=field(p,"Style exit preview",JButton.class);
-            assertTrue(exit.isVisible());exit.doClick();
-            assertTrue(hands.getToolTipText().contains("Zaryte vambraces"));assertFalse(exit.isVisible());
+            field(p,"Unpin HANDS",JButton.class).doClick();
+            assertTrue(hands.getToolTipText().contains("Zaryte vambraces"));assertNull(find((Container)p,"Unpin HANDS"));
             p.dispose();
         });
     }
@@ -834,14 +843,13 @@ public class TrainingPanelTest {
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];var cape=field(p,"Gear slot CAPE",JButton.class);
             assertTrue(Boolean.TRUE.equals(cape.getClientProperty("upgradeHint")));
-            var area=field(p,"Slot alternatives",JTextArea.class);
-            area.getDocument().addDocumentListener(listener(alternatives,area,"Infernal cape"));
+            waitForCards(p,alternatives,"Infernal cape");
             cape.doClick();assertEquals(Boolean.FALSE,cape.getClientProperty("upgradeHint"));
         });
         assertTrue(alternatives.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];var cape=field(p,"Gear slot CAPE",JButton.class);
-            field(p,"Preview swap 21295",JButton.class).doClick();
+            look(p,21295);
             assertTrue(cape.getToolTipText().contains("Unowned reward"));
             assertEquals(EquipmentGrid.LOCKED,((javax.swing.border.LineBorder)cape.getBorder()).getLineColor());
             assertTrue(label(p,"Gear view status").contains("Unowned reward"));

@@ -24,6 +24,7 @@ final class Dashboard extends JPanel {
     private double[][] steps={};
     private long nextCost;
     private boolean sync;
+    final Pins pins=new Pins();
     View view=View.OWNED;
     long budget;
     Runnable viewChanged=()->{},budgetChanged=()->{};
@@ -50,7 +51,7 @@ final class Dashboard extends JPanel {
         next.setHorizontalAlignment(SwingConstants.LEFT);next.setMargin(new Insets(2,4,2,4));Ui.height(next,24);
         next.setToolTipText(Text.of("next-upgrade"));next.addActionListener(e->choose(nextCost));
         budgetBox.add(Box.createVerticalStrut(6));Ui.height(exact,26);budgetBox.add(exact);budgetBox.add(unlimited);budgetBox.add(slider);budgetBox.add(next);
-        add(budgetBox);Ui.alignLeft(this);
+        add(budgetBox);add(pins);Ui.alignLeft(this);
         slider.addChangeListener(e->choose(BudgetScale.at(slider.getValue())));
         exact.addChangeListener(e->choose(((Number)exact.getValue()).longValue()));
         budget(20_000_000);show(view);estimate(null,"");target(-1,99,Double.NaN);
@@ -73,7 +74,7 @@ final class Dashboard extends JPanel {
         if(right!=null)p.add(right,BorderLayout.EAST);
         Ui.height(p,p.getPreferredSize().height);return p;
     }
-    void show(View v){view=v;views[v.ordinal()].setSelected(true);budgetBox.setVisible(v==View.AFFORDABLE);revalidate();}
+    void show(View v){view=v;views[v.ordinal()].setSelected(true);budgetBox.setVisible(v==View.AFFORDABLE);pins.setVisible(v!=View.WORN);revalidate();}
     private void choose(long gp){if(!sync&&gp!=budget){budget(gp);budgetChanged.run();}}
     void budget(long gp){
         sync=true;budget=gp;slider.setValue(BudgetScale.position(gp));

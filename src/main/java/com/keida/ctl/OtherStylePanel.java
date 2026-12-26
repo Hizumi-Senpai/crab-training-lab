@@ -23,6 +23,8 @@ final class OtherStylePanel extends JPanel {
     final JPanel options=new JPanel(),tools=new JPanel();
     private final JLabel kitNote=new JLabel(),note=new JLabel(),upkeep=new JLabel(),comparison=new JLabel(),selection=new JLabel();
     private boolean future;
+    /** Shown while the rest of a newly pinned kit is worked out. */
+    private Plan pinPreview;
     private final JPanel alternatives=new JPanel();
     private final JCheckBox economicExtended=new JCheckBox("Extended economic comparison");
     private final JCheckBox economicWeaponOnly=new JCheckBox("Compare selected weapon only");
@@ -83,7 +85,7 @@ final class OtherStylePanel extends JPanel {
     /** On its own, with its own top section. */
     OtherStylePanel(ItemManager images){
         this(images,new ResultCache(),()->{},new Dashboard());
-        add(dash,0);add(options);add(tools);dash.viewChanged=dash.budgetChanged=this::schedule;
+        add(dash,0);add(options);add(tools);dash.viewChanged=dash.budgetChanged=dash.pins.changed=this::schedule;dash.pins.style(style());
     }
     OtherStylePanel(ItemManager images,ResultCache cache,Runnable inputsChanged,Dashboard dash){
         this.images=images;this.dash=dash;Ui.column(options);Ui.column(tools);this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
@@ -135,14 +137,10 @@ final class OtherStylePanel extends JPanel {
         economicWeaponOnly.setToolTipText(Text.of("keep-currently-displayed"));tools.add(economicWeaponOnly);
         economicExtended.setName("Style economic extended");economicExtended.setVisible(false);
         economicExtended.setToolTipText(Text.of("allow-larger-search"));tools.add(economicExtended);
-        economicButton.setVisible(false);economicButton.addActionListener(e->compareEconomics());tools.add(economicButton);cashflowButton.setName("Style cashflow scenario");cashflowButton.setVisible(false);
-        cashflowButton.addActionListener(e->openCashflow());tools.add(cashflowButton);
-        progressionButton.setName("Style progression preview");progressionButton.setVisible(false);
+        economicButton.setVisible(false);economicButton.addActionListener(e->compareEconomics());tools.add(economicButton);tool(cashflowButton,"Style cashflow scenario",this::openCashflow);
+        tool(progressionButton,"Style progression preview",this::openProgression);
         progressionButton.setToolTipText(Text.of("bounded-training-route"));
-        progressionButton.addActionListener(e->openProgression());tools.add(progressionButton);
-        manualMagicButton.setName("Manual magic preview");manualMagicButton.setVisible(false);manualMagicButton.addActionListener(e->openManualMagic());tools.add(manualMagicButton);
-        afkButton.setName("Style AFK preview");afkButton.setVisible(false);afkButton.addActionListener(e->openAfk());tools.add(afkButton);
-        afkGearButton.setVisible(false);afkGearButton.setName("Style owned AFK search");afkGearButton.addActionListener(e->openAfkGear());tools.add(afkGearButton);
+        tool(manualMagicButton,"Manual magic preview",this::openManualMagic);tool(afkButton,"Style AFK preview",this::openAfk);tool(afkGearButton,"Style owned AFK search",this::openAfkGear);
         economicResults.setName("Style economic results");Ui.column(economicResults);tools.add(economicResults);
         add(selection);
         exitPreview.setName("Style exit preview");exitPreview.setVisible(false);
@@ -161,11 +159,17 @@ final class OtherStylePanel extends JPanel {
         for(var part:new JPanel[]{this,options,tools})Ui.alignLeft(part);
         render();
     }
+    private void tool(JButton button,String name,Runnable action){Ui.tool(button,name,action);tools.add(button);}
     void setFuture(boolean value){if(future!=value){future=value;schedule();}}
     double estimate(){return displayed==null?Double.NaN:displayed.xp;}
     private int view(){return dash.view.ordinal();}
     private Levels scenarioLevels(){return scenarioLevels(range,defensive,atlatlBoost.isSelected());}
+    private String style(){return range?"ranged":"magic";}
+    private Set<Integer> searchOwned(boolean range){return dash.pins.with(snapshot.owned(),range?"ranged":"magic");}
     private Levels scenarioLevels(boolean range,boolean defensive,boolean atlatl){
+        return dash.pins.apply(baseLevels(range,defensive,atlatl),range?"ranged":"magic");
+    }
+    private Levels baseLevels(boolean range,boolean defensive,boolean atlatl){
         return defenceTraining(OtherStyleOptimizer.chinDistance(godScenario(upkeepScenario(skillCapeRecoveryScenario(OtherStyleOptimizer.atlatlBoost(levels,range&&atlatl),skillCapeVorkath.isSelected()),new int[]{0,72,80}[quiverRecovery.getSelectedIndex()],((Number)crystalHits.getValue()).intValue()),godSara.isSelected(),godGuthix.isSelected(),godZam.isSelected(),godCharge.isSelected()),((Number)chinDistance.getValue()).intValue()),defensive);
     }
     private Levels previewLevels(){return futureLevels(scenarioLevels(),future&&view()==2);}
@@ -185,14 +189,14 @@ final class OtherStylePanel extends JPanel {
             query(ranged,future,on[0],bonuses,ammo,spell,false,true));
     }
     private StyleQuery query(boolean ranged,Levels lv,boolean potion,PrayerBonuses bonuses,int ammo,Spell spell,boolean purchases,boolean preview){
-        return new StyleQuery(ranged,lv,snapshot.owned(),prices,purchases,potion,bonuses,uptime,ammo,spell,preview);
+        return new StyleQuery(ranged,lv,searchOwned(ranged),prices,purchases,potion,bonuses,uptime,ammo,spell,preview);
     }
     void showPreloaded(){if(debounce.isRunning()||worker.active())request(false);showUpgrades();}
     private void showUpgrades(){
         if(isVisible()&&levels!=null)dash.upgrades(cache.lookup(query(range,futureLevels(scenarioLevels(),future),potion.isSelected(),boosts(range,scenarioLevels(),prayer.isSelected()),selectedAmmo,selectedSpell,true,true),Long.MAX_VALUE));
     }
     void mode(boolean ranged){mode(ranged,false);}
-    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;var on=scenarios.getOrDefault(List.of(range,defensive),new boolean[3]);potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}atlatlBoost.setVisible(range);upkeepScenarios.setVisible(range);godScenarios.setVisible(!range);potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();schedule();}
+    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;pinPreview=null;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;var on=scenarios.getOrDefault(List.of(range,defensive),new boolean[3]);potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}atlatlBoost.setVisible(range);upkeepScenarios.setVisible(range);godScenarios.setVisible(!range);potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();dash.pins.style(style());schedule();}
     void prayerState(int p,boolean r,boolean a,boolean d,boolean v){if(prayerLevel==p&&rigour==r&&augury==a&&deadeye==d&&vigour==v)return;prayerLevel=p;rigour=r;augury=a;deadeye=d;vigour=v;updatePrayerLabel();schedule();}
     private boolean spellAvailable(Spell spell){
         return levels!=null&&spell.unlocked(scenarioLevels());
@@ -233,7 +237,7 @@ final class OtherStylePanel extends JPanel {
             manualBlessing=null;
         }
         levels=lv;snapshot=snap;prices=Map.copyOf(quotes);updatePrayerLabel();refreshMagicSpells();
-        if(lv==null){cache.clear();cancel();displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedSlot=null;dartInspect=false;selectedAmmo=0;selectedSpell=null;refreshMagicSpells();render();}
+        if(lv==null){cache.clear();cancel();pinPreview=null;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedSlot=null;dartInspect=false;selectedAmmo=0;selectedSpell=null;refreshMagicSpells();render();}
         else if(changed)schedule();
         else if(restoreChanged){clearEconomics();renderText();if(selectedSlot!=null)renderSelection();}
     }
@@ -270,8 +274,9 @@ final class OtherStylePanel extends JPanel {
         boolean ready=v!=0&&priorOwned!=null&&priorInspect!=null;
         if(!ready&&worker.active()&&active.equals(requestKey))return;
         cancel();manualBlessing=null;
-        displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();
+        displayed=basePlan=pinPreview;ownedBest=null;plans=List.of();inspectionPlans=List.of();
         if(ready){
+            pinPreview=null;
             ownedBest=priorOwned.best(0);
             plans=inspectionPlans=priorInspect.at(inspectBudget);
             displayed=basePlan=plans.isEmpty()?null:plans.get(0);
@@ -302,7 +307,7 @@ final class OtherStylePanel extends JPanel {
                 return inspectResult.at(inspectBudget);
             }
             protected void done(){
-                if(!worker.finish(this))return;active=List.of();
+                if(!worker.finish(this))return;active=List.of();pinPreview=null;
                 try{
                     var result=get();
                     // Only the current generation can publish completed frontiers.
@@ -335,7 +340,7 @@ final class OtherStylePanel extends JPanel {
         economicResults.add(new JLabel("Comparing whole kits…"));economicResults.revalidate();
         final boolean r=range,p=potion.isSelected(),preview=view()==2;
         final var lv=futureLevels(scenarioLevels(),preview&&future);
-        final var owned=Set.copyOf(snapshot.owned());
+        final var owned=searchOwned(r);
         final var quotes=prices;final long budgetLimit=preview?dash.budget:0;
         final var spell=selectedSpell;final int ammo=selectedAmmo,points=prayerLevel;
         final double active=uptime;
@@ -387,12 +392,13 @@ final class OtherStylePanel extends JPanel {
         return dart==null?"Unknown darts":dart.gear.getName();
     }
     private void render(){
+        var pins=levels==null?null:scenarioLevels();
         for(var e:buttons.entrySet()){
             var slot=e.getKey();var button=e.getValue();var i=displayed==null?null:displayed.kit.get(slot);
             boolean freeAmmo=slot==GearSlot.AMMO&&freeAmmoSlot(displayed,range);
             if(freeAmmo)i=null;
             button.setIcon(null);button.setText(slot==GearSlot.WEAPON?"Wep":slot==GearSlot.SHIELD?"Off":slot.name().substring(0,1)+slot.name().substring(1).toLowerCase(Locale.ROOT));
-            button.outline(EquipmentGrid.QUIET);button.item(i==null?0:i.id);button.setEnabled(displayed!=null&&!(slot==GearSlot.SHIELD&&displayed.kit.get(GearSlot.WEAPON).gear.isTwoHanded())&&(range||slot!=GearSlot.AMMO)||range&&slot==GearSlot.AMMO||!range&&slot==GearSlot.WEAPON);
+            button.outline(EquipmentGrid.QUIET);button.pinned(i!=null&&view()!=0&&Pins.at(pins,slot)==i.id);button.item(i==null?0:i.id);button.setEnabled(displayed!=null&&!(slot==GearSlot.SHIELD&&displayed.kit.get(GearSlot.WEAPON).gear.isTwoHanded())&&(range||slot!=GearSlot.AMMO)||range&&slot==GearSlot.AMMO||!range&&slot==GearSlot.WEAPON);
             if(freeAmmo){
                 int id=physicalAmmo();button.setEnabled(true);
                 button.putClientProperty("physicalAmmoId",id);
@@ -404,33 +410,37 @@ final class OtherStylePanel extends JPanel {
                 if(images!=null){var icon=images.getImage(id);button.setIcon(new ImageIcon(icon));button.setText("");icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}
             }else button.setToolTipText(null);
             if(!freeAmmo)button.putClientProperty("physicalAmmoId",0);
+            String tip=button.getToolTipText();var w=slot==GearSlot.WEAPON?i:null;
             if(slot==GearSlot.SHIELD&&i!=null&&tomePage(i.id)!=0)
-                button.setToolTipText(button.getToolTipText()+Text.of("20-charges-page"));
+                tip+=Text.of("20-charges-page");
             if(slot==GearSlot.HANDS&&i!=null&&i.id==31106)
-                button.setToolTipText(button.getToolTipText()+Text.of("one-handed-magic"));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).thrown())button.setToolTipText(button.getToolTipText()+" · Consumable, "+(prices.containsKey(displayed.kit.get(GearSlot.WEAPON).id)?num(prices.get(displayed.kit.get(GearSlot.WEAPON).id))+" GP each":"unit price unavailable"));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).atlatl())button.setToolTipText(button.getToolTipText()+Text.of("strength-level-melee"));
-            if(slot==GearSlot.WEAPON&&i!=null&&i.woodenPipe())button.setToolTipText(button.getToolTipText()+Text.of("loaded-darts-only"));
-            if(slot==GearSlot.WEAPON&&i!=null&&i.ralos())button.setToolTipText(button.getToolTipText()+Text.of("reusable-weapon-charged"));
-            if(slot==GearSlot.WEAPON&&i!=null&&i.revenantBow())button.setToolTipText(button.getToolTipText()+Text.of("one-ether-per"));
-            if(slot==GearSlot.WEAPON&&i!=null&&StarterCharges.weapon(i.id))button.setToolTipText(button.getToolTipText()+Text.of("minimum-starter-charge"));
-            if(slot==GearSlot.WEAPON&&i!=null&&i.plainName.startsWith("iban's staff"))
-                button.setToolTipText(button.getToolTipText()+Text.of("iban-blast-upkeep"));
-            if(slot==GearSlot.WEAPON&&i!=null&&i.id==12904)
-                button.setToolTipText(button.getToolTipText()+Text.of("10-scales-minute"));
-            if(slot==GearSlot.WEAPON&&i!=null&&etherSceptre(i.id))
-                button.setToolTipText(button.getToolTipText()+Text.of("one-revenant-ether"));
+                tip+=Text.of("one-handed-magic");
             if(slot==GearSlot.AMMO&&i!=null&&Set.of(9242,21944).contains(i.id))
-                button.setToolTipText(button.getToolTipText()+Text.of("ruby-proc-60"));
-            if(displayed!=null&&displayed.kit.containsKey(slot)&&displayed.kit.get(slot).id==28945)button.setToolTipText(button.getToolTipText()+" · "+GearExplanation.scopeNote(28945));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).id==34725)button.setToolTipText(button.getToolTipText()+Text.of("normal-attacks-only"));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).id==31113){
-                double tears=price(prices,31111),runes=2*price(prices,560)+price(prices,562);
-                button.setToolTipText(button.getToolTipText()+" · Charge options: 1 demon tear ("+(Double.isFinite(tears)?num(tears)+" GP":"price unavailable")+") or 2 death + 1 chaos ("+(Double.isFinite(runes)?num(runes)+" GP":"price unavailable")+"); upkeep uses cheaper known option");
+                tip+=Text.of("ruby-proc-60");
+            if(i!=null&&i.id==28945)tip+=(" · "+GearExplanation.scopeNote(28945));
+            if(w!=null){
+                if(w.thrown())tip+=(" · Consumable, "+(prices.containsKey(w.id)?num(prices.get(w.id))+" GP each":"unit price unavailable"));
+                if(w.atlatl())tip+=Text.of("strength-level-melee");
+                if(w.woodenPipe())tip+=Text.of("loaded-darts-only");
+                if(w.ralos())tip+=Text.of("reusable-weapon-charged");
+                if(w.revenantBow())tip+=Text.of("one-ether-per");
+                if(StarterCharges.weapon(w.id))tip+=Text.of("minimum-starter-charge");
+                if(w.plainName.startsWith("iban's staff"))
+                    tip+=Text.of("iban-blast-upkeep");
+                if(w.id==12904)
+                    tip+=Text.of("10-scales-minute");
+                if(etherSceptre(w.id))
+                    tip+=Text.of("one-revenant-ether");
+                if(w.id==34725)tip+=Text.of("normal-attacks-only");
+                if(w.id==31113){
+                    double tears=price(prices,31111),runes=2*price(prices,560)+price(prices,562);
+                    tip+=(" · Charge options: 1 demon tear ("+(Double.isFinite(tears)?num(tears)+" GP":"price unavailable")+") or 2 death + 1 chaos ("+(Double.isFinite(runes)?num(runes)+" GP":"price unavailable")+"); upkeep uses cheaper known option");
+                }
+                if(w.id==30634)tip+=Text.of("standard-spell-bonus");
+                if(w.selfAmmo())tip+=((w.thrown()?" · Consumed per throw; no separate projectile":" · No separate projectile"));
+                if(internalAmmo(displayed))tip+=(" · Loaded darts (assumed): "+projectileName()+" · Click weapon to select darts");
             }
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).id==30634)button.setToolTipText(button.getToolTipText()+Text.of("standard-spell-bonus"));
-            if(slot==GearSlot.WEAPON&&displayed!=null&&displayed.kit.get(GearSlot.WEAPON).selfAmmo())button.setToolTipText(button.getToolTipText()+(displayed.kit.get(GearSlot.WEAPON).thrown()?" · Consumed per throw; no separate projectile":" · No separate projectile"));
-            if(slot==GearSlot.WEAPON&&internalAmmo(displayed))button.setToolTipText(button.getToolTipText()+" · Loaded darts (assumed): "+projectileName()+" · Click weapon to select darts");
+            button.setToolTipText(tip);
         }
         boolean internal=internalAmmo(displayed);
         loadedDarts.setVisible(internal);loadedDarts.setIcon(null);loadedDarts.setText("Darts");
@@ -443,18 +453,27 @@ final class OtherStylePanel extends JPanel {
         refreshHints();
         renderText();renderSelection();
     }
+    /** Pin an item, or choose the ammunition. The worn view only shows a preview. */
+    private void use(Plan candidate,Item item){
+        if(view()==0){displayed=candidate;manualBlessing=null;render();return;}
+        pinPreview=candidate;
+        if(item.slot==GearSlot.AMMO){selectedAmmo=item.id;schedule();return;}
+        selectedSlot=null;
+        String missing=owns(snapshot.owned(),item.id)?"":" · "+(item.rewardCape()?item.capeUnlock().split(";")[0]:BudgetScale.compact(acquisition(item,snapshot.owned(),prices,levels))+" not counted");
+        dash.pins.pin(item.slot,item.id,item.gear.getName(),missing,item.gear.isTwoHanded());
+    }
     private void refreshHints(){
         pulse.stop();hints.clear();pulseFrame=0;
         if(displayed!=null&&levels!=null){
             var lv=previewLevels();long limit=view()==1?0:dash.budget;
             var boosts=boosts(levels);
             for(var slot:List.of(GearSlot.CAPE,GearSlot.AMMO,GearSlot.WEAPON)){
-                if(inspected.contains(slot)||!range&&slot==GearSlot.AMMO||slot==GearSlot.AMMO&&freeAmmoSlot(displayed,range)||slot==GearSlot.WEAPON&&!internalAmmo(displayed))continue;
-                var choices=slotAlternatives(displayed,slot==GearSlot.WEAPON?GearSlot.AMMO:slot,range,lv,snapshot.owned(),prices,limit,potion.isSelected(),boosts,uptime,view()==2);
+                if(inspected.contains(slot)||view()!=0&&Pins.at(lv,slot)!=0||!range&&slot==GearSlot.AMMO||slot==GearSlot.AMMO&&freeAmmoSlot(displayed,range)||slot==GearSlot.WEAPON&&!internalAmmo(displayed))continue;
+                var choices=slotAlternatives(displayed,slot==GearSlot.WEAPON?GearSlot.AMMO:slot,range,lv,searchOwned(range),prices,limit,potion.isSelected(),boosts,uptime,view()==2);
                 boolean upgrade=improves(displayed,choices);
                 if(slot==GearSlot.CAPE){
                     upgrade=choices.stream().anyMatch(q->capeImproves(displayed,q,range));
-                    upgrade|=rewardCapeAlternatives(displayed,range,lv,snapshot.owned(),prices,limit,potion.isSelected(),boosts,uptime,view()==2).stream().anyMatch(q->capeImproves(displayed,q,range));
+                    upgrade|=rewardCapeAlternatives(displayed,range,lv,searchOwned(range),prices,limit,potion.isSelected(),boosts,uptime,view()==2).stream().anyMatch(q->capeImproves(displayed,q,range));
                 }
                 if(upgrade)hints.add(slot);
             }
@@ -553,14 +572,14 @@ final class OtherStylePanel extends JPanel {
             dash.statsTip(p!=null&&(range&&barrowsSet(p.kit,"karil's")&&damned(p.kit)||!range&&p.kit.get(GearSlot.WEAPON).id==30634)?Text.of("total-damage-dps"):null);
         }
         kitNote.setText("");
-        if(p==null){comparison.setText("");upkeep.setText("");upkeep.setToolTipText(null);RateLayout.setupHeading(note,levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
+        if(p==null){comparison.setText("");upkeep.setText("");upkeep.setToolTipText(null);RateLayout.setupHeading(note,levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":view()!=0&&!dash.pins.isEmpty()&&!debounce.isRunning()?Text.of("pins-block"):!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
         String modelNote=ReleaseModelNotes.style(p);
         String attack=p.attack().replace("ranged ","");
         RateLayout.setupHeading(note,"<b>"+attack.substring(0,1).toUpperCase(Locale.ROOT)+attack.substring(1)+"</b> · "+(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view()==0&&worn!=null?worn.description:view()==1?"Best owned":"Best within budget")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":"<br>")+p.kit.get(GearSlot.AMMO).gear.getName():"")+
             (!range&&p.spell!=null&&p.spell.charge(scenarioLevels(),p.kit)?"<br>Charge maintained · matching cape":"")+
             (!range&&p.spell!=null&&p.spell.manualCast(p.kit.get(GearSlot.WEAPON))?"<br>Manual casting required":"")+
             (modelNote.isEmpty()?"":Text.of("unverified")+modelNote)+
-            (failure!=null?"<br>"+failure:"")+(!snapshot.bankScanned?"<br>Open bank to scan.":"")+((manualCape(p,snapshot.owned())||p.kit.values().stream().anyMatch(i->!i.eligible(levels,range)))?Text.of("future-setup-unlocks-needed"):""));
+            (failure!=null?"<br>"+failure:"")+(!snapshot.bankScanned?"<br>Open bank to scan.":""));
         var selectedPrayers=boosts(levels);
         int drain=PrayerSupply.styleDrain(range,selectedPrayers);
         int prayerBonus=p.kit.values().stream().mapToInt(i->i.gear.getBonuses().getPrayer()).sum();
@@ -619,10 +638,10 @@ final class OtherStylePanel extends JPanel {
         var desc=new JLabel(comparisonSlot==GearSlot.WEAPON?Text.of("each-weapon-gets"):Text.of("compare-one-slot"));alternatives.add(desc);
         var lv=previewLevels();long budgetLimit=view()==1?0:dash.budget;
         var bonuses=boosts(levels);
-        var choices=comparisonSlot==GearSlot.WEAPON?inspectionPlans:slotAlternatives(displayed,comparisonSlot,range,lv,snapshot.owned(),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view()==2);
+        var choices=comparisonSlot==GearSlot.WEAPON?inspectionPlans:slotAlternatives(displayed,comparisonSlot,range,lv,searchOwned(range),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view()==2);
         var current=displayed;int count=0,total=0;
         if(selectedSlot==GearSlot.CAPE){
-            var rewards=rewardCapeAlternatives(displayed,range,lv,snapshot.owned(),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view()==2);
+            var rewards=rewardCapeAlternatives(displayed,range,lv,searchOwned(range),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view()==2);
             var combined=new ArrayList<>(choices);combined.addAll(rewards);combined.sort(Comparator.comparingDouble((Plan q)->q.xp).reversed().thenComparing(q->manualCape(q,snapshot.owned())));
             choices=combined;
         }
@@ -636,32 +655,23 @@ final class OtherStylePanel extends JPanel {
             var item=candidate.kit.get(comparisonSlot);
             if(item==null||i!=null&&item.id==i.id)continue;
             total++;if(count++>=shownAlternatives)continue;
-            var card=new JPanel(new BorderLayout(5,2));card.setBorder(BorderFactory.createEmptyBorder(4,2,4,2));Ui.height(card,125);
-            if(images!=null){var icon=images.getImage(item.id);var img=new JLabel(new ImageIcon(icon));icon.onLoaded(()->SwingUtilities.invokeLater(img::repaint));card.add(img,BorderLayout.WEST);}
-            var body=new JPanel();Ui.column(body);
-            var name=new JLabel("<html>"+item.gear.getName()+"</html>");body.add(name);
-            double delta=candidate.xp-current.xp;
-            var gain=new JLabel((delta>=0?"+":"")+num(delta)+" XP/hr");gain.setForeground(delta>0?EquipmentGrid.OWNED:delta<0?EquipmentGrid.LOCKED:EquipmentGrid.UNKNOWN);body.add(gain);
-            if(selectedSlot==GearSlot.CAPE&&Double.isFinite(current.upkeep)&&Double.isFinite(candidate.upkeep)&&Math.round(current.upkeep-candidate.upkeep)>0)body.add(new JLabel(num(current.upkeep-candidate.upkeep)+" GP/hr upkeep saved"));
-            else if(selectedSlot==GearSlot.CAPE&&capeImproves(current,candidate,range)&&Math.round(delta)==0)body.add(new JLabel("Improved ammo conservation"));
-            if(manualCape(candidate,snapshot.owned())){
-                body.add(new JLabel("<html>Reward preview · not owned<br>"+candidate.kit.get(GearSlot.CAPE).capeUnlock()+"</html>"));
-            }else body.add(new JLabel(num(candidate.cost)+" GP total"));
-            String confidence=ReleaseModelNotes.style(candidate);
-            if(!confidence.isEmpty()){
-                var warning=new JLabel("Unverified effect / compatibility");
-                warning.setToolTipText(confidence);body.add(warning);
-            }
+            var about=new StringBuilder();double saved=current.upkeep-candidate.upkeep;
+            boolean cape=selectedSlot==GearSlot.CAPE,reward=manualCape(candidate,snapshot.owned());
+            if(reward)about.append("Not owned · ").append(candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0]);
+            else about.append(num(candidate.cost)).append(" GP total");
+            if(cape&&Double.isFinite(saved)&&Math.round(saved)>0)about.append("<br>").append(num(saved)).append(" GP/hr upkeep saved");
+            else if(cape&&capeImproves(current,candidate,range)&&Math.round(candidate.xp-current.xp)==0)about.append("<br>Improved ammo conservation");
+            if(!ReleaseModelNotes.style(candidate).isEmpty())about.append("<br>Unverified effect / compatibility");
             if(comparisonSlot!=GearSlot.WEAPON&&alternativeOrder.getSelectedItem()!=Order.XP){
                 double modeled=modeledUpkeep(candidate,freeAmmoSlot(candidate,range)?bestBlessing(snapshot.owned(),0):0);
                 double perMillion=TrainingEconomics.costPerMillion(candidate.xp,modeled);
-                body.add(new JLabel(Double.isFinite(modeled)&&Double.isFinite(perMillion)?num(modeled)+" GP/hr · "+num(perMillion)+" GP/1m XP":"Modeled supply cost unknown"));
+                about.append("<br>").append(Double.isFinite(modeled)&&Double.isFinite(perMillion)?num(modeled)+" GP/hr · "+num(perMillion)+" GP/1m XP":"Modeled supply cost unknown");
             }
-            body.add(new JLabel("Max hit "+candidate.result.getMaxHit()+" · "+String.format(Locale.US,"%.2f DPS",candidate.result.getDps())));
-            var bar=new JProgressBar(0,1000);bar.setValue((int)Math.round(1000*Math.min(1,candidate.xp/Math.max(candidate.xp,current.xp))));Ui.height(bar,5);bar.setPreferredSize(new Dimension(100,5));bar.setToolTipText("XP/hr relative to the better of these two setups");body.add(bar);
-            if(candidate.kit.values().stream().anyMatch(x->!x.eligible(levels,range))){var lock=Ui.label("<html>Future kit · unlocks needed"+(!item.eligible(levels,range)?"<br>"+item.missingRequirements(levels):"")+"</html>",EquipmentGrid.LOCKED);body.add(lock);}
-            var preview=new JButton("Preview swap");preview.setName("Style preview "+item.id);preview.setToolTipText(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels));preview.addActionListener(e->{displayed=candidate;manualBlessing=null;render();});body.add(preview);
-            card.add(body,BorderLayout.CENTER);alternatives.add(card);
+            about.append("<br>").append(candidate.result.getMaxHit()).append(String.format(Locale.US," max · %.1f DPS",candidate.result.getDps()));
+            if(candidate.kit.values().stream().anyMatch(x->!x.eligible(levels,range)))about.append("<br><font color=#d98585>Not usable yet</font>");
+            var card=Ui.card(images,item.id,item.gear.getName(),candidate.xp-current.xp,about.toString(),view()==0,()->use(candidate,item));
+            card.setToolTipText("<html>"+(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels))+"<br>"+ReleaseModelNotes.style(candidate)+"</html>");
+            alternatives.add(card);alternatives.add(Box.createVerticalStrut(2));
         }
         if(total==0)alternatives.add(new JLabel(Text.of("no-eligible-alternatives")));
         if(total>shownAlternatives){var more=new JButton("Show more ("+shownAlternatives+"/"+total+")");more.addActionListener(e->{shownAlternatives+=8;renderSelection();});alternatives.add(more);}

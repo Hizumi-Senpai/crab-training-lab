@@ -76,7 +76,7 @@ final class EquipmentGrid extends JPanel {
         ammoButton.setVisible(false);
         for(var e:buttons.entrySet()){
             Slot slot=e.getKey();var b=e.getValue();var g=kit.get(slot);
-            b.outline(QUIET);b.item(g==null?0:g.entry.id);b.getAccessibleContext().setAccessibleDescription(null);
+            b.pinned(g!=null&&g.entry.id==Pins.at(levels,slot));b.outline(QUIET);b.item(g==null?0:g.entry.id);b.getAccessibleContext().setAccessibleDescription(null);
             b.setIcon(null);b.setDisabledIcon(null);b.setText(shortName(slot));
             boolean blocked=result!=null&&slot==Slot.SHIELD&&result.gear.get(0).entry.twoHanded;
             b.setEnabled(result!=null&&!blocked);
@@ -85,6 +85,7 @@ final class EquipmentGrid extends JPanel {
                 String source=GearExplanation.source(g.entry.id,snapshot,purchases);
                 Color color=source.startsWith("Purchase")?PURCHASE:source.startsWith("Unknown")?UNKNOWN:OWNED;
                 if(locks.containsKey(g.entry.id)||levels!=null&&!levels.permits(g.entry))color=LOCKED;
+                if(color==UNKNOWN&&g.entry.id==Pins.at(levels,slot))color=SlotAlternatives.reward(g.entry.id)!=null?LOCKED:PURCHASE;
                 b.outline(color);
                 b.setToolTipText(GearExplanation.tooltip(g.entry,snapshot,purchases,levels,locks));
                 b.getAccessibleContext().setAccessibleDescription(g.entry.name+" — "+source);

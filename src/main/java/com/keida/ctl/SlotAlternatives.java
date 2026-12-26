@@ -26,13 +26,17 @@ final class SlotAlternatives {
         if(base==null||levels==null)return List.of();
         return fromWeaponPlans(base,BudgetOptimizer.detailed(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels).weapons);
     }
+    /** Untradeable capes that are earned; null for anything else. */
+    static Gear reward(int id){
+        var entry=id==6570||id==21295?ITEMS.get(id):null;int bonus=id==21295?4:1;
+        return entry==null?null:new Gear(entry,bonus,bonus,bonus,id==21295?8:4);
+    }
     static List<Option> capeRewards(Result base,Set<Integer> owned,Levels levels,Skill skill,boolean shared,double uptime,Boost boost){
         if(base==null||levels==null)return List.of();
         var out=new ArrayList<Option>();
         for(int id:new int[]{6570,21295}){
             if(owned.stream().anyMatch(x->equivalentId(x)==equivalentId(id))||base.gear.stream().anyMatch(g->g.entry.id==id))continue;
-            var entry=ITEMS.get(id);if(entry==null)continue;
-            var item=new CrabOptimizer.Gear(entry,id==21295?4:1,id==21295?4:1,id==21295?4:1,id==21295?8:4);
+            var item=reward(id);if(item==null)continue;
             var kit=new ArrayList<Gear>();for(var g:base.gear)if(g.entry.slot!=Slot.CAPE)kit.add(g);kit.add(item);
             var result=CrabOptimizer.score(kit,base.style,levels,skill,uptime,boost);
             out.add(new Option(item,0,result,false,List.of(),true));

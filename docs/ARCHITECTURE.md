@@ -368,3 +368,6 @@ MagicWinnerModelTest and MeleeWinnerModelTest compare each projection with the s
 
 ## 1.8.0 shared top section
 Dashboard holds the rate card, the view and the budget for all styles; TrainingPanel (melee) and OtherStylePanel read its `view` and `budget` and are told about changes through two callbacks. The marks and "Next upgrade" come from `ResultCache.Entry.steps()` of a finished unlimited range only, because a partial range could miss a cheaper step; steps under 1% are not marked. UpgradeGlowButton paints the slot itself so that the rays stay behind the item icon.
+
+## 1.8.0 pinned gear
+`Pins` keeps the user's choices per style (melee, ranged, magic) for the client session. `Pins.apply` writes them into the scenario values of `Levels` (`ctl_pin_<slot>`), so every query key changes with them, and pinned items are added to the owned pool, so they cost nothing. `BudgetOptimizer.eligibleChoices` and `StyleCandidates.eligibleCandidates` then reduce that slot to the pinned item; `forced` removes the empty slot from both the budget searches and the whole-kit comparisons. A pinned shield removes two-handed weapons. A pin that is not in the pool is ignored. The worn view never uses pins.

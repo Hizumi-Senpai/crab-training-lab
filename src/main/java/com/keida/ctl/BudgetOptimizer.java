@@ -50,7 +50,6 @@ final class BudgetOptimizer {
             mask=((mask&15)==15?15:0)|((mask&112)==112?112:0)|(mask&128);
             return (((moon==3?3:0)*6+inq)*4+(obsidian==3?3:0))*256+mask;
         }
-        boolean fullVoid(){return (group&15)==15;}
     }
     private static int free(Choice c){return c.price==0&&!c.assembly?1:0;}
     /** Set effects of a kit as one number. Each slot adds its own part. */
@@ -118,20 +117,20 @@ final class BudgetOptimizer {
         }
         return out;
     }
-    private static List<State> accessoryFront(Map<Slot,List<Choice>> by,Damage d,boolean two,long budget,boolean moonRelevant,boolean obsidianRelevant,int dharokRelevant,boolean scaled) {
+    private static List<State> accessoryFront(Map<Slot,List<Choice>> by,Levels levels,Damage d,boolean two,long budget,boolean moonRelevant,boolean obsidianRelevant,int dharokRelevant,boolean scaled) {
         List<State> front=List.of(State.EMPTY);
         for(var slot:Slot.values()){
             check();
             if(slot==Slot.WEAPON||two&&slot==Slot.SHIELD)continue;
             // Exact local reduction first. Items are grouped by the same set
             // effects as whole kits, so a weaker set piece is not discarded.
-            var local=new ArrayList<State>();local.add(State.EMPTY);
+            var local=new ArrayList<State>();if(!forced(by,slot,levels))local.add(State.EMPTY);
             for(var c:by.getOrDefault(slot,List.of()))if(c.price<=budget)
                 local.add(new State(State.EMPTY,c,c.gear.attack(d),c.gear.frontierStrength(scaled),effects(c.gear.entry,d,moonRelevant,obsidianRelevant,dharokRelevant),c.price,0));
             var groups=new TreeMap<Integer,List<State>>();
             int index=0;
             for(var s:front)groups.computeIfAbsent(s.group,k->new ArrayList<>()).add(new State(s.rest,s.last,s.attack,s.strength,s.group,s.cost,index++));
-            var next=new TreeMap<>(groups);
+            var next=forced(by,slot,levels)?new TreeMap<Integer,List<State>>():new TreeMap<>(groups);
             for(var c:prune(local,false))if(c.last!=null)
                 groups.forEach((group,from)->next.merge(group+c.group,merge(next.getOrDefault(group+c.group,List.of()),from,c,budget),(a,b)->b));
             var all=new ArrayList<State>();next.values().forEach(all::addAll);
@@ -206,7 +205,7 @@ final class BudgetOptimizer {
         var ownedEquivalents=new HashSet<Integer>();
         for(int id:ownedIds)ownedEquivalents.add(equivalentId(id));
         Map<Integer,Choice> choices=new TreeMap<>();
-        for(var g:owned){ownedEquivalents.add(equivalentId(g.entry.id));if(CollectionRank.permits(levels,g.entry)&&(futureLevels||levels.permits(g.entry)))choices.put(g.entry.id,new Choice(g,0));}
+        for(var g:owned){ownedEquivalents.add(equivalentId(g.entry.id));if(g.entry.id==Pins.at(levels,g.entry.slot)||CollectionRank.permits(levels,g.entry)&&(futureLevels||levels.permits(g.entry)))choices.put(g.entry.id,new Choice(g,0));}
         if(budget>0)for(var q:quotes){
             var g=q.gear;
             if(!CollectionRank.permits(levels,g.entry)||!q.actionable()||q.price>budget||!futureLevels&&!levels.permits(g.entry)||ownedEquivalents.contains(equivalentId(g.entry.id)))continue;
@@ -214,8 +213,13 @@ final class BudgetOptimizer {
         }
         var by=new EnumMap<Slot,List<Choice>>(Slot.class);
         for(var c:choices.values())by.computeIfAbsent(c.gear.entry.slot,k->new ArrayList<>()).add(c);
+        for(var row:by.values())if(row.stream().anyMatch(c->pinned(c,levels)))row.removeIf(c->!pinned(c,levels));
+        if(forced(by,Slot.SHIELD,levels)&&by.containsKey(Slot.WEAPON))by.get(Slot.WEAPON).removeIf(c->c.gear.entry.twoHanded);
         return by;
     }
+    private static boolean pinned(Choice c,Levels levels){return c.gear.entry.id==Pins.at(levels,c.gear.entry.slot);}
+    /** A pinned item must be worn, so its slot may not stay empty. */
+    static boolean forced(Map<Slot,List<Choice>> by,Slot slot,Levels levels){return by.containsKey(slot)&&by.get(slot).stream().anyMatch(c->pinned(c,levels));}
     /** Highest XP one weapon and style can reach near a kit's bonuses. With the
      * same set effects, XP never falls as attack or Strength bonus rises, so
      * the scorer's answer for the top of each block covers the whole block. */
@@ -263,7 +267,7 @@ final class BudgetOptimizer {
                 var front=new ArrayList<State>();
                 for(boolean defence:bulwark(entry)?new boolean[]{false,true}:new boolean[]{false})
                     front.addAll(cache.computeIfAbsent(style.damage+"|"+entry.twoHanded+"|"+moonRelevant+"|"+obsidianRelevant+"|"+dharokRelevant+"|"+defence,
-                        k->accessoryFront(by,style.damage,entry.twoHanded,budget,moonRelevant,obsidianRelevant,dharokRelevant,defence)));
+                        k->accessoryFront(by,levels,style.damage,entry.twoHanded,budget,moonRelevant,obsidianRelevant,dharokRelevant,defence)));
                 var family=families.computeIfAbsent(entry.name,k->new TreeMap<>());
                 ToDoubleFunction<List<Gear>> scorer=kit->CrabOptimizer.score(kit,style,levels,skill,uptime,boost).xp;
                 var ceiling=new Ceiling(w.gear,style.damage,scorer);

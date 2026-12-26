@@ -187,7 +187,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
         for(var slot:Slot.values()){
             if(slot==Slot.WEAPON||slot==Slot.SHIELD&&swing.weapon.gear.entry.twoHanded)continue;
             var row=new ArrayList<Choice<BudgetOptimizer.Choice>>();
-            if(mayBeEmpty(slot,swing))row.add(new Choice<>(null,null,0,0,0,0,0,0,0));
+            if(mayBeEmpty(slot,swing)&&!BudgetOptimizer.forced(by,slot,levels))row.add(new Choice<>(null,null,0,0,0,0,0,0,0));
             for(var c:available(slot))if(fits(c.gear.entry,swing)){
                 var g=c.gear;
                 row.add(new Choice<>(c,null,c.price,g.attack(swing.style.damage),g.str,swing.bulwark?g.defence:0,g.prayer,repair(g.entry),flags(g.entry,swing)));

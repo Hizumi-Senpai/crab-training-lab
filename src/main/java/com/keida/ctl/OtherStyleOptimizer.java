@@ -48,7 +48,7 @@ final class OtherStyleOptimizer {
         }
         // Level previews do not raise the player's damage-calculation stats.
         boolean previewEligible(Levels l,boolean range,boolean allowLevels){
-            if(!allowLevels)return eligible(l,range);
+            if(!allowLevels&&(eligible(l,range)||Pins.at(l,slot)!=id))return eligible(l,range);
             return matches(range)&&EquipmentRequirements.permits(l,a,0,d,r,m,h,extra,true);
         }
         private static int actual(Levels l,String key){return EquipmentRequirements.actual(l,key);}
@@ -93,6 +93,7 @@ final class OtherStyleOptimizer {
             if(id==ItemID.SOUL_CAPE_RED||id==ItemID.SOUL_CAPE_BLUE)return "Soul Wars reward · 70 Prayer";
             if(id==27374)return "Ava’s assembler and Masori crafting materials";
             if(Set.of(2412,2413,2414).contains(id))return "Mage Arena I";
+            if(extra.size()>12)return "99 in every skill";
             return requirements();
         }
         boolean salamander(){return gear.getCategory().equalsIgnoreCase("Salamander");}
@@ -520,7 +521,7 @@ final class OtherStyleOptimizer {
             if(slot==GearSlot.WEAPON||slot==GearSlot.AMMO||slot==GearSlot.SHIELD&&w.gear.isTwoHanded())continue;
             if(stats!=null)start=System.nanoTime();
             if(guard!=null)guard.batch(states.size());
-            var next=new ArrayList<>(states);
+            var next=StyleCandidates.forced(by,slot,lv)?new ArrayList<State>():new ArrayList<>(states);
             var options=by.getOrDefault(slot,List.of());
             if(options.isEmpty())continue;
             var local=new ArrayList<State>();

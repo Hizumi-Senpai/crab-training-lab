@@ -36,6 +36,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
         candidates=StyleCandidates.eligibleCandidates(q.range,q.lv,q.owned,q.prices,budget,q.allowLevels);
     }
     final List<Item> available(GearSlot slot){return candidates.by.getOrDefault(slot,List.of());}
+    final boolean forced(GearSlot slot){return StyleCandidates.forced(candidates.by,slot,q.lv);}
     final boolean usable(Item weapon){
         int id=weapon.id;
         return (q.weapon==0||id==q.weapon)&&candidates.costs.get(weapon)<=budget&&!ManualMagicPreview.WEAPONS.containsKey(id)

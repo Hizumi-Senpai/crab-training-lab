@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.concurrent.*;
 import java.util.function.BiConsumer;
 import javax.swing.*;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.ui.ColorScheme;
 
 /** Shared sidebar component setup. */
 final class Ui {
@@ -15,11 +17,26 @@ final class Ui {
     static void height(JComponent c,int most){c.setMaximumSize(new Dimension(Integer.MAX_VALUE,most));}
     static void readOnly(JTextArea text){text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);}
     static JLabel label(String text,java.awt.Color color){var l=new JLabel(text);l.setForeground(color);return l;}
+    /** A button that appears only when its action is possible. */
+    static void tool(JButton b,String name,Runnable action){b.setName(name);b.setVisible(false);b.addActionListener(e->action.run());}
     /** A folded part of the sidebar. The title says whether it opens or closes. */
     static JToggleButton section(String title,JComponent body){
         var b=new JToggleButton("+ "+title);b.setName(title);b.setHorizontalAlignment(JButton.LEFT);height(b,30);body.setVisible(false);
         b.addItemListener(e->{body.setVisible(b.isSelected());b.setText((b.isSelected()?"– ":"+ ")+title);body.revalidate();});
         return b;
+    }
+    /** One alternative for a slot. In the worn view it can only be previewed. */
+    static JPanel card(ItemManager images,int id,String name,double gain,String details,boolean worn,Runnable use){
+        var card=new JPanel(new BorderLayout(4,0));card.setBackground(ColorScheme.DARKER_GRAY_COLOR);card.setBorder(BorderFactory.createEmptyBorder(3,3,3,3));
+        if(images!=null){var icon=new JLabel();images.getImage(id).addTo(icon);card.add(icon,BorderLayout.WEST);}
+        var button=new JButton(worn?"Try":"Use");button.setName("Use "+id);button.setMargin(new Insets(0,8,0,8));
+        button.setToolTipText(Text.of("use-item"));button.addActionListener(e->use.run());
+        var row=new JPanel(new BorderLayout());row.setOpaque(false);row.add(button,BorderLayout.EAST);
+        row.add(label(String.format(Locale.US,"%+,.0f XP/hr",gain),gain>1e-7?EquipmentGrid.OWNED:gain< -1e-7?EquipmentGrid.LOCKED:EquipmentGrid.UNKNOWN),BorderLayout.WEST);
+        var text=new JPanel(new BorderLayout());text.setOpaque(false);card.add(text,BorderLayout.CENTER);
+        text.add(new JLabel("<html><body width=160><b>"+name+"</b></body></html>"),BorderLayout.NORTH);text.add(row,BorderLayout.CENTER);
+        text.add(new JLabel("<html><body width=160>"+details+"</body></html>"),BorderLayout.SOUTH);
+        height(card,card.getPreferredSize().height);return card;
     }
     /** XP gained, time saved and cost next to each other. */
     static String tiles(double gain,double hours,double cost){

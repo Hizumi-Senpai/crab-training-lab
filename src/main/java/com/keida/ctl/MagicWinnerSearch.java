@@ -124,7 +124,7 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
     private List<List<Choice<Item>>> choices(Cast attack){
         var out=new ArrayList<List<Choice<Item>>>();var pair=new EnumMap<GearSlot,List<Item>>(GearSlot.class);
         for(var slot:List.of(GearSlot.HEAD,GearSlot.BODY,GearSlot.LEGS,GearSlot.NECK,GearSlot.CAPE,GearSlot.RING,GearSlot.SHIELD,GearSlot.HANDS,GearSlot.FEET)){
-            var items=new ArrayList<Item>();if(mayBeEmpty(slot,attack))items.add(null);
+            var items=new ArrayList<Item>();if(!forced(slot)&&mayBeEmpty(slot,attack))items.add(null);
             for(var i:available(slot))if(fits(i,slot,attack))items.add(i);
             if(slot==GearSlot.HANDS||slot==GearSlot.FEET){pair.put(slot,items);continue;}
             var row=new ArrayList<Choice<Item>>();

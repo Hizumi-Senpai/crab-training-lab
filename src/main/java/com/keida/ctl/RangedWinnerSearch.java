@@ -142,7 +142,7 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
             int at=ARMOUR.indexOf(slot);
             // Its price is already part of the attack.
             if(at>=0&&(shot.craft&1<<at)!=0){row.add(choice(crafted[at],0,shot));continue;}
-            if(!SET_SLOTS.get(shot.set).contains(slot)&&!(slot==GearSlot.SHIELD&&shot.hopper)
+            if(!forced(slot)&&!SET_SLOTS.get(shot.set).contains(slot)&&!(slot==GearSlot.SHIELD&&shot.hopper)
                 &&(slot!=GearSlot.CAPE||shot.cape.equals(shot.capes.get(null))))row.add(choice(null,0,shot));
             for(var i:available(slot)){
                 if(!supportsWeapon(i,shot.weapon,true)||shared(i)||!inSet(i,shot.set,true)

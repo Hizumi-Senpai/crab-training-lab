@@ -9,6 +9,10 @@
 - Budget and Worn / Owned / Budget stay the same when you change style.
 - Only gear you still have to buy or unlock gets a coloured border. A slot
   with a better option shows gold sun rays; changed slots flash briefly.
+- Pin gear: click a slot, then "Use" on an item. It stays on while you move the
+  budget, and the rest of the kit is built around it. Good for capes and other
+  gear you earn instead of buy. Its price is never hidden: the pinned row says
+  what is not counted. Click the row to unpin.
 - Settings and extra tools are folded away at the bottom.
 
 ## 1.7.0 — release candidate (2026-12-25)

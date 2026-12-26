@@ -41,6 +41,11 @@ final class StyleCandidates {
                 unitCosts.put(i,c);
             }
         }
+        for(var row:by.values())if(row.stream().anyMatch(i->pinned(i,lv)))row.removeIf(i->!pinned(i,lv));
+        if(forced(by,GearSlot.SHIELD,lv)&&by.containsKey(GearSlot.WEAPON))by.get(GearSlot.WEAPON).removeIf(i->i.gear.isTwoHanded());
         return new Candidates(by,unitCosts);
     }
+    private static boolean pinned(Item i,GearCatalog.Levels lv){return i.id==Pins.at(lv,i.slot);}
+    /** A pinned item must be worn, so its slot may not stay empty. */
+    static boolean forced(Map<GearSlot,List<Item>> by,GearSlot slot,GearCatalog.Levels lv){return by.containsKey(slot)&&by.get(slot).stream().anyMatch(i->pinned(i,lv));}
 }
