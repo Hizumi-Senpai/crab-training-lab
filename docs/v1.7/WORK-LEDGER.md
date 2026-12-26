@@ -264,3 +264,30 @@ limit. 1,500 random progression cases give byte-identical routes to 9c954aa.
 Fifteen painted sidebar states are pixel-identical to 9c954aa except the
 Ranged comparison, which now shows winners. 505 Java tests / 97 suites; 149
 benchmark rows unchanged. Live QA outstanding. Submitted v1.6.0 untouched.
+
+## P2.5 — budgets ready before they are asked for
+
+Rollback dcb4e78. Live report: Magic and Ranged budgets were instant only
+after the slider had already passed them, and melee always searched again.
+
+- Melee keeps every cost step like the other styles. Same kits as the previous
+  search (now BudgetReference in the tests), about 2.5 times faster on
+  unlimited invented shops, and no "search too large" for shops that used to
+  stop.
+- ResultCache is shared by all styles; Preload fills it. A first version kept
+  whole scored kits: 13-24 MB per melee search, and the cache pushed out and
+  reloaded results forever. Steps now hold references only (2-3 MB), and a
+  query is never started twice for the same inputs. PreloadTest covers both.
+- Spare runes and potion doses used to count as changed inputs, restarting the
+  search after every cast.
+- Potion, prayer and Strength potion ticks are kept per style.
+
+Evidence: 800 random melee comparisons (about 90,000 kits) identical at five
+budgets each; five of six planted mistakes detected, the sixth only picks
+between kits equal in cost and stats. Simulated session with 1,100 melee and
+all style quotes, two slow cores, 512-768 MB heap: selected style ready in
+1-2 s, all styles in about 22 s, then every slider, style and quest change in
+under 45 ms; 22 MB heap after collection. 513 Java tests / 99 suites; 149
+benchmark rows unchanged. Estimated review size 195.9k, just under the guard.
+Bonuses and prices are invented, so live timings and in-game behaviour still
+need checking. Submitted v1.6.0 untouched.

@@ -13,7 +13,7 @@ public class XpSearchGuardTest {
     @Test public void limitsFailClosedAndDoNotPopulateCache(){
         var q=new StyleQuery(true,XpBenchmark.MAX,Set.of(861,10499,1718,2491,2503),
             XpBenchmark.quotes(),false,false,PrayerBonuses.NONE,.9,0,null,false);
-        var cache=new StyleCache();
+        var cache=new ResultCache();
         var guards=List.of(new XpSearchGuard(1,100000,100000,10000,10000),
             new XpSearchGuard(100000,1,100000,10000,10000),
             new XpSearchGuard(100000,100000,1,10000,10000),

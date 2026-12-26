@@ -5,7 +5,7 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
 /** Immutable, cost-ordered breakpoints. Zero-budget ownership is a separate policy. */
-final class StyleFrontier {
+final class StyleFrontier implements ResultCache.Entry {
     final long envelope;
     final List<Plan> global;
     final List<List<Plan>> weapons;
@@ -28,6 +28,8 @@ final class StyleFrontier {
         }
         global=List.copyOf(changes);
     }
+    @Override public long envelope(){return envelope;}
+    @Override public int points(){return points;}
     static void append(List<Plan> changes,Plan p){
         int n=changes.size();
         if(n>0&&changes.get(n-1).cost==p.cost)changes.set(n-1,p);

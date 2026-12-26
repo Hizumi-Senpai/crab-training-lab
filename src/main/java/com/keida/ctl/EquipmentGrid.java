@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import java.util.stream.Collectors;
+import java.util.List;
 import com.keida.ctl.CrabOptimizer.Result;
 import java.awt.*;
 import java.util.*;
@@ -45,7 +47,7 @@ final class EquipmentGrid extends JPanel {
         setMaximumSize(new Dimension(180,202));setAlignmentX(Component.LEFT_ALIGNMENT);
     }
     void hints(Result kit,Set<Slot> upgrades){
-        String key=kit.gear.stream().map(g->String.valueOf(g.entry.id)).collect(java.util.stream.Collectors.joining(","))+"/"+kit.xp;
+        String key=kit.gear.stream().map(g->String.valueOf(g.entry.id)).collect(Collectors.joining(","))+"/"+kit.xp;
         if(!key.equals(hintKey)){hintKey=key;inspected.clear();frame=0;}
         hints.clear();hints.addAll(upgrades);hints.removeAll(inspected);paintHints();
         if(!hints.isEmpty()&&frame<40)pulse.start();else pulse.stop();
@@ -70,8 +72,8 @@ final class EquipmentGrid extends JPanel {
             default:return slot.name().charAt(0)+slot.name().substring(1).toLowerCase(Locale.ROOT);
         }
     }
-    void showKit(Result result){showKit(result,EquipmentSnapshot.empty(),java.util.List.of());}
-    void showKit(Result result,EquipmentSnapshot snapshot,java.util.List<UpgradePlanner.Quote> purchases){
+    void showKit(Result result){showKit(result,EquipmentSnapshot.empty(),List.of());}
+    void showKit(Result result,EquipmentSnapshot snapshot,List<UpgradePlanner.Quote> purchases){
         if(result==null)stopHints();
         Map<Slot,CrabOptimizer.Gear> kit=new EnumMap<>(Slot.class);
         if(result!=null)for(var g:result.gear)kit.put(g.entry.slot,g);
@@ -100,7 +102,7 @@ final class EquipmentGrid extends JPanel {
         }
     }
     void showWorn(EquipmentSnapshot snapshot,Result estimate){
-        showKit(estimate,snapshot,java.util.List.of());
+        showKit(estimate,snapshot,List.of());
         for(var entry:snapshot.wornSlots.entrySet()){
             JButton button=buttons.get(entry.getKey());
             int id=entry.getValue();

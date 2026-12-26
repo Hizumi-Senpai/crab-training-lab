@@ -13,6 +13,13 @@ final class CraftingLedger {
     static String key(int id){return "ctl_material_"+id;}
     static boolean active(Levels lv){return lv.has(ACTIVE);}
     static int count(Levels lv,int id){return Math.max(0,lv.get(key(id)));}
+    /** Quantities, without the part no recipe could use. Otherwise every
+     * spent rune would look like a change and restart the searches. */
+    static Map<Integer,Integer> useful(Map<Integer,Integer> counts){
+        var out=new HashMap<Integer,Integer>();
+        counts.forEach((id,qty)->out.put(id,Math.min(qty,id==TEARS?25_000:id==SHARDS||id==21820?1_001:250)));
+        return out;
+    }
     static boolean recipe(int id){return treadsMask(id)>0||id==31106||crystalComponent(id)||id==31113;}
     static long add(long a,long b){return a<0||b<0||a==Long.MAX_VALUE||b==Long.MAX_VALUE||a>Long.MAX_VALUE-b?Long.MAX_VALUE:a+b;}
     static long buy(Map<Integer,Long> prices,int id,int qty){

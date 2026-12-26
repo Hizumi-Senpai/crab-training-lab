@@ -6,16 +6,14 @@ import com.keida.ctl.TrainingMath.Skill;
 import com.keida.ctl.CrabOptimizer.Gear;
 import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;
-import com.bestdps.data.Tables;
-import com.bestdps.calc.DpsCalculator;
-import com.bestdps.calc.RollMath;
 import java.util.concurrent.CancellationException;
+import java.util.function.*;
 import static com.keida.ctl.GearCatalog.*;
 
 /** Gross-cost, skill-first loadout search. No sale proceeds, no automatic purchases. */
 final class BudgetOptimizer {
     // Fail explicitly rather than silently truncate the search on pathological inputs.
-    private static final int MAX_EXPANSION=500_000;
+    private static final int MAX_KITS=500_000;
     private static final long MAX_SCORES=1_000_000;
     static final class Plan {
         final CrabOptimizer.Result result;
@@ -32,110 +30,159 @@ final class BudgetOptimizer {
         Choice(Gear gear,long price){this(gear,price,false);}
         Choice(Gear gear,long price,boolean assembly){this.gear=gear;this.price=price;this.assembly=assembly;}
     }
+    /** A partial accessory kit, linked so that candidates need no list copy. */
     private static final class State {
-        final int attack,strength,moon,inq,obsidian,voidMask;
+        static final State EMPTY=new State(null,null,0,0,0,0,0);
+        final State rest;final Choice last;
+        final int attack,strength,group,owned,source;
         final long cost;
-        final List<Choice> kit;
-        State(int a,int s,int m,int q,int o,int v,long cost,List<Choice> kit){
-            attack=a;strength=s;moon=m;inq=q;obsidian=o;voidMask=v;this.cost=cost;this.kit=kit;
+        State(State rest,Choice last,int attack,int strength,int group,long cost,int source){
+            this.rest=rest;this.last=last;this.attack=attack;this.strength=strength;this.group=group;this.cost=cost;this.source=source;
+            // On equal stats and cost, keep wearing what the player already owns.
+            owned=last==null?0:rest.owned+free(last);
         }
-        // On equal stats and cost, keep wearing what the player already owns.
-        int owned(){int n=0;for(var c:kit)if(c.price==0&&!c.assembly)n++;return n;}
-        int group(){return ((moon*6+inq)*4+obsidian)*256+voidMask;}
-        State add(Choice c,Damage d,boolean moonRelevant,boolean obsidianRelevant,int dharokRelevant,boolean scaled) {
-            var g=c.gear;var next=new ArrayList<>(kit);next.add(c);
-            return new State(attack+g.attack(d),strength+g.frontierStrength(scaled),moon+(moonRelevant&&g.entry.moon?1:0),
-                inq+(d==Damage.CRUSH?inquisitorUnits(g.entry):0),obsidian+(obsidianRelevant?obsidianPiece(g.entry):0),voidMask|voidPiece(g.entry)|relevantBarrowsPiece(g.entry,dharokRelevant)|(obsidianRelevant?berserkerEffect(g.entry):0),cost+c.price,next);
+        List<Choice> kit(){
+            var kit=new LinkedList<Choice>();
+            for(var s=this;s.last!=null;s=s.rest)kit.addFirst(s.last);
+            return kit;
         }
+        // No slots remain, so partial set pieces cannot activate a set.
+        int completed(){
+            int mask=group%256,sets=group/256,moon=sets/24,inq=sets/4%6,obsidian=sets%4;
+            mask=((mask&15)==15?15:0)|((mask&112)==112?112:0)|(mask&128);
+            return (((moon==3?3:0)*6+inq)*4+(obsidian==3?3:0))*256+mask;
+        }
+        boolean fullVoid(){return (group&15)==15;}
+    }
+    private static int free(Choice c){return c.price==0&&!c.assembly?1:0;}
+    /** Set effects of a kit as one number. Each slot adds its own part. */
+    private static int effects(Entry e,Damage d,boolean moon,boolean obsidian,int dharok){
+        int inq=d==Damage.CRUSH?inquisitorUnits(e):0;
+        return (((moon&&e.moon?1:0)*6+inq)*4+(obsidian?obsidianPiece(e):0))*256
+            +(voidPiece(e)|relevantBarrowsPiece(e,dharok)|(obsidian?berserkerEffect(e):0));
     }
     private static void check(){if(Thread.currentThread().isInterrupted())throw new CancellationException();}
-    // Within an identical set-effect signature, keep only non-dominated
-    // cost/attack/strength states. Sort ascending cost, then descending stats.
-    // Fenwick prefix maximum over descending attack coordinates gives O(n log n).
-    private static List<State> prune(List<State> states) {return prune(states,false);}
-    private static int completedGroup(State s){
-        // No slots remain, so partial set pieces cannot activate a set.
-        int mask=((s.voidMask&15)==15?15:0)|((s.voidMask&112)==112?112:0)|(s.voidMask&128);
-        return (((s.moon==3?3:0)*6+s.inq)*4+(s.obsidian==3?3:0))*256+mask;
+    private static final Comparator<State> ORDER=(a,b)->{
+        if(a.cost!=b.cost)return a.cost<b.cost?-1:1;
+        if(a.attack!=b.attack)return b.attack-a.attack;
+        if(a.strength!=b.strength)return b.strength-a.strength;
+        return a.owned!=b.owned?b.owned-a.owned:a.source-b.source;
+    };
+    /** Best Strength bonus so far at each attack bonus or better. */
+    private static final class Best {
+        private static final int RANGE=2048,OFFSET=1024;
+        private final int[] tree=new int[RANGE+1];
+        /** False when something no dearer is at least as good in both bonuses. */
+        boolean add(int attack,int strength){
+            int pos=RANGE-(attack+OFFSET),best=Integer.MIN_VALUE;
+            if(pos<1||pos>RANGE)throw new IllegalArgumentException("attack bonus");
+            for(int i=pos;i>0;i-=i&-i)best=Math.max(best,tree[i]);
+            strength+=1<<20; // so that zero means "nothing yet"
+            if(best>=strength)return false;
+            for(int i=pos;i<=RANGE;i+=i&-i)tree[i]=Math.max(tree[i],strength);
+            return true;
+        }
     }
+    /** Keep kits not beaten on cost, attack and Strength by one with the same set effects. */
     private static List<State> prune(List<State> states,boolean completed) {
         Map<Integer,List<State>> groups=new TreeMap<>();
-        for(var s:states)groups.computeIfAbsent(completed?completedGroup(s):s.group(),k->new ArrayList<>()).add(s);
+        for(var s:states)groups.computeIfAbsent(completed?s.completed():s.group,k->new ArrayList<>()).add(s);
         var out=new ArrayList<State>();
         for(var group:groups.values()){
+            check();group.sort(ORDER);
+            var best=new Best();
+            for(var s:group)if(best.add(s.attack,s.strength))out.add(s);
+        }
+        return out;
+    }
+    /** Add one item to every kit of a front and merge the result into another.
+     * Both are sorted, so beaten kits are dropped before they are built. */
+    private static List<State> merge(List<State> into,List<State> from,State item,long budget){
+        var c=item.last;int attack=item.attack,strength=item.strength;
+        var out=new ArrayList<State>();var best=new Best();
+        for(int i=0,j=0;i<into.size()||j<from.size();){
             check();
-            int[] attacks=group.stream().mapToInt(s->s.attack).distinct().sorted().toArray();
-            int[] tree=new int[attacks.length+1];Arrays.fill(tree,Integer.MIN_VALUE);
-            group.sort(Comparator.comparingLong((State s)->s.cost)
-                .thenComparing(Comparator.comparingInt((State s)->s.attack).reversed())
-                .thenComparing(Comparator.comparingInt((State s)->s.strength).reversed())
-                .thenComparing(Comparator.comparingInt(State::owned).reversed()));
-            for(var s:group){
-                int pos=attacks.length-Arrays.binarySearch(attacks,s.attack),best=Integer.MIN_VALUE;
-                for(int i=pos;i>0;i-=i&-i)best=Math.max(best,tree[i]);
-                if(best>=s.strength)continue;
-                out.add(s);
-                for(int i=pos;i<tree.length;i+=i&-i)tree[i]=Math.max(tree[i],s.strength);
+            var s=j<from.size()?from.get(j):null;
+            if(s!=null&&c.price>budget-s.cost){j=from.size();continue;}
+            var old=i<into.size()?into.get(i):null;
+            boolean keep=s==null;
+            if(!keep&&old!=null){
+                long cost=s.cost+c.price;int owned=s.owned+free(c);
+                keep=old.cost!=cost?old.cost<cost:old.attack!=s.attack+attack?old.attack>s.attack+attack:
+                    old.strength!=s.strength+strength?old.strength>s.strength+strength:old.owned!=owned?old.owned>owned:old.source<=s.source;
+            }
+            if(keep){i++;if(best.add(old.attack,old.strength))out.add(old);}
+            else{
+                j++;
+                if(best.add(s.attack+attack,s.strength+strength))
+                    out.add(new State(s,c,s.attack+attack,s.strength+strength,s.group+item.group,s.cost+c.price,s.source));
             }
         }
         return out;
     }
     private static List<State> accessoryFront(Map<Slot,List<Choice>> by,Damage d,boolean two,long budget,boolean moonRelevant,boolean obsidianRelevant,int dharokRelevant,boolean scaled) {
-        List<State> front=List.of(new State(0,0,0,0,0,0,0,List.of()));
+        List<State> front=List.of(State.EMPTY);
         for(var slot:Slot.values()){
             check();
             if(slot==Slot.WEAPON||two&&slot==Slot.SHIELD)continue;
-            // Exact local Pareto reduction before forming the Cartesian product.
-            // Group by the same effect signature used in the full frontier so
-            // no cheaper/weaker piece with a unique set effect is discarded.
-            var empty=new State(0,0,0,0,0,0,0,List.of());
-            var local=new ArrayList<State>();local.add(empty);
+            // Exact local reduction first. Items are grouped by the same set
+            // effects as whole kits, so a weaker set piece is not discarded.
+            var local=new ArrayList<State>();local.add(State.EMPTY);
             for(var c:by.getOrDefault(slot,List.of()))if(c.price<=budget)
-                local.add(empty.add(c,d,moonRelevant,obsidianRelevant,dharokRelevant,scaled));
-            var choices=new ArrayList<Choice>();
-            for(var st:prune(local))if(!st.kit.isEmpty())choices.add(st.kit.get(0));
-            var next=new ArrayList<State>();
-            for(var s:front){
-                check();next.add(s);
-                for(var c:choices){
-                    if(c.price>budget-s.cost)continue;
-                    if(next.size()>=MAX_EXPANSION)throw new IllegalStateException("Budget search too large; narrow the budget or candidate pool.");
-                    next.add(s.add(c,d,moonRelevant,obsidianRelevant,dharokRelevant,scaled));
-                }
-            }
-            front=prune(next);
+                local.add(new State(State.EMPTY,c,c.gear.attack(d),c.gear.frontierStrength(scaled),effects(c.gear.entry,d,moonRelevant,obsidianRelevant,dharokRelevant),c.price,0));
+            var groups=new TreeMap<Integer,List<State>>();
+            int index=0;
+            for(var s:front)groups.computeIfAbsent(s.group,k->new ArrayList<>()).add(new State(s.rest,s.last,s.attack,s.strength,s.group,s.cost,index++));
+            var next=new TreeMap<>(groups);
+            for(var c:prune(local,false))if(c.last!=null)
+                groups.forEach((group,from)->next.merge(group+c.group,merge(next.getOrDefault(group+c.group,List.of()),from,c,budget),(a,b)->b));
+            var all=new ArrayList<State>();next.values().forEach(all::addAll);
+            if(all.size()>MAX_KITS)throw new IllegalStateException("Budget search too large; narrow the budget or candidate pool.");
+            front=all;
         }
         return prune(front,true);
     }
-    static final class SearchResult {
+    /** A kit without its full score, so that thousands can be kept. */
+    private static final class Step {
+        final double xp;final long cost;final Choice weapon;final Style style;final State kit;
+        Step(double xp,long cost,Choice weapon,Style style,State kit){this.xp=xp;this.cost=cost;this.weapon=weapon;this.style=style;this.kit=kit;}
+        Plan plan(BiFunction<List<Gear>,Style,CrabOptimizer.Result> scorer){
+            var gear=new ArrayList<Gear>();var buy=new ArrayList<Quote>();
+            var all=kit.kit();all.add(0,weapon);
+            for(var c:all){
+                gear.add(c.gear);
+                if(c.price>0||c.assembly)buy.add(new Quote(c.gear,c.price,c.assembly));
+            }
+            return new Plan(scorer.apply(gear,style),cost,buy);
+        }
+    }
+    /** Every useful cost step up to a budget, overall and for each weapon.
+     * Any smaller budget can be read from it without searching again. */
+    static final class SearchResult implements ResultCache.Entry {
+        final long envelope;
         final List<Plan> frontier,weapons;
-        SearchResult(List<Plan> frontier,List<Plan> weapons){this.frontier=List.copyOf(frontier);this.weapons=List.copyOf(weapons);}
-    }
-    static SearchResult detailed(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
-            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
-        Map<String,Plan> perWeapon=new TreeMap<>();
-        var frontier=search(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,perWeapon,futureLevels);
-        return new SearchResult(frontier,sortedWeapons(perWeapon));
-    }
-    static List<Plan> byWeapon(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
-            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
-        return detailed(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels).weapons;
-    }
-    private static List<Plan> sortedWeapons(Map<String,Plan> perWeapon){
-        var out=new ArrayList<>(perWeapon.values());
-        out.sort(Comparator.comparingDouble((Plan p)->p.result.xp).reversed().thenComparingLong(p->p.cost));
-        return List.copyOf(out);
-    }
-    // Ordinary metal weapons have no weapon-specific normal-attack modifier
-    // at the crab. Their special attacks are not part of this model. Only
-    // reduce the global optimum search; keep every family for inspection.
-    private static final Set<String> ORDINARY_CRAB_WEAPONS=Tables.names("ordinary-weapons");
-    private static boolean ordinaryWeapon(Entry e){
-        String name=e.name.toLowerCase(Locale.ROOT);
-        // Explicitly reviewed direct-attack families only. Crab is not a
-        // demon/kalphite/vampyre, and cast-triggered melee is outside this query.
-        return e.mechanic==Mechanic.NORMAL&&(ORDINARY_CRAB_WEAPONS.contains(name)||e.id==34027||e.id==33722||e.id==34766||e.id>=6773&&e.id<=6779||e.id>=13141&&e.id<=13144||name.endsWith(" staff of collection")||name.matches(
-            "(bronze|iron|steel|black|mithril|adamant|rune|dragon|3rd age|white) (dagger|shortsword|longsword|scimitar|mace|battleaxe|warhammer|2h sword|claws|spear|axe|pickaxe|felling axe|hasta|halberd)"));
+        private final List<Step> steps;
+        private final List<List<Step>> families;
+        private final BiFunction<List<Gear>,Style,CrabOptimizer.Result> scorer;
+        private SearchResult(long envelope,List<Step> steps,List<List<Step>> families,BiFunction<List<Gear>,Style,CrabOptimizer.Result> scorer){
+            this.envelope=envelope;this.steps=steps;this.families=families;this.scorer=scorer;
+            var overall=new ArrayList<Plan>();
+            for(var step:steps)if(step.cost<=envelope)overall.add(step.plan(scorer));
+            var each=new ArrayList<Plan>();
+            for(var family:families){
+                Step best=null;
+                for(var step:family)if(step.cost<=envelope)best=step;else break;
+                if(best!=null)each.add(best.plan(scorer));
+            }
+            each.sort(Comparator.comparingDouble((Plan p)->p.result.xp).reversed().thenComparingLong(p->p.cost));
+            frontier=List.copyOf(overall);weapons=List.copyOf(each);
+        }
+        SearchResult at(long budget){
+            if(budget<0||budget>envelope||(budget==0)!=(envelope==0))throw new IllegalArgumentException("Outside budget policy");
+            return budget==envelope?this:new SearchResult(budget,steps,families,scorer);
+        }
+        @Override public long envelope(){return envelope;}
+        @Override public int points(){return families.stream().mapToInt(List::size).sum();}
     }
     private static boolean dominatedEquivalentStance(Choice w,Style style,List<Choice> weapons){
         // Same canonical functional family (including poison/ornament aliases)
@@ -152,28 +199,6 @@ final class BudgetOptimizer {
             if(other.gear.entry.styles.stream().anyMatch(st->st.damage==style.damage&&st.stance==style.stance))return true;
         }
         return false;
-    }
-    // For reviewed one-hit ordinary weapons, even a guaranteed hit cannot
-    // exceed this rate. Allow the full Inquisitor bonus on every crush setup
-    // (including incomplete sets) to remain conservative about aliases.
-    static double ordinaryCeiling(Entry weapon,Style style,int strength,boolean fullVoid,
-            Levels levels,Skill skill,double uptime,Boost boost){
-        int stance=style.stance==Stance.AGGRESSIVE?3:style.stance==Stance.CONTROLLED?1:0;
-        int effective=RollMath.effectiveDamageLevel(boost.level(levels.strength),boost.strength,stance);
-        if(fullVoid)effective=effective*11/10;
-        int max=RollMath.maxHitFromEffective(effective,strength);
-        if(style.damage==Damage.CRUSH)max=max*205/200;
-        return TrainingMath.xpPerHour(skill,style.stance,RollMath.expectedHit(1,0,max,1)/(weapon.ticks*.6),.875,uptime);
-    }
-    static double ordinaryAccuracyCeiling(Entry weapon,Style style,int attack,int strength,boolean fullVoid,
-            Levels levels,Skill skill,double uptime,Boost boost){
-        int stance=style.stance==Stance.ACCURATE?3:style.stance==Stance.CONTROLLED?1:0;
-        int effective=RollMath.effectiveLevel(boost.level(levels.attack),boost.accuracy,stance);
-        if(fullVoid)effective=effective*11/10;
-        long roll=RollMath.attackRoll(effective,attack);
-        if(style.damage==Damage.CRUSH&&roll>0)roll=roll*205/200;
-        double accuracy=RollMath.normalAccuracy(roll,DpsCalculator.DEFENCE_ROLL);
-        return ordinaryCeiling(weapon,style,strength,fullVoid,levels,skill,uptime,boost)*accuracy;
     }
     static Map<Slot,List<Choice>> eligibleChoices(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,Levels levels,long budget,boolean futureLevels){
         if(budget<0)throw new IllegalArgumentException("negative budget");
@@ -192,74 +217,82 @@ final class BudgetOptimizer {
         for(var c:choices.values())by.computeIfAbsent(c.gear.entry.slot,k->new ArrayList<>()).add(c);
         return by;
     }
-    private static List<Plan> search(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
-            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,Map<String,Plan> perWeapon,boolean futureLevels){
+    /** Highest XP one weapon and style can reach near a kit's bonuses. With the
+     * same set effects, XP never falls as attack or Strength bonus rises, so
+     * the scorer's answer for the top of each block covers the whole block. */
+    private static final class Ceiling {
+        private static final int BLOCK=8;
+        private final Map<Long,Double> known=new HashMap<>();
+        private final ToDoubleFunction<List<Gear>> scorer;
+        private final Gear weapon;private final Damage damage;
+        Ceiling(Gear weapon,Damage damage,ToDoubleFunction<List<Gear>> scorer){this.weapon=weapon;this.damage=damage;this.scorer=scorer;}
+        double xp(State s){
+            // Dinh's bulwark also counts defence, which a state does not hold.
+            if(bulwark(weapon.entry))return Double.POSITIVE_INFINITY;
+            int attack=Math.floorDiv(s.attack,BLOCK),strength=Math.floorDiv(s.strength,BLOCK);
+            return known.computeIfAbsent(((long)s.completed()<<32)+((attack+4096L)<<16)+strength+4096,k->{
+                int moreAttack=attack*BLOCK+BLOCK-1-s.attack,moreStrength=strength*BLOCK+BLOCK-1-s.strength;
+                var kit=new ArrayList<Gear>();var g=weapon;
+                kit.add(new Gear(g.entry,g.stab+moreAttack,g.slash+moreAttack,g.crush+moreAttack,g.str+moreStrength));
+                for(var c:s.kit())kit.add(c.gear);
+                return scorer.applyAsDouble(kit);
+            });
+        }
+    }
+    static SearchResult detailed(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,
+            Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
         var by=eligibleChoices(owned,ownedIds,quotes,levels,budget,futureLevels);
         Map<String,List<State>> cache=new HashMap<>();
-        // Map of actual gross cost to fastest setup; then remove inferior cost/rate points.
-        TreeMap<Long,Plan> rates=new TreeMap<>();
+        // Gross cost to fastest setup, without points a cheaper one matches.
+        var rates=new TreeMap<Long,Step>();
+        var families=new TreeMap<String,TreeMap<Long,Step>>();
         long scores=0;
         var weapons=new ArrayList<>(by.getOrDefault(Slot.WEAPON,List.of()));
-        // Visit likely strong weapons first to establish a tight incumbent.
-        // This is ordering only; the same exact Pareto and ceiling rules apply.
+        // Visit likely strong weapons first. This is ordering only.
         weapons.sort(Comparator.comparingDouble((Choice c)->(c.gear.str+80.0)/Math.max(1,c.gear.entry.ticks)).reversed().thenComparingInt(c->c.gear.entry.id));
         for(var w:weapons){
             check();
+            var entry=w.gear.entry;
             var seenStances=new HashSet<String>();
-            for(var style:w.gear.entry.styles){
-                if(!obligator(w.gear.entry)&&!seenStances.add(style.damage.name()+":"+style.stance.name()))continue;
+            for(var style:entry.styles){
+                if(!obligator(entry)&&!seenStances.add(style.damage.name()+":"+style.stance.name()))continue;
                 if(style.stance.share(skill)==0||!shared&&style.stance==Stance.CONTROLLED)continue;
                 if(dominatedEquivalentStance(w,style,weapons))continue;
-                String name=w.gear.entry.name.toLowerCase(Locale.ROOT);
-                boolean moonRelevant=name.contains("dual macuahuitl");
-                boolean obsidianRelevant=obsidianWeapon(w.gear.entry);
-                int dharokRelevant=verac(w.gear.entry)?2:dharok(w.gear.entry)&&dharokHp(levels)<levels.hp?1:0;
-                String key=style.damage.name()+"|"+w.gear.entry.twoHanded+"|"+moonRelevant+"|"+obsidianRelevant+"|"+dharokRelevant;
-                var front=cache.computeIfAbsent(key,k->accessoryFront(by,style.damage,w.gear.entry.twoHanded,budget,moonRelevant,obsidianRelevant,dharokRelevant,false));
-                if(bulwark(w.gear.entry)){
-                    var both=new ArrayList<>(front);
-                    both.addAll(cache.computeIfAbsent(key+"|defence",k->accessoryFront(by,style.damage,w.gear.entry.twoHanded,budget,moonRelevant,obsidianRelevant,dharokRelevant,true)));
-                    front=both;
-                }
-                // The full accessory frontier is sorted by effect signature,
-                // then cost. For each final exact signature retain cheapest
-                // candidate; pruning already guarantees that in this front.
-                boolean bounded=ordinaryWeapon(w.gear.entry);
+                boolean moonRelevant=entry.name.toLowerCase(Locale.ROOT).contains("dual macuahuitl");
+                boolean obsidianRelevant=obsidianWeapon(entry);
+                int dharokRelevant=verac(entry)?2:dharok(entry)&&dharokHp(levels)<levels.hp?1:0;
+                var front=new ArrayList<State>();
+                for(boolean defence:bulwark(entry)?new boolean[]{false,true}:new boolean[]{false})
+                    front.addAll(cache.computeIfAbsent(style.damage+"|"+entry.twoHanded+"|"+moonRelevant+"|"+obsidianRelevant+"|"+dharokRelevant+"|"+defence,
+                        k->accessoryFront(by,style.damage,entry.twoHanded,budget,moonRelevant,obsidianRelevant,dharokRelevant,defence)));
+                var family=families.computeIfAbsent(entry.name,k->new TreeMap<>());
+                ToDoubleFunction<List<Gear>> scorer=kit->CrabOptimizer.score(kit,style,levels,skill,uptime,boost).xp;
+                var ceiling=new Ceiling(w.gear,style.damage,scorer);
                 for(var s:front){
                     check();if(s.cost>budget-w.price)continue;
                     long cost=s.cost+w.price;
-                    if(bounded){
-                        var incumbent=rates.floorEntry(cost);
-                        var familyBest=perWeapon.get(w.gear.entry.name);
-                        if(incumbent!=null&&familyBest!=null){
-                            double upper=ordinaryAccuracyCeiling(w.gear.entry,style,w.gear.attack(style.damage)+s.attack,w.gear.str+s.strength,(s.voidMask&15)==15,levels,skill,uptime,boost);
-                            if(upper+1e-8<incumbent.getValue().result.xp&&upper+1e-8<familyBest.result.xp)continue;
-                        }
-                    }
-                    if(++scores>MAX_SCORES)throw new IllegalStateException("Budget search too large at "+w.gear.entry.name+"; narrow the budget or candidate pool.");
+                    // Everything in a family was also offered to the overall result.
+                    var incumbent=family.floorEntry(cost);
+                    if(incumbent!=null&&ceiling.xp(s)<incumbent.getValue().xp-1e-8)continue;
+                    if(++scores>MAX_SCORES)throw new IllegalStateException("Budget search too large at "+entry.name+"; narrow the budget or candidate pool.");
                     var kit=new ArrayList<Gear>();kit.add(w.gear);
-                    for(var c:s.kit)kit.add(c.gear);
-                    var r=CrabOptimizer.score(kit,style,levels,skill,uptime,boost);
-                    String family=w.gear.entry.name;
-                    var previous=perWeapon.get(family);
-                    boolean weaponBetter=previous==null||previous.result.xp<r.xp||
-                        previous.result.xp==r.xp&&previous.cost>cost;
-                    var old=rates.get(cost);
-                    var cheaper=rates.lowerEntry(cost);
-                    boolean frontierBetter=(old==null||old.result.xp<r.xp)&&(cheaper==null||cheaper.getValue().result.xp<r.xp);
-                    if(!weaponBetter&&!frontierBetter)continue;
-                    var buy=new ArrayList<Quote>();
-                    if(w.price>0||w.assembly)buy.add(new UpgradePlanner.Quote(w.gear,w.price,w.assembly));
-                    for(var c:s.kit)if(c.price>0||c.assembly)buy.add(new UpgradePlanner.Quote(c.gear,c.price,c.assembly));
-                    if(weaponBetter)perWeapon.put(family,new Plan(r,cost,buy));
-                    if(!frontierBetter)continue;
-                    rates.put(cost,new Plan(r,cost,buy));
-                    for(var it=rates.tailMap(cost,false).entrySet().iterator();it.hasNext();){
-                        var e=it.next();if(e.getValue().result.xp<=r.xp)it.remove();else break;
-                    }
+                    for(var c:s.kit())kit.add(c.gear);
+                    var step=new Step(scorer.applyAsDouble(kit),cost,w,style,s);
+                    if(offer(family,step))offer(rates,step);
                 }
             }
         }
-        return List.copyOf(rates.values());
+        var all=new ArrayList<List<Step>>();
+        for(var family:families.values())if(!family.isEmpty())all.add(List.copyOf(family.values()));
+        return new SearchResult(budget,List.copyOf(rates.values()),all,(kit,style)->CrabOptimizer.score(kit,style,levels,skill,uptime,boost));
+    }
+    /** Keep a step only if it beats every step that costs no more. */
+    private static boolean offer(TreeMap<Long,Step> steps,Step step){
+        var old=steps.floorEntry(step.cost);
+        if(old!=null&&old.getValue().xp>=step.xp)return false;
+        steps.put(step.cost,step);
+        for(var later=steps.tailMap(step.cost,false).values().iterator();later.hasNext();)
+            if(later.next().xp<=step.xp)later.remove();else break;
+        return true;
     }
 }

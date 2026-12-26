@@ -7,7 +7,7 @@ import java.util.concurrent.*;
 /** No Swing or live inputs. Include full per-weapon reconstruction and key lookup. */
 final class CacheBench {
     static void run() throws Exception {
-        var cache=new StyleCache();
+        var cache=new ResultCache();
         var prices=XpBenchmark.quotes();
         for(boolean r:new boolean[]{true,false}){
             var q=new StyleQuery(r,XpBenchmark.MAX,Set.of(),prices,true,false,PrayerBonuses.NONE,.9,0,null,false);

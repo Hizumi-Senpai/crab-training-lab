@@ -18,5 +18,5 @@ final class BudgetOptimizerCalls {
     static SearchResult detailed(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,
             Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget){return BudgetOptimizer.detailed(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,false);}
     static List<Plan> byWeapon(List<CrabOptimizer.Gear> owned,Set<Integer> ownedIds,List<UpgradePlanner.Quote> quotes,
-            Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget){return BudgetOptimizer.byWeapon(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,false);}
+            Levels levels,TrainingMath.Skill skill,boolean shared,double uptime,CrabOptimizer.Boost boost,long budget){return detailed(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget).weapons;}
 }

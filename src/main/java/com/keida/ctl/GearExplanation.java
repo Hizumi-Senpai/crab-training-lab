@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import net.runelite.api.Quest;
 import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
@@ -47,18 +48,18 @@ final class GearExplanation {
         for(var q:requiredQuests(e))req.add(q.getName());
         return req.isEmpty()?"No modeled equip requirements":String.join(", ",req);
     }
-    static Set<net.runelite.api.Quest> requiredQuests(Entry e){
-        var quests=new LinkedHashSet<net.runelite.api.Quest>();
-        for(String q:com.bestdps.data.QuestUnlocks.forItem(e.id,e.name,""))quests.add(net.runelite.api.Quest.valueOf(q));
+    static Set<Quest> requiredQuests(Entry e){
+        var quests=new LinkedHashSet<Quest>();
+        for(String q:com.bestdps.data.QuestUnlocks.forItem(e.id,e.name,""))quests.add(Quest.valueOf(q));
         String n=e.name.toLowerCase(Locale.ROOT);
-        if(e.extra.containsKey("final_dawn"))quests.add(net.runelite.api.Quest.THE_FINAL_DAWN);
-        if(e.extra.containsKey("wanted"))quests.add(net.runelite.api.Quest.WANTED);
-        if(n.startsWith("dragon sq shield"))quests.add(net.runelite.api.Quest.LEGENDS_QUEST);
-        if(n.endsWith("platebody")&&Set.of("rune","gilded","ancient","armadyl","bandos","guthix","saradomin","zamorak").contains(n.split(" ")[0]))quests.add(net.runelite.api.Quest.DRAGON_SLAYER_I);
+        if(e.extra.containsKey("final_dawn"))quests.add(Quest.THE_FINAL_DAWN);
+        if(e.extra.containsKey("wanted"))quests.add(Quest.WANTED);
+        if(n.startsWith("dragon sq shield"))quests.add(Quest.LEGENDS_QUEST);
+        if(n.endsWith("platebody")&&Set.of("rune","gilded","ancient","armadyl","bandos","guthix","saradomin","zamorak").contains(n.split(" ")[0]))quests.add(Quest.DRAGON_SLAYER_I);
         switch(e.name){
-            case "Blade of Saeldor": case "Blade of Saeldor (c)": quests.add(net.runelite.api.Quest.SONG_OF_THE_ELVES);break;
-            case "Ferocious gloves": quests.add(net.runelite.api.Quest.DRAGON_SLAYER_II);break;
-            case "Climbing boots": case "Climbing boots (g)": quests.add(net.runelite.api.Quest.DEATH_PLATEAU);break;
+            case "Blade of Saeldor": case "Blade of Saeldor (c)": quests.add(Quest.SONG_OF_THE_ELVES);break;
+            case "Ferocious gloves": quests.add(Quest.DRAGON_SLAYER_II);break;
+            case "Climbing boots": case "Climbing boots (g)": quests.add(Quest.DEATH_PLATEAU);break;
             default:break;
         }
         return quests;

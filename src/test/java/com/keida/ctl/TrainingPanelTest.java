@@ -849,4 +849,60 @@ public class TrainingPanelTest {
             p.dispose();
         });
     }
+    /** Without any input: prices are requested, every style is loaded, and from
+     * then on each budget, style and quest choice is answered immediately. */
+    @Test(timeout=60000) public void everythingLoadsByItselfAndStaysReady() throws Exception {
+        var fixture=new MeleeFixture(9,.05,.12,java.util.Set.of(4587));
+        var quotes=new java.util.ArrayList<UpgradePlanner.Quote>();for(var q:fixture.quotes)quotes.add(new UpgradePlanner.Quote(q.gear,q.price*40));
+        var lv=MeleeFixture.levels(80,80,java.util.Map.of());
+        var ids=new java.util.HashSet<>(fixture.ids);ids.addAll(java.util.Set.of(861,1381));
+        var snap=EquipmentSnapshot.empty().containers(java.util.Set.of(4587),ids).bank(ids);
+        var prices=java.util.Map.of(892,100L,11230,1000L,12934,200L,558,10L,556,5L,861,1500L,2503,60_000_000L,4708,90_000_000L);
+        int[] asked={0};TrainingPanel[] ref=new TrainingPanel[1];
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel(()->asked[0]++,null){@Override public boolean isShowing(){return true;}};ref[0]=p;
+            p.updateFutureGear(java.util.Map.of(quotes.get(0).gear.entry.id,"A quest"),java.util.List.of());
+            p.updateEquipment(fixture.owned,lv,"Ready",snap,java.util.List.of());
+            p.updateOtherStyles(lv,snap,prices,70,true,true,false,false);
+        });
+        for(int i=0;i<500&&asked[0]==0;i++)Thread.sleep(10);
+        assertEquals("prices requested once",1,asked[0]);
+        SwingUtilities.invokeAndWait(()->ref[0].updateEquipment(fixture.owned,lv,"Cached price snapshot read.",snap,quotes));
+        int[] state={0,1};
+        for(int i=0;i<2000&&(state[0]<19||state[1]!=0);i++){Thread.sleep(10);SwingUtilities.invokeAndWait(()->{state[0]=ref[0].preloaded();state[1]=ref[0].preloading()?1:0;});}
+        assertEquals("3 melee skills x (owned + 2 quest choices), 2 styles x (owned + 2 x 2)",19,state[0]);
+        SwingUtilities.invokeAndWait(()->{
+            var p=ref[0];var skill=field(p,"Skill",JComboBox.class);
+            for(var goal:new TrainingMath.Skill[]{TrainingMath.Skill.STRENGTH,TrainingMath.Skill.RANGED,TrainingMath.Skill.ATTACK,TrainingMath.Skill.MAGIC,TrainingMath.Skill.STRENGTH}){
+                skill.setSelectedItem(goal);
+                boolean style=goal==TrainingMath.Skill.RANGED||goal==TrainingMath.Skill.MAGIC;
+                if(style)field(p,"Style view 2",JToggleButton.class).doClick();
+                var slider=field(p,style?"Style budget slider":"Budget slider",JSlider.class);
+                for(int position:new int[]{4,1,slider.getMaximum(),2,0}){
+                    slider.setValue(position);
+                    // Read in the same event: no timer or search may be needed.
+                    assertTrue(goal+" at "+position,label(p,style?"Style estimated XP":"Gear summary").matches("(?s).*[0-9].*XP/hr.*"));
+                    if(!style&&position>0){
+                        var want=new MeleeQuery(fixture.owned,fixture.ids,quotes.subList(1,quotes.size()),GearCatalog.withSoulreaperStacks(lv,5),goal,false,.9,CrabOptimizer.Boost.NONE,true).calculate(BudgetScale.at(position)).frontier;
+                        String rate=String.format(java.util.Locale.US,"%,.0f",want.get(want.size()-1).result.xp);
+                        assertTrue(goal+" at "+position+": "+rate+" not in "+label(p,"Gear summary"),label(p,"Gear summary").contains(rate));
+                    }
+                }
+            }
+            p.resetSession();assertEquals(0,p.preloaded());p.dispose();
+        });
+    }
+    @Test public void eachStyleKeepsItsOwnPotionAndPrayerChoice() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();var skill=field(p,"Skill",JComboBox.class);
+            var potion=field(p,"Style potion",JCheckBox.class);var prayer=field(p,"Style prayer",JCheckBox.class);
+            skill.setSelectedItem(TrainingMath.Skill.RANGED);potion.setSelected(true);
+            skill.setSelectedItem(TrainingMath.Skill.MAGIC);assertFalse(potion.isSelected());prayer.setSelected(true);
+            skill.setSelectedItem(TrainingMath.Skill.STRENGTH);
+            skill.setSelectedItem(TrainingMath.Skill.RANGED);assertTrue(potion.isSelected());assertFalse(prayer.isSelected());
+            skill.setSelectedItem(TrainingMath.Skill.MAGIC);assertFalse(potion.isSelected());assertTrue(prayer.isSelected());
+            p.resetSession();skill.setSelectedItem(TrainingMath.Skill.RANGED);assertFalse("settings belong to one account",potion.isSelected());
+            p.dispose();
+        });
+    }
 }

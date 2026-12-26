@@ -20,6 +20,9 @@ final class GearCatalog {
         Levels(int a,int s,int d,int r,int m,int h) {this(a,s,d,r,m,h,Map.of());}
         Levels(int a,int s,int d,int r,int m,int h,Map<String,Integer> extra) {attack=a;strength=s;defence=d;ranged=r;magic=m;hp=h;this.extra=Map.copyOf(extra);}
         Levels with(Map<String,Integer> extra) {return new Levels(attack,strength,defence,ranged,magic,hp,extra);}
+        /** Equal keys mean equal levels, unlocks and settings. */
+        List<?> key() {return List.of(attack,strength,defence,ranged,magic,hp,extra);}
+        static boolean same(Levels a,Levels b) {return a==b||a!=null&&b!=null&&a.key().equals(b.key());}
         /** Other skills, unlocks and scenario settings; zero when unknown. */
         int get(String key) {return extra.getOrDefault(key,0);}
         boolean has(String key) {return get(key)>0;}

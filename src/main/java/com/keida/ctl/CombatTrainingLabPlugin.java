@@ -276,8 +276,8 @@ public class CombatTrainingLabPlugin extends Plugin {
             (questLocked?futureOwned:supported).add(gear(e,g));
         }
         var previousMaterials=materialCounts;
-        materialCounts=materialSnapshot.update(bankAction!=BankVisit.Action.NONE?materialQuantities(bank):Map.of(),
-            materialQuantities(client.getItemContainer(InventoryID.INV)),bankAction!=BankVisit.Action.NONE,forget);
+        materialCounts=CraftingLedger.useful(materialSnapshot.update(bankAction!=BankVisit.Action.NONE?materialQuantities(bank):Map.of(),
+            materialQuantities(client.getItemContainer(InventoryID.INV)),bankAction!=BankVisit.Action.NONE,forget));
         extraLevels.put(CraftingLedger.ACTIVE,1);
         materialCounts.forEach((id,qty)->extraLevels.put(CraftingLedger.key(id),qty));
         var lv=new GearCatalog.Levels(levels[0],levels[1],levels[2],levels[3],levels[4],levels[5],extraLevels);

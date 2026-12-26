@@ -67,7 +67,10 @@ final class OtherStylePanel extends JPanel {
     private boolean editingSpells,dartInspect;
     private final JPanel budgetPanel=new JPanel();
     private final javax.swing.Timer debounce=new javax.swing.Timer(300,e->request(true));
-    private final StyleCache cache=new StyleCache();
+    private final ResultCache cache;
+    private final Runnable inputsChanged;
+    /** Potion, prayer and Strength potion ticks of each style, kept while another is shown. */
+    private final Map<List<Boolean>,boolean[]> scenarios=new HashMap<>();
     private List<?> active=List.of();
     private final SearchWorkerSlot<List<Plan>> worker=new SearchWorkerSlot<>();
     private Levels levels;
@@ -86,8 +89,9 @@ final class OtherStylePanel extends JPanel {
     private int selectedAmmo;
     private Integer manualBlessing;
     private Spell selectedSpell;
-    OtherStylePanel(ItemManager images){
-        this.images=images;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
+    OtherStylePanel(ItemManager images){this(images,new ResultCache(),()->{});}
+    OtherStylePanel(ItemManager images,ResultCache cache,Runnable inputsChanged){
+        this.images=images;this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
         future.setName("Style quest-locked gear");future.setToolTipText(Text.of("include-modeled-quest"));
         future.addActionListener(e->{futureChanged.accept(future.isSelected());if(future.isSelected()){views[2].doClick();}else schedule();});add(future);
         potion.setName("Style potion");prayer.setName("Style prayer");add(potion);add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText(Text.of("hypothetical-strength-boost"));atlatlBoost.addActionListener(e->schedule());add(atlatlBoost);
@@ -181,16 +185,33 @@ final class OtherStylePanel extends JPanel {
     }
     void setFuture(boolean value){if(future.isSelected()!=value){future.setSelected(value);schedule();}}
     void onFutureChange(java.util.function.Consumer<Boolean> listener){futureChanged=listener;}
-    private Levels scenarioLevels(){
-        return defenceTraining(OtherStyleOptimizer.chinDistance(godScenario(upkeepScenario(skillCapeRecoveryScenario(OtherStyleOptimizer.atlatlBoost(levels,range&&atlatlBoost.isSelected()),skillCapeVorkath.isSelected()),new int[]{0,72,80}[quiverRecovery.getSelectedIndex()],((Number)crystalHits.getValue()).intValue()),godSara.isSelected(),godGuthix.isSelected(),godZam.isSelected(),godCharge.isSelected()),((Number)chinDistance.getValue()).intValue()),defensive);
+    private Levels scenarioLevels(){return scenarioLevels(range,defensive,atlatlBoost.isSelected());}
+    private Levels scenarioLevels(boolean range,boolean defensive,boolean atlatl){
+        return defenceTraining(OtherStyleOptimizer.chinDistance(godScenario(upkeepScenario(skillCapeRecoveryScenario(OtherStyleOptimizer.atlatlBoost(levels,range&&atlatl),skillCapeVorkath.isSelected()),new int[]{0,72,80}[quiverRecovery.getSelectedIndex()],((Number)crystalHits.getValue()).intValue()),godSara.isSelected(),godGuthix.isSelected(),godZam.isSelected(),godCharge.isSelected()),((Number)chinDistance.getValue()).intValue()),defensive);
     }
     private Levels previewLevels(){return futureLevels(scenarioLevels(),future.isSelected()&&view==2);}
-    private PrayerBonuses boosts(GearCatalog.Levels lv){
-        return OtherStyleOptimizer.prayers(range,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer.isSelected());
+    private PrayerBonuses boosts(GearCatalog.Levels lv){return boosts(range,lv,prayer.isSelected());}
+    private PrayerBonuses boosts(boolean range,Levels lv,boolean prayer){
+        return OtherStyleOptimizer.prayers(range,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer);
     }
+    private boolean[] scenario(){return new boolean[]{potion.isSelected(),prayer.isSelected(),atlatlBoost.isSelected()};}
+    /** The same searches this panel would run after switching to a style. */
+    List<StyleQuery> searches(boolean ranged,boolean defence,boolean quest){
+        if(levels==null)return List.of();
+        boolean shown=ranged==range&&defence==defensive;
+        var on=shown?scenario():scenarios.getOrDefault(List.of(ranged,defence),new boolean[3]);
+        var lv=scenarioLevels(ranged,defence,on[2]);var future=futureLevels(lv,quest);var bonuses=boosts(ranged,lv,on[1]);
+        int ammo=shown?selectedAmmo:0;var spell=shown?selectedSpell:null;
+        return List.of(query(ranged,lv,on[0],bonuses,ammo,spell,false,false),query(ranged,future,on[0],bonuses,ammo,spell,true,true),
+            query(ranged,future,on[0],bonuses,ammo,spell,false,true));
+    }
+    private StyleQuery query(boolean ranged,Levels lv,boolean potion,PrayerBonuses bonuses,int ammo,Spell spell,boolean purchases,boolean preview){
+        return new StyleQuery(ranged,lv,snapshot.owned(),prices,purchases,potion,bonuses,uptime,ammo,spell,preview);
+    }
+    void showPreloaded(){if(debounce.isRunning()||worker.active())request(false);}
     void updateBudget(){budgetText.setText(BudgetScale.label(cap));exact.setVisible(cap!=Long.MAX_VALUE);}
     void mode(boolean ranged){mode(ranged,false);}
-    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){range=ranged;defensive=defence;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;potion.setSelected(false);prayer.setSelected(false);atlatlBoost.setSelected(false);}atlatlBoost.setVisible(range);upkeepScenarios.setVisible(range);godScenarios.setVisible(!range);potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();schedule();}
+    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;var on=scenarios.getOrDefault(List.of(range,defensive),new boolean[3]);potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}atlatlBoost.setVisible(range);upkeepScenarios.setVisible(range);godScenarios.setVisible(!range);potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();schedule();}
     void prayerState(int p,boolean r,boolean a,boolean d,boolean v){if(prayerLevel==p&&rigour==r&&augury==a&&deadeye==d&&vigour==v)return;prayerLevel=p;rigour=r;augury=a;deadeye=d;vigour=v;updatePrayerLabel();schedule();}
     private boolean spellAvailable(Spell spell){
         return levels!=null&&spell.unlocked(scenarioLevels());
@@ -218,12 +239,12 @@ final class OtherStylePanel extends JPanel {
     void updateSupplyObservations(SupplyObservations observations){snapshot=snapshot.withObservations(observations);}
     void snapshot(Levels lv,EquipmentSnapshot snap,Map<Integer,Long> quotes){
         boolean restoreChanged=PrayerSupply.inventoryBoost(snapshot.inventory)!=PrayerSupply.inventoryBoost(snap.inventory);
-        boolean changed=!sameLevels(levels,lv)||!snapshot.owned().equals(snap.owned())||
+        boolean changed=!Levels.same(levels,lv)||!StyleQuery.counted(snapshot.owned()).equals(StyleQuery.counted(snap.owned()))||
             view==0&&(!snapshot.worn.equals(snap.worn)||!snapshot.wornSlots.equals(snap.wornSlots)||snapshot.ammo!=snap.ammo)||!prices.equals(quotes)||snapshot.bankScanned!=snap.bankScanned;
         if(lv==null){
             // These are account-specific manual confirmations, not
             // preferences that may be carried to a different character.
-            levels=null;SessionDialogs.invalidate(this);
+            levels=null;scenarios.clear();SessionDialogs.invalidate(this);
             godSara.setSelected(false);godGuthix.setSelected(false);godZam.setSelected(false);godCharge.setSelected(false);
             skillCapeVorkath.setSelected(false);quiverRecovery.setSelectedIndex(0);crystalHits.setValue(-1);
             atlatlBoost.setSelected(false);potion.setSelected(false);prayer.setSelected(false);
@@ -234,9 +255,6 @@ final class OtherStylePanel extends JPanel {
         if(lv==null){cache.clear();cancel();displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedSlot=null;dartInspect=false;selectedAmmo=0;selectedSpell=null;refreshMagicSpells();render();}
         else if(changed)schedule();
         else if(restoreChanged){clearEconomics();renderText();if(selectedSlot!=null)renderSelection();}
-    }
-    private static boolean sameLevels(Levels a,Levels b){
-        return a==b||a!=null&&b!=null&&a.attack==b.attack&&a.strength==b.strength&&a.defence==b.defence&&a.ranged==b.ranged&&a.magic==b.magic&&a.hp==b.hp&&a.extra.equals(b.extra);
     }
     void goal(int target,int current,double active){boolean change=uptime!=active;goal=target;xp=current;uptime=active;if(change)schedule();else renderText();}
     void actual(double rate,String value,String tip,int liveXp){actualXpRate=rate;actualValue=value;actualTooltip=tip;actualXp=liveXp;renderActual();}
@@ -252,7 +270,7 @@ final class OtherStylePanel extends JPanel {
         pulse.stop();hints.clear();inspected.clear();applyHints();debounce.stop();
         worker.cancel();
     }
-    void schedule(){request(false);}
+    void schedule(){inputsChanged.run();request(false);}
     private void request(boolean afterDebounce){
         if(!isVisible()||levels==null)return;
         final var lv=scenarioLevels();
@@ -265,17 +283,16 @@ final class OtherStylePanel extends JPanel {
         final long inspectBudget=v==1?0:cap;
         final var spellChoice=selectedSpell;
         final var bonuses=boosts(lv);
-        var ownedIds=Set.copyOf(snap.owned());
-        var ownedQuery=new StyleQuery(r,lv,ownedIds,quotes,false,p,bonuses,u,ammoChoice,spellChoice,false);
-        var inspectQuery=v==1?ownedQuery:new StyleQuery(r,hypothetical,ownedIds,quotes,inspectBudget>0,
-            p,bonuses,u,ammoChoice,spellChoice,v==2);
+        var ownedQuery=query(r,lv,p,bonuses,ammoChoice,spellChoice,false,false);
+        var inspectQuery=v==1?ownedQuery:query(r,hypothetical,p,bonuses,ammoChoice,spellChoice,inspectBudget>0,v==2);
         var requestKey=List.of(v,ownedQuery,inspectQuery,inspectBudget,snap.worn,snap.wornSlots,snap.ammo,snap.bankScanned);
-        if(worker.active()&&active.equals(requestKey))return;
         var priorOwned=cache.lookup(ownedQuery,0);
         var priorInspect=cache.lookup(inspectQuery,inspectBudget);
+        boolean ready=v!=0&&priorOwned!=null&&priorInspect!=null;
+        if(!ready&&worker.active()&&active.equals(requestKey))return;
         cancel();manualBlessing=null;
         displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();
-        if(v!=0&&priorOwned!=null&&priorInspect!=null){
+        if(ready){
             ownedBest=priorOwned.best(0);
             plans=inspectionPlans=priorInspect.at(inspectBudget);
             displayed=basePlan=plans.isEmpty()?null:plans.get(0);
@@ -286,9 +303,7 @@ final class OtherStylePanel extends JPanel {
         active=requestKey;
         RateLayout.setupHeading(note,"Calculating supported setups…");
         worker.start(new SwingWorker<>(){
-            Plan baseline;
             StyleFrontier ownedResult,inspectResult;
-            List<Plan> inspect=List.of();
             protected List<Plan> doInBackground(){
                 if(v==0){
                     var result=WornEvaluator.evaluate(snap,r,lv,p,bonuses,u,ammoChoice,spellChoice,quotes);
@@ -303,11 +318,9 @@ final class OtherStylePanel extends JPanel {
                 }
                 ownedResult=priorOwned==null?ownedQuery.calculate(0):priorOwned;
                 if(isCancelled())return List.of();
-                baseline=ownedResult.best(0);
                 inspectResult=ownedQuery.equals(inspectQuery)?ownedResult:
                     priorInspect==null?inspectQuery.calculate(inspectBudget):priorInspect;
-                inspect=inspectResult.at(inspectBudget);
-                return inspect;
+                return inspectResult.at(inspectBudget);
             }
             protected void done(){
                 if(!worker.finish(this))return;active=List.of();
@@ -316,7 +329,7 @@ final class OtherStylePanel extends JPanel {
                     // Only the current generation can publish completed frontiers.
                     if(ownedResult!=null)cache.remember(ownedQuery,ownedResult);
                     if(inspectResult!=null)cache.remember(inspectQuery,inspectResult);
-                    inspectionPlans=inspect;ownedBest=baseline;
+                    inspectionPlans=result;ownedBest=ownedResult==null?null:ownedResult.best(0);
                     if(v==0){renderText();if(selectedSlot!=null)renderSelection();return;}
                     plans=result;displayed=basePlan=plans.isEmpty()?null:plans.get(0);render();
                 }catch(java.util.concurrent.CancellationException ignored){

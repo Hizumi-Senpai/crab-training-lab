@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.OtherStyleOptimizerCalls.*;
 
-public class StyleCacheTest {
+public class ResultCacheTest {
     private static StyleQuery key(int change){
         var lv=new GearCatalog.Levels(change==1?98:99,change==2?98:99,change==3?98:99,
             change==4?98:99,change==5?98:99,change==6?98:99,
@@ -19,7 +19,7 @@ public class StyleCacheTest {
             change==18?1.1:1,change==19?4:0),change==20?1:.9,change==21?882:892,change==22?Spell.BOLT:null,change==23);
     }
     @Test public void invalidateEveryModeledInputAndClearOnReset(){
-        var cache=new StyleCache();
+        var cache=new ResultCache();
         var q=key(0);
         var f=q.calculate(100);
         cache.remember(q,f);
@@ -34,17 +34,17 @@ public class StyleCacheTest {
         // Equal Map hash (892 XOR 1 == 893 XOR 0), unequal semantic input.
         var other=new StyleQuery(true,XpBenchmark.MAX,owned,Map.of(893,0L),true,false,PrayerBonuses.NONE,.9,892,null,false);
         assertEquals(q.hashCode(),other.hashCode());assertNotEquals(q,other);
-        var cache=new StyleCache();
+        var cache=new ResultCache();
         owned.clear();prices.clear();cache.remember(q,q.calculate(20));
         assertNull(cache.lookup(other,20));assertNotNull(cache.lookup(q,20).best(20));
     }
     @Test public void evictionAndNoPartialEntry(){
         var a=key(0);var b=key(1);var c=key(2);
-        var cache=new StyleCache(2,100);
+        var cache=new ResultCache(2,100);
         cache.remember(a,a.calculate(10));cache.remember(b,b.calculate(10));
         cache.lookup(a,5);cache.remember(c,c.calculate(10));
         assertNull(cache.lookup(b,5));assertEquals(2,cache.size());
-        var tiny=new StyleCache(1,0);
+        var tiny=new ResultCache(1,0);
         tiny.remember(a,a.calculate(10));assertEquals(0,tiny.size());
         Thread.currentThread().interrupt();
         try{assertThrows(CancellationException.class,()->cache.remember(b,b.calculate(10)));}

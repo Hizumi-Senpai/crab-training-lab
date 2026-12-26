@@ -70,25 +70,6 @@ public class P8eCoverageTest {
         assertFalse(lv.permits(GearCatalog.ITEMS.get(27550)));
         assertFalse(lv.permits(GearCatalog.ITEMS.get(27552)));
     }
-    @Test public void ordinaryCeilingNeverUnderestimatesReviewedDirectAttacks(){
-        var lv=XpBenchmark.MAX;
-        for(int id:new int[]{4587,12727,23360,24219,27645,25979,28988}){
-            var w=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(id),50,50,50,45);
-            for(int[] accessories:new int[][]{{},{11665,26469,26471,8842},{24419,24420,24421}}){
-                var kit=new ArrayList<CrabOptimizer.Gear>();kit.add(w);
-                for(int a:accessories)kit.add(new CrabOptimizer.Gear(GearCatalog.ITEMS.get(a),5,5,5,7));
-                int strength=kit.stream().mapToInt(g->g.str).sum();
-                for(var style:w.entry.styles)for(var skill:TrainingMath.Skill.values()){
-                    if(style.stance.share(skill)==0)continue;
-                    for(var boost:CrabOptimizer.Boost.values()){
-                        var rate=CrabOptimizer.score(kit,style,lv,skill,.83,boost).xp;
-                        var upper=BudgetOptimizer.ordinaryCeiling(w.entry,style,strength,accessories.length==4,lv,skill,.83,boost);
-                        assertTrue(w.entry.name+" "+style.name+" "+boost+": "+rate+" > "+upper,rate<=upper+1e-8);
-                    }
-                }
-            }
-        }
-    }
     @Test public void independentBlessingsOccupyFreeAmmoWithoutDamage() throws Exception{
         var seen=new HashSet<String>();
         try(var stream=getClass().getResourceAsStream("wiki-blessing-vectors.tsv");

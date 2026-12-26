@@ -1,5 +1,7 @@
 package com.keida.ctl;
 
+import javax.swing.event.DocumentEvent;
+import net.runelite.client.game.ItemManager;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import com.keida.ctl.WholeKitWinners.MeleeKit;
 import com.keida.ctl.UpgradePlanner.Quote;
@@ -19,6 +21,23 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Component;
 import java.util.Locale;
+import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.HashSet;
+import java.util.EnumMap;
+import java.util.TreeSet;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.function.Consumer;
+import java.util.concurrent.ExecutionException;
+import java.awt.event.HierarchyEvent;
+import java.awt.Insets;
+import java.awt.FlowLayout;
+import java.awt.Cursor;
+import java.awt.GridLayout;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
@@ -30,7 +49,7 @@ import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.util.LinkBrowser;
 import static com.keida.ctl.TrainingMath.*;
 
-final class TrainingPanel extends PluginPanel {
+class TrainingPanel extends PluginPanel {
     private JPanel meleePanel;
     private final OtherStylePanel otherStyle;
     private final JLabel modeHeading=new JLabel("Gemstone Crab · Melee");
@@ -67,7 +86,7 @@ final class TrainingPanel extends PluginPanel {
     private final JButton findSets=new JButton("Find best full setup");
     private final JButton forgetBank=new JButton("Forget saved bank");
     private Runnable forgetBankAction=()->{};
-    private java.util.function.Consumer<Preferences> preferencesSink=p->{};
+    private Consumer<Preferences> preferencesSink=p->{};
     private boolean restoringPreferences;
     private String lastPreferences="";
     private final JCheckBox potion=new JCheckBox("Super combat");
@@ -85,14 +104,14 @@ final class TrainingPanel extends PluginPanel {
     private JPanel ratesRow;
     private final JButton sessionReset=new JButton("Reset XP session"),valuePreview=new JButton("Preview best value");
     private final RecentXpRate session=new RecentXpRate();
-    private final javax.swing.Timer sessionTimer=new javax.swing.Timer(1000,e->refreshSession());
+    private final Timer sessionTimer=new Timer(1000,e->refreshSession());
     private List<Plan> valuePlans=List.of();
     private Plan valuePlan;
     private final JSpinner dharokHp=new JSpinner(new SpinnerNumberModel(0,0,99,1));
     private final JSpinner soulStacks=new JSpinner(new SpinnerNumberModel(5,0,5,1));
     private LiveBoosts liveBoosts;
     private final JLabel projectionStatus=new JLabel();
-    private final java.util.IdentityHashMap<Result,LevelProjection.Rates> projectionCache=new java.util.IdentityHashMap<>();
+    private final IdentityHashMap<Result,LevelProjection.Rates> projectionCache=new IdentityHashMap<>();
     private Levels projectionLevels;
     private Skill projectionSkill;
     private Boost projectionBoost;
@@ -121,7 +140,7 @@ final class TrainingPanel extends PluginPanel {
     private final JLabel equipmentStatus=new JLabel("Log in to scan equipment.");
     private final JLabel unsupportedWarning=new JLabel();
     private final JLabel equipmentAudit=new JLabel();
-    private final javax.swing.Timer sourceNoticeTimer=new javax.swing.Timer(6500,e->{equipmentStatus.setVisible(false);revalidate();});
+    private final Timer sourceNoticeTimer=new Timer(6500,e->{equipmentStatus.setVisible(false);revalidate();});
     private String wornWarning="";
     private final JButton reportIssue=new JButton("Report unsupported gear");
     private Map<Integer,String> wornNames=Map.of();
@@ -133,11 +152,15 @@ final class TrainingPanel extends PluginPanel {
     private final JComboBox<Boost> boost=new JComboBox<>(Boost.values());
     private final JTextArea recommendation=new JTextArea(6,20);
     private final JButton optimize=new JButton("Find best owned gear");
-    private final SearchWorkerSlot<List<Result>> search=new SearchWorkerSlot<>();
+    /** Finished searches of every style. Kept when the user changes style or settings. */
+    private final ResultCache results=new ResultCache();
+    private final Preload preload=new Preload(results,this::isShowing,this::usefulSearches,this::showPreloaded);
+    private boolean pricesAsked;
+    private final SearchWorkerSlot<SearchResult> search=new SearchWorkerSlot<>();
     private Result best;
     private enum GearView { WORN, OWNED, AFFORDABLE }
     private GearView gearView=GearView.OWNED;
-    private final java.util.EnumMap<GearView,JToggleButton> viewButtons=new java.util.EnumMap<>(GearView.class);
+    private final EnumMap<GearView,JToggleButton> viewButtons=new EnumMap<>(GearView.class);
     private Slot budgetRestoreSlot;
     private final JButton exitPreview=new JButton("Back to selected setup");
     private Result displayed, affordable;
@@ -149,7 +172,7 @@ final class TrainingPanel extends PluginPanel {
     private boolean futureChanged;
     private final JCheckBox questGear=new JCheckBox("Include quest-locked gear");
     private final JLabel slotExplanation=new JLabel();
-    private final javax.swing.Timer autoSearch=new javax.swing.Timer(250,e->runSearch());
+    private final Timer autoSearch=new Timer(250,e->runSearch());
     private final JPanel slotCards=new JPanel();
     private final JTextField slotFilter=new JTextField();
     private final JCheckBox optimizeWeaponKit=new JCheckBox("Optimize full weapon setup",true);
@@ -165,9 +188,9 @@ final class TrainingPanel extends PluginPanel {
     private Result selectedSwapBase;
     private final JLabel gearTime=new JLabel(" ");
     private final JLabel viewStatus=new JLabel(" ");
-    private final net.runelite.client.game.ItemManager images;
+    private final ItemManager images;
     private final Runnable requestPrices;
-    private final javax.swing.Timer budgetRefresh=new javax.swing.Timer(450,e->refreshBudgetPreview());
+    private final Timer budgetRefresh=new Timer(450,e->refreshBudgetPreview());
     private boolean budgetWanted,pricesPending;
     private Slot pendingSlot;
     private final EquipmentGrid equipmentGrid;
@@ -178,8 +201,9 @@ final class TrainingPanel extends PluginPanel {
     TrainingPanel() {this(()->{},null);}
 
 
-    TrainingPanel(Runnable priceScan,net.runelite.client.game.ItemManager images) {
-        this.images=images;this.requestPrices=priceScan;otherStyle=new OtherStylePanel(images);otherStyle.setVisible(false);otherStyle.onFutureChange(value->{questGear.setSelected(value);quotes=filteredQuotes(allQuotes);savePreferences();});autoSearch.setRepeats(false);budgetRefresh.setRepeats(false);
+    TrainingPanel(Runnable priceScan,ItemManager images) {
+        this.images=images;this.requestPrices=priceScan;otherStyle=new OtherStylePanel(images,results,preload::refresh);otherStyle.setVisible(false);otherStyle.onFutureChange(value->{questGear.setSelected(value);quotes=filteredQuotes(allQuotes,questGear.isSelected());savePreferences();});autoSearch.setRepeats(false);budgetRefresh.setRepeats(false);
+        addHierarchyListener(e->{if((e.getChangeFlags()&HierarchyEvent.SHOWING_CHANGED)!=0)preload.refresh();});
         equipmentGrid=new EquipmentGrid(images,this::inspectSlot);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         JLabel heading = new JLabel("Crab Training Lab");
@@ -227,7 +251,7 @@ final class TrainingPanel extends PluginPanel {
         questGear.setName("Include quest-locked gear");
         questGear.setToolTipText(Text.of("include-hypothetical-quest"));
         questGear.addActionListener(e->{
-            quotes=filteredQuotes(allQuotes);clearUpgrades();renderView();
+            quotes=filteredQuotes(allQuotes,questGear.isSelected());clearUpgrades();renderView();
             if(questGear.isSelected()){gearView=GearView.AFFORDABLE;viewButtons.get(gearView).setSelected(true);renderView();scheduleBudget();}
             else if(gearView==GearView.AFFORDABLE)scheduleBudget();
             savePreferences();
@@ -244,11 +268,11 @@ final class TrainingPanel extends PluginPanel {
         optimize.setEnabled(false); optimize.addActionListener(e->runSearch());advanced.add(optimize);
         Ui.readOnly(recommendation);
         recommendation.setName("Recommendation");
-        JPanel views=new JPanel(new java.awt.GridLayout(1,3,2,0));
+        JPanel views=new JPanel(new GridLayout(1,3,2,0));
         ButtonGroup group=new ButtonGroup();
         for(GearView v:GearView.values()){
             JToggleButton b=new JToggleButton(v==GearView.WORN?"Worn":v==GearView.OWNED?"Owned":"Budget",v==gearView);
-            b.setName("Gear view "+v.name());b.setMargin(new java.awt.Insets(2,1,2,1));
+            b.setName("Gear view "+v.name());b.setMargin(new Insets(2,1,2,1));
             b.addActionListener(e->selectView(v));viewButtons.put(v,b);group.add(b);views.add(b);
         }
         Ui.height(views,26);add(views);
@@ -264,7 +288,7 @@ final class TrainingPanel extends PluginPanel {
         exitPreview.addActionListener(e->{selectedSwap=null;selectedSwapBase=null;swapPreview.setVisible(false);
             showSwapKit.setSelected(false);showSwapKit.setVisible(false);swapKitPane.setVisible(false);exitPreview.setVisible(false);renderView();});
         add(exitPreview);add(RateLayout.centeredGrid(equipmentGrid));
-        JPanel legend=new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER,4,0));
+        JPanel legend=new JPanel(new FlowLayout(FlowLayout.CENTER,4,0));
         JLabel ownedLegend=new JLabel("Owned"),buyLegend=new JLabel("Buy / charge"),unknownLegend=new JLabel("Unknown");
         ownedLegend.setForeground(EquipmentGrid.OWNED);buyLegend.setForeground(EquipmentGrid.PURCHASE);unknownLegend.setForeground(EquipmentGrid.UNKNOWN);
         for(var l:new JLabel[]{ownedLegend,buyLegend,unknownLegend})legend.add(l);
@@ -294,9 +318,9 @@ final class TrainingPanel extends PluginPanel {
         slotFilter.setName("Search slot alternatives");slotFilter.setToolTipText("Search all eligible slot alternatives");
         Ui.height(slotFilter,26);slotFilter.setVisible(false);
         slotFilter.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-            public void insertUpdate(javax.swing.event.DocumentEvent e){filterSlots();}
-            public void removeUpdate(javax.swing.event.DocumentEvent e){filterSlots();}
-            public void changedUpdate(javax.swing.event.DocumentEvent e){filterSlots();}
+            public void insertUpdate(DocumentEvent e){filterSlots();}
+            public void removeUpdate(DocumentEvent e){filterSlots();}
+            public void changedUpdate(DocumentEvent e){filterSlots();}
         });
         optimizeWeaponKit.setName("Optimize full weapon setup");optimizeWeaponKit.setVisible(false);
         optimizeWeaponKit.setToolTipText(Text.of("compare-each-weapon"));
@@ -326,14 +350,14 @@ final class TrainingPanel extends PluginPanel {
         budgetSlider.setMajorTickSpacing(1);Ui.height(budgetSlider,36);
         budgetSlider.setToolTipText(Text.of("50m-gp-steps"));
         add(budgetSlider);
-        JPanel budgetCaption=new JPanel(new java.awt.BorderLayout());
+        JPanel budgetCaption=new JPanel(new BorderLayout());
         JLabel free=new JLabel("Free"),unlimited=new JLabel("No limit");
-        budgetCaption.add(free,java.awt.BorderLayout.WEST);budgetCaption.add(unlimited,java.awt.BorderLayout.EAST);
+        budgetCaption.add(free,BorderLayout.WEST);budgetCaption.add(unlimited,BorderLayout.EAST);
         Ui.height(budgetCaption,18);add(budgetCaption);
         // One authoritative visible amount; exact input for finite values, text for unlimited.
-        exactBudgetRow=new JPanel(new java.awt.BorderLayout());budget.setName("Purchase budget GP");
-        exactBudgetRow.add(budget,java.awt.BorderLayout.CENTER);
-        exactBudgetRow.add(budgetLabel,java.awt.BorderLayout.NORTH);
+        exactBudgetRow=new JPanel(new BorderLayout());budget.setName("Purchase budget GP");
+        exactBudgetRow.add(budget,BorderLayout.CENTER);
+        exactBudgetRow.add(budgetLabel,BorderLayout.NORTH);
         Ui.height(exactBudgetRow,28);add(exactBudgetRow);
         updateBudgetDisplay();
         budgetSlider.addChangeListener(e->{
@@ -440,9 +464,9 @@ final class TrainingPanel extends PluginPanel {
         gear.setAlignmentX(Component.LEFT_ALIGNMENT);meleePanel=gear;add(gear);add(otherStyle);
     }
     void setForgetBankAction(Runnable action){forgetBankAction=action;}
-    void setPreferencesSink(java.util.function.Consumer<Preferences> sink){preferencesSink=sink;}
+    void setPreferencesSink(Consumer<Preferences> sink){preferencesSink=sink;}
     Preferences preferences(){
-        return new SavedState.Preferences((Skill)skill.getSelectedItem(),integer(target),integer(uptime),live.isSelected()?0:integer(current),
+        return new SavedState.Preferences(goal(),integer(target),integer(uptime),live.isSelected()?0:integer(current),
             live.isSelected(),shared.isSelected(),(prayer.isSelected()?Boost.PIETY:Boost.NONE).withPotion(potion.isSelected()),budgetLimit,gearView.name(),
             optimizeWeaponKit.isSelected(),advancedToggle.isSelected(),purchaseDetailsToggle.isSelected(),0,questGear.isSelected());
     }
@@ -464,7 +488,7 @@ final class TrainingPanel extends PluginPanel {
             budgetSlider.setValue(BudgetScale.position(budgetLimit));budget.setEnabled(budgetLimit!=BudgetScale.UNLIMITED);
             if(budgetLimit!=BudgetScale.UNLIMITED)budget.setValue(budgetLimit);
             updateBudgetDisplay();budgetSync=false;
-            optimizeWeaponKit.setSelected(prefs.fullKit);questGear.setSelected(prefs.questGear);otherStyle.setFuture(prefs.questGear);quotes=filteredQuotes(allQuotes);
+            optimizeWeaponKit.setSelected(prefs.fullKit);questGear.setSelected(prefs.questGear);otherStyle.setFuture(prefs.questGear);quotes=filteredQuotes(allQuotes,questGear.isSelected());
             advancedToggle.setSelected(prefs.advanced);advanced.setVisible(!otherMode()&&prefs.advanced);
             purchaseDetailsToggle.setSelected(prefs.details);purchaseDetails.setVisible(prefs.details);
             gearView=GearView.valueOf(prefs.view);viewButtons.get(gearView).setSelected(true);
@@ -491,29 +515,30 @@ final class TrainingPanel extends PluginPanel {
     }
     void updateEligibility(Map<Integer,String> reasons){eligibility=Map.copyOf(reasons);}
     void updateFutureGear(Map<Integer,String> locks,List<Gear> gear){
-        futureChanged=!questLocks.equals(locks)||!gearKey(futureOwned).equals(gearKey(gear));
+        futureChanged=!questLocks.equals(locks)||!MeleeQuery.gear(futureOwned).equals(MeleeQuery.gear(gear));
         questLocks=Map.copyOf(locks);futureOwned=List.copyOf(gear);
     }
-    private List<Quote> filteredQuotes(List<Quote> prices){
-        return prices.stream().filter(q->q.actionable()&&(questGear.isSelected()||!questLocks.containsKey(q.gear.entry.id))).collect(java.util.stream.Collectors.toList());
+    private List<Quote> filteredQuotes(List<Quote> prices,boolean quest){
+        return prices.stream().filter(q->q.actionable()&&(quest||!questLocks.containsKey(q.gear.entry.id))).collect(Collectors.toList());
     }
-    private List<Gear> budgetCandidates(){
-        if(!questGear.isSelected())return candidates;
-        var out=new java.util.ArrayList<>(candidates);out.addAll(futureOwned);return List.copyOf(out);
+    private List<Gear> budgetCandidates(){return budgetCandidates(questGear.isSelected());}
+    private List<Gear> budgetCandidates(boolean quest){
+        if(!quest)return candidates;
+        var out=new ArrayList<>(candidates);out.addAll(futureOwned);return List.copyOf(out);
     }
     void updateEquipment(List<Gear> gear,Levels lv,String message) {
         updateEquipment(gear,lv,message,EquipmentSnapshot.empty(),List.of());
     }
     void updateEquipment(List<Gear> gear,Levels lv,String message,EquipmentSnapshot snap,List<Quote> prices) {
         lv=GearCatalog.withSoulreaperStacks(GearCatalog.withDharokHp(lv,((Number)dharokHp.getValue()).intValue()),((Number)soulStacks.getValue()).intValue());
-        allQuotes=List.copyOf(prices);prices=filteredQuotes(prices);
-        boolean same=sameLevels(levels,lv)&&gearKey(candidates).equals(gearKey(gear));
+        allQuotes=List.copyOf(prices);prices=filteredQuotes(prices,questGear.isSelected());
+        boolean same=Levels.same(levels,lv)&&MeleeQuery.gear(candidates).equals(MeleeQuery.gear(gear));
         boolean wornChanged=!snapshot.worn.equals(snap.worn)||!snapshot.wornSlots.equals(snap.wornSlots)||snapshot.ammo!=snap.ammo||snapshot.neutralAmmo!=snap.neutralAmmo;
         boolean restoreChanged=PrayerSupply.inventoryBoost(snapshot.inventory)!=PrayerSupply.inventoryBoost(snap.inventory);
         boolean bankUpdated=snap.bankScanned&&(!snapshot.bankScanned||snapshot.bankTimestamp!=snap.bankTimestamp||snapshot.rememberedBank!=snap.rememberedBank);
         boolean ownershipChanged=!knownOwned(snapshot).equals(knownOwned(snap));
         boolean bankRestoredFresh=snapshot.rememberedBank&&!snap.rememberedBank&&snap.bankScanned;
-        boolean priceChanged=futureChanged||!priceKey(quotes).equals(priceKey(prices))||snapshot.bankScanned!=snap.bankScanned||!knownOwned(snapshot).equals(knownOwned(snap));
+        boolean priceChanged=futureChanged||!MeleeQuery.prices(quotes).equals(MeleeQuery.prices(prices))||snapshot.bankScanned!=snap.bankScanned||!knownOwned(snapshot).equals(knownOwned(snap));
         candidates=List.copyOf(gear);levels=lv;snapshot=snap;quotes=List.copyOf(prices);futureChanged=false;equipmentGrid.requirements(lv,questLocks);
         if(otherMode())return;
         if(restoreChanged){clearMeleeEconomics();refreshUpkeep();}
@@ -529,10 +554,10 @@ final class TrainingPanel extends PluginPanel {
             pricesPending=false;
             var slot=pendingSlot;pendingSlot=null;
             if(slot!=null&&displayed!=null)inspectSlot(slot,false);
-            if(budgetWanted&&!quotes.isEmpty())budgetRefresh.restart();
+            if(budgetWanted&&!quotes.isEmpty())refreshBudgetSoon();
             else if(budgetWanted&&quotes.isEmpty())purchases.setText(Text.of("no-cached-eligible"));
         }
-        if(priceChanged&&budgetWanted&&!quotes.isEmpty())budgetRefresh.restart();
+        if(priceChanged&&budgetWanted&&!quotes.isEmpty())refreshBudgetSoon();
         refreshPrices.setEnabled(levels!=null);
         optimize.setEnabled(!search.active()&&levels!=null && !candidates.isEmpty());
     }
@@ -556,32 +581,19 @@ final class TrainingPanel extends PluginPanel {
     }
     void updateWornNames(Map<Integer,String> names){wornNames=Map.copyOf(names);}
     private void updateWornWarning(){
-        var missing=new java.util.TreeSet<Integer>(snapshot.modeledWorn());
+        var missing=new TreeSet<Integer>(snapshot.modeledWorn());
         for(var g:candidates)missing.remove(g.entry.id);
         for(var g:futureOwned)missing.remove(g.entry.id);
-        String items=missing.stream().map(id->wornNames.containsKey(id)?wornNames.get(id)+" ("+id+")":Integer.toString(id)).collect(java.util.stream.Collectors.joining(", "));
+        String items=missing.stream().map(id->wornNames.containsKey(id)?wornNames.get(id)+" ("+id+")":Integer.toString(id)).collect(Collectors.joining(", "));
         String warning=missing.isEmpty()?"":"Unsupported worn gear: "+items+". Please report to Crab Training Lab on GitHub.";
         if(!warning.equals(wornWarning)){wornWarning=warning;unsupportedWarning.setText("<html>"+warning.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")+"</html>");}
         unsupportedWarning.setVisible(!missing.isEmpty());reportIssue.setVisible(!missing.isEmpty());
         unsupportedWarning.setToolTipText(warning);
     }
     private static Set<Integer> knownOwned(EquipmentSnapshot snapshot){
-        var ids=new java.util.HashSet<>(snapshot.owned());ids.retainAll(GearCatalog.ITEMS.keySet());return ids;
+        var ids=new HashSet<>(snapshot.owned());ids.retainAll(GearCatalog.ITEMS.keySet());return ids;
     }
-    private static Set<String> gearKey(List<Gear> gear){
-        Set<String> key=new java.util.HashSet<>();
-        for(var g:gear)key.add(g.entry.id+":"+g.stab+":"+g.slash+":"+g.crush+":"+g.str+":"+g.defence+":"+g.prayer);
-        return key;
-    }
-    private static Set<String> priceKey(List<Quote> prices){
-        Set<String> key=new java.util.HashSet<>();
-        for(var q:prices)key.add(q.gear.entry.id+":"+q.price+":"+q.assembly+":"+q.gear.stab+":"+q.gear.slash+":"+q.gear.crush+":"+q.gear.str+":"+q.gear.defence+":"+q.gear.prayer);
-        return key;
-    }
-    private static boolean sameLevels(Levels a,Levels b){
-        return a==b||a!=null&&b!=null&&a.attack==b.attack&&a.strength==b.strength&&a.defence==b.defence&&a.ranged==b.ranged&&a.magic==b.magic&&a.hp==b.hp&&a.extra.equals(b.extra);
-    }
-    void dispose(){SessionDialogs.invalidate(this);SessionDialogs.invalidate(otherStyle);equipmentGrid.stopHints();otherStyle.cancel();sourceNoticeTimer.stop();clearSample();cancelSearch();}
+    void dispose(){SessionDialogs.invalidate(this);SessionDialogs.invalidate(otherStyle);equipmentGrid.stopHints();otherStyle.cancel();preload.stop();sourceNoticeTimer.stop();clearSample();cancelSearch();}
     void cancelSearch() {autoSearch.stop();budgetRefresh.stop();search.cancel(); cancelUpgradeSearch();clearSlot();}
     private void clearMeleeEconomics(){
         meleeEconomicWorker.cancel();
@@ -604,8 +616,8 @@ final class TrainingPanel extends PluginPanel {
         clearSlot();renderView();
         if(allowPriceRequest&&budgetLimit>0&&quotes.isEmpty()){pendingSlot=slot;fetchPrices();}
         var base=displayed;var owned=budgetCandidates();var ids=snapshot.owned();var priced=quotes;var lv=levels;
-        var goal=(Skill)skill.getSelectedItem();boolean allow=shared.isSelected();double active=number(uptime)/100;
-        var scenario=(Boost)boost.getSelectedItem();long limit=budgetLimit;
+        var goal=goal();boolean allow=shared.isSelected();double active=uptime();
+        var scenario=scenario();long limit=budgetLimit;
         boolean full=slot==Slot.WEAPON&&optimizeWeaponKit.isSelected();
         var cached=cachedWeaponPlans;boolean futureLevels=gearView==GearView.AFFORDABLE&&limit>0;
         optimizeWeaponKit.setVisible(slot==Slot.WEAPON);
@@ -653,8 +665,8 @@ final class TrainingPanel extends PluginPanel {
     }
     private static List<Option> withCapeRewards(List<Option> options,Result base,Slot slot,Set<Integer> ids,Levels lv,Skill goal,boolean shared,double active,Boost boost){
         if(slot!=Slot.CAPE)return options;
-        var out=new java.util.ArrayList<>(options);out.addAll(SlotAlternatives.capeRewards(base,ids,lv,goal,shared,active,boost));
-        out.sort(java.util.Comparator.comparingDouble((Option o)->o.result.xp).reversed().thenComparingLong(o->o.cost));
+        var out=new ArrayList<>(options);out.addAll(SlotAlternatives.capeRewards(base,ids,lv,goal,shared,active,boost));
+        out.sort(Comparator.comparingDouble((Option o)->o.result.xp).reversed().thenComparingLong(o->o.cost));
         return List.copyOf(out);
     }
     private void showSlotCards(List<Option> options,Result base,Slot slot){
@@ -664,7 +676,7 @@ final class TrainingPanel extends PluginPanel {
     private void filterSlots(){
         if(slotBase==null||inspectedSlot==null)return;
         String query=slotFilter.getText().strip().toLowerCase(Locale.ROOT);
-        var options=shownOptions.stream().filter(o->o.item.entry.name.toLowerCase(Locale.ROOT).contains(query)).collect(java.util.stream.Collectors.toList());
+        var options=shownOptions.stream().filter(o->o.item.entry.name.toLowerCase(Locale.ROOT).contains(query)).collect(Collectors.toList());
         renderSlotCards(options,slotBase,inspectedSlot);
     }
     private void renderSlotCards(List<Option> options,Result base,Slot slot){
@@ -674,13 +686,13 @@ final class TrainingPanel extends PluginPanel {
         }
         String query=slotFilter.getText().strip().toLowerCase(Locale.ROOT);
         if(levels!=null){
-            var shown=new java.util.HashSet<String>();
+            var shown=new HashSet<String>();
             for(var o:options)shown.add(o.item.entry.name);
             for(var g:base.gear)shown.add(g.entry.name);
             var locked=allQuotes.stream().filter(q->q.actionable()&&q.gear.entry.slot==slot)
                 .filter(q->!levels.permits(q.gear.entry)||questLocks.containsKey(q.gear.entry.id))
-                .sorted(java.util.Comparator.comparingInt((Quote q)->q.gear.str).reversed().thenComparingLong(q->q.price))
-                .collect(java.util.stream.Collectors.toList());
+                .sorted(Comparator.comparingInt((Quote q)->q.gear.str).reversed().thenComparingLong(q->q.price))
+                .collect(Collectors.toList());
             int count=0;
             for(var q:locked){
                 var e=q.gear.entry;
@@ -697,7 +709,7 @@ final class TrainingPanel extends PluginPanel {
                 String why=!levels.permits(e)?"Requires "+String.join(", ",GearExplanation.missingLevels(e,levels)):
                     questLocks.containsKey(e.id)?questLocks.get(e.id):
                     quotes.stream().anyMatch(q->q.gear.entry.id==e.id&&q.price>budgetLimit)?"Above current budget":
-                    e.styles.stream().noneMatch(st->st.stance.share((Skill)skill.getSelectedItem())>0&&(shared.isSelected()||st.stance!=Stance.CONTROLLED))&&slot==Slot.WEAPON?"No eligible training stance":
+                    e.styles.stream().noneMatch(st->st.stance.share(goal())>0&&(shared.isSelected()||st.stance!=Stance.CONTROLLED))&&slot==Slot.WEAPON?"No eligible training stance":
                     eligibility.getOrDefault(e.id,"No eligible priced or owned candidate; or dominated equivalent.");
                 var unavailable=Ui.label("<html>"+e.name+"<br>"+why+"</html>",EquipmentGrid.LOCKED);slotCards.add(unavailable);
                 if(++count>=8)break;
@@ -708,10 +720,10 @@ final class TrainingPanel extends PluginPanel {
         double max=Math.max(1,base.xp);
         for(var o:options)max=Math.max(max,o.result.xp);
         for(var o:options.subList(0,Math.min(slotLimit,options.size()))){
-            JPanel card=new JPanel(new java.awt.BorderLayout(4,2));
+            JPanel card=new JPanel(new BorderLayout(4,2));
             card.setBorder(BorderFactory.createEmptyBorder(3,2,3,2));card.setBackground(ColorScheme.DARKER_GRAY_COLOR);
             if(images!=null){
-                JLabel icon=new JLabel();images.getImage(o.item.entry.id).addTo(icon);card.add(icon,java.awt.BorderLayout.WEST);
+                JLabel icon=new JLabel();images.getImage(o.item.entry.id).addTo(icon);card.add(icon,BorderLayout.WEST);
             }
             JPanel text=new JPanel();text.setOpaque(false);Ui.column(text);
             JLabel name=new JLabel("<html><body style='width:125px'>"+o.item.entry.name+"</body></html>");name.setToolTipText(o.item.entry.name);
@@ -729,17 +741,17 @@ final class TrainingPanel extends PluginPanel {
             if(GearCatalog.chargedObligator(o.item.entry))text.add(new JLabel("Thrust uses charges; Smash is free"));
             if(GearCatalog.chargedScythe(o.item.entry))text.add(new JLabel("Charged · upkeep extra"));
             JButton preview=new JButton("Preview swap");preview.setName("Preview swap "+o.item.entry.id);
-            preview.setMargin(new java.awt.Insets(1,2,1,2));
+            preview.setMargin(new Insets(1,2,1,2));
             preview.addActionListener(e->previewSwap(o,base));text.add(preview);
             var click=new java.awt.event.MouseAdapter(){
                 @Override public void mouseClicked(java.awt.event.MouseEvent event){if(SwingUtilities.isLeftMouseButton(event))previewSwap(o,base);}
             };
             card.addMouseListener(click);name.addMouseListener(click);gain.addMouseListener(click);text.addMouseListener(click);
-            card.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             if(slot==Slot.WEAPON){
                 JProgressBar bar=new JProgressBar(0,100);bar.setValue((int)Math.round(o.result.xp/max*100));bar.setPreferredSize(new Dimension(90,6));text.add(bar);
             }
-            card.add(text,java.awt.BorderLayout.CENTER);Ui.height(card,slot==Slot.WEAPON?164:144);
+            card.add(text,BorderLayout.CENTER);Ui.height(card,slot==Slot.WEAPON?164:144);
             card.setAlignmentX(Component.LEFT_ALIGNMENT);slotCards.add(card);slotCards.add(Box.createVerticalStrut(2));
         }
         String hint=quotes.isEmpty()?"Read GE prices for purchase alternatives.":budgetLimit==0?"Owned / Free selected.":slot==Slot.WEAPON&&optimizeWeaponKit.isSelected()?"Full kits within total GP budget.":"Swap price only; not a full-set budget.";
@@ -786,7 +798,7 @@ final class TrainingPanel extends PluginPanel {
         if(other){meleeProgressionButton.setVisible(false);meleeAfkButton.setVisible(false);meleeAfkGearButton.setVisible(false);}
         otherStyle.setVisible(other);modeHeading.setText("Gemstone Crab · "+(other?(defence?"Defence via "+(range?"Ranged":"Magic"):range?"Ranged":"Magic"):"Melee"));
         cancelSearch();if(other){equipmentGrid.stopHints();otherStyle.setFuture(questGear.isSelected());otherStyle.mode(range,defence);}else{otherStyle.cancel();updateWornWarning();invalidateSearch();scheduleOwned();}
-        revalidate();
+        preload.refresh();revalidate();
     }
     void updateSupplyObservations(EquipmentSnapshot snap){
         snapshot=snapshot.withObservations(snap.observations);otherStyle.updateSupplyObservations(snap.observations);
@@ -796,10 +808,13 @@ final class TrainingPanel extends PluginPanel {
     }
     void updateOtherStyles(Levels lv,EquipmentSnapshot snap,Map<Integer,Long> prices,Map<Integer,Long> directPrices,int prayer,boolean rigour,boolean augury,boolean deadeye,boolean vigour){
         rawRecipePrices=Map.copyOf(directPrices);
+        preload.refresh();
         otherStyle.prayerState(prayer,rigour,augury,deadeye,vigour);otherStyle.directPrices(directPrices);otherStyle.snapshot(lv,snap,prices);
     }
     private void scheduleOwned(){
-        if(!otherMode()&&levels!=null&&!candidates.isEmpty())autoSearch.restart();
+        preload.refresh();
+        if(otherMode()||levels==null||candidates.isEmpty())return;
+        if(results.lookup(ownedQuery(goal()),0)!=null)runSearch();else autoSearch.restart();
     }
     private void selectView(GearView view){
         gearView=view;usePurchase.setVisible(view!=GearView.AFFORDABLE||fastestSet==null);budgetRestoreSlot=null;pendingSlot=null;clearSlot();renderView();
@@ -810,7 +825,7 @@ final class TrainingPanel extends PluginPanel {
         Result next=null;
         String message="";
         if(gearView==GearView.WORN){
-            if(levels!=null&&snapshot.missingMeleeFuel()==0)next=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,(Skill)skill.getSelectedItem(),shared.isSelected(),number(uptime)/100,(Boost)boost.getSelectedItem()).orElse(null);
+            if(levels!=null&&snapshot.missingMeleeFuel()==0)next=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,goal(),shared.isSelected(),uptime(),scenario()).orElse(null);
             message=snapshot.missingMeleeFuel()!=0?"Scorch requires "+ITEMS.get(snapshot.missingMeleeFuel()).gear.getName()+" in the ammo slot.":next==null?Text.of("equipped-gear-shown"):"Worn · best eligible stance"+(snapshot.neutralAmmo&&snapshot.ammo!=0?(GearCatalog.fuel(next.gear.get(0).entry)!=0?" · tar checked":" · ammo excluded"):"");
         }else if(gearView==GearView.OWNED){
             next=best;message=snapshot.bankScanned?"Best owned (modeled)":"Owned · worn/inventory only";
@@ -832,11 +847,11 @@ final class TrainingPanel extends PluginPanel {
     }
     private void refreshMeleeHints(Result kit){
         if(kit==null||levels==null||otherMode()){equipmentGrid.stopHints();return;}
-        var goal=(Skill)skill.getSelectedItem();boolean allow=shared.isSelected();double active=number(uptime)/100;
-        var scenario=(Boost)boost.getSelectedItem();
+        var goal=goal();boolean allow=shared.isSelected();double active=uptime();
+        var scenario=scenario();
         var available=gearView==GearView.AFFORDABLE?budgetCandidates():candidates;
         long limit=gearView==GearView.AFFORDABLE?budgetLimit:0;
-        var slots=java.util.EnumSet.noneOf(Slot.class);
+        var slots=EnumSet.noneOf(Slot.class);
         for(var slot:List.of(Slot.CAPE,Slot.NECK,Slot.HANDS)){
             var choices=withCapeRewards(SlotAlternatives.compare(kit,slot,available,snapshot.owned(),quotes,levels,goal,allow,active,scenario,limit,gearView==GearView.AFFORDABLE&&limit>0),kit,slot,snapshot.owned(),levels,goal,allow,active,scenario);
             if(choices.stream().anyMatch(o->Math.round(o.result.xp)>Math.round(kit.xp)))slots.add(slot);
@@ -847,9 +862,9 @@ final class TrainingPanel extends PluginPanel {
         if(otherMode()||gearView==GearView.WORN||displayed==null||levels==null||supplyPrices==null)return;
         clearMeleeEconomics();meleeEconomicButton.setEnabled(false);
         meleeEconomicResults.add(new JLabel("Comparing whole kits…"));meleeEconomicResults.revalidate();
-        final var lv=levels;final var goal=(Skill)skill.getSelectedItem();
-        final var scenario=(Boost)boost.getSelectedItem();final boolean allow=shared.isSelected();
-        final double active=number(uptime)/100;final boolean budgetView=gearView==GearView.AFFORDABLE;
+        final var lv=levels;final var goal=goal();
+        final var scenario=scenario();final boolean allow=shared.isSelected();
+        final double active=uptime();final boolean budgetView=gearView==GearView.AFFORDABLE;
         final long limit=budgetView?budgetLimit:0;
         final var owned=budgetView?budgetCandidates():candidates;final var ids=Set.copyOf(snapshot.owned());
         final var priced=budgetView?quotes:List.<Quote>of();
@@ -868,7 +883,7 @@ final class TrainingPanel extends PluginPanel {
             }
         });
     }
-    private void addMeleeEconomicOption(String title,java.util.Optional<MeleeKit> candidate,Result base){
+    private void addMeleeEconomicOption(String title,Optional<MeleeKit> candidate,Result base){
         if(candidate.isEmpty()){meleeEconomicResults.add(new JLabel(title+": unavailable"));return;}
         var o=candidate.get();var p=o.plan;
         String cost=Double.isFinite(o.upkeep)?rate(o.upkeep)+" GP/hr · "+rate(TrainingEconomics.costPerMillion(p.result.xp,o.upkeep))+" GP/1m XP":"Supply price unavailable";
@@ -887,7 +902,7 @@ final class TrainingPanel extends PluginPanel {
         return result!=null&&result.gear.stream().anyMatch(g->(questLocks.containsKey(g.entry.id)||levels!=null&&!levels.permits(g.entry)))?Text.of("future-setup-unlocks"):"";
     }
     private void refreshGearTime(){
-        if(otherMode()){otherStyle.goal(integer(target),!live.isSelected()?integer(current):liveXp!=null&&liveXp.length>((Skill)skill.getSelectedItem()).ordinal()?liveXp[((Skill)skill.getSelectedItem()).ordinal()]:-1,number(uptime)/100);refreshSession();return;}
+        if(otherMode()){otherStyle.goal(integer(target),!live.isSelected()?integer(current):liveXp!=null&&liveXp.length>goal().ordinal()?liveXp[goal().ordinal()]:-1,uptime());refreshSession();return;}
         boolean known=!live.isSelected()||liveXp!=null;
         var visible=selectedSwap==null?displayed:selectedSwap.result;
         gearTime.setText(RateLayout.timeToGoal(known?integer(current):-1,integer(target),visible==null?Double.NaN:visible.xp));
@@ -933,7 +948,7 @@ final class TrainingPanel extends PluginPanel {
     }
     private void clearSample(){
         sessionTimer.stop();session.clear();
-        if(liveXp!=null&&liveXp.length>((Skill)skill.getSelectedItem()).ordinal())session.sample(liveXp[((Skill)skill.getSelectedItem()).ordinal()],System.nanoTime());
+        if(liveXp!=null&&liveXp.length>goal().ordinal())session.sample(liveXp[goal().ordinal()],System.nanoTime());
         refreshSession();
     }
     private void refreshSession(){
@@ -944,7 +959,7 @@ final class TrainingPanel extends PluginPanel {
         double actual=session.recent(now);
         String detail=Text.of("recent-selected-skill");
         if(started)detail+="<br>Session: "+rate(session.gained())+" XP · "+(long)session.seconds(now)/60+"m "+(long)session.seconds(now)%60+"s<br>Session average: "+(Double.isFinite(session.average(now))?rate(session.average(now))+" XP/hr":"Measuring…");
-        int index=((Skill)skill.getSelectedItem()).ordinal();
+        int index=goal().ordinal();
         int actualXp=liveXp!=null&&liveXp.length>index?liveXp[index]:-1;
         var kit=selectedSwap==null?displayed:selectedSwap.result;
         RateLayout.actual(actualRate,actualTime,liveState,actual,kit==null?Double.NaN:kit.xp,actualXp,integer(target),value,detail+"</html>");
@@ -962,7 +977,7 @@ final class TrainingPanel extends PluginPanel {
         var b=liveBoosts;
         String text="<html>Attack "+b.attack+" / "+levels.attack+"<br>Strength "+b.strength+" / "+levels.strength+"<br>Defence "+b.defence+" / "+levels.defence+"<br>Offensive prayers: "+b.prayer;
         if(insights.isVisible()){
-            var goal=(Skill)skill.getSelectedItem();double active=number(uptime)/100;
+            var goal=goal();double active=uptime();
             var worn=UpgradePlanner.worn(candidates,snapshot.modeledWorn(),levels,goal,shared.isSelected(),active,Boost.NONE);
             if(snapshot.missingMeleeFuel()==0&&worn.isPresent()&&b.attack>0&&b.strength>0){
                 var r=worn.get();
@@ -978,8 +993,8 @@ final class TrainingPanel extends PluginPanel {
     }
     private void openMeleeAfkGear(){
         if(otherMode()||levels==null)return;
-        var lv=levels;var owned=Set.copyOf(snapshot.owned());var pool=List.copyOf(candidates);var priced=allQuotes.stream().filter(q->!questLocks.containsKey(q.gear.entry.id)).collect(java.util.stream.Collectors.toList());
-        var selected=(Skill)skill.getSelectedItem();var b=(Boost)boost.getSelectedItem();
+        var lv=levels;var owned=Set.copyOf(snapshot.owned());var pool=List.copyOf(candidates);var priced=allQuotes.stream().filter(q->!questLocks.containsKey(q.gear.entry.id)).collect(Collectors.toList());
+        var selected=goal();var b=scenario();
         boolean allow=shared.isSelected(),divine=potionType.getSelectedIndex()==0;
         double doses=divine?12:number(potionDoses);
         AfkGearDialog.open(this,lv.get("prayer"),snapshot,(inputs,target,budget)->
@@ -990,19 +1005,19 @@ final class TrainingPanel extends PluginPanel {
         if(otherMode()||p==null||levels==null||!futureNotice(p).isEmpty())return;
         int blessing=GearCatalog.fuel(p.gear.get(0).entry)==0?blessingPrayer(gearView==GearView.WORN&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0)):0;
         boolean divine=potionType.getSelectedIndex()==0;
-        AfkDialog.open(this,AfkTraining.melee(p,levels,(Skill)skill.getSelectedItem(),(Boost)boost.getSelectedItem(),divine,divine?12:number(potionDoses),blessing),snapshot,levels.get("prayer"));
+        AfkDialog.open(this,AfkTraining.melee(p,levels,goal(),scenario(),divine,divine?12:number(potionDoses),blessing),snapshot,levels.get("prayer"));
     }
     private void openMeleeProgression(){
         if(otherMode()||levels==null||supplyPrices==null||live.isSelected()&&liveXp==null)return;
         int xp=integer(current),goalLevel=integer(target);
         if(remaining(xp,goalLevel)==0)return;
         var lv=levels;var snap=snapshot;var owned=List.copyOf(candidates);var priced=List.copyOf(allQuotes);var locks=questLocks;
-        var selected=(Skill)skill.getSelectedItem();var scenario=(Boost)boost.getSelectedItem();
-        var p=supplyPrices;var prices=new java.util.HashMap<Integer,Long>(p.weaponPrices());
+        var selected=goal();var scenario=scenario();
+        var p=supplyPrices;var prices=new HashMap<Integer,Long>(p.weaponPrices());
         prices.put(12695,p.superCombat);prices.put(23685,p.divine);prices.put(2434,p.prayer);
         var frozenPrices=Map.copyOf(prices);var raw=rawRecipePrices;
         boolean allow=shared.isSelected(),divine=potionType.getSelectedIndex()==0;
-        double active=number(uptime)/100,doses=divine?12:number(potionDoses),restores=number(restoreDoses);
+        double active=uptime(),doses=divine?12:number(potionDoses),restores=number(restoreDoses);
         ProgressionDialog.open(this,xp,goalLevel,budgetLimit==Long.MAX_VALUE?0:budgetLimit,snap.bankLabel(),(cash,buy,credit,sell,loaded)->
             ProgressionPreview.melee(xp,goalLevel,lv,selected,snap,owned,priced,locks,frozenPrices,cash,buy,credit,sell,
                 allow,active,scenario,divine,doses,restores,ProgressionPreview.GENERATION_LIMIT,ProgressionPreview.ROUTE_LIMIT,raw,loaded));
@@ -1010,8 +1025,8 @@ final class TrainingPanel extends PluginPanel {
     private void openMeleeCashflow(){
         var kit=selectedSwap==null?displayed:selectedSwap.result;
         if(kit==null||supplyPrices==null||levels==null)return;
-        var p=supplyPrices;double active=number(uptime)/100;
-        int points=levels.get("prayer"),drain=PrayerSustain.meleeDrain((Boost)boost.getSelectedItem());
+        var p=supplyPrices;double active=uptime();
+        int points=levels.get("prayer"),drain=PrayerSustain.meleeDrain(scenario());
         int bonus=kit.gear.stream().mapToInt(g->g.prayer).sum();
         if(GearCatalog.fuel(kit.gear.get(0).entry)==0)bonus+=blessingPrayer(gearView==GearView.WORN&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0));
         boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory)||kit.gear.stream().anyMatch(g->PrayerSupply.equippedBoost(g.entry.id));
@@ -1019,7 +1034,7 @@ final class TrainingPanel extends PluginPanel {
         double pray=number(restoreDoses)==0?PrayerSupply.gpPerHour(p.prayer,points,drain,bonus,restoreBoost):TrainingUpkeep.doses(p.prayer,number(restoreDoses));
         long capital=selectedSwap!=null?TrainingComparison.totalCost(previewPurchases(selectedSwap)):gearView==GearView.AFFORDABLE?affordableCost:0;
         long left=!live.isSelected()||liveXp!=null?remaining(integer(current),integer(target)):-1;
-        var projection=left<0||!futureNotice(kit).isEmpty()?null:LevelProjection.melee(kit,integer(current),integer(target),levels,(Skill)skill.getSelectedItem(),active,(Boost)boost.getSelectedItem(),p,pot+pray);
+        var projection=left<0||!futureNotice(kit).isEmpty()?null:LevelProjection.melee(kit,integer(current),integer(target),levels,goal(),active,scenario(),p,pot+pray);
         TrainingCostDialog.open(this,left,kit.xp,pot+pray+TrainingUpkeep.melee(kit,p,active).total(),capital,points,drain,bonus,restoreBoost,kit.ticks,active,snapshot.inventoryPrayerDoses,TrainingResources.melee(kit,active,potion.isSelected(),potionType.getSelectedIndex()==0,potionType.getSelectedIndex()==0?12:number(potionDoses)),snapshot,projection);
     }
     private void refreshUpkeep(){
@@ -1030,11 +1045,11 @@ final class TrainingPanel extends PluginPanel {
         meleeProgressionButton.setVisible(!otherMode()&&levels!=null&&supplyPrices!=null&&(!live.isSelected()||liveXp!=null)&&remaining(integer(current),integer(target))>0);
         if(kit==null||supplyPrices==null){upkeepStatus.setVisible(false);upkeepStatus.setToolTipText(null);return;}
         upkeepStatus.setVisible(true);
-        var p=supplyPrices;double active=number(uptime)/100;
+        var p=supplyPrices;double active=uptime();
         double pot=potion.isSelected()?TrainingUpkeep.doses(potionType.getSelectedIndex()==0?p.divine:p.superCombat,potionType.getSelectedIndex()==0?12:number(potionDoses)):0;
         var w=kit.gear.get(0).entry;
         int points=levels==null?0:levels.get("prayer");
-        int drain=PrayerSustain.meleeDrain((Boost)boost.getSelectedItem());
+        int drain=PrayerSustain.meleeDrain(scenario());
         int bonus=kit.gear.stream().mapToInt(g->g.prayer).sum();
         if(GearCatalog.fuel(w)==0)bonus+=blessingPrayer(gearView==GearView.WORN&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0));
         boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory)||kit.gear.stream().anyMatch(g->PrayerSupply.equippedBoost(g.entry.id));
@@ -1080,10 +1095,10 @@ final class TrainingPanel extends PluginPanel {
         if(kit==null||levels==null||!live.isSelected()||liveXp==null){
             projectionStatus.setText(Text.of("requires-supported-setup"));return;
         }
-        var goal=(Skill)skill.getSelectedItem();int xp=liveXp[goal.ordinal()];
+        var goal=goal();int xp=liveXp[goal.ordinal()];
         int actual=goal==Skill.ATTACK?levels.attack:goal==Skill.STRENGTH?levels.strength:levels.defence;
         if(LevelProjection.levelForXp(xp)!=actual){projectionStatus.setText("Waiting for synchronized level and XP.");return;}
-        double active=number(uptime)/100;var scenario=(Boost)boost.getSelectedItem();
+        double active=uptime();var scenario=scenario();
         double projected=projectedHours(kit,xp,goal,active,scenario);
         double flat=hours(remaining(xp,integer(target)),kit.xp);
         StringBuilder b=new StringBuilder("<html>Fixed current XP/hr: ").append(time(flat)).append(Text.of("hrs-with-level")).append(time(projected)).append(" hrs</b>");
@@ -1169,8 +1184,48 @@ final class TrainingPanel extends PluginPanel {
     }
     private void scheduleBudget(){
         clearMeleeEconomics();
-        budgetWanted=true;
-        budgetRefresh.restart();
+        budgetWanted=true;preload.refresh();refreshBudgetSoon();
+    }
+    /** At once when the answer is known; otherwise wait until the slider rests. */
+    private void refreshBudgetSoon(){
+        if(best!=null&&(budgetLimit==0||!quotes.isEmpty()&&results.lookup(budgetQuery(goal(),questGear.isSelected()),budgetLimit)!=null)){budgetRefresh.stop();refreshBudgetPreview();}
+        else budgetRefresh.restart();
+    }
+    private Skill goal(){return (Skill)skill.getSelectedItem();}
+    private Boost scenario(){return (Boost)boost.getSelectedItem();}
+    private double uptime(){return number(uptime)/100;}
+    private MeleeQuery ownedQuery(Skill goal){return CrabOptimizer.ownedQuery(candidates,levels,goal,shared.isSelected(),scenario());}
+    private MeleeQuery budgetQuery(Skill goal,boolean quest){
+        return new MeleeQuery(budgetCandidates(quest),knownOwned(snapshot),filteredQuotes(allQuotes,quest),levels,goal,shared.isSelected(),uptime(),scenario(),true);
+    }
+    /** What the user can reach from here with one click, nearest first: the
+     * selected style, then the same with the quest option changed, then the others. */
+    private List<ResultCache.Query<?>> usefulSearches(){
+        var out=new ArrayList<ResultCache.Query<?>>();
+        if(levels==null)return out;
+        if(allQuotes.isEmpty()&&!pricesAsked){pricesAsked=true;fetchPrices();}
+        boolean quest=questGear.isSelected();
+        for(boolean option:new boolean[]{quest,!quest})addSearches(out,goal(),otherMode(),option);
+        for(boolean option:new boolean[]{quest,!quest})for(var other:Skill.values())
+            if(other!=goal())addSearches(out,other,other==Skill.RANGED||other==Skill.MAGIC,option);
+        return out;
+    }
+    private void addSearches(List<ResultCache.Query<?>> out,Skill goal,boolean style,boolean quest){
+        if(style)out.addAll(otherStyle.searches(goal==Skill.RANGED||goal==Skill.DEFENCE&&defenceMethod.getSelectedIndex()==1,goal==Skill.DEFENCE,quest));
+        else if(!candidates.isEmpty()){
+            out.add(ownedQuery(goal));
+            if(!allQuotes.isEmpty())out.add(budgetQuery(goal,quest));
+        }
+    }
+    boolean preloading(){return preload.active();}
+    int preloaded(){return results.size();}
+    private void showPreloaded(){
+        if(otherMode()){otherStyle.showPreloaded();return;}
+        if(search.active()||autoSearch.isRunning()){
+            if(results.lookup(ownedQuery(goal()),0)!=null){autoSearch.stop();runSearch();}
+        }else if(budgetWanted&&(setSearch.active()||budgetRefresh.isRunning())){
+            if(results.lookup(budgetQuery(goal(),questGear.isSelected()),budgetLimit)!=null){cancelUpgradeSearch();refreshBudgetSoon();}
+        }
     }
     private void refreshBudgetPreview(){
         if(otherMode())return;
@@ -1205,35 +1260,36 @@ final class TrainingPanel extends PluginPanel {
         if(gearView==GearView.WORN)renderView();
         else{displayed=null;gearTime.setText(" ");equipmentGrid.showKit(null);gearSummary.setText(Text.of("estimated-calculating"));stanceSummary.setText("");}
         if(levels==null || candidates.isEmpty())return;
-        var gear=candidates;var lv=levels;var goal=(Skill)skill.getSelectedItem();
-        boolean allow=shared.isSelected();double active=number(uptime)/100;
-        var scenario=(Boost)boost.getSelectedItem();
+        var query=ownedQuery(goal());var known=results.lookup(query,0);
+        if(known!=null){showOwned(known);return;}
         optimize.setEnabled(false);recommendation.setText("Calculating supported owned sets...");
-        search.start(new SwingWorker<List<Result>,Void>(){
-            protected List<Result> doInBackground(){return CrabOptimizer.rank(gear,lv,goal,allow,active,scenario);}
+        search.start(new SwingWorker<SearchResult,Void>(){
+            protected SearchResult doInBackground(){return query.calculate(0);}
             protected void done() {
                 if(!search.finish(this))return;optimize.setEnabled(levels!=null && !candidates.isEmpty());
-                try {
-                    var ranked=get();
-                    best=ranked.isEmpty()?null:ranked.get(0);
-                    if(best==null){recommendation.setText("No supported weapon with an eligible stance and levels.");renderView();return;}
-                    StringBuilder b=new StringBuilder();
-                    b.append(scenario).append("\n").append(best.style).append("\n").append(rate(best.xp)).append(" XP/hr; ").append(String.format(Locale.US,"%.2f DPS",best.dps)).append("\n");
-                    for(var item:best.gear)b.append(item.entry.name).append("\n");
-                    if(ranked.size()>1) {
-                        b.append("\nOther supported weapons:\n");
-                        for(int i=1;i<ranked.size();i++) {
-                            var r=ranked.get(i);
-                            b.append(r.gear.get(0).entry.name).append(": ").append(rate(r.xp)).append(" XP/hr\n");
-                        }
-                    }
-                    recommendation.setText(b.toString());recommendation.setCaretPosition(0);
-                    clearUpgrades();renderView();
-                    baselineStyle.setSelectedItem(best.style.stance);baseline.setValue(best.dps);refreshMethods();
-                    if(budgetWanted)budgetRefresh.restart();
-                }catch(CancellationException ignored){}catch(Exception ex){recommendation.setText("Unable to calculate this set.");}
+                try{var found=get();results.remember(query,found);showOwned(found);}
+                catch(CancellationException ignored){}catch(Exception ex){recommendation.setText("Unable to calculate this set.");}
             }
         });
+    }
+    private void showOwned(SearchResult found){
+        var ranked=CrabOptimizer.rank(found,levels,goal(),uptime(),scenario());
+        best=ranked.isEmpty()?null:ranked.get(0);
+        if(best==null){recommendation.setText("No supported weapon with an eligible stance and levels.");renderView();return;}
+        StringBuilder b=new StringBuilder();
+        b.append(boost.getSelectedItem()).append("\n").append(best.style).append("\n").append(rate(best.xp)).append(" XP/hr; ").append(String.format(Locale.US,"%.2f DPS",best.dps)).append("\n");
+        for(var item:best.gear)b.append(item.entry.name).append("\n");
+        if(ranked.size()>1) {
+            b.append("\nOther supported weapons:\n");
+            for(int i=1;i<ranked.size();i++) {
+                var r=ranked.get(i);
+                b.append(r.gear.get(0).entry.name).append(": ").append(rate(r.xp)).append(" XP/hr\n");
+            }
+        }
+        recommendation.setText(b.toString());recommendation.setCaretPosition(0);
+        clearUpgrades();renderView();
+        baselineStyle.setSelectedItem(best.style.stance);baseline.setValue(best.dps);refreshMethods();
+        if(budgetWanted)refreshBudgetSoon();
     }
     private void runUpgrades() {
         if(best==null)return;
@@ -1242,8 +1298,8 @@ final class TrainingPanel extends PluginPanel {
         if(budgetLimit==0){purchases.setText("Owned / Free: "+rate(best.xp)+" XP/hr. No purchases considered.");return;}
         if(quotes.isEmpty()){fetchPrices();purchases.setText("Read cached prices, then retry single-item upgrades.");return;}
         var owned=budgetCandidates();var ownedIds=Set.copyOf(snapshot.owned());var priced=quotes;var lv=levels;
-        var goal=(Skill)skill.getSelectedItem();boolean allow=shared.isSelected();double active=number(uptime)/100;
-        var scenario=(Boost)boost.getSelectedItem();long limit=budgetLimit;
+        var goal=goal();boolean allow=shared.isSelected();double active=uptime();
+        var scenario=scenario();long limit=budgetLimit;
         var baselineResult=best;boolean xpKnown=!live.isSelected()||liveXp!=null;
         long left=xpKnown?remaining(integer(current),integer(target)):0;
         findUpgrades.setEnabled(false);findSets.setEnabled(false);purchases.setText("Comparing eligible purchases...");
@@ -1256,7 +1312,7 @@ final class TrainingPanel extends PluginPanel {
                 try{
                     var options=get();
                     if(options.isEmpty()){purchases.setText(Text.of("no-supported-single"));return;}
-                    var fastest=options.stream().max(java.util.Comparator.comparingDouble(o->o.result.xp)).orElseThrow();
+                    var fastest=options.stream().max(Comparator.comparingDouble(o->o.result.xp)).orElseThrow();
                     fastestPurchase=fastest;usePurchase.setEnabled(true);usePurchase.setVisible(true);
                     StringBuilder b=new StringBuilder((futureNotice(fastest.result).isEmpty()?"":"Future setup: unlocks needed\n")+(snapshot.bankScanned?"":Text.of("bank-not-scanned"))+"Owned baseline: "+rate(baselineResult.xp)+" XP/hr\nFastest within budget: "+fastest.quote.gear.entry.name+" (+ "+rate(fastest.gain)+" XP/hr, "+rate(fastest.quote.price)+Text.of("gp-nbest-xp"));
                     for(var option:options.subList(0,Math.min(5,options.size()))) {
@@ -1276,49 +1332,17 @@ final class TrainingPanel extends PluginPanel {
         clearUpgrades();
         if(budgetLimit==0){purchases.setText("Owned / Free: "+rate(best.xp)+" XP/hr. No purchases considered.");return;}
         if(quotes.isEmpty()){fetchPrices();return;}
-        var owned=budgetCandidates();var ids=Set.copyOf(snapshot.owned());var priced=quotes;var lv=levels;
-        var goal=(Skill)skill.getSelectedItem();boolean allow=shared.isSelected();double active=number(uptime)/100;
-        var scenario=(Boost)boost.getSelectedItem();long limit=budgetLimit;
-        var base=best;boolean xpKnown=!live.isSelected()||liveXp!=null;
-        long left=xpKnown?remaining(integer(current),integer(target)):0;
+        long limit=budgetLimit;
+        var query=budgetQuery(goal(),questGear.isSelected());var known=results.lookup(query,limit);
+        if(known!=null){showSets(known.at(limit));restoreBudgetSlot();return;}
         findSets.setEnabled(false);findUpgrades.setEnabled(false);purchases.setText("Searching full equipment combinations...");
         if(gearView==GearView.AFFORDABLE)viewStatus.setText("Calculating budget setup…");
         setSearch.start(new SwingWorker<SearchResult,Void>(){
-            protected SearchResult doInBackground(){
-                return BudgetOptimizer.detailed(owned,ids,priced,lv,goal,allow,active,scenario,limit,true);
-            }
+            protected SearchResult doInBackground(){return query.calculate(limit);}
             protected void done(){
                 if(!setSearch.finish(this))return;findSets.setEnabled(true);findUpgrades.setEnabled(true);
-                try{
-                    var results=get();
-                    var plans=results.frontier;cachedWeaponPlans=results.weapons;valuePlans=plans;refreshValue();
-                    if(plans.isEmpty()){purchases.setText("No eligible supported setup.");return;}
-                    var fastest=plans.get(plans.size()-1);
-                    affordable=fastest.result;affordableCost=fastest.cost;affordablePurchases=fastest.purchases;
-                    if(gearView==GearView.AFFORDABLE){clearSlot();renderView();}
-                    if(fastest.purchases.isEmpty()||fastest.gain(base.xp)<=1e-7){
-                        purchases.setText(Text.of("no-supported-purchase"));return;
-                    }
-                    fastestSet=fastest;usePurchase.setEnabled(true);usePurchase.setVisible(gearView!=GearView.AFFORDABLE);
-                    StringBuilder b=new StringBuilder("Best full setup within budget\n");
-                    b.append(futureNotice(fastest.result).isEmpty()?"":"Future setup: unlocks needed\n").append(fastest.result.style).append("\n").append(rate(fastest.result.xp)).append(" XP/hr (+").append(rate(fastest.gain(base.xp))).append(")\n");
-                    b.append("Total purchase cost: ").append(rate(fastest.cost)).append(" GP\n");
-                    if(xpKnown)b.append(time(hoursSaved(left,base.xp,fastest.result.xp))).append(" hours saved (at search)\n");
-                    if(!snapshot.bankScanned)b.append(Text.of("nbank-not-scanned"));else if(snapshot.rememberedBank)b.append("\n"+snapshot.bankLabel()+". Open your bank to refresh after changes.\n");
-                    b.append("\nBuy / assemble: ");
-                    for(var q:fastest.purchases)b.append("\n").append(q.gear.entry.name).append(q.assembly?" (assemble) - ":" - ").append(rate(q.price)).append(" GP");
-                    b.append("\n\nComplete setup:");
-                    for(var g:fastest.result.gear)b.append("\n").append(g.entry.name);
-                    var efficient=plans.stream().filter(p->p.cost>0&&p.gain(base.xp)>1e-7)
-                        .max(java.util.Comparator.comparingDouble(p->p.gain(base.xp)*1_000_000.0/p.cost));
-                    efficient.ifPresent(p->{
-                        b.append(Text.of("nbest-xp-gain")).append(rate(p.gain(base.xp)*1_000_000.0/p.cost)).append(" XP/hr per 1m\n")
-                            .append(rate(p.cost)).append(" GP; +").append(rate(p.gain(base.xp))).append(" XP/hr");
-                        for(var q:p.purchases)b.append("\n").append(q.gear.entry.name).append(q.assembly?" (assemble) - ":" - ").append(rate(q.price)).append(" GP");
-                    });
-                    b.append("\n\n").append(plans.size()).append(Text.of("cost-rate-trade"));
-                    purchases.setText(b.toString());purchases.setCaretPosition(0);
-                }catch(CancellationException ignored){}catch(java.util.concurrent.ExecutionException ex){
+                try{var found=get();results.remember(query,found);showSets(found);}
+                catch(CancellationException ignored){}catch(ExecutionException ex){
                     if(gearView==GearView.AFFORDABLE)renderView();
                     if(ex.getCause() instanceof IllegalStateException)purchases.setText(ex.getCause().getMessage()+" Try single-item upgrades instead.");
                     else purchases.setText("Unable to calculate full setups.");
@@ -1327,11 +1351,42 @@ final class TrainingPanel extends PluginPanel {
             }
         });
     }
+    private void showSets(SearchResult found){
+        var base=best;boolean xpKnown=!live.isSelected()||liveXp!=null;
+        long left=xpKnown?remaining(integer(current),integer(target)):0;
+        var plans=found.frontier;cachedWeaponPlans=found.weapons;valuePlans=plans;refreshValue();
+        if(plans.isEmpty()){purchases.setText("No eligible supported setup.");return;}
+        var fastest=plans.get(plans.size()-1);
+        affordable=fastest.result;affordableCost=fastest.cost;affordablePurchases=fastest.purchases;
+        if(gearView==GearView.AFFORDABLE){clearSlot();renderView();}
+        if(fastest.purchases.isEmpty()||fastest.gain(base.xp)<=1e-7){
+            purchases.setText(Text.of("no-supported-purchase"));return;
+        }
+        fastestSet=fastest;usePurchase.setEnabled(true);usePurchase.setVisible(gearView!=GearView.AFFORDABLE);
+        StringBuilder b=new StringBuilder("Best full setup within budget\n");
+        b.append(futureNotice(fastest.result).isEmpty()?"":"Future setup: unlocks needed\n").append(fastest.result.style).append("\n").append(rate(fastest.result.xp)).append(" XP/hr (+").append(rate(fastest.gain(base.xp))).append(")\n");
+        b.append("Total purchase cost: ").append(rate(fastest.cost)).append(" GP\n");
+        if(xpKnown)b.append(time(hoursSaved(left,base.xp,fastest.result.xp))).append(" hours saved (at search)\n");
+        if(!snapshot.bankScanned)b.append(Text.of("nbank-not-scanned"));else if(snapshot.rememberedBank)b.append("\n"+snapshot.bankLabel()+". Open your bank to refresh after changes.\n");
+        b.append("\nBuy / assemble: ");
+        for(var q:fastest.purchases)b.append("\n").append(q.gear.entry.name).append(q.assembly?" (assemble) - ":" - ").append(rate(q.price)).append(" GP");
+        b.append("\n\nComplete setup:");
+        for(var g:fastest.result.gear)b.append("\n").append(g.entry.name);
+        var efficient=plans.stream().filter(p->p.cost>0&&p.gain(base.xp)>1e-7)
+            .max(Comparator.comparingDouble(p->p.gain(base.xp)*1_000_000.0/p.cost));
+        efficient.ifPresent(p->{
+            b.append(Text.of("nbest-xp-gain")).append(rate(p.gain(base.xp)*1_000_000.0/p.cost)).append(" XP/hr per 1m\n")
+                .append(rate(p.cost)).append(" GP; +").append(rate(p.gain(base.xp))).append(" XP/hr");
+            for(var q:p.purchases)b.append("\n").append(q.gear.entry.name).append(q.assembly?" (assemble) - ":" - ").append(rate(q.price)).append(" GP");
+        });
+        b.append("\n\n").append(plans.size()).append(Text.of("cost-rate-trade"));
+        purchases.setText(b.toString());purchases.setCaretPosition(0);
+    }
     void updateAccess(Map<Method,Access> next) {
         access=Map.copyOf(next);refreshMethods();
     }
     private void refreshMethods(){
-        var goal=(Skill)skill.getSelectedItem();
+        var goal=goal();
         var stance=best==null?(Stance)baselineStyle.getSelectedItem():best.style.stance;
         double dps=best==null?number(baseline):best.dps;
         Long left=(!live.isSelected()||liveXp!=null)?remaining(integer(current),integer(target)):null;
@@ -1356,6 +1411,7 @@ final class TrainingPanel extends PluginPanel {
     }
     void resetSession() {
         SessionDialogs.invalidate(this);
+        preload.stop();results.clear();pricesAsked=false;
         cancelSearch();levels=null;candidates=List.of();best=null;displayed=null;
         clearUpgrades();equipmentGrid.showKit(null);recommendation.setText("");
         otherStyle.directPrices(Map.of());otherStyle.snapshot(null,EquipmentSnapshot.empty(),Map.of());
@@ -1368,8 +1424,8 @@ final class TrainingPanel extends PluginPanel {
     void updateXp(int[] xp) {
         liveXp = xp == null ? null : xp.clone();
         if(liveXp==null){clearSample();}
-        else if(liveXp.length>((Skill)skill.getSelectedItem()).ordinal()){
-            session.sample(liveXp[((Skill)skill.getSelectedItem()).ordinal()],System.nanoTime());
+        else if(liveXp.length>goal().ordinal()){
+            session.sample(liveXp[goal().ordinal()],System.nanoTime());
             if(session.started()&&!sessionTimer.isRunning())sessionTimer.start();
             else if(!session.started())sessionTimer.stop();
         }
@@ -1380,14 +1436,14 @@ final class TrainingPanel extends PluginPanel {
     private String rate(double n) { return String.format(Locale.US, "%,.0f", n); }
     private String time(double n) { return Double.isFinite(n) ? String.format(Locale.US, "%.1f", n) : "--"; }
     private void refresh() {
-        Skill selected = (Skill)skill.getSelectedItem();
+        Skill selected = goal();
         if(otherMode()){refreshGearTime();return;}
         boolean available = !live.isSelected() || liveXp != null;
         current.setEnabled(!live.isSelected());
         if (live.isSelected() && liveXp != null) current.setValue(liveXp[selected.ordinal()]);
         status.setText(!live.isSelected() ? "Manual XP" : available ? "Live XP" : "Log in or use manual XP");
-        double a = xpPerHour(selected, (Stance)baselineStyle.getSelectedItem(), number(baseline), 0.875, number(uptime)/100);
-        double b = xpPerHour(selected, (Stance)alternativeStyle.getSelectedItem(), number(alternative), 0.875, number(uptime)/100);
+        double a = xpPerHour(selected, (Stance)baselineStyle.getSelectedItem(), number(baseline), 0.875, uptime());
+        double b = xpPerHour(selected, (Stance)alternativeStyle.getSelectedItem(), number(alternative), 0.875, uptime());
         baseRate.setText(rate(a)); altRate.setText(rate(b));refreshMethods();refreshGearTime();
         if (!available) {
             for (JLabel l : new JLabel[]{xpLeft,baseTime,altTime,savings,efficiency}) l.setText("--");

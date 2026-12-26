@@ -13,6 +13,13 @@
 - Equal-cost winners no longer lose XP to floating-point rounding noise.
 - Smaller source: the bundled Best DPS calculator now holds only Gemstone
   Crab rules, checked for exact equality against the full calculator.
+- Budgets load by themselves: once the panel is open, every style and both
+  quest-gear choices are worked out in the background and remembered, so the
+  slider, style and quest changes answer at once.
+- Faster melee budget search with identical kits; large budgets no longer stop
+  with "search too large".
+- Casting spells and drinking potions no longer restart the calculations.
+- Each style keeps its own potion and prayer choice when switching.
 - GitHub-backed development, pinned RuneLite dependency and CI.
 
 ## 1.6.0 — draft candidate (2026-12-25)

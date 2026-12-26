@@ -26,7 +26,7 @@ final class SlotAlternatives {
     static List<Option> optimizedWeapons(Result base,List<Gear> owned,Set<Integer> ownedIds,
             List<Quote> quotes,Levels levels,Skill skill,boolean shared,double uptime,Boost boost,long budget,boolean futureLevels){
         if(base==null||levels==null)return List.of();
-        return fromWeaponPlans(base,BudgetOptimizer.byWeapon(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels));
+        return fromWeaponPlans(base,BudgetOptimizer.detailed(owned,ownedIds,quotes,levels,skill,shared,uptime,boost,budget,futureLevels).weapons);
     }
     static List<Option> capeRewards(Result base,Set<Integer> owned,Levels levels,Skill skill,boolean shared,double uptime,Boost boost){
         if(base==null||levels==null)return List.of();

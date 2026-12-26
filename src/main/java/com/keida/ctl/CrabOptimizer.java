@@ -90,12 +90,17 @@ final class CrabOptimizer {
         return sum/((max+1.0)*(max+1.0));
     }
 
-    /** Best owned kit for each weapon. Ranked at full uptime, so that an
-     * uptime of zero still has an order. */
+    /** Best owned kit for each weapon, fastest first. */
     static List<Result> rank(List<Gear> owned,Levels levels,Skill skill,boolean shared,double uptime,Boost boost) {
+        return rank(ownedQuery(owned,levels,skill,shared,boost).calculate(0),levels,skill,uptime,boost);
+    }
+    /** Searched at full uptime, so that an uptime of zero still has an order. */
+    static MeleeQuery ownedQuery(List<Gear> owned,Levels levels,Skill skill,boolean shared,Boost boost){
+        return new MeleeQuery(owned,Set.of(),List.of(),levels,skill,shared,1,boost,false);
+    }
+    static List<Result> rank(BudgetOptimizer.SearchResult found,Levels levels,Skill skill,double uptime,Boost boost) {
         var out=new ArrayList<Result>();
-        for(var plan:BudgetOptimizer.detailed(owned,Set.of(),List.of(),levels,skill,shared,1,boost,0,false).weapons)
-            out.add(score(plan.result.gear,plan.result.style,levels,skill,uptime,boost));
+        for(var plan:found.weapons)out.add(score(plan.result.gear,plan.result.style,levels,skill,uptime,boost));
         return out;
     }
 }
