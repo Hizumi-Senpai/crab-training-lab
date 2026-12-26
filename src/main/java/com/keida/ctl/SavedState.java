@@ -7,7 +7,7 @@ import net.runelite.client.config.ConfigManager;
 
 /** Uses RuneLite's configuration storage, including its existing sync policy. */
 final class SavedState {
-    static final String GROUP="combattraininglab", BANK="bankV1", PREFS="preferencesV1";
+    static final String GROUP="combattraininglab", BANK="bankV1", PREFS="preferencesV1", PINS="pinsV1";
     static final int MAX_IDS=4096, MAX_TEXT=40000;
     static final class Bank {
         final long timestamp;

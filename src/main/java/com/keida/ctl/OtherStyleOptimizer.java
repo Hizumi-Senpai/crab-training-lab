@@ -61,15 +61,7 @@ final class OtherStyleOptimizer {
             missing(out,"Attack",a,l.attack);missing(out,"Hitpoints",h,l.hp);
             extra.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->{
                 if(actual(l,e.getKey())>=e.getValue())return;
-                if(e.getKey().equals("leviathan"))out.add("Defeat the Leviathan");
-                else if(e.getKey().equals("duke"))out.add("Defeat Duke Sucellus");
-                else if(e.getKey().equals("ancient"))out.add("Complete Desert Treasure I");
-                else if(e.getKey().equals("elves"))out.add("Complete Song of the Elves");
-                else if(e.getKey().equals("roving"))out.add("Complete Roving Elves");
-                else if(e.getKey().equals("secrets"))out.add("Complete Secrets of the North");
-                else if(e.getKey().equals("monkey2"))out.add("Complete Monkey Madness II and required combat training");
-                else if(e.getKey().equals("wanted"))out.add("Complete Wanted!");
-                else if(e.getKey().equals("ward_access"))out.add("Ward access unconfirmed (Dragon Slayer I completion or worn ward)");
+                if(Text.unlock(e.getKey())!=null)out.add(Text.unlock(e.getKey()));
                 else missing(out,e.getKey(),e.getValue(),actual(l,e.getKey()));
             });
             return String.join(", ",out);
@@ -77,7 +69,7 @@ final class OtherStyleOptimizer {
         String requirements(){
             var out=new ArrayList<String>();
             if(r>0)out.add(r+" Ranged");if(m>0)out.add(m+" Magic");if(d>0)out.add(d+" Defence");if(a>0)out.add(a+" Attack");if(h>0)out.add(h+" Hitpoints");
-            extra.forEach((key,value)->out.add(key.equals("wanted")?"Complete Wanted!":key.equals("ward_access")?"Ward access (Dragon Slayer I completion or worn ward)":key.equals("leviathan")?"Defeat the Leviathan":key.equals("duke")?"Defeat Duke Sucellus":key.equals("ancient")?"Complete Desert Treasure I":key.equals("elves")?"Complete Song of the Elves":key.equals("roving")?"Complete Roving Elves":key.equals("secrets")?"Complete Secrets of the North":key.equals("monkey2")?"Complete Monkey Madness II and required combat training":value+" "+key));
+            extra.forEach((key,value)->out.add(Text.unlock(key)!=null?Text.unlock(key):value+" "+key));
             return out.isEmpty()?"No modeled level requirement":String.join(", ",out);
         }
         boolean ancientStaff(){return ANCIENT_STAVES.contains(gear.getId());}

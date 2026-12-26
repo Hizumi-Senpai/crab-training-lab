@@ -15,11 +15,11 @@ final class ProgressionCatalogCalls {
                         boolean potion,PrayerBonuses prayers,double uptime,Map<Integer,Long> prices,
                         int selectedAmmo,Spell selectedSpell,double extraGp){
         return ProgressionCatalog.style(base,range,target,owned,quotes,direct,capital,limit,potion,prayers,uptime,prices,selectedAmmo,selectedSpell,
-            extraGp,ProgressionCandidates.PrayerScenario.NONE);
+            extraGp,ProgressionCandidates.PrayerScenario.NONE,true);
     }
     static Result melee(GearCatalog.Levels base,TrainingMath.Skill skill,int target,List<CrabOptimizer.Gear> pool,
                          Set<Integer> owned,Map<Integer,ProgressionSearch.Quote> quotes,Set<Integer> direct,long capital,long limit,
                          boolean shared,double uptime,CrabOptimizer.Boost boost,boolean divine,double potionDoses,double extraGp){
-        return ProgressionCatalog.melee(base,skill,target,pool,owned,quotes,direct,capital,limit,shared,uptime,boost,divine,potionDoses,extraGp,ProgressionCandidates.PrayerScenario.NONE);
+        return ProgressionCatalog.melee(base,skill,target,pool,owned,quotes,direct,capital,limit,shared,uptime,boost,divine,potionDoses,extraGp,ProgressionCandidates.PrayerScenario.NONE,true);
     }
 }

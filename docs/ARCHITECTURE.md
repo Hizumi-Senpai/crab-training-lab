@@ -366,8 +366,14 @@ MeleeWinnerSearch: an attack is weapon, style and set bonus (Void, Blood Moon, D
 
 MagicWinnerModelTest and MeleeWinnerModelTest compare each projection with the scorer for every catalog item: a new effect must be represented before they can pass.
 
-## 1.8.0 shared top section
+## 2.0.0 shared top section
 Dashboard holds the rate card, the view and the budget for all styles; TrainingPanel (melee) and OtherStylePanel read its `view` and `budget` and are told about changes through two callbacks. The marks and "Next upgrade" come from `ResultCache.Entry.steps()` of a finished unlimited range only, because a partial range could miss a cheaper step; steps under 1% are not marked. UpgradeGlowButton paints the slot itself so that the rays stay behind the item icon.
 
-## 1.8.0 pinned gear
+## 2.0.0 pinned gear
 `Pins` keeps the user's choices per style (melee, ranged, magic) for the client session. `Pins.apply` writes them into the scenario values of `Levels` (`ctl_pin_<slot>`), so every query key changes with them, and pinned items are added to the owned pool, so they cost nothing. `BudgetOptimizer.eligibleChoices` and `StyleCandidates.eligibleCandidates` then reduce that slot to the pinned item; `forced` removes the empty slot from both the budget searches and the whole-kit comparisons. A pinned shield removes two-handed weapons. A pin that is not in the pool is ignored. The worn view never uses pins.
+
+## 2.0.0 client thread
+`CombatTrainingLabPlugin.onGameTick` runs every 0.6 s for as long as the user plays. Three answers are kept: finished quests (each question runs a game script; unfinished ones are asked again every ten ticks), the last confirmed profile/account/mode combination, and Ranged/Magic market prices (read again after five minutes or on request). Everything that depends on owned items or levels is still recomputed on each inventory change.
+
+## 2.0.0 shared kit walk
+`KitWalk` enumerates kits for the AFK gear and Progression tools, with one work limit and budget check. Subclasses only score and collect.

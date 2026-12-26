@@ -43,7 +43,7 @@ final class ProgressionPreview {
         }
         var restoration=new ProgressionCandidates.PrayerScenario(points,PrayerSupply.styleDrain(range,prayers),inventoryBoost);
         var catalog=ProgressionCatalog.style(lv,range,target,owned,quotes,buy?quotes.keySet():Set.of(),ProgressionCatalog.capital(cash,owned,quotes,sell),generationLimit,
-            potion,prayers,uptime,supplyPrices,ammo,spell,0,restoration);
+            potion,prayers,uptime,supplyPrices,ammo,spell,0,restoration,true);
         return route(xp,target,snap,catalog,quotes,supplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.has("elves"));
     }
     static Quote marketQuote(long price,boolean resale){
@@ -72,7 +72,7 @@ final class ProgressionPreview {
         }
         var restoration=new ProgressionCandidates.PrayerScenario(lv.get("prayer"),PrayerSustain.meleeDrain(boost),PrayerSupply.inventoryBoost(snap.inventory),manualPrayerDoses);
         var catalog=ProgressionCatalog.melee(lv,skill,target,List.copyOf(pool.values()),owned,quotes,buy?quotes.keySet():Set.of(),
-            ProgressionCatalog.capital(cash,owned,quotes,sell),generationLimit,shared,uptime,boost,divine,potionDoses,0,restoration);
+            ProgressionCatalog.capital(cash,owned,quotes,sell),generationLimit,shared,uptime,boost,divine,potionDoses,0,restoration,true);
                 var allSupplyPrices=new HashMap<>(supplyPrices);
         for(int id:List.of(CraftingLedger.TEARS))if(rawMaterials.getOrDefault(id,0L)>0)allSupplyPrices.put(id,rawMaterials.get(id));
         return route(xp,target,snap,catalog,quotes,allSupplyPrices,cash,creditCarried,sell,routeLimit,loaded,buy&&lv.has("elves"));

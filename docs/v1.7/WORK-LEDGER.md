@@ -292,10 +292,10 @@ benchmark rows unchanged. Estimated review size 195.9k, just under the guard.
 Bonuses and prices are invented, so live timings and in-game behaviour still
 need checking. Submitted v1.6.0 untouched.
 
-## 1.8.0-dev: new look, part 1
+## 2.0.0-dev: new look, part 1
 
 v1.7.0 (`16e3477`) is submitted and frozen on release/v1.7.0-draft; this branch
-goes on as 1.8.0-dev.
+goes on as 2.0.0-dev.
 
 - One Dashboard for all styles replaces the two copies of rate labels, view
   buttons and budget controls.
@@ -306,7 +306,7 @@ Evidence: 518 Java tests / 100 suites, 149 benchmark rows unchanged, sidebar
 painted and looked at for every style and Defence method. The paint tool uses a
 stand-in dark theme and no item icons, so the real client still needs a look.
 
-## 1.8.0-dev: pinned gear
+## 2.0.0-dev: pinned gear
 
 - "Use" on a slot card pins an item for its style; unowned reward capes can be
   pinned too. Gain and cost tiles cover purchases only, so both leave pins out.
@@ -318,3 +318,14 @@ match an enumeration of every legal kit; planted mistakes in each of the five
 places that force a slot are detected. Pins survive a world hop, and an
 impossible pin is explained. 525 Java tests / 101 suites, 149 benchmark rows
 unchanged, estimated review size 195.8k. Not checked in the real client yet.
+
+## 2.0.0-dev: code pass
+
+- Pins saved in config key pinsV1 (item ids only; unknown entries are ignored).
+- Melee slider step 23 ms -> 12 ms median on the slow test machine with 1,360
+  quotes: one draw per step, and shop comparisons are reused.
+- AFK and Progression share KitWalk; icons, supply costs and unlock names share
+  one helper each. Review size 196.9k -> 194.3k.
+
+Evidence: results and work counts of all 149 benchmark rows unchanged.
+Per-tick savings are by design and not measured in the real client.

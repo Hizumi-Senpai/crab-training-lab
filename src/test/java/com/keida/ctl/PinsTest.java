@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 public class PinsTest {
     private static GearCatalog.Levels pinned(GearCatalog.Levels lv,Object... slotsAndIds){
         var pins=new Pins();
-        for(int i=0;i<slotsAndIds.length;i+=2)pins.pin(slotsAndIds[i],(Integer)slotsAndIds[i+1],"","",false);
+        for(int i=0;i<slotsAndIds.length;i+=2)pins.pin(slotsAndIds[i],(Integer)slotsAndIds[i+1]);
         return pins.apply(lv,"melee");
     }
     /** Every way to fill the slots, compared with the search on the same small shop. */
@@ -125,10 +125,11 @@ public class PinsTest {
         }
     }
     @Test public void shieldAndTwoHandedPinsReplaceEachOther(){
-        var pins=new Pins();pins.pin(Slot.WEAPON,1,"Axe","",true);pins.pin(Slot.SHIELD,2,"Shield","",false);
-        assertEquals(Set.of(2),pins.with(Set.of(),"melee"));
-        pins.pin(Slot.WEAPON,3,"Sword","",false);assertEquals(Set.of(2,3),pins.with(Set.of(),"melee"));
-        pins.pin(Slot.WEAPON,1,"Axe","",true);assertEquals(Set.of(1),pins.with(Set.of(),"melee"));
+        int axe=GearCatalog.ITEMS.values().stream().filter(e->e.slot==Slot.WEAPON&&e.twoHanded).findFirst().orElseThrow().id;
+        var pins=new Pins();pins.pin(Slot.WEAPON,axe);pins.pin(Slot.SHIELD,22322);
+        assertEquals(Set.of(22322),pins.with(Set.of(),"melee"));
+        pins.pin(Slot.WEAPON,4587);assertEquals(Set.of(22322,4587),pins.with(Set.of(),"melee"));
+        pins.pin(Slot.WEAPON,axe);assertEquals(Set.of(axe),pins.with(Set.of(),"melee"));
         pins.style("magic");assertEquals(Set.of(),pins.with(Set.of(),"magic"));
         assertEquals("one key per pin, however often it is applied",pins.apply(MAX,"melee").key(),pins.apply(pins.apply(MAX,"melee"),"melee").key());
         assertEquals(MAX.key(),pins.apply(pins.apply(MAX,"melee"),"ranged").key());
@@ -136,7 +137,7 @@ public class PinsTest {
     @Test(timeout=30000) public void pinsOutliveAWorldHop() throws Exception {
         var ref=new TrainingPanel[1];var snap=EquipmentSnapshot.empty().containers(Set.of(4587),Set.of(4587)).bank(Set.of(4587));
         SwingUtilities.invokeAndWait(()->{
-            var p=ref[0]=new TrainingPanel();((Pins)TrainingPanelTest.find(p,"Pinned gear")).pin(Slot.CAPE,21295,"Infernal cape"," · Complete the Inferno",false);
+            var p=ref[0]=new TrainingPanel();((Pins)TrainingPanelTest.find(p,"Pinned gear")).pin(Slot.CAPE,21295);
             p.updateEquipment(List.of(SCIM),MAX,"Ready",snap,List.of());p.resetSession();
             assertFalse(XpBenchmark.field(p,"Gear slot CAPE",JButton.class).isEnabled());
             p.updateEquipment(List.of(SCIM),MAX,"Ready",snap,List.of());
@@ -178,6 +179,18 @@ public class PinsTest {
             p.dispose();fresh.dispose();
         });
     }
+    @Test public void savedPinsReturnAndDamagedOnesAreIgnored() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var saved=new String[]{null};var pins=new Pins();pins.save=text->saved[0]=text;
+            pins.pin(Slot.CAPE,21295);pins.style("ranged");pins.pin(GearSlot.CAPE,28951);
+            assertEquals("melee,CAPE,21295;ranged,CAPE,28951",saved[0]);
+            var again=new Pins();again.restore(saved[0]);
+            assertEquals(Set.of(21295),again.with(Set.of(),"melee"));assertEquals(Set.of(28951),again.with(Set.of(),"ranged"));
+            for(String bad:new String[]{null,"","melee","melee,CAPE,x","melee,HEAD,21295","melee,CAPE,999999","other,CAPE,21295",";;,,"}){again.restore(bad);assertEquals(Set.of(),again.with(Set.of(),"melee"));}
+            again.restore("junk;melee,CAPE,21295");assertEquals(Set.of(21295),again.with(Set.of(),"melee"));
+            ((JButton)again.getComponent(0)).doClick();assertTrue(again.isEmpty());
+        });
+    }
     @Test(timeout=30000) public void impossiblePinsAreExplained() throws Exception {
         var ref=new TrainingPanel[1];
         SwingUtilities.invokeAndWait(()->{
@@ -189,7 +202,7 @@ public class PinsTest {
         });
         var status=XpBenchmark.field(ref[0],"Gear view status",JLabel.class);
         until(()->XpBenchmark.field(ref[0],"Gear summary",JLabel.class).getText().matches("[0-9,]+"));
-        SwingUtilities.invokeAndWait(()->((Pins)TrainingPanelTest.find(ref[0],"Pinned gear")).pin(Slot.SHIELD,22322,"Avernic defender","",false));
+        SwingUtilities.invokeAndWait(()->((Pins)TrainingPanelTest.find(ref[0],"Pinned gear")).pin(Slot.SHIELD,22322));
         until(()->status.getText().contains("No kit fits"));
         SwingUtilities.invokeAndWait(()->XpBenchmark.field(ref[0],"Unpin SHIELD",JButton.class).doClick());
         until(()->XpBenchmark.field(ref[0],"Gear summary",JLabel.class).getText().matches("[0-9,]+")&&!status.getText().contains("No kit fits"));

@@ -27,6 +27,12 @@ final class Ui {
         b.addItemListener(e->{body.setVisible(b.isSelected());b.setText((b.isSelected()?"– ":"+ ")+title);body.revalidate();});
         return b;
     }
+    /** The item's picture instead of a name, once it has loaded. Without pictures the name stays. */
+    static void icon(JButton b,ItemManager images,int id){
+        if(images==null)return;
+        var image=images.getImage(id);var icon=new ImageIcon(image);
+        b.setText("");b.setIcon(icon);b.setDisabledIcon(icon);image.onLoaded(()->SwingUtilities.invokeLater(b::repaint));
+    }
     /** One alternative for a slot. In the worn view it can only be previewed. */
     static JPanel card(ItemManager images,int id,String name,double gain,String details,boolean worn,Runnable use){
         var card=new JPanel(new BorderLayout(4,0));card.setBackground(ColorScheme.DARKER_GRAY_COLOR);card.setBorder(BorderFactory.createEmptyBorder(3,3,3,3));

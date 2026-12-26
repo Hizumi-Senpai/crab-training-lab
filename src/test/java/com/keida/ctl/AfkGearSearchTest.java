@@ -57,8 +57,8 @@ public class AfkGearSearchTest {
         var owned=Set.of(839,882);
         var ready=inputs(Map.of("item:882",1000L));
         var raw=Map.of(861,100L,12926,1L);
-        var cheap=AfkGearSearch.style(owned,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,ready,5,10000,raw,99);
-        var rich=AfkGearSearch.style(owned,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,ready,5,10000,raw,100);
+        var cheap=AfkGearSearch.style(owned,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,ready,5,10000,raw,99,true);
+        var rich=AfkGearSearch.style(owned,MAX,true,false,PrayerBonuses.NONE,Map.of(),882,null,ready,5,10000,raw,100,true);
         assertTrue(cheap.complete);assertTrue(rich.complete);
         assertTrue(cheap.fastest.profile.label.contains("[839]"));
         assertTrue(rich.fastest.profile.label.contains("[861] (buy)"));
@@ -70,9 +70,9 @@ public class AfkGearSearchTest {
         var whip=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(4151),0,82,0,82);
         var neck=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(6585),10,10,10,8);
         var q=List.of(new UpgradePlanner.Quote(whip,100),new UpgradePlanner.Quote(neck,100));
-        var r=AfkGearSearch.melee(List.of(scim),Set.of(4587),MAX,TrainingMath.Skill.ATTACK,false,CrabOptimizer.Boost.NONE,false,0,inputs(Map.of()),10,1000,q,100);
+        var r=AfkGearSearch.melee(List.of(scim),Set.of(4587),MAX,TrainingMath.Skill.ATTACK,false,CrabOptimizer.Boost.NONE,false,0,inputs(Map.of()),10,1000,q,100,true);
         assertTrue(r.complete);assertFalse(r.fastest.profile.label.contains("[4151] (buy)")&&r.fastest.profile.label.contains("[6585] (buy)"));
-        var both=AfkGearSearch.melee(List.of(scim),Set.of(4587),MAX,TrainingMath.Skill.ATTACK,false,CrabOptimizer.Boost.NONE,false,0,inputs(Map.of()),10,1000,q,200);
+        var both=AfkGearSearch.melee(List.of(scim),Set.of(4587),MAX,TrainingMath.Skill.ATTACK,false,CrabOptimizer.Boost.NONE,false,0,inputs(Map.of()),10,1000,q,200,true);
         assertTrue(both.fastest.profile.label.contains("[4151] (buy)"));assertTrue(both.fastest.profile.label.contains("[6585] (buy)"));
         assertTrue(both.fastest.profile.xp>r.fastest.profile.xp);
     }

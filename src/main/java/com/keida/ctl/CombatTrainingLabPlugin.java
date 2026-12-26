@@ -77,6 +77,12 @@ public class CombatTrainingLabPlugin extends Plugin {
     private LiveBoosts lastLiveBoosts;
     private boolean pricesRead;
     private Map<TrainingMethods.Method,TrainingMethods.Access> lastAccess;
+    /** The profile, account and mode that were last confirmed to belong together. */
+    private List<?> matched;
+    private Map<Quest,Boolean> finished=new EnumMap<>(Quest.class);
+    private static final long MARKET_AGE=300_000_000_000L; // five minutes
+    private Map<Integer,Long> marketPrices=Map.of(),directPrices=Map.of();
+    private long marketRead;
     private final AtomicBoolean containersDirty=new AtomicBoolean(true);
 
     @Override protected void startUp() {
@@ -85,6 +91,7 @@ public class CombatTrainingLabPlugin extends Plugin {
             panel = new TrainingPanel(() -> pricesRequested.set(true), itemManager);
             panel.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS)));
             panel.setPreferencesSink(prefs->configManager.setConfiguration(SavedState.GROUP,SavedState.PREFS,prefs.encode()));
+            restorePins(panel);
             panel.setForgetBankAction(()->forgetRequested.set(true));
             nav = NavigationButton.builder().tooltip("Crab Training Lab")
                 .icon(ImageUtil.loadImageResource(getClass(), "icon.png")).panel(panel).build();
@@ -107,14 +114,18 @@ public class CombatTrainingLabPlugin extends Plugin {
     @Subscribe public void onGameTick(GameTick event) {
         if (client.getGameState() != GameState.LOGGED_IN || panel==null) return;
         String profile=configManager.getRSProfileKey();
-        // Validate even an unchanged profile key. During a character/mode
-        // transition RuneLite can briefly expose a missing or stale profile.
-        // Do not scan, display, or persist that account's bank until matched.
+        // During a character/mode transition RuneLite can briefly expose a
+        // missing or stale profile, even with an unchanged key. Do not scan,
+        // display, or persist that account's bank until matched. Matching reads
+        // every saved profile, so an unchanged combination is not repeated.
         var type=net.runelite.client.config.RuneScapeProfileType.getCurrent(client);
         long hash=client.getAccountHash();
-        if(!SavedState.matchesProfile(configManager.getRSProfiles(),profile,hash,type)){
-            if(bankProfile!=null||lastXp!=null)reset();
-            return;
+        var account=Arrays.asList(profile,hash,type);
+        if(!account.equals(matched)){
+            if(!SavedState.matchesProfile(configManager.getRSProfiles(),profile,hash,type)){
+                if(bankProfile!=null||lastXp!=null)reset();
+                return;
+            }
         }
         if(!Objects.equals(profile,bankProfile)){
             if(bankProfile!=null)reset();
@@ -123,6 +134,9 @@ public class CombatTrainingLabPlugin extends Plugin {
             if(saved!=null)equipment=equipment.restore(saved);
             containersDirty.set(true);
         }
+        matched=account;
+        boolean poll=++lockPoll>=10;
+        if(poll)finished.values().removeIf(done->!done);
         int[] xp = {client.getSkillExperience(Skill.ATTACK), client.getSkillExperience(Skill.STRENGTH), client.getSkillExperience(Skill.DEFENCE),client.getSkillExperience(Skill.RANGED),client.getSkillExperience(Skill.MAGIC)};
         if (!Arrays.equals(lastXp, xp)) {lastXp=xp;update(p->p.updateXp(xp));}
         int[] levels={level(Skill.ATTACK),level(Skill.STRENGTH),level(Skill.DEFENCE),
@@ -206,14 +220,13 @@ public class CombatTrainingLabPlugin extends Plugin {
         ItemContainer bank=client.getItemContainer(InventoryID.BANK);
         boolean visible=bankWidget!=null&&!bankWidget.isHidden();
         var bankAction=bankVisit.tick(visible,bank!=null,dirty,forget);
-        boolean checkLocks=dirty||changed||priceScan||forget||bankAction!=BankVisit.Action.NONE||++lockPoll>=10;
+        boolean checkLocks=dirty||changed||priceScan||forget||bankAction!=BankVisit.Action.NONE||poll;
         boolean lockChanged=false;
         if(checkLocks){
             lockPoll=0;
             Map<Integer,String> locks=new HashMap<>();
-            Map<Quest,Boolean> completed=new EnumMap<>(Quest.class);
             for(var entry:GearCatalog.ITEMS.values()){
-                String reason=questLock(entry,completed);if(reason!=null)locks.put(entry.id,reason);
+                String reason=questLock(entry);if(reason!=null)locks.put(entry.id,reason);
             }
             lockChanged=!locks.equals(lastQuestLocks);lastQuestLocks=Map.copyOf(locks);
         }
@@ -337,19 +350,8 @@ public class CombatTrainingLabPlugin extends Plugin {
                 note+="Cached price snapshot read. ";
             }
         }
-        Map<Integer,Long> stylePrices=new HashMap<>(),directStylePrices=new HashMap<>();
-        var styleIds=new HashSet<>(OtherStyleOptimizer.ITEMS.keySet());styleIds.addAll(OtherStyleOptimizer.SUPPLIES);styleIds.addAll(OtherStyleOptimizer.THROWN.keySet());styleIds.addAll(Set.of(23997,25862,31088,31111,13239,13237,13235,23956,25859,20716,25576,30066));
-        for(int id:styleIds){
-            var comp=itemManager.getItemComposition(StyleAcquisition.purchaseId(id));
-            if(comp!=null&&comp.isGeTradeable()){
-                long price=itemManager.getItemPrice(StyleAcquisition.purchaseId(id));
-                if(price>0){
-                    stylePrices.put(id,price);
-                    if(comp.getNote()==-1&&comp.getPlaceholderTemplateId()==-1)
-                        directStylePrices.put(StyleAcquisition.purchaseId(id),price);
-                }
-            }
-        }
+        if(priceScan||marketPrices.isEmpty()||System.nanoTime()-marketRead>MARKET_AGE)readMarket();
+        Map<Integer,Long> stylePrices=new HashMap<>(marketPrices);
         for(int id:List.of(25865,23971,23975,23979)){
             long cost=StyleAcquisition.crystalAcquisition(id,stylePrices,lv,equipment.owned());if(cost>0)stylePrices.put(id,cost);
         }
@@ -373,7 +375,7 @@ public class CombatTrainingLabPlugin extends Plugin {
             if(cost!=Long.MAX_VALUE)stylePrices.put(id,cost);else stylePrices.remove(id);
         }
         final var styleQuotes=Map.copyOf(stylePrices);
-        final var directStyleQuotes=Map.copyOf(directStylePrices);
+        final var directStyleQuotes=directPrices;
         var supplyPrices=new TrainingUpkeep.Prices(itemManager.getItemPrice(12695),itemManager.getItemPrice(23685),itemManager.getItemPrice(2434),
             itemManager.getItemPrice(565),itemManager.getItemPrice(22446),itemManager.getItemPrice(4151),itemManager.getItemPrice(34669),itemManager.getItemPrice(561),itemManager.getItemPrice(560),itemManager.getItemPrice(21820),prices(23959,23956,4207,25859,10142,10143,10144,10145,28837));
         String message=note+(equipment.bankScanned?equipment.bankLabel()+" + worn/inventory. ":"Open your bank to scan automatically. Worn/inventory only. ")+supported.size()+" supported items."
@@ -397,6 +399,23 @@ public class CombatTrainingLabPlugin extends Plugin {
         final var equippedNameSnapshot=Map.copyOf(equippedNames);
         update(target->{target.updateSupplyPrices(supplyPrices);target.updateWornNames(equippedNameSnapshot);target.updateEligibility(reasonSnapshot);target.updateFutureGear(locks,future);target.updateEquipment(immutable,lv,statusMessage,snapshot,priced);target.updateCatalogAudit(catalogAudit);target.updateOtherStyles(lv,snapshot,styleQuotes,directStyleQuotes,prayerLevel,rigour,augury,deadeye,vigour);});
     }
+    /** Market prices of all Ranged and Magic gear and supplies. They change far less often than the inventory. */
+    private void readMarket(){
+        var market=new HashMap<Integer,Long>();var direct=new HashMap<Integer,Long>();marketRead=System.nanoTime();
+        var styleIds=new HashSet<>(OtherStyleOptimizer.ITEMS.keySet());styleIds.addAll(OtherStyleOptimizer.SUPPLIES);styleIds.addAll(OtherStyleOptimizer.THROWN.keySet());styleIds.addAll(Set.of(23997,25862,31088,31111,13239,13237,13235,23956,25859,20716,25576,30066));
+        for(int id:styleIds){
+            var comp=itemManager.getItemComposition(StyleAcquisition.purchaseId(id));
+            if(comp!=null&&comp.isGeTradeable()){
+                long price=itemManager.getItemPrice(StyleAcquisition.purchaseId(id));
+                if(price>0){
+                    market.put(id,price);
+                    if(comp.getNote()==-1&&comp.getPlaceholderTemplateId()==-1)
+                        direct.put(StyleAcquisition.purchaseId(id),price);
+                }
+            }
+        }
+        marketPrices=market;directPrices=Map.copyOf(direct);
+    }
     private TrainingMethods.Access questAccess(Quest quest){
         return done(quest)?TrainingMethods.Access.AVAILABLE:TrainingMethods.Access.LOCKED;
     }
@@ -414,11 +433,11 @@ public class CombatTrainingLabPlugin extends Plugin {
             if(done(q))count++;
         return count;
     }
-    private String questLock(GearCatalog.Entry e,Map<Quest,Boolean> completed) {
+    private String questLock(GearCatalog.Entry e) {
         if(e.name.equals("Ultor ring"))return client.getVarpValue(VarPlayerID.TOTAL_VARDORVIS_KILLS)>0||itemAt(worn(),EquipmentInventorySlot.RING)==e.id?null:"Defeat Vardorvis (Desert Treasure II); kill not confirmed";
         if(e.name.equals("Bellator ring"))return client.getVarpValue(VarPlayerID.TOTAL_WHISPERER_KILLS)>0||itemAt(worn(),EquipmentInventorySlot.RING)==e.id?null:"Defeat the Whisperer (Desert Treasure II); kill not confirmed";
         for(Quest q:GearExplanation.requiredQuests(e))
-            if(!completed.computeIfAbsent(q,key->done(key)))return q.getName();
+            if(!done(q))return q.getName();
         return null;
     }
     private static int itemAt(ItemContainer container,EquipmentInventorySlot slot){
@@ -509,7 +528,10 @@ public class CombatTrainingLabPlugin extends Plugin {
         return result;
     }
     @Subscribe public void onProfileChanged(net.runelite.client.events.ProfileChanged event){
-        update(p->p.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS))));
+        update(p->{p.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS)));restorePins(p);});
+    }
+    private void restorePins(TrainingPanel p){
+        p.rememberPins(configManager.getConfiguration(SavedState.GROUP,SavedState.PINS),text->configManager.setConfiguration(SavedState.GROUP,SavedState.PINS,text));
     }
     @Subscribe public void onRuneScapeProfileChanged(net.runelite.client.events.RuneScapeProfileChanged event){reset();}
     @Subscribe public void onAccountHashChanged(AccountHashChanged event) {reset();}
@@ -523,7 +545,8 @@ public class CombatTrainingLabPlugin extends Plugin {
         var target=panel;
         if(target!=null)SwingUtilities.invokeLater(uiSession.guarded(()->{if(target==panel)change.accept(target);}));
     }
-    private boolean done(Quest quest){return quest.getState(client)==QuestState.FINISHED;}
+    /** Each question runs a game script. Finished quests stay finished; the others are asked again every ten ticks. */
+    private boolean done(Quest quest){return finished.computeIfAbsent(quest,q->q.getState(client)==QuestState.FINISHED);}
     private boolean on(int varbit){return client.getVarbitValue(varbit)>0;}
     private int level(Skill skill){return client.getRealSkillLevel(skill);}
     private ItemContainer worn(){return client.getItemContainer(InventoryID.WORN);}
@@ -536,7 +559,7 @@ public class CombatTrainingLabPlugin extends Plugin {
     }
     private void reset() {
         uiSession.invalidate();
-        bankProfile=null;forgetRequested.set(false);
+        bankProfile=null;matched=null;finished=new EnumMap<>(Quest.class);marketPrices=Map.of();forgetRequested.set(false);
         lastLiveBoosts=null;lastPrayer=null;lastXp=null;lastLevels=null;lastExtraLevels=Map.of();lastAccess=null;equipment=EquipmentSnapshot.empty();
         bankVisit.reset();materialSnapshot.reset();materialCounts=Map.of();pricesRequested.set(false);quotes=List.of();pricesRead=false;priceReasons=Map.of();lastQuestLocks=Map.of();lockPoll=0;containersDirty.set(true);
         update(TrainingPanel::resetSession);

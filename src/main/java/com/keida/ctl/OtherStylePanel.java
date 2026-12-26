@@ -28,7 +28,7 @@ final class OtherStylePanel extends JPanel {
     private final JPanel alternatives=new JPanel();
     private final JCheckBox economicExtended=new JCheckBox("Extended economic comparison");
     private final JCheckBox economicWeaponOnly=new JCheckBox("Compare selected weapon only");
-    private final JButton economicButton=new JButton("Compare whole-kit costs (preview)");
+    private final JButton economicButton=new JButton("Compare kit costs");
     private final JButton afkGearButton=new JButton("AFK gear (experimental)");
     private final JButton manualMagicButton=new JButton("Manual casting (experimental)");
     private final JButton afkButton=new JButton("AFK profiles (experimental)");
@@ -44,13 +44,13 @@ final class OtherStylePanel extends JPanel {
     private int shownAlternatives=8;
     private final JComboBox<Order> alternativeOrder=new JComboBox<>(Order.values());
     private final JComboBox<String> quiverRecovery=new JComboBox<>(new String[]{"Unconfirmed / none","Accumulator (72%)","Assembler (80%)"});
-    private final JCheckBox skillCapeVorkath=new JCheckBox("Ranging / Max cape: Vorkath head applied");
+    private final JCheckBox skillCapeVorkath=new JCheckBox("Cape has a Vorkath head");
     private final JSpinner chinDistance=new JSpinner(new SpinnerNumberModel(1,1,7,1));
     private final JSpinner crystalHits=new JSpinner(new SpinnerNumberModel(-1,-1,1500,1));
     private final JPanel upkeepScenarios=new JPanel();
     private final JPanel godScenarios=new JPanel();
     private final JCheckBox godSara=new JCheckBox("Saradomin Strike unlocked"),godGuthix=new JCheckBox("Claws of Guthix unlocked"),godZam=new JCheckBox("Flames of Zamorak unlocked"),godCharge=new JCheckBox("Maintain Charge (80 Magic)");
-    private final JCheckBox atlatlBoost=new JCheckBox("Strength weapons: divine super combat");
+    private final JCheckBox atlatlBoost=new JCheckBox("Divine super combat (atlatl)");
     private final JCheckBox potion=new JCheckBox("Divine ranging"),prayer=new JCheckBox("Best available prayer");
     private final Set<GearSlot> inspected=EnumSet.noneOf(GearSlot.class), hints=EnumSet.noneOf(GearSlot.class);
     private int pulseFrame;
@@ -85,7 +85,7 @@ final class OtherStylePanel extends JPanel {
     /** On its own, with its own top section. */
     OtherStylePanel(ItemManager images){
         this(images,new ResultCache(),()->{},new Dashboard());
-        add(dash,0);add(options);add(tools);dash.viewChanged=dash.budgetChanged=dash.pins.changed=this::schedule;dash.pins.style(style());
+        add(dash,0);add(options);add(tools);dash.viewChanged=dash.budgetChanged=dash.pins.changed=this::schedule;dash.pins.missing=(style,id)->missing(id);dash.pins.style(style());
     }
     OtherStylePanel(ItemManager images,ResultCache cache,Runnable inputsChanged,Dashboard dash){
         this.images=images;this.dash=dash;Ui.column(options);Ui.column(tools);this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
@@ -397,17 +397,17 @@ final class OtherStylePanel extends JPanel {
             var slot=e.getKey();var button=e.getValue();var i=displayed==null?null:displayed.kit.get(slot);
             boolean freeAmmo=slot==GearSlot.AMMO&&freeAmmoSlot(displayed,range);
             if(freeAmmo)i=null;
-            button.setIcon(null);button.setText(slot==GearSlot.WEAPON?"Wep":slot==GearSlot.SHIELD?"Off":slot.name().substring(0,1)+slot.name().substring(1).toLowerCase(Locale.ROOT));
+            button.setIcon(null);button.setDisabledIcon(null);button.setText(slot==GearSlot.WEAPON?"Wep":slot==GearSlot.SHIELD?"Off":slot.name().substring(0,1)+slot.name().substring(1).toLowerCase(Locale.ROOT));
             button.outline(EquipmentGrid.QUIET);button.pinned(i!=null&&view()!=0&&Pins.at(pins,slot)==i.id);button.item(i==null?0:i.id);button.setEnabled(displayed!=null&&!(slot==GearSlot.SHIELD&&displayed.kit.get(GearSlot.WEAPON).gear.isTwoHanded())&&(range||slot!=GearSlot.AMMO)||range&&slot==GearSlot.AMMO||!range&&slot==GearSlot.WEAPON);
             if(freeAmmo){
                 int id=physicalAmmo();button.setEnabled(true);
                 button.putClientProperty("physicalAmmoId",id);
                 button.setToolTipText(id==0?"Empty ammo slot — select owned blessing":physicalAmmoName(id)+(BLESSINGS.containsKey(id)?" · +"+blessingPrayer(id)+" Prayer; no direct XP bonus":" · not included in DPS"));
-                if(id>0){if(images!=null){var icon=images.getImage(id);button.setIcon(new ImageIcon(icon));button.setText("");icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}else button.setText("Ammo");}
+                if(id>0)Ui.icon(button,images,id);
             }else if(i!=null){int id=i.id;boolean supply=slot==GearSlot.AMMO||i.thrown();
                 button.outline(!i.eligible(levels,range)||i.rewardCape()&&!owns(snapshot.owned(),id)?EquipmentGrid.LOCKED:supply||owns(snapshot.owned(),id)?EquipmentGrid.QUIET:EquipmentGrid.PURCHASE);
                 button.setToolTipText(i.gear.getName()+(chargeable(id)?" · charged state assumed":"")+(supply?" · assumed supply":owns(snapshot.owned(),id)?" · Owned":i.rewardCape()?" · Reward preview: "+i.capeUnlock():" · "+acquisitionText(i))+(crystalComponent(id)?Text.of("shared-shard-balance"):StaffRecipes.supported(id)?Text.of("direct-ge-or"):nightmareOrb(id)>0?" · Assembly: Nightmare staff + orb; owned components credited":id>=31091&&id<=31097?Text.of("missing-base-upgrade"):"")+" · "+i.requirements()+(!i.eligible(levels,range)?" · Locked: "+i.missingRequirements(levels):""));
-                if(images!=null){var icon=images.getImage(id);button.setIcon(new ImageIcon(icon));button.setText("");icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}
+                Ui.icon(button,images,id);
             }else button.setToolTipText(null);
             if(!freeAmmo)button.putClientProperty("physicalAmmoId",0);
             String tip=button.getToolTipText();var w=slot==GearSlot.WEAPON?i:null;
@@ -448,7 +448,7 @@ final class OtherStylePanel extends JPanel {
             var dart=displayed.kit.get(GearSlot.AMMO);
             loadedDarts.setToolTipText("Loaded (assumed): "+projectileName()+" · Click to compare darts");
             loadedDarts.outline(EquipmentGrid.QUIET);
-            if(images!=null&&dart!=null){var icon=images.getImage(dart.id);loadedDarts.setIcon(new ImageIcon(icon));loadedDarts.setText("");icon.onLoaded(()->SwingUtilities.invokeLater(loadedDarts::repaint));}
+            if(dart!=null)Ui.icon(loadedDarts,images,dart.id);
         }else{dartInspect=false;loadedDarts.setToolTipText(null);}
         refreshHints();
         renderText();renderSelection();
@@ -459,8 +459,11 @@ final class OtherStylePanel extends JPanel {
         pinPreview=candidate;
         if(item.slot==GearSlot.AMMO){selectedAmmo=item.id;schedule();return;}
         selectedSlot=null;
-        String missing=owns(snapshot.owned(),item.id)?"":" · "+(item.rewardCape()?item.capeUnlock().split(";")[0]:BudgetScale.compact(acquisition(item,snapshot.owned(),prices,levels))+" not counted");
-        dash.pins.pin(item.slot,item.id,item.label(),missing,item.gear.isTwoHanded());
+        dash.pins.pin(item.slot,item.id);
+    }
+    String missing(int id){
+        var item=ITEMS.get(id);long cost=item==null||levels==null?Long.MAX_VALUE:acquisition(item,snapshot.owned(),prices,levels);
+        return item!=null&&item.rewardCape()?" · "+item.capeUnlock().split(";")[0]:cost==Long.MAX_VALUE?"":" · "+BudgetScale.compact(cost)+" not counted";
     }
     private void refreshHints(){
         pulse.stop();hints.clear();pulseFrame=0;
@@ -537,7 +540,7 @@ final class OtherStylePanel extends JPanel {
         boolean r=range,p=potion.isSelected();int ammo=selectedAmmo;var spell=selectedSpell;
         var pr=boosts(lv);
         AfkGearDialog.open(this,prayerLevel,snapshot,(inputs,target,budget)->
-            AfkGearSearch.style(owned,lv,r,p,pr,quotes,ammo,spell,inputs,target,AfkGearSearch.LIMIT,direct,budget));
+            AfkGearSearch.style(owned,lv,r,p,pr,quotes,ammo,spell,inputs,target,AfkGearSearch.LIMIT,direct,budget,true));
     }
     private void openAfk(){
         var p=displayed;if(p==null||levels==null||manualCape(p,snapshot.owned()))return;

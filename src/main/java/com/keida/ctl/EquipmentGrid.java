@@ -90,12 +90,7 @@ final class EquipmentGrid extends JPanel {
                 b.setToolTipText(GearExplanation.tooltip(g.entry,snapshot,purchases,levels,locks));
                 b.getAccessibleContext().setAccessibleDescription(g.entry.name+" — "+source);
             }
-            if(g!=null&&images!=null){
-                final int id=g.entry.id;
-                var icon=images.getImage(id);
-                b.setText("");b.setIcon(new ImageIcon(icon));
-                icon.onLoaded(()->SwingUtilities.invokeLater(b::repaint));
-            }else if(g!=null){b.setText(shortName(slot));}
+            if(g!=null)Ui.icon(b,images,g.entry.id);
         }
     }
     void showWorn(EquipmentSnapshot snapshot,Result estimate){
@@ -106,7 +101,7 @@ final class EquipmentGrid extends JPanel {
             if(estimate==null||estimate.gear.stream().noneMatch(g->g.entry.id==id)){
                 button.setText(shortName(entry.getKey()));
                 button.setToolTipText("Equipped item "+id+" (not modeled in this estimate)");
-                if(images!=null){var icon=images.getImage(id);button.setText("");button.setIcon(new ImageIcon(icon));button.setDisabledIcon(new ImageIcon(icon));icon.onLoaded(()->SwingUtilities.invokeLater(button::repaint));}
+                Ui.icon(button,images,id);
                 button.outline(UNKNOWN);
                 button.getAccessibleContext().setAccessibleDescription("Equipped; not modeled");
                 button.setEnabled(false);
@@ -115,6 +110,6 @@ final class EquipmentGrid extends JPanel {
         ammoButton.setVisible(snapshot.ammo>0);
         ammoButton.setToolTipText(snapshot.ammo==20235?Text.of("ancient-blessing-1"):"Equipped ammunition; not part of melee optimization");
         ammoButton.setIcon(null);ammoButton.setDisabledIcon(null);ammoButton.setText("Ammo");
-        if(snapshot.ammo>0&&images!=null){var icon=images.getImage(snapshot.ammo);ammoButton.setText("");ammoButton.setIcon(new ImageIcon(icon));ammoButton.setDisabledIcon(new ImageIcon(icon));icon.onLoaded(()->SwingUtilities.invokeLater(ammoButton::repaint));}
+        if(snapshot.ammo>0)Ui.icon(ammoButton,images,snapshot.ammo);
     }
 }

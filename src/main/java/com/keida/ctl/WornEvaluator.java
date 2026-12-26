@@ -25,9 +25,10 @@ final class WornEvaluator {
     private WornEvaluator(Plan plan, List<String> omitted, String detail) {
         this.plan=plan;
         status=plan==null?Status.NO_LEGAL_SETUP:omitted.isEmpty()?Status.MODELED:Status.PARTIAL;
-        description=detail+(omitted.isEmpty()?"":"<br>Partial · "+String.join(", ",omitted));
+        description=detail+(omitted.isEmpty()?"":"<br>Not fully counted: "+String.join(", ",omitted));
     }
 
+    private static String name(int id){return ITEMS.containsKey(id)?ITEMS.get(id).label():GearCatalog.ITEMS.containsKey(id)?GearCatalog.ITEMS.get(id).name:"item "+id;}
     static WornEvaluator evaluate(EquipmentSnapshot snap, boolean range, GearCatalog.Levels lv,
             boolean potion, PrayerBonuses prayers, double uptime, int choice, Spell selected, Map<Integer,Long> quotes) {
         var kit=new EnumMap<GearSlot,Item>(GearSlot.class);
@@ -39,13 +40,13 @@ final class WornEvaluator {
                 var item=ITEMS.get(id);
                 if(item==null||!item.eligible(lv,range)){
                     var raw=observedAccessory(id,null);
-                    if(raw!=null){kit.put(raw.slot,raw);omitted.add("direct stats only #"+id);}
-                    else if(!BLESSINGS.containsKey(id))omitted.add("omitted #"+id);
+                    if(raw!=null){kit.put(raw.slot,raw);omitted.add(name(id)+" (stats only)");}
+                    else if(!BLESSINGS.containsKey(id))omitted.add(name(id));
                     continue;
                 }
                 if(item.slot==GearSlot.AMMO){if(primary==0)primary=id;continue;}
                 if(item.eligible(lv,range))kit.put(item.slot,item);
-                else omitted.add("#"+id);
+                else omitted.add(name(id));
             }
         }else{
             for(var entry:snap.wornSlots.entrySet()){
@@ -55,19 +56,19 @@ final class WornEvaluator {
                 if(item!=null&&item.slot==slot&&item.eligible(lv,range))kit.put(slot,item);
                 else {
                     var raw=observedAccessory(id,slot);
-                    if(raw!=null){kit.put(slot,raw);omitted.add("direct stats only #"+id);}
-                    else omitted.add("omitted "+slot+" #"+id);
+                    if(raw!=null){kit.put(slot,raw);omitted.add(name(id)+" (stats only)");}
+                    else omitted.add(name(id));
                 }
             }
         }
         var w=kit.get(GearSlot.WEAPON);
-        if(w==null)return new WornEvaluator(null,omitted,"No eligible worn weapon");
+        if(w==null)return new WornEvaluator(null,omitted,range?"You are not wearing a Ranged weapon.":"You are not wearing a Magic weapon.");
         for(var slot:new ArrayList<>(kit.keySet())){
             var item=kit.get(slot);
             if(supportsWeapon(item,w,range))continue;
             var raw=observedAccessory(item.id,slot);
-            if(raw!=null){kit.put(slot,raw);omitted.add("direct stats only #"+item.id);}
-            else{kit.remove(slot);omitted.add("omitted "+slot+" #"+item.id);}
+            if(raw!=null){kit.put(slot,raw);omitted.add(name(item.id)+" (stats only)");}
+            else{kit.remove(slot);omitted.add(name(item.id));}
         }
         String supply="";
         if(range&&w.blowpipe()){
@@ -81,7 +82,7 @@ final class WornEvaluator {
             if(ammo==null)return new WornEvaluator(null,omitted,"Check worn ammo or fuel");
             kit.put(GearSlot.AMMO,ammo);supply=ammo.id==primary?"<br>Equipped projectile":"<br>Quiver secondary ammo";
         }
-        if(primary!=0&&!BLESSINGS.containsKey(primary)&&!kit.containsKey(GearSlot.AMMO))omitted.add("AMMO #"+primary);
+        if(primary!=0&&!BLESSINGS.containsKey(primary)&&!kit.containsKey(GearSlot.AMMO))omitted.add(name(primary));
         Plan best=null;
         if(range||w.powered()){
             if(range||selected==null)best=score(kit,range,lv,potion,prayers,uptime,null,0,quotes);

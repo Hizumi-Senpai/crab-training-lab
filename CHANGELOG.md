@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.0 — in development
+## 2.0.0 — in development
 
 - New look: XP/hr, hours to your goal, max hit, hit chance and DPS at the top,
   with your real rate underneath. Every style shares it.
@@ -20,6 +20,11 @@
 - Larger Plugin Hub icon and a clearer description.
 - Fixed: the arrows on the exact budget box stopped working after the slider moved.
 - Uncharged items that share a name with the charged version now say so.
+- Pins are remembered after closing RuneLite.
+- Lighter on the game: quests, prices and the account profile are asked for far
+  less often, and moving the budget slider draws the panel once instead of
+  three times.
+- Worn gear that can't be fully counted is named instead of numbered.
 - Settings and extra tools are folded away at the bottom.
 
 ## 1.7.0 — release candidate (2026-12-25)
