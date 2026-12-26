@@ -6,7 +6,9 @@
   with your real rate underneath. Every style shares it.
 - The budget slider starts with small steps (1m, 2m, 3m, 5m…) that grow.
   Gold marks show where your gear really improves, and "Next upgrade" jumps there.
-- Budget and Worn / Owned / Budget stay the same when you change style.
+- Each style starts at 0 budget, so the marks and "Next upgrade" show what to
+  aim for. The chosen view stays the same when you change style.
+- The target level is at the top, next to "hours to".
 - Only gear you still have to buy or unlock gets a coloured border. A slot
   with a better option shows gold sun rays; changed slots flash briefly.
 - Pin gear: click a slot, then "Use" on an item. It stays on while you move the

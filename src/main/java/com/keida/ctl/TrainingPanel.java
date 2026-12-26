@@ -27,6 +27,8 @@ import static com.keida.ctl.TrainingMath.*;
 
 class TrainingPanel extends PluginPanel {
     private final Dashboard dash=new Dashboard();
+    private final JSpinner target=dash.level;
+    private String shownMode="Strength/0";
     private final JPanel meleePanel=new JPanel(),settings=new JPanel(),tools=new JPanel();
     private final JLabel kitNote=new JLabel();
     private final OtherStylePanel otherStyle;
@@ -34,7 +36,6 @@ class TrainingPanel extends PluginPanel {
     private final JComboBox<String> defenceMethod=new JComboBox<>(new String[]{"Melee","Ranged","Magic"});
     private final JComboBox<Stance> baselineStyle = new JComboBox<>(Stance.values());
     private final JComboBox<Stance> alternativeStyle = new JComboBox<>(Stance.values());
-    private final JSpinner target = new JSpinner(new SpinnerNumberModel(99, 1, 99, 1));
     private final JCheckBox live = new JCheckBox("Use live skill XP", true);
     private final JSpinner current = new JSpinner(new SpinnerNumberModel(0, 0, 200_000_000, 1000));
     private final JSpinner baseline = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 100.0, 0.1));
@@ -232,7 +233,6 @@ class TrainingPanel extends PluginPanel {
             comparison,slotExplanation,slotHeading,optimizeWeaponKit,slotFilter,slotCards);
     }
     private void buildSettings(){
-        row(settings,"Target level",target);
         questGear.setName("Include quest-locked gear");
         questGear.setToolTipText(Text.of("include-hypothetical-quest"));
         questGear.addActionListener(e->{
@@ -604,6 +604,10 @@ class TrainingPanel extends PluginPanel {
     private void switchMode(){
         boolean other=otherMode(),defence=goal()==Skill.DEFENCE;
         boolean range=goal()==Skill.RANGED||defence&&defenceMethod.getSelectedIndex()==1;
+        // Each style starts free, so that the slider shows its upgrades from the beginning.
+        String mode=goal()+"/"+defenceMethod.getSelectedIndex();
+        if(!mode.equals(shownMode))dash.budget(0);
+        shownMode=mode;
         defenceMethod.setVisible(defence);dash.upgrades(null);pinPreview=null;if(!other)dash.pins.style("melee");
         meleePanel.setVisible(!other);
         for(var part:new JComponent[]{potion,prayer,advancedToggle,upkeepStatus,meleeEconomicResults})part.setVisible(!other);

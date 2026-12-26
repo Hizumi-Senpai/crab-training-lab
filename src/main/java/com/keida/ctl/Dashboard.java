@@ -12,7 +12,8 @@ final class Dashboard extends JPanel {
     static final Color GOLD=new Color(0xe2b85e);
     /** A step smaller than this is not worth pointing out. */
     private static final double NOTABLE=1.01;
-    private final JLabel rate=named("Gear summary",GOLD,32),hours=named("Gear time to target",Color.WHITE,16),goal=new JLabel();
+    private final JLabel rate=named("Gear summary",GOLD,32),hours=named("Gear time to target",Color.WHITE,16);
+    final JSpinner level=new JSpinner(new SpinnerNumberModel(99,1,99,1));
     private final JLabel stats=named("Kit stats",Color.WHITE,0),actual=named("Actual XP rate",EquipmentGrid.UNKNOWN,0),actualTime=named("Actual time to target",EquipmentGrid.UNKNOWN,0);
     private final JToggleButton[] views=new JToggleButton[3];
     private final JPanel budgetBox=new JPanel();
@@ -34,7 +35,10 @@ final class Dashboard extends JPanel {
         var card=new JPanel();Ui.column(card);card.setBackground(ColorScheme.DARKER_GRAY_COLOR);
         card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(2,0,0,0,ColorScheme.BRAND_ORANGE),BorderFactory.createEmptyBorder(6,8,6,8)));
         rate.setToolTipText(Text.of("estimated-xp-hr"));
-        card.add(pair(rate,hours));card.add(pair(new JLabel("Estimated XP/hr"),goal));
+        card.add(pair(rate,hours));
+        var goal=new JPanel(new BorderLayout(4,0));goal.setOpaque(false);goal.add(new JLabel("hours to"),BorderLayout.WEST);goal.add(level,BorderLayout.EAST);
+        level.setName("Target level");level.setToolTipText("The level you are training to");level.setPreferredSize(new Dimension(48,20));
+        card.add(pair(new JLabel("Est. XP/hr"),goal));
         card.add(Box.createVerticalStrut(5));card.add(pair(stats,null));card.add(pair(actual,actualTime));
         add(card);add(Box.createVerticalStrut(6));
         var row=new JPanel(new GridLayout(1,3,2,0));var group=new ButtonGroup();
@@ -69,7 +73,7 @@ final class Dashboard extends JPanel {
         if(size>0)l.setFont(l.getFont().deriveFont(Font.BOLD,size));
         return l;
     }
-    private static JPanel pair(JLabel left,JLabel right){
+    private static JPanel pair(JLabel left,JComponent right){
         var p=new JPanel(new BorderLayout());p.setOpaque(false);p.add(left,BorderLayout.WEST);
         if(right!=null)p.add(right,BorderLayout.EAST);
         Ui.height(p,p.getPreferredSize().height);return p;
@@ -107,7 +111,7 @@ final class Dashboard extends JPanel {
         return String.format(Locale.US,"<html><b>%d</b> max · <b>%.0f%%</b> hit · <b>%.1f</b> DPS</html>",maxHit,accuracy*100,dps);
     }
     void target(int xp,int level,double perHour){
-        hours.setText(RateLayout.hours(xp,level,perHour));goal.setText("hours to "+level);
+        hours.setText(RateLayout.hours(xp,level,perHour));
     }
     void actual(double xp,double estimated,int liveXp,int target,String value,String tip){
         actual.setText("Yours: "+value);actual.setForeground(RateLayout.actualColor(xp,estimated));actual.setToolTipText(tip);

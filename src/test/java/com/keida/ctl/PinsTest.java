@@ -163,6 +163,21 @@ public class PinsTest {
         until(()->!status.getText().contains("splits its XP")&&weapon.getToolTipText().contains("scimitar"));
         SwingUtilities.invokeAndWait(ref[0]::dispose);
     }
+    @Test public void eachStyleStartsFreeButASavedBudgetIsKept() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();var skill=XpBenchmark.field(p,"Skill",JComboBox.class);var budget=XpBenchmark.field(p,"Purchase budget GP",JSpinner.class);
+            var target=XpBenchmark.field(p,"Target level",JSpinner.class);assertTrue("not hidden in Settings",SwingUtilities.getAncestorOfClass(Dashboard.class,target)!=null);target.setValue(70);
+            for(var next:new TrainingMath.Skill[]{TrainingMath.Skill.RANGED,TrainingMath.Skill.MAGIC,TrainingMath.Skill.DEFENCE,TrainingMath.Skill.ATTACK}){
+                budget.setValue(50_000_000L);skill.setSelectedItem(next);assertEquals(next.toString(),0L,budget.getValue());assertEquals(70,target.getValue());
+            }
+            skill.setSelectedItem(TrainingMath.Skill.DEFENCE);budget.setValue(50_000_000L);
+            skill.setSelectedItem(TrainingMath.Skill.DEFENCE);assertEquals("choosing the same style changes nothing",50_000_000L,budget.getValue());
+            XpBenchmark.field(p,"Defence method",JComboBox.class).setSelectedIndex(1);assertEquals(0L,budget.getValue());
+            budget.setValue(50_000_000L);var fresh=new TrainingPanel();fresh.restorePreferences(SavedState.Preferences.decode(p.preferences().encode()));
+            assertEquals(50_000_000L,XpBenchmark.field(fresh,"Purchase budget GP",JSpinner.class).getValue());assertEquals(70,XpBenchmark.field(fresh,"Target level",JSpinner.class).getValue());
+            p.dispose();fresh.dispose();
+        });
+    }
     @Test(timeout=30000) public void impossiblePinsAreExplained() throws Exception {
         var ref=new TrainingPanel[1];
         SwingUtilities.invokeAndWait(()->{
