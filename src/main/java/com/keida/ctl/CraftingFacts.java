@@ -3,7 +3,7 @@ package com.keida.ctl;
 import com.keida.ctl.GearCatalog.Levels;
 import java.util.List;
 
-/** Physical crafting inputs only; caller owns quote, credit and settlement policy. */
+/** What making crystal gear and demon tear treads takes. Only the amounts, no prices. */
 final class CraftingFacts
 {
 	private CraftingFacts() {}

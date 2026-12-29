@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.concurrent.CancellationException;
 import java.util.function.*;
 
-/** Gross-cost, skill-first loadout search. No sale proceeds, no automatic purchases. */
+/** Finds the best melee kits for any budget in one search. Kits that are beaten on cost and bonuses are dropped early. */
 final class BudgetOptimizer
 {
 	// Fail explicitly rather than silently truncate the search on pathological inputs.

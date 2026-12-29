@@ -6,7 +6,7 @@ import com.bestdps.data.GearSlot;
 import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 
-/** Read-only material quantities, shared by every proposed item in a single kit. */
+/** What a kit costs when its items are made from shared materials. A material the player has is only counted once. */
 final class CraftingLedger
 {
 	static final int TEARS = 31111,

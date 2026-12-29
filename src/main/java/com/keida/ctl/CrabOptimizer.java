@@ -7,7 +7,7 @@ import com.bestdps.data.*;
 import com.keida.ctl.TrainingMath.*;
 import java.util.*;
 
-/** Exact XP-score frontier search over supported owned candidates for Gemstone Crab. */
+/** XP per hour of one melee kit, from the damage calculator, and the best kits of what the player owns. */
 final class CrabOptimizer
 {
 	private static final DpsCalculator ENGINE = new DpsCalculator();

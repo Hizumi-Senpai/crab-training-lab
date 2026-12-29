@@ -24,6 +24,7 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.*;
 import net.runelite.client.util.LinkBrowser;
 
+/** The whole sidebar. It does the melee styles itself and leaves the gear part to OtherStylePanel for Ranged and Magic. */
 class TrainingPanel extends PluginPanel
 {
 	private final Dashboard dash = new Dashboard();

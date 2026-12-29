@@ -70,7 +70,23 @@ The plugin only reads and shows information. It never clicks, fights, equips or 
 
 [Report an issue](https://github.com/Hizumi-Senpai/crab-training-lab/issues). For wrong gear or numbers, please include your levels, the skill, the view and the item names.
 
-**Developers:** Java 11 target, built with JDK 21: `./gradlew test build`. See [how development works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/DEVELOPMENT.md) and [the architecture](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/ARCHITECTURE.md).
+## How the code works
+
+For reviewers, and anyone curious.
+
+Every game tick, the plugin checks if your levels, gear or prices changed. If they did, it hands a copy to the sidebar, which searches for the best gear in the background and shows the answer.
+
+| | |
+|---|---|
+| **Reads** | Levels, XP, worn gear, inventory, bank while it's open, quests and unlocks, and RuneLite's item stats and prices |
+| **Saves** | Training gear IDs from your bank, settings, pins and boost choices, through RuneLite's own settings |
+| **Never** | Clicks, types, equips, buys, or changes anything in the game |
+| **Doesn't use** | Its own network requests, files, reflection, native code or extra libraries |
+
+- **Start here:** [`CombatTrainingLabPlugin.onGameTick`](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/src/main/java/com/keida/ctl/CombatTrainingLabPlugin.java) is the whole plugin in one method. Only that class, `Unlocks` and `Containers` talk to the game.
+- **Full guide:** [How the code works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/ARCHITECTURE.md) has a diagram, every file in one line, and what is tested.
+- **Checked on every push:** a script searches the source for anything that would break the table above.
+- **Build it:** Java 11 target, JDK 21, `./gradlew test build`. See [how development works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/DEVELOPMENT.md).
 
 ## Credits and license
 

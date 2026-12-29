@@ -7,7 +7,7 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import java.util.*;
 
-/** Pure one-kit path. No bank, price-based equipment selection or global optimizer. */
+/** XP per hour of the Ranged or Magic kit that is worn now. It searches nothing. */
 final class WornEvaluator
 {
 	enum Status

@@ -4,7 +4,7 @@ import static com.keida.ctl.StyleScoring.*;
 
 import java.util.*;
 
-/** Immutable, cost-ordered breakpoints. Zero-budget ownership is a separate policy. */
+/** The best Ranged or Magic kits at every price where something gets better, cheapest first. */
 final class StyleFrontier implements ResultCache.Entry
 {
 	final long envelope;

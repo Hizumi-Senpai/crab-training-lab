@@ -6,7 +6,7 @@ import com.keida.ctl.GearCatalog.Levels;
 import com.keida.ctl.StyleScoring.RangedStance;
 import java.util.*;
 
-/** Fixed-kit, fixed-stance projection with level breakpoints in the selected skill only. */
+/** Hours to the target level with one kit, counting the levels gained on the way. */
 final class LevelProjection
 {
 	private static final int[] THRESHOLDS = new int[100];

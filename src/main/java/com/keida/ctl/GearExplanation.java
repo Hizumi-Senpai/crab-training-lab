@@ -6,7 +6,7 @@ import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;
 import net.runelite.api.Quest;
 
-/** Explain actual model inputs and ownership; never invent a reason for a tie. */
+/** Explains a melee item: where it comes from, what it needs and why it was picked. */
 final class GearExplanation
 {
 	private GearExplanation() {}

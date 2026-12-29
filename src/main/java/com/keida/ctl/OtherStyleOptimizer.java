@@ -10,7 +10,7 @@ import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 import net.runelite.api.gameval.ItemID;
 
-/** Curated additive gear preview. Supplies are modeled separately from acquisition. */
+/** Finds the best Ranged and Magic kits. It also holds the tables of their gear, and the rules for what fits together. */
 final class OtherStyleOptimizer
 {
 	static final Map<Integer, Item> ITEMS = load("ranged-magic-preview.tsv");

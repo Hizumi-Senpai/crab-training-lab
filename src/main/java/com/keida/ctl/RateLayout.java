@@ -4,7 +4,7 @@ import java.awt.*;
 import java.util.Locale;
 import javax.swing.*;
 
-/** Small display rules shared by every combat skill. */
+/** Small layout, hours and colour rules shared by every style. */
 final class RateLayout
 {
 	private RateLayout() {}

@@ -1,233 +1,185 @@
-# Architecture and development decisions
+# How the code works
 
-1. Java 11 target is required by RuneLite; use JDK 21 locally. Rust, native libraries, HTTP services and AI inference are deliberately excluded from the shipped plugin.
-2. Keep core math pure Java and independent of the client. RuneLite reads player stats on its event/client thread; Swing displays snapshots on the EDT. Avoid per-tick work beyond cheap changed-value checks.
-3. Keep the initial implementation small; no arbitrary network or filesystem access, no external runtime dependencies, no input injection, no game action automation. All guides are advisory. No boss-mechanics cues, prayer recommendations or action timing.
-4. Build distinct combat progression functionality rather than duplicating Loadout Lab or Leveling Helper. Evaluate reusable BSD-licensed code only when needed, preserve all attribution and review data licenses; avoid copying GPL code into a permissively licensed project. Historical Loadout Lab companion UI contract is retired; verify any currently supported public integration before relying on it.
-5. Bazzite is the development workstation (Git, JDK, Gradle, IDE, local unit tests). Unraid can later host a source backup or CI runner if desired; no new server services now. GitHub can later host a public release and CI after permission. Keep game account snapshots and credentials out of repositories and backups.
-6. ChatGPT for implementation/review; local Hermes/RTX 5090 optionally for independent review, writing and offline research on sanitized source. No GPU required for builds or runtime. Use local tools for reproducible validation, not AI-generated estimates as game facts.
-7. Journal each milestone in docs/devlog, update ROADMAP and CHANGELOG, record decisions and test output. Logs are project documents, not runtime player telemetry. Store generated build logs under ignored logs/.
-8. Version source and tests together. Use small reviewable commits, never copy plugin JARs into the production installation. Public release is not implied by local development.
+A guide for anyone reviewing or changing Crab Training Lab. You don't need to
+know the project, only Java. Why things became this way is in
+[DESIGN-HISTORY.md](DESIGN-HISTORY.md).
 
-## 0.1.1 equipment layer
-- GearCatalog is a deliberately bounded allowlist using RuneLite gameval constants. RuneLite ItemManager provides offensive stats from its own existing item-stat map. No direct data-service calls from CTL. Unknown item IDs and missing stats are not invented.
-- EquipmentSnapshot stores live worn/inventory IDs in memory. A visible, ready bank is scanned automatically after one settling tick and may be retained in RuneLite character/mode configuration as normalized equipment-candidate IDs and timestamp; later open-bank changes refresh it. Clear live state on transitions and load only a matching RuneScape profile. Cached ownership is potentially stale. Forget saved bank deletes the current character snapshot and suppresses saving during that bank visit. Configuration uses RuneLite sync policy; CTL adds no network service.
-- CrabOptimizer enumerates one item per slot, rejects shields with two-handed weapons, applies level and legal stance checks, deduplicates equal variants, ranks by selected-skill damage/second. Shared training is opt-in. A SwingWorker runs searches off the EDT and cancels stale calculations; CTL never equips or attacks.
+**In one sentence:** the plugin reads your levels, gear and prices, works out on
+your own computer which gear trains the Gemstone Crab fastest, and shows the
+answer in a sidebar.
 
-## 0.1.3 frontier search
-For each weapon and legal stance, accumulate attack bonus and strength bonus through equipment slots. Prune dominated states within equal Moon-piece count. For the modeled normal/independent-hit/chained-hit/fang damage functions against positive-defence Gemstone Crab, increasing attack and strength cannot reduce modeled DPS; retaining the Moon count prevents loss of eventual set activation. This is XP-score exact over the supported model, not a universal BiS claim. Ties can choose different gear, and new mechanics require new state dimensions or a different algorithm. No arbitrary top-N cut.
+## What it touches
 
-## 0.1.4 comparison and economics
-UpgradePlanner validates every worn item against supported metadata and real levels; it refuses partial-kit estimates, invalid slot combinations and unavailable eligible stances. It uses the best eligible stance for the selected skill, not the active combat style. Purchases use a single new item plus the entire scanned owned pool; rerun exact supported score search per candidate. Rank positive gains against the optimized free owned baseline, not worn gear. Missing/zero quotes and unowned requirements excluded; quotes are session-only; bank ownership can be restored from character-scoped configuration. RuneLite ItemManager getItemPrice uses its existing cache and user price-source configuration; CTL adds no HTTP client or independent price service. Read when requested explicitly or through budget/slot preview, with or without a bank snapshot. Quotes may be stale; no quote timestamp exposed by this adapter. Use gross purchase cost with no assumed resale. Purchase work runs off the Swing EDT; changes invalidate pending results. Detailed purchase lists use XP at search time; the main comparison uses current selected XP and goal, including the full gross cost of retained purchased pieces in a fixed swap.
+| | |
+|---|---|
+| **Reads from the game** | Levels and XP, worn gear, inventory, bank (only while you have it open), rune pouch and quiver, finished quests, diaries, boss kill counts, unlocked prayers, world type |
+| **Reads from RuneLite** | Item names, stats, icons and cached Grand Exchange prices, and the keys that tell your characters apart |
+| **Saves** | Through RuneLite's settings, group `combattraininglab`: the IDs of training gear seen in your bank (per character), your settings, pinned items, and potion and prayer choices. RuneLite may sync these like any other setting. |
+| **Shows** | One sidebar. No overlays, no menu entries, no chat messages |
+| **Opens** | This project's GitHub issues page, and only when you press "Report unsupported gear" |
 
-## 0.1.5 location guidance and budget semantics
-BudgetScale uses 19 growing steps from zero to 1b (50m steps until 1.7.0), with Long.MAX_VALUE as unlimited sentinel and zero for no purchases. The finite custom input remains separate and the label always displays its exact value; slider thumb rounds up to the next step (capped at 1b) so a positive custom budget never shares the Owned / Free position. The purchase planner remains single-item, not a combined shopping-cart search. TrainingMethods compares four crabs with identical modeled melee defence rolls; no claim that distinct real encounters have identical realized rates. The per-method realization fraction includes downtime, overkill and missed opportunities, independent of the gear planner uptime setting. Defaults 90/80/75/70 percent are scenario assumptions only. Training guides are static advisory text with Wiki links. Access checks use RuneLite quest state and current world membership; unknown quest states when logged out, no quest gate for Hosidius/Rellekka assuming membership. No combat tracking or automation.
+What it does **not** do:
 
-## 0.1.6 scope decision
-Gemstone Crab only is exposed in the current panel. TrainingMethods retains experimental other-crab models and tests, but no active location selector or runtime access check for those methods. One combat uptime assumption now drives the crab guide, gear search and purchase planner. Future locations are deferred until initial release validation.
+- It never clicks, types, moves, equips, buys or changes anything in the game.
+- It makes no network requests of its own, sends no telemetry, and has no login.
+- It reads no files except its own bundled tables, and writes none.
+- It uses no reflection, no native code, no other programs, and no libraries
+  besides what RuneLite already has.
+- It runs no game scripts itself. RuneLite's own `Quest.getState` runs a
+  read-only one, so finished quests are remembered and the others are only asked
+  about every ten ticks.
+- It gives no advice on what to do during a fight. It is a planner.
 
-## 0.1.7 independent verification
-Official Wiki calculator stays in a separate development clone. Only test-scope numeric fixtures and our original reference harness are kept here. Frontier groups by Moon count and Inquisitor half-percent units to retain gear effects; current score monotonicity holds within equal groups. No runtime dependency added.
+[`scripts/test_code_guide.py`](../scripts/test_code_guide.py) searches the source
+for code that would break this list, on every push. It also fails when this guide
+names a file that is gone, or misses one that is new.
 
-## 0.1.8 shared engine migration
-Production scorer calls BSD Best DPS DpsCalculator via explicit-stance adapter. The old CTL damage branch is retired; Git checkpoint 506e7e4 retains it. CTL still performs its own XP-filtered dominance search and budget logic; the upstream generic DPS optimizer is not included. The shipped calculator is reduced to Gemstone Crab and checked against the full one in the test sources (docs/SHARED-ENGINE.md). Frontiers additionally retain Obsidian count. No runtime network service or upstream UI. Discovery metadata and candidate generation are separate from runtime item stats.
+## From game to sidebar
 
-## 0.1.9
-Pinned Wiki alias data is filtered by full numeric equivalence and safe state, then mapped to an active base while retaining actual item ID. Additional recognized skill gates are immutable entry metadata and real-level snapshot inputs. Rank caches accessory frontiers keyed by melee damage type and shield compatibility; no cross-session cache.
+```mermaid
+flowchart TD
+    A["Game tick<br>CombatTrainingLabPlugin.onGameTick"] --> B{"Did anything change?"}
+    B -- "no (most ticks)" --> A
+    B -- yes --> C["Read what's owned, and what gear costs<br>Unlocks, Containers, GearPrices"]
+    C --> D["Give it to the sidebar<br>TrainingPanel, OtherStylePanel"]
+    D --> E["Search for the best gear, in the background<br>BudgetOptimizer, OtherStyleOptimizer"]
+    E --> F["XP per hour of one kit<br>CrabOptimizer, StyleScoring, DpsCalculator"]
+    F --> E
+    E --> G["Show the answer<br>Dashboard, GearView, ItemList, Upkeep"]
+```
 
-## 0.2.0 budget search
-BudgetOptimizer uses cost/attack/strength dominance within relevant set-effect signatures, per-slot dynamic fronts and cached accessory fronts. Fenwick prefix maxima prune dominated states in O(n log n) per generated batch. Actual stance scoring remains the shared engine. Retain nondominated final XP/cost plans. Cancellable worker; explicit search caps rather than silent approximate results. See BUDGET-OPTIMIZER.md.
+Each kind of work has its own thread:
 
-One unlimited budget search answers every smaller budget. BudgetOptimizer.SearchResult and StyleFrontier keep each useful cost step, overall and per weapon; ResultCache stores them under a MeleeQuery or StyleQuery holding every other input. Fronts are merged slot by slot while sorted, so beaten kits are dropped before they are built. A weapon's kits are skipped when the scorer, given slightly better bonuses, still cannot beat that weapon's best kit at the same cost. BudgetStepsTest requires the same kits as BudgetReference, which searches one budget at a time.
+| Thread | Does |
+|---|---|
+| Client thread | Reads the game, in `onGameTick`. It never searches. |
+| Swing thread | Draws the sidebar, and holds what it shows |
+| Background | Searches, with `SwingWorker` in `SearchWorkerSlot`. It gets copies that don't change, never the client. |
 
-Preload fills ResultCache in the background while the panel is on screen: the selected style first, then the other quest-gear choice, then the other styles. It runs one search at a time at low priority, never on the client thread, and never repeats a search for unchanged inputs. A new choice interrupts it and goes first. Spare runes and unrelated items are left out of the inputs (CraftingLedger.useful, StyleQuery.counted), so casting and drinking do not restart it. The first load asks for RuneLite's cached GE prices once; it makes no network request.
+After a logout, world hop or character change, `SessionPublication` throws away
+anything still on its way to the sidebar, so one character's gear never shows up
+for another.
 
-## 0.3.2 future gear
-Retain cached quotes for all supported tradeable states, including level/quest-locked entries. Poll modeled quest/boss locks on equipment/level/price changes and every ten ticks; cache quest completion checks per poll. Keep locked owned candidates separate. User opt-in includes them and locked quotes in budget and slot searches, never in best usable owned baseline. Real level checks remain in optimizer. Distinct future notice and lock border; display requirements and actual weapon levels. DT2 ring gate uses RuneLite named boss kill-count varps or currently worn ring evidence; quest kill varp availability needs live verification. If kill count is not confirmed, keep conservative lock; preview possible with opt-in. Ardougne diary capes support normal melee bonuses; missing metadata is not a player lock.
+## Where to start reading
 
-## 0.3.4 automatic boosts
-AvailableBoosts selects strongest standard offensive melee prayers using real Prayer/Defence/Attack/Strength, membership, KR_KNIGHTWAVES_STATE == 8 and PRAYER_ZEAL_UNLOCKED > 0. Zeal 25% attack / 28% strength; Piety 20% / 23%; Chivalry 15% / 18%; independent lower prayer thresholds. Legacy enum preference stores enabled/disabled intent; live eligible scenario is separate. Peak super combat and divine super combat share +5+floor(15% base), as do separate super attack/strength. Assumes obtainable supplies and sustained prayer; no potion decay, upkeep, restore usage or special brew stacking. References: https://oldschool.runescape.wiki/w/Prayer , https://oldschool.runescape.wiki/w/Knight_Waves_Training_Ground , https://oldschool.runescape.wiki/w/Divine_super_combat_potion .
+1. `CombatTrainingLabPlugin.onGameTick`. It is the whole plugin in one method: is
+   this the right character, what are the levels, what changed, what is owned,
+   what does it cost, show it.
+2. `Unlocks`, `Containers` and `GearPrices`. Together with the plugin class, these
+   are the only files that ask the game for anything.
+3. `SavedState`: everything that is saved, and how it is checked when read back.
+4. `TrainingPanel`, by its chapters: `// News from the game`, then
+   `// Finding the best gear`, then `// Showing the gear`.
+5. `CrabOptimizer.score`, for how XP per hour is worked out, and
+   `BudgetOptimizer.detailed`, for how the best kit is found.
 
-### P8e melee search refinement
+A method is followed by what it uses, so files read from top to bottom. A helper
+that several methods share comes after the first one that needs it.
 
-Reviewed direct ordinary attacks have a conservative perfect-accuracy upper XP bound, including full Void and maximum modeled Inquisitor bonus. Skip only when neither the cost frontier nor requested per-family best can improve. Nonordinary weapon effects remain in full scoring; Berserker necklace retained in separate relevant Obsidian effect group. Original search caps retained. See v1.6/WORK-LEDGER.md.
+## Every file
 
-### v1.6 layered economic search and shared acquisition
+All in `src/main/java/com/keida/ctl`.
 
-EconomicSearch builds one layer's same-effect ordinary-stat/cost
-frontier before generating the next; exhaustive reference DFS
-remains. Budget AFK uses owned/direct-price eligible gear with
-separate ready stock inputs. Progression reserved material
-balances span stages; raw melee base prices are distinct from
-single-kit adjusted acquisition quotes. Crystal shards require
-physical stock, not a synthetic GE price. Fresh component recipe
-does not imply an owned-component transformation.
+**Reading the game**
 
-### v1.6 scoped economics and conservative readiness
+| File | What it does |
+|---|---|
+| `CombatTrainingLabPlugin` | Start, stop and game ticks |
+| `Unlocks` | Levels, quests, diaries, boss rewards and prayers |
+| `CollectionRank` | The collection log rank, which some gear needs |
+| `Containers` | What's worn, carried and banked |
+| `BankVisit` | When the open bank may be read |
+| `EquipmentSnapshot` | What the player has, as one unchanging copy |
+| `GearPrices` | What gear and supplies cost |
+| `SavedState` | What is saved, and reading it back safely |
+| `SessionPublication` | Drops updates that belong to an earlier login |
 
-EconomicSearch can explicitly restrict the weapon ID while
-retaining complete accessory comparison. Per-weapon ordinary
-stat projection omits unused melee strength except for
-strength-based Ranged weapons; unknown effects remain distinct.
-Scope is included in advisory output, exhaustion returns no
-winner. Loaded blowpipe scale readiness assumes one per shot;
-expected replacement ledger remains 2/3 per shot.
+**The sidebar**
 
-### v1.6 factored bounded economics and retained charge balances
+| File | What it does |
+|---|---|
+| `TrainingPanel` | The whole sidebar, and the melee styles |
+| `OtherStylePanel` | The gear part for Ranged and Magic |
+| `Dashboard` | XP per hour, target level, view and budget |
+| `BudgetScale` | The steps of the budget slider |
+| `Pins` | Items the player wants in every kit |
+| `GearView` | The gear part: status, picture, comparison and list |
+| `EquipmentGrid`, `UpgradeGlowButton` | The gear picture and its slots |
+| `ItemList` | What else fits in the clicked slot |
+| `Upkeep`, `Supplies` | Running costs, and "What to bring" |
+| `KitCosts` | "Compare kits by cost" |
+| `RecentXpRate` | The XP per hour you really get |
+| `RateLayout`, `Ui`, `Text` | Shared layout, and longer texts |
+| `GearExplanation`, `ReleaseModelNotes` | Why an item was picked, and what isn't confirmed in game |
 
-Economic projection retains modeled effect/slot tokens and repair
-coordinate; unknown identities and shared recipe inputs stay
-distinct. Bounded resident prefix batches stream to completed
-frontier, preserving exactness when complete; work and retained
-result limits remain explicit. Progression routes retain manual
-prepaid charges by exact owned weapon ID, offset only that
-weapon's fixed replacement recipe, and consume explicit component
-IDs before sales. No automatic charge observations or trade actions.
+**Finding the best gear**
 
-### v1.6 cross-weapon economic contexts
+| File | What it does |
+|---|---|
+| `GearCatalog` | Supported melee gear |
+| `EquipmentRequirements` | Who can wear what |
+| `CrabOptimizer` | XP per hour of one melee kit |
+| `BudgetOptimizer` | The best melee kits for any budget |
+| `UpgradePlanner`, `SlotAlternatives`, `TrainingComparison` | One change at a time, and what it costs |
+| `OtherStyleOptimizer` | The Ranged and Magic tables, and the best kits |
+| `StyleScoring` | XP per hour of one Ranged or Magic kit |
+| `StyleCandidates`, `StyleIndex`, `AccessoryContext` | Which items a search has to look at |
+| `StyleFrontier` | The best kits at every price |
+| `Spell` | Spells, and who can cast them |
+| `GearTraits` | Gear effects beyond plain stats |
+| `WornEvaluator` | The kit that is worn now |
+| `AvailableBoosts` | The best melee prayer |
 
-R/M share accessory enumeration only for identical projected
-candidate/slot contexts. Weapon cases retain their own projectile
-and spell lists and full-kit evaluation. Shared-material recipe
-weapons are isolated and direct-only capital lower bound excludes
-non-additive recipe purchases. Melee shares handedness contexts
-with all six ordinary stat dimensions and exact effect identities.
-Fixed-recipe progression starter surplus remains with the acquired
-weapon, not transferable physical stock. Extended economic search
-is opt-in, retains memory bounds and discloses exhaustion.
+**Costs**
 
-### v1.6 attack-context economic pruning
+| File | What it does |
+|---|---|
+| `TrainingResources`, `ResourceLedger` | What each weapon, spell and boost uses up |
+| `TrainingUpkeep`, `TrainingEconomics` | GP per hour, and sorting by it |
+| `PrayerSupply`, `PrayerSustain` | Prayer points used and restored |
+| `ChargeRecipes`, `StarterCharges`, `StaffRecipes` | Weapon charges |
+| `CraftingFacts`, `CraftingLedger`, `StyleAcquisition` | Gear made from parts |
+| `WholeKitWinners`, `WinnerSearch` | The four answers of "Compare kits by cost" |
+| `MeleeWinnerSearch`, `StyleWinnerSearch`, `RangedWinnerSearch`, `MagicWinnerSearch` | That search for each style |
 
-EconomicAttackFront applies reviewed ordinary projectile and
-five-tick elemental cast dominance only in the economic search.
-Cast alternatives retain actual elemental neck, tome, bolt and
-smoke effects and modeled cost/XP/accuracy/damage/prayer axes.
-Unreviewed effects remain separate; exhaustive reference does
-not use these rules. Resident batches reclaim unused earlier
-depth capacity without changing total prefix or work bounds.
+**Shared**
 
-### Compact economic and retained-route scoring
+| File | What it does |
+|---|---|
+| `TrainingMath`, `LevelProjection` | XP tables, and hours to a level |
+| `MeleeQuery`, `StyleQuery` | Everything one search depends on |
+| `ResultCache`, `Preload` | Remembers answers, and works them out ahead |
+| `SearchWorkerSlot`, `XpSearchGuard` | One background search at a time, with a limit |
 
-Completed frontier caches coordinates indexed by capital and
-upkeep knowledge. Compact Magic rejects strictly dominated
-reviewed casts; full scorer materializes survivors. Owned-only
-routes can compare different kits only when retained inventory
-is unchanged. Explicit next-stage state cap and no partial
-optimal route. AFK base scores reused only at full uptime.
+`src/main/java/com/bestdps` is the damage calculator from
+[Best DPS](https://github.com/guccifurs/best-dps) by Noid (BSD-2-Clause), cut down
+to what can happen at the Gemstone Crab. See [SHARED-ENGINE.md](SHARED-ENGINE.md).
 
-### Skillcape eligibility and recovery
+The `.tsv` files in `src/main/resources/com/keida/ctl` are plain tables of gear and
+texts. Nothing in them is run. Where the data comes from is in the
+[third-party notices](../THIRD-PARTY-NOTICES.md).
 
-Max cape candidate requirements include Sailing. Snapshot
-ownership normalizes inventory and worn regular Max cape IDs
-to one retained identity. Manual Vorkath head scenario applies
-only to ordinary Ranging/Max capes; economic and normal frontiers
-retain their distinct recovery identity. Cosmetic variants
-retain base-item perks rather than ordinary Max cape perks.
-Magic cast-front caching keys off tome supply and elemental
-neck contexts, not irrelevant ordinary shield identity.
+## Two ideas behind the searches
 
-### Kitchen weapon eligibility
+**One search answers every budget.** Instead of searching again when the slider
+moves, a search keeps the best kit at each price where something gets better. The
+slider only looks up the answer.
 
-Recipe for Disaster kitchen weapon requirements distinguish
-equip progress from chest access. The partial-quest count
-conservatively omits Awowogei until the final battle is
-confirmed; normal and alternate quest-completion state
-distinction remains open. Ordinary teleport/skilling weapon
-attacks do not spend unrelated utility charges.
+**A beaten kit is dropped early.** If one half-built kit costs less and has better
+bonuses than another, the other can never win. Kits with special effects, such as
+set bonuses, are only compared with kits that have the same ones. A search that
+grows too big stops and says so. It never shows half an answer.
 
-### Damage-dependent charge costs
+## How it's checked
 
-Gemstone Crab Scythe expected charge demand reflects the
-chance of at least one damaging independent splat, while
-AFK readiness budgets every attack. Damage-sensitive
-economic groups require equality of offensive axes before
-ordinary accessory dominance; standard weapons retain
-their existing pruning. Progression accounts for whole
-Scythe and Obligator refill batches and retains exact
-paid charge capacity across stages, including Smash.
+| Question | Test |
+|---|---|
+| Does the damage match the OSRS Wiki calculator? | `WikiCalculatorParityTest` and the other `Wiki…ParityTest` files |
+| Does the cut-down calculator match the full one? | `CrabCalculatorParityTest` |
+| Do the fast searches find the same kits as slow, simple ones? | `BudgetStepsTest`, `MeleeWinnerSearchTest`, `RangedWinnerSearchTest`, `MagicWinnerSearchTest` |
+| Is one character's data kept away from another? | `SavedStateTest`, `ReleaseLifecycleTest` |
+| Does the sidebar work? | `TrainingPanelTest`, `ReleaseLifecycleTest` |
 
-### Melee crystal charges
-
-Ordinary Blade of Saeldor uses the same shard replacement
-valuation and exact whole-shard progression charge pool
-as reviewed ranged crystal equipment. Corrupted variants
-do not consume weapon charges. Purchase-enabled melee
-progression can use the shared post-Song-of-the-Elves seed
-exchange search; this is not automatic acquisition or
-corruption. Hourly price estimates and actual carried
-shard capacity remain separate.
-
-### Fixed-spell economic partitions
-
-Fixed-spell Magic without live Void alternatives may
-process independent effect-token partitions separately
-under the same bounded prefix scheduler. Exact direct
-capital sums and cached blessing bonus avoid redundant
-kit settlement; shared recipes still settle real stock.
-Reviewed elemental attack fronts compare actual cast
-cycles and XP, not secondary damage or raw DPS. Mixed
-cycle dominance requires no slower attack and no worse
-cost, stats or modeled hit/cast XP. Full scoring remains
-authoritative for retained options.
-
-### v1.7 acquisition/candidate boundary
-
-StyleAcquisition owns R/M capital quotes, ownership and recipe-state identity. StyleCandidates builds a fresh ordered pool for each XP or economic query from immutable StyleIndex data and scenario-adjusted prices. OtherStyleOptimizer keeps scoring and frontier traversal; CraftingLedger retains shared-material settlement. These accounting contracts are distinct; moving shared quote policy does not authorize changes to recipe semantics. See v1.7/README.md.
-
-### v1.7 spell and fixed-charge boundaries
-
-Spell owns supported spell definitions and legality; StyleScoring owns fixed-kit selected-skill XP, stance/result types and effective spells. The optimizer retains search traversal and candidate state. ChargeRecipes provides immutable fixed per-use material facts and ordered emission. Starter, prepaid, recurring and route accounting preserve their separate eligibility, quantities and activation obligations. Alternate recipes and shared-material settlement are not conflated.
-
-### v1.7 shared crafting and worker lifecycle
-
-CraftingFacts owns fixed crystal and Treads creation facts. Acquisition, shared material ledger and progression retain different quote/settlement contracts. SearchWorkerSlot is EDT-owned and shared by all seven sidebar workers: detach before cancellation, current-task-only publication and completion. No new executor or worker pool.
-
-### v1.7 whole-kit winner search
-
-WinnerSearch finds only the four sidebar winners (XP, GP/hr, GP per XP, prayer time) for every style. A result that fails full rescoring is reported as unfinished, never shown. EconomicSearch, MeleeEconomicSearch and their frontier helpers are the exhaustive references and now live in the test sources only. On the Gemstone Crab, XP for a fixed attack is a function of a few accessory totals and effect flags; capital, prayer and repairs are additive. An Attack fixes everything else. Attacks are ordered by their best conceivable key and skipped once none can improve; within an attack, slots are added one at a time with dominance over only the totals that goal uses. Bounds use exact remaining offence and prayer/capital frontiers, so results are exact, not heuristic. A restore boost and the most prayer may need the same slot, so running cost is bounded with and without the boost separately. Keys are rounded to 1e-6 so floating-point noise cannot outrank XP; equal winners prefer lower running cost. Work, memory and cancellation limits publish no winner.
-
-StyleWinnerSearch: what Ranged and Magic share (candidates, Void sets, additive totals, prices, final check).
-
-RangedWinnerSearch: an attack is weapon, projectile, Rapid/Accurate, Void set, cape behaviour (ammo saving, quiver bonus and splinters), Hopper, and which crystal pieces are crafted. Crafted crystal pieces are priced together because they share shards and seeds.
-
-MagicWinnerSearch: an attack is weapon, spell, set bonus, tome and Charge. Gloves and boots are one jointly priced choice because they share demon tears.
-
-MeleeWinnerSearch: an attack is weapon, style and set bonus (Void, Blood Moon, Dharok, Verac, Obsidian). Inquisitor pieces and the berserker necklace are flags; Dinh's bulwark also totals defence. Charged Scythe cost rises with accuracy and damage, so its cost goals compare offence exactly, and kits without the Void bonus are partitioned by their first missing Void piece so that cost is never understated.
-
-MagicWinnerModelTest and MeleeWinnerModelTest compare each projection with the scorer for every catalog item: a new effect must be represented before they can pass.
-
-## 2.0.0 shared top section
-Dashboard holds the rate card, the view and the budget for all styles; TrainingPanel (melee) and OtherStylePanel read its `view` and `budget` and are told about changes through two callbacks. The marks and "Next upgrade" come from `ResultCache.Entry.steps()` of a finished unlimited range only, because a partial range could miss a cheaper step; steps under 1% are not marked. UpgradeGlowButton paints the slot itself so that the rays stay behind the item icon.
-
-## 2.0.0 pinned gear
-`Pins` keeps the user's choices per style (melee, ranged, magic) for the client session. `Pins.apply` writes them into the scenario values of `Levels` (`ctl_pin_<slot>`), so every query key changes with them, and pinned items are added to the owned pool, so they cost nothing. `BudgetOptimizer.eligibleChoices` and `StyleCandidates.eligibleCandidates` then reduce that slot to the pinned item; `forced` removes the empty slot from both the budget searches and the whole-kit comparisons. A pinned shield removes two-handed weapons. A pin that is not in the pool is ignored. The worn view never uses pins.
-
-## 2.0.0 client thread
-`CombatTrainingLabPlugin.onGameTick` runs every 0.6 s for as long as the user plays. Three answers are kept: finished quests (`Unlocks`; each question runs a game script, so unfinished ones are asked again every ten ticks), the last confirmed profile/account/mode combination, and Ranged/Magic market prices (`GearPrices`; read again after five minutes or on request). Everything that depends on owned items or levels is still recomputed on each inventory change.
-
-## 2.1 experimental tools removed
-Progression, AFK gear, AFK profiles and Manual casting are gone from this version. Nothing else used them. Their last working code is on the branch `research/experimental-tools`.
-
-## 2.1 settings and costs
-The costs window, training insights, single-item purchase analysis, gear details, the manual DPS calculator, the text guide and `TrainingMethods` are gone, so the older notes above that mention them are history. Their last working code is commit `ea790f2`. `refreshSettings` and `refreshOptions` show an option only when the kit on screen uses it or the user changed it. `EquipmentSnapshot.stored` counts a rune pouch and a quiver as carried.
-
-## 2.1 character changes
-Every login, world hop and logout resets the session: levels, gear, prices and searches. Unlocks the player confirmed, and chosen ammunition and spell, are only cleared by `OtherStylePanel.character`, when the profile key differs from the last one. Potion and prayer choices are saved for every style (`rememberBoosts`) and are the same for all characters.
-
-## 2.1 one sidebar
-`TrainingPanel` (melee) and `OtherStylePanel` (Ranged and Magic) decide what to show. The shared classes draw it:
-
-- `Dashboard`: XP, GP per hour, view, budget and pins
-- `GearView`: status, `EquipmentGrid`, comparison with the best owned gear, and `ItemList` for the clicked slot
-- `Upkeep`: costs and amounts from one `ResourceLedger`. `Supplies` shows it as "What to bring" and as the breakdown under Costs.
-
-In a ledger, `item` is used from the inventory, `refill` goes into a weapon before training, and `pool` counts the charges.
-
-## 2.1 where to start reading
-`CombatTrainingLabPlugin.onGameTick` is the whole plugin in one method: is this the right character, what are the levels, what changed, what is owned, what does it cost, show it. It reads the game through three classes that only read:
-
-- `Unlocks`: levels, quests, diaries, boss rewards and prayers, as one `Levels`
-- `Containers`: worn gear, inventory, bank, rune pouch and quiver
-- `GearPrices`: gear and supplies, from the prices RuneLite already has
-
-Most ticks end at `Changes.any()`. When something did change, `show` hands everything to the sidebar on the Swing thread. `TrainingPanel` and `OtherStylePanel` then follow the same chapters: news from the game, finding the best gear, showing the gear, clicking a slot, costs. Within a file, a method is followed by what it uses; helpers that many methods share come after the first one that needs them.
+Run them with `./gradlew test build` on JDK 21, and
+`python3 -m unittest discover -s scripts -p 'test_*.py'`. What isn't confirmed yet
+is in [V2.1.0.md](V2.1.0.md).

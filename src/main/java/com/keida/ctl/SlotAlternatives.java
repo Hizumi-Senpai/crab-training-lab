@@ -7,7 +7,7 @@ import com.keida.ctl.TrainingMath.Skill;
 import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;
 
-/** Fixed-kit single-slot comparisons, unlike the full-loadout optimizer. */
+/** What melee XP does when one slot changes and the rest of the kit stays. */
 final class SlotAlternatives
 {
 	static final class Option

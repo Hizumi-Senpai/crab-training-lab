@@ -1,6 +1,6 @@
 package com.keida.ctl;
 
-/** Selected-skill XP only. Read-only, monotonic wall-clock, no inferred NPC attribution. */
+/** The XP per hour the player really gets, from the last XP drops of the chosen skill. */
 final class RecentXpRate
 {
 	static final double HALF_LIFE_SECONDS = 60.0;

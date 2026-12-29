@@ -46,6 +46,7 @@ Behind the scenes:
 - The plugin class only tells the story of a game tick. Unlocks, containers and
   prices moved to their own classes.
 - One statement per line, and braces around every block.
+- A new guide to the code for reviewers, with a check that keeps it true.
 
 ## 2.0.0 — release candidate (2026-12-25)
 

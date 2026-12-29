@@ -3,7 +3,7 @@ package com.keida.ctl;
 import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;
 
-/** Gross cost of the complete selected preview, including retained paid gear. */
+/** The full price of a previewed kit, including what an earlier step already bought. */
 final class TrainingComparison
 {
 	static List<Quote> swapPurchases(SlotAlternatives.Option option, List<Quote> previous)
