@@ -1,185 +1,484 @@
 package com.keida.ctl;
 
 import static com.keida.ctl.GearCatalog.*;
-import com.keida.ctl.GearCatalog.Levels;
-import com.keida.ctl.CrabOptimizer.Result;
-import java.util.*;
-import com.bestdps.data.GearSlot;
-import com.bestdps.calc.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
+import com.bestdps.calc.*;
+import com.bestdps.data.GearSlot;
+import com.keida.ctl.CrabOptimizer.Result;
+import com.keida.ctl.GearCatalog.Levels;
+import java.util.*;
+
 /** What each weapon, spell and boost uses up. The scorer only adds up the cost; the detailed list uses the same recipes. */
-final class TrainingResources {
-    private TrainingResources(){}
-    interface Sink {
-        /** Used straight from the inventory, quiver or hand. */
-        Sink item(int id,String name,double rate);
-        /** Goes into a weapon, tome or quiver as charges before training. */
-        default Sink refill(int id,String name,double rate){return item(id,name,rate);}
-        Sink pool(String key,String name,double rate);
-        Sink caveat(String text);
-        Sink gp(double rate);
-        Sink unknown(String text);
-    }
-    static final class Cost implements Sink {
-        private final Map<Integer,Long> prices;
-        double total;
-        Cost(Map<Integer,Long> prices){this.prices=prices;}
-        public Cost item(int id,String name,double rate){if(rate!=0)total+=rate*price(prices,id);return this;}
-        public Cost pool(String key,String name,double rate){return this;}
-        public Cost caveat(String text){return this;}
-        public Cost gp(double rate){total+=rate;return this;}
-        public Cost unknown(String text){total=Double.NaN;return this;}
-    }
-    static double styleCost(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,double uptime,
-                            int ticks,Spell spell,Map<Integer,Long> prices,Loadout loadout){
-        var out=new Cost(prices);
-        style(out,kit,range,lv,potion,uptime,ticks,spell,prices,loadout);
-        return out.total;
-    }
-    static ResourceLedger style(Plan p,boolean range,Levels lv,boolean potion,double uptime,Map<Integer,Long> prices){
-        var out=new ResourceLedger();
-        style(out,p.kit,range,lv,potion,uptime,p.result.getAttackSpeed(),p.spell,prices,loadout(p.kit));
-        String note=ReleaseModelNotes.style(p);
-        if(!note.isEmpty())out.caveat("Unverified: "+note);
-        return out;
-    }
-    private static void style(Sink out,Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,
-                              double uptime,int ticks,Spell spell,Map<Integer,Long> prices,Loadout loadout){
-        var w=kit.get(GearSlot.WEAPON);
-        int id=w.id;
-        double a=TrainingUpkeep.attacks(ticks,uptime);
-        if(range){
-            var ammo=kit.get(GearSlot.AMMO);var cape=kit.get(GearSlot.CAPE);
-            if(w.selfAmmo()){
-                if(w.thrown())out.item(id,w.gear.getName(),a*(w.chin()?1:recovery(cape,lv)));
-                else if(w.revenantBow())out.refill(21820,"Revenant ether",a).pool("weapon","Weapon charges",a);
-                else if(id==28922)out.refill(28924,"Sunfire splinters",a).pool("weapon","Weapon charges",a);
-                else if(id==25865||id==23983)out.refill(23959,"Enhanced crystal teleport seed (share)",a/15000).pool("weapon","Crystal weapon charges",a)
-                    .caveat("Crystal seed quantity is a prorated exchange valuation, not directly usable ammunition.");
-                else if(id!=28919&&id!=25867&&!w.corruptedBow())out.unknown("Weapon resource consumption is not modeled.");
-            }else if(ammo!=null){
-                double loss=ammo.id==4740||w.salamander()?1:recovery(cape,lv);
-                boolean hopper=hopperApplies(kit);
-                double shots=a*(w.plainName.equals("dark bow")?2:hopper?1+DpsCalculator.HOPPER_CHANCE:1);
-                if(w.blowpipe())out.refill(ammo.id,ammo.label(),shots*loss);else out.item(ammo.id,ammo.label(),shots*loss);
-                if(hopper)out.caveat("Hopper: estimated extra-shot damage/accuracy rounding and one additional bolt per proc; AFK budgets two bolts per cycle. Live verification pending.");
-                if(w.blowpipe())out.pool("darts","Darts in the blowpipe",a*loss);
-                if(w.blowpipe()&&!w.woodenPipe())out.refill(12934,"Zulrah's scales",a*2/3).pool("scales","Scales in the blowpipe",a*2/3);
-                if(id==27610||id==30434)out.refill(27616,"Ancient essence",a).pool("weapon","Weapon charges",a);
-                if(cape!=null&&cape.id==28951&&!w.venator()){
-                    if(DpsCalculator.quiverApplies(loadout)){double rate=hopper?shots/3:a/3;out.refill(28924,"Sunfire splinters",rate).pool("quiver","Splinters in the quiver",rate);}
-                }
-            }
-            long pieces=crystalArmourPieces(kit);int hits=lv.extra.getOrDefault("ctl_crystal_hits",-1);
-            if(pieces>0){
-                if(hits<0&&uptime>0)out.unknown("Crystal armour incoming-hit rate is unknown.");
-                else {
-                    out.refill(23959,"Enhanced crystal teleport seed (share)",pieces*hits*uptime/15000)
-                        .caveat("Crystal armour charge expenditure uses assumed incoming hits; remaining charge pools are separate.");
-                }
-            }
-            if(skillCapeRecovery(cape))out.caveat("Ranging / Max cape ammo recovery uses manually selected Vorkath head upgrade (72% default, 80% upgraded).");
-            out.caveat("Ammo rates are expected losses after assumed recovery, not guaranteed shot counts. Hidden quiver/blowpipe contents are not counted.");
-        }else if(w.salamander()){
-            var ammo=kit.get(GearSlot.AMMO);out.item(ammo.id,ammo.gear.getName(),a);
-        }else if(spell!=null){
-            spell(out,spell,w,kit.get(GearSlot.SHIELD),a);
-            if(spell.charge(lv,kit))charge(out,w,kit.get(GearSlot.SHIELD),3600.0/420*uptime);
-            if(id==12904)out.refill(12934,"Zulrah's scales",600*uptime).pool("scales","Scales in the staff",600*uptime);
-            if(w.plainName.startsWith("iban's staff"))out.pool("weapon","Iban Blast charges",a)
-                .caveat("Free recharge trips and downtime are not modeled.");
-        }else{
-            out.pool("weapon","Weapon charges",a);
-            var recipe=ChargeRecipes.powered(id);
-            if(recipe!=null)recipe.emit(out,a);
-            else if(id==31113){
-                ayak(out,a,prices);
-                out.caveat("Eye uses the cheaper known charge recipe, not an inventory-optimized mixture.");
-            }else out.unknown("Powered weapon charge recipe is not modeled.");
-        }
-        if(w.atlatl()&&lv.has("ctl_atlatl_boost"))out.item(23685,"Divine super combat potion(4)",3);
-        if(potion)out.item(range?23733:23745,range?"Divine ranging potion(4)":"Divine magic potion(4)",3);
-        out.gp(kit.values().stream().filter(i->i.plainName.startsWith(range?"eclipse moon ":"blue moon ")).filter(i->i.slot!=GearSlot.WEAPON).count()*1500000.0/45*uptime);
-        out.gp(barrowsRepair(kit,uptime));
-        if(damned(kit))out.unknown("Amulet of the damned degradation is unknown.");
-        out.caveat("Replacement materials and loaded charge pools are alternative views, not additive attack capacity. Repairs and other GP-only costs remain in upkeep.");
-    }
-    static void charge(Sink out,Item staff,Item shield,double casts){
-        for(int rune:new int[]{556,554,565})if(rune!=tomeRune(shield)&&!suppliesRune(staff,rune))out.item(rune,runeName(rune),3*casts);
-    }
-    static void ayak(Sink out,double casts,Map<Integer,Long> prices){
-        double tears=price(prices,31111),r=2*price(prices,560)+price(prices,562);
-        if(Double.isFinite(tears)&&(!Double.isFinite(r)||tears<=r))runes(out,casts,31111,1);
-        else if(Double.isFinite(r))runes(out,casts,560,2,562,1);
-        else runes(out,casts,31111,1).caveat("No charge quotes: tear recipe used as a physical-demand fallback; rune alternative not optimized.");
-    }
-    static void spell(Sink out,Spell spell,Item staff,Item shield,double casts){
-        int supplied=tomeRune(shield),id=staff.id;
-        double consume=id==21006?.85:Set.of(11791,12902,12904,22296,24144).contains(id)?.875:1;
-        for(var e:spell.runes().entrySet()){
-            int rune=e.getKey();
-            if(spell.fireSupply==2&&rune==554)out.item(28929,"Sunfire rune",casts*e.getValue()*consume);
-            else if(rune!=supplied&&!suppliesRune(staff,rune))out.item(rune,runeName(rune),casts*e.getValue()*consume);
-        }
-        if(id==27788||id==27679)out.refill(21820,"Revenant ether",casts).pool("weapon","Weapon charges",casts);
-        String element=spell.stats.getElement();
-        if(supplied!=0&&(supplied==554&&element.equals("fire")||supplied==555&&element.equals("water")||supplied==557&&element.equals("earth")))
-            out.refill(spell.fireSupply==1?28931:tomePage(shield.id),"Tome pages",casts/20).pool("tome","Tome charges",casts);
-    }
-    static ResourceLedger melee(Result p,double uptime,boolean potion,boolean divine,double doses){
-        var out=new ResourceLedger();meleeWeapon(out,p,uptime);
-        if(potion)out.item(divine?23685:12695,divine?"Divine super combat potion(4)":"Super combat potion(4)",doses/4);
-        out.caveat("Replacement materials and loaded charges are separate. Repair and unmodeled degradation remain outside this quantity estimate.");
-        return out;
-    }
-    static double meleeWeaponCost(Result kit,double uptime,TrainingUpkeep.Prices p){
-        var cost=new Cost(p.weaponPrices());meleeWeapon(cost,kit,uptime);return cost.total;
-    }
-    private static void meleeWeapon(Sink out,Result kit,double uptime){
-        var w=kit.gear.get(0).entry;
-        double a=TrainingUpkeep.attacks(kit.ticks,uptime);
-        if(chargedObligator(w)&&!kit.style.name.equals("Smash")){
-            obligator(out,a);out.caveat("Unverified: Obligator Thrust damage rounding and charge consumption require live validation.");
-        }
-        else if(chargedScythe(w)){
-            double expected=a*CrabOptimizer.scytheChargeProbability(kit.accuracy,kit.maxHit);
-            scythe(out,expected);
-            out.caveat("Scythe expected consumption uses independent damage rolls on Gemstone Crab; AFK reserves one charge per attack. Live verification pending.");
-        }
-        else if(chargedSaeldor(w)||w.id==23987)out.refill(23959,"Enhanced crystal teleport seed (share)",a/15000)
-            .pool("weapon","Crystal weapon charges",a)
-            .caveat("Crystal seed equivalent is prorated replacement valuation; progression uses actual whole shards.");
-        else if(w.name.toLowerCase(Locale.ROOT).contains("abyssal tentacle"))tentacle(out,a);
-        else fuel(out,w,a);
-    }
-    static void fuel(Sink out,GearCatalog.Entry w,double attacks){
-        int tar=GearCatalog.fuel(w);
-        if(tar!=0)out.item(tar,runeName(tar),attacks);
-        else if(chargedChainmace(w))out.refill(21820,"Revenant ether",attacks).pool("weapon","Weapon charges",attacks);
-    }
-    static void obligator(Sink out,double attacks){
-        runes(out,attacks,34669,1.0/30,561,2,560,2).pool("weapon","Weapon charges",attacks);
-    }
-    static void scythe(Sink out,double attacks){
-        runes(out,attacks,565,2,22446,.01).pool("weapon","Weapon charges",attacks);
-    }
-    static void tentacle(Sink out,double attacks){
-        out.refill(4151,"Abyssal whip (share)",attacks/10000).pool("weapon","Tentacle charges",attacks);
-    }
-    private static Sink runes(Sink out,double casts,double... pairs){
-        for(int j=0;j<pairs.length;j+=2){int id=(int)pairs[j];out.refill(id,runeName(id),casts*pairs[j+1]);}
-        return out;
-    }
-    static String runeName(int id){
-        switch(id){
-            case 554:return "Fire rune";case 555:return "Water rune";case 556:return "Air rune";case 557:return "Earth rune";
-            case 558:return "Mind rune";case 560:return "Death rune";case 561:return "Nature rune";case 562:return "Chaos rune";
-            case 565:return "Blood rune";case 566:return "Soul rune";case 9075:return "Astral rune";case 21880:return "Wrath rune";
-            case 12934:return "Zulrah's scales";case 21820:return "Revenant ether";case 34669:return "Ascension shard";case 22446:return "Vial of blood";
-            case 31111:return "Demon tear";case 10142:return "Guam tar";case 10143:return "Marrentill tar";case 10144:return "Tarromin tar";case 10145:return "Harralander tar";case 28837:return "Irit tar";
-            default:return "Item "+id;
-        }
-    }
+final class TrainingResources
+{
+
+	private TrainingResources() {}
+
+	interface Sink
+	{
+		/** Used straight from the inventory, quiver or hand. */
+		Sink item(int id, String name, double rate);
+
+		/** Goes into a weapon, tome or quiver as charges before training. */
+		default Sink refill(int id, String name, double rate)
+		{
+			return item(id, name, rate);
+		}
+
+		Sink pool(String key, String name, double rate);
+		Sink caveat(String text);
+		Sink gp(double rate);
+		Sink unknown(String text);
+	}
+
+	static final class Cost implements Sink
+	{
+
+		private final Map<Integer, Long> prices;
+		double total;
+
+		Cost(Map<Integer, Long> prices)
+		{
+			this.prices = prices;
+		}
+
+		public Cost item(int id, String name, double rate)
+		{
+			if (rate != 0)
+			{
+				total += rate * price(prices, id);
+			}
+			return this;
+		}
+
+		public Cost pool(String key, String name, double rate)
+		{
+			return this;
+		}
+
+		public Cost caveat(String text)
+		{
+			return this;
+		}
+
+		public Cost gp(double rate)
+		{
+			total += rate;
+			return this;
+		}
+
+		public Cost unknown(String text)
+		{
+			total = Double.NaN;
+			return this;
+		}
+	}
+
+	static double styleCost(
+		Map<GearSlot, Item> kit,
+		boolean range,
+		Levels lv,
+		boolean potion,
+		double uptime,
+		int ticks,
+		Spell spell,
+		Map<Integer, Long> prices,
+		Loadout loadout
+	)
+	{
+		var out = new Cost(prices);
+		style(out, kit, range, lv, potion, uptime, ticks, spell, prices, loadout);
+		return out.total;
+	}
+
+	static ResourceLedger style(Plan p, boolean range, Levels lv, boolean potion, double uptime, Map<Integer, Long> prices)
+	{
+		var out = new ResourceLedger();
+		style(out, p.kit, range, lv, potion, uptime, p.result.getAttackSpeed(), p.spell, prices, loadout(p.kit));
+		String note = ReleaseModelNotes.style(p);
+		if (!note.isEmpty())
+		{
+			out.caveat("Unverified: " + note);
+		}
+		return out;
+	}
+
+	private static void style(
+		Sink out,
+		Map<GearSlot, Item> kit,
+		boolean range,
+		Levels lv,
+		boolean potion,
+		double uptime,
+		int ticks,
+		Spell spell,
+		Map<Integer, Long> prices,
+		Loadout loadout
+	)
+	{
+		var w = kit.get(GearSlot.WEAPON);
+		int id = w.id;
+		double a = TrainingUpkeep.attacks(ticks, uptime);
+		if (range)
+		{
+			var ammo = kit.get(GearSlot.AMMO);
+			var cape = kit.get(GearSlot.CAPE);
+			if (w.selfAmmo())
+			{
+				if (w.thrown())
+				{
+					out.item(id, w.gear.getName(), a * (w.chin() ? 1 : recovery(cape, lv)));
+				}
+				else if (w.revenantBow())
+				{
+					out.refill(21820, "Revenant ether", a).pool("weapon", "Weapon charges", a);
+				}
+				else if (id == 28922)
+				{
+					out.refill(28924, "Sunfire splinters", a).pool("weapon", "Weapon charges", a);
+				}
+				else if (id == 25865 || id == 23983)
+				{
+					out.refill(23959, "Enhanced crystal teleport seed (share)", a / 15000)
+						.pool("weapon", "Crystal weapon charges", a)
+						.caveat("Crystal seed quantity is a prorated exchange valuation, not directly usable ammunition.");
+				}
+				else if (id != 28919 && id != 25867 && !w.corruptedBow())
+				{
+					out.unknown("Weapon resource consumption is not modeled.");
+				}
+			}
+			else if (ammo != null)
+			{
+				double loss = ammo.id == 4740 || w.salamander() ? 1 : recovery(cape, lv);
+				boolean hopper = hopperApplies(kit);
+				double shots = a * (w.plainName.equals("dark bow") ? 2 : hopper ? 1 + DpsCalculator.HOPPER_CHANCE : 1);
+				if (w.blowpipe())
+				{
+					out.refill(ammo.id, ammo.label(), shots * loss);
+				}
+				else
+				{
+					out.item(ammo.id, ammo.label(), shots * loss);
+				}
+				if (hopper)
+				{
+					out.caveat(
+						"Hopper: estimated extra-shot damage/accuracy rounding and one additional bolt per proc; AFK budgets two bolts per cycle. Live verification pending."
+					);
+				}
+				if (w.blowpipe())
+				{
+					out.pool("darts", "Darts in the blowpipe", a * loss);
+				}
+				if (w.blowpipe() && !w.woodenPipe())
+				{
+					out.refill(12934, "Zulrah's scales", (a * 2) / 3).pool("scales", "Scales in the blowpipe", (a * 2) / 3);
+				}
+				if (id == 27610 || id == 30434)
+				{
+					out.refill(27616, "Ancient essence", a).pool("weapon", "Weapon charges", a);
+				}
+				if (cape != null && cape.id == 28951 && !w.venator())
+				{
+					if (DpsCalculator.quiverApplies(loadout))
+					{
+						double rate = hopper ? shots / 3 : a / 3;
+						out.refill(28924, "Sunfire splinters", rate).pool("quiver", "Splinters in the quiver", rate);
+					}
+				}
+			}
+			long pieces = crystalArmourPieces(kit);
+			int hits = lv.extra.getOrDefault("ctl_crystal_hits", -1);
+			if (pieces > 0)
+			{
+				if (hits < 0 && uptime > 0)
+				{
+					out.unknown("Crystal armour incoming-hit rate is unknown.");
+				}
+				else
+				{
+					out.refill(23959, "Enhanced crystal teleport seed (share)", (pieces * hits * uptime) / 15000).caveat(
+						"Crystal armour charge expenditure uses assumed incoming hits; remaining charge pools are separate."
+					);
+				}
+			}
+			if (skillCapeRecovery(cape))
+			{
+				out.caveat("Ranging / Max cape ammo recovery uses manually selected Vorkath head upgrade (72% default, 80% upgraded).");
+			}
+			out.caveat("Ammo rates are expected losses after assumed recovery, not guaranteed shot counts. Hidden quiver/blowpipe contents are not counted.");
+		}
+		else if (w.salamander())
+		{
+			var ammo = kit.get(GearSlot.AMMO);
+			out.item(ammo.id, ammo.gear.getName(), a);
+		}
+		else if (spell != null)
+		{
+			spell(out, spell, w, kit.get(GearSlot.SHIELD), a);
+			if (spell.charge(lv, kit))
+			{
+				charge(out, w, kit.get(GearSlot.SHIELD), (3600.0 / 420) * uptime);
+			}
+			if (id == 12904)
+			{
+				out.refill(12934, "Zulrah's scales", 600 * uptime).pool("scales", "Scales in the staff", 600 * uptime);
+			}
+			if (w.plainName.startsWith("iban's staff"))
+			{
+				out.pool("weapon", "Iban Blast charges", a).caveat("Free recharge trips and downtime are not modeled.");
+			}
+		}
+		else
+		{
+			out.pool("weapon", "Weapon charges", a);
+			var recipe = ChargeRecipes.powered(id);
+			if (recipe != null)
+			{
+				recipe.emit(out, a);
+			}
+			else if (id == 31113)
+			{
+				ayak(out, a, prices);
+				out.caveat("Eye uses the cheaper known charge recipe, not an inventory-optimized mixture.");
+			}
+			else
+			{
+				out.unknown("Powered weapon charge recipe is not modeled.");
+			}
+		}
+		if (w.atlatl() && lv.has("ctl_atlatl_boost"))
+		{
+			out.item(23685, "Divine super combat potion(4)", 3);
+		}
+		if (potion)
+		{
+			out.item(range ? 23733 : 23745, range ? "Divine ranging potion(4)" : "Divine magic potion(4)", 3);
+		}
+		out.gp(
+			((kit
+				.values()
+				.stream()
+				.filter(i -> i.plainName.startsWith(range ? "eclipse moon " : "blue moon "))
+				.filter(i -> i.slot != GearSlot.WEAPON)
+				.count() *
+				1500000.0) /
+				45) *
+				uptime
+		);
+		out.gp(barrowsRepair(kit, uptime));
+		if (damned(kit))
+		{
+			out.unknown("Amulet of the damned degradation is unknown.");
+		}
+		out.caveat(
+			"Replacement materials and loaded charge pools are alternative views, not additive attack capacity. Repairs and other GP-only costs remain in upkeep."
+		);
+	}
+
+	static void charge(Sink out, Item staff, Item shield, double casts)
+	{
+		for (int rune : new int[] { 556, 554, 565 })
+		{
+			if (rune != tomeRune(shield) && !suppliesRune(staff, rune))
+			{
+				out.item(rune, runeName(rune), 3 * casts);
+			}
+		}
+	}
+
+	static void ayak(Sink out, double casts, Map<Integer, Long> prices)
+	{
+		double tears = price(prices, 31111),
+			r = 2 * price(prices, 560) + price(prices, 562);
+		if (Double.isFinite(tears) && (!Double.isFinite(r) || tears <= r))
+		{
+			runes(out, casts, 31111, 1);
+		}
+		else if (Double.isFinite(r))
+		{
+			runes(out, casts, 560, 2, 562, 1);
+		}
+		else
+		{
+			runes(out, casts, 31111, 1).caveat("No charge quotes: tear recipe used as a physical-demand fallback; rune alternative not optimized.");
+		}
+	}
+
+	static void spell(Sink out, Spell spell, Item staff, Item shield, double casts)
+	{
+		int supplied = tomeRune(shield),
+			id = staff.id;
+		double consume = id == 21006 ? .85 : Set.of(11791, 12902, 12904, 22296, 24144).contains(id) ? .875 : 1;
+		for (var e : spell.runes().entrySet())
+		{
+			int rune = e.getKey();
+			if (spell.fireSupply == 2 && rune == 554)
+			{
+				out.item(28929, "Sunfire rune", casts * e.getValue() * consume);
+			}
+			else if (rune != supplied && !suppliesRune(staff, rune))
+			{
+				out.item(rune, runeName(rune), casts * e.getValue() * consume);
+			}
+		}
+		if (id == 27788 || id == 27679)
+		{
+			out.refill(21820, "Revenant ether", casts).pool("weapon", "Weapon charges", casts);
+		}
+		String element = spell.stats.getElement();
+		if (
+			supplied != 0 &&
+			((supplied == 554 && element.equals("fire")) || (supplied == 555 && element.equals("water")) || (supplied == 557 && element.equals("earth")))
+		)
+		{
+			out.refill(spell.fireSupply == 1 ? 28931 : tomePage(shield.id), "Tome pages", casts / 20).pool("tome", "Tome charges", casts);
+		}
+	}
+
+	static ResourceLedger melee(Result p, double uptime, boolean potion, boolean divine, double doses)
+	{
+		var out = new ResourceLedger();
+		meleeWeapon(out, p, uptime);
+		if (potion)
+		{
+			out.item(divine ? 23685 : 12695, divine ? "Divine super combat potion(4)" : "Super combat potion(4)", doses / 4);
+		}
+		out.caveat("Replacement materials and loaded charges are separate. Repair and unmodeled degradation remain outside this quantity estimate.");
+		return out;
+	}
+
+	static double meleeWeaponCost(Result kit, double uptime, TrainingUpkeep.Prices p)
+	{
+		var cost = new Cost(p.weaponPrices());
+		meleeWeapon(cost, kit, uptime);
+		return cost.total;
+	}
+
+	private static void meleeWeapon(Sink out, Result kit, double uptime)
+	{
+		var w = kit.gear.get(0).entry;
+		double a = TrainingUpkeep.attacks(kit.ticks, uptime);
+		if (chargedObligator(w) && !kit.style.name.equals("Smash"))
+		{
+			obligator(out, a);
+			out.caveat("Unverified: Obligator Thrust damage rounding and charge consumption require live validation.");
+		}
+		else if (chargedScythe(w))
+		{
+			double expected = a * CrabOptimizer.scytheChargeProbability(kit.accuracy, kit.maxHit);
+			scythe(out, expected);
+			out.caveat(
+				"Scythe expected consumption uses independent damage rolls on Gemstone Crab; AFK reserves one charge per attack. Live verification pending."
+			);
+		}
+		else if (chargedSaeldor(w) || w.id == 23987)
+		{
+			out.refill(23959, "Enhanced crystal teleport seed (share)", a / 15000)
+				.pool("weapon", "Crystal weapon charges", a)
+				.caveat("Crystal seed equivalent is prorated replacement valuation; progression uses actual whole shards.");
+		}
+		else if (w.name.toLowerCase(Locale.ROOT).contains("abyssal tentacle"))
+		{
+			tentacle(out, a);
+		}
+		else
+		{
+			fuel(out, w, a);
+		}
+	}
+
+	static void fuel(Sink out, GearCatalog.Entry w, double attacks)
+	{
+		int tar = GearCatalog.fuel(w);
+		if (tar != 0)
+		{
+			out.item(tar, runeName(tar), attacks);
+		}
+		else if (chargedChainmace(w))
+		{
+			out.refill(21820, "Revenant ether", attacks).pool("weapon", "Weapon charges", attacks);
+		}
+	}
+
+	static void obligator(Sink out, double attacks)
+	{
+		runes(out, attacks, 34669, 1.0 / 30, 561, 2, 560, 2).pool("weapon", "Weapon charges", attacks);
+	}
+
+	static void scythe(Sink out, double attacks)
+	{
+		runes(out, attacks, 565, 2, 22446, .01).pool("weapon", "Weapon charges", attacks);
+	}
+
+	static void tentacle(Sink out, double attacks)
+	{
+		out.refill(4151, "Abyssal whip (share)", attacks / 10000).pool("weapon", "Tentacle charges", attacks);
+	}
+
+	private static Sink runes(Sink out, double casts, double... pairs)
+	{
+		for (int j = 0; j < pairs.length; j += 2)
+		{
+			int id = (int) pairs[j];
+			out.refill(id, runeName(id), casts * pairs[j + 1]);
+		}
+		return out;
+	}
+
+	static String runeName(int id)
+	{
+		switch (id)
+		{
+			case 554:
+				return "Fire rune";
+			case 555:
+				return "Water rune";
+			case 556:
+				return "Air rune";
+			case 557:
+				return "Earth rune";
+			case 558:
+				return "Mind rune";
+			case 560:
+				return "Death rune";
+			case 561:
+				return "Nature rune";
+			case 562:
+				return "Chaos rune";
+			case 565:
+				return "Blood rune";
+			case 566:
+				return "Soul rune";
+			case 9075:
+				return "Astral rune";
+			case 21880:
+				return "Wrath rune";
+			case 12934:
+				return "Zulrah's scales";
+			case 21820:
+				return "Revenant ether";
+			case 34669:
+				return "Ascension shard";
+			case 22446:
+				return "Vial of blood";
+			case 31111:
+				return "Demon tear";
+			case 10142:
+				return "Guam tar";
+			case 10143:
+				return "Marrentill tar";
+			case 10144:
+				return "Tarromin tar";
+			case 10145:
+				return "Harralander tar";
+			case 28837:
+				return "Irit tar";
+			default:
+				return "Item " + id;
+		}
+	}
 }
