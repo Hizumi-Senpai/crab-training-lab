@@ -11,9 +11,9 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 import static com.keida.ctl.StyleAcquisition.*;
 
-/** Adapters for explicit, curated complete kits; not a full-catalog generator.
- * Purchase IDs must be independently confirmed direct, tradeable gear.
- * Recipes, initial charge pools and transformed states are not purchased here.
+/**
+ * Turns kits into progression steps. Everything it buys is directly tradeable; recipes and charges are handled
+ * elsewhere.
  */
 final class ProgressionCandidates {
     private ProgressionCandidates(){}
@@ -120,8 +120,7 @@ final class ProgressionCandidates {
                 if(rate<0)return new ProgressionSearch.Rate(plan.xp,Double.NaN,Map.of());
                 if(rate>0){uses.add(new ProgressionSearch.ChargeUse(i.id,rate,Map.of(CraftingLedger.SHARDS,.01),0));shards+=rate/100;}
             }
-            // Replace the economic seed-equivalent valuation with real
-            // physical shard demand. No fractional seed exchange assumed.
+            // Whole shards, not a share of a seed's price.
             physical.remove(23959);if(shards>0)physical.put(CraftingLedger.SHARDS,shards);
         }
         return new ProgressionSearch.Rate(plan.xp,base.gpOnly,physical,base.charge,uses);

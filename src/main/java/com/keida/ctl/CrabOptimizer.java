@@ -49,8 +49,7 @@ final class CrabOptimizer {
     static Result scoreEffective(List<Gear> gear,Style style,Levels levels,Skill skill,double uptime,int attackLevel,int strengthLevel,double accuracyMultiplier,double strengthMultiplier){
         Gear weapon=gear.get(0);
         if(weapon.entry.slot!=Slot.WEAPON || !weapon.entry.styles.contains(style))throw new IllegalArgumentException("invalid weapon style");
-        // Sustained training scenario: Soulreaper stacks are hypothetical,
-        // not inferred from live HP or combat state. No spec or HP cost modeled.
+        // Soulreaper stacks are the player's assumption, not read from the game.
         var request=new AttackRequest(new PlayerLevels(attackLevel,strengthLevel,levels.ranged,levels.magic),new PrayerBonuses(accuracyMultiplier,strengthMultiplier,1,1,1,0),null,
             new CombatContext(dharokHp(levels),levels.hp,soulreaper(weapon.entry)?soulreaperStacks(levels):0,false,1));
         Map<GearSlot,GearItem> items=new EnumMap<>(GearSlot.class);
@@ -58,9 +57,8 @@ final class CrabOptimizer {
         int attack=style.stance==Stance.ACCURATE?3:style.stance==Stance.CONTROLLED?1:0;
         int strength=style.stance==Stance.AGGRESSIVE?3:style.stance==Stance.CONTROLLED?1:0;
         DpsResult r=ENGINE.melee(request,new Loadout(items),style.damage.name().toLowerCase(Locale.ROOT),attack,strength);
-        // Gemstone Crab has equal melee defences and size 5. Charged Thrust
-        // gets two damage rolls and +40% max hit; Smash is one roll at 3 ticks.
-        // Reference calculator applies size bonus before rolls; live rounding needs confirmation.
+        // Charged Thrust rolls damage twice with a 40% higher max hit; Smash rolls once every 3 ticks. Rounding isn't
+        // confirmed in game.
         if(obligator(weapon.entry)){
             boolean smash=style.name.equals("Smash"),chargedThrust=chargedObligator(weapon.entry)&&!smash;
             int max=chargedThrust?r.getMaxHit()*14/10:r.getMaxHit();
@@ -73,10 +71,7 @@ final class CrabOptimizer {
         return new Result(gear,style,r.getDps(),TrainingMath.xpPerHour(skill,style.stance,r.getDps(),.875,uptime),r.getAccuracy(),ticks,r.getMaxHit());
     }
 
-    /** Gemstone Crab, zero flat armour, independent Scythe splats.
-     * The existing damage model floors successful nonzero-cap rolls at one.
-     * Displayed max = m + floor(m/2) + floor(m/4), so thresholds
-     * 1, 3 and 7 identify the number of positive-cap splats. */
+    /** How likely a Scythe attack is to use a charge: one of its three hits has to do damage. */
     static double scytheChargeProbability(double accuracy,int totalMax){
         int hits=totalMax>=7?3:totalMax>=3?2:totalMax>=1?1:0;
         return hits==0?0:accuracy>=1?1:-Math.expm1(hits*Math.log1p(-Math.max(0,accuracy)));

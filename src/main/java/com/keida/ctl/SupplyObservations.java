@@ -2,8 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Source-separated, ephemeral quantities. Bank scan is not a live balance
- * once closed; never add it to carried quantities automatically. */
+/** Supplies by where they were seen. The bank's are only as new as the last visit and never added to what's carried. */
 final class SupplyObservations {
     static final SupplyObservations EMPTY=new SupplyObservations(Map.of(),false,Map.of(),false,Map.of(),false,0);
     final Map<Integer,Long> pouch,quiver,bank;

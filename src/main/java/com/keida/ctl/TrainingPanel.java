@@ -1033,13 +1033,12 @@ class TrainingPanel extends PluginPanel {
     private MeleeQuery ownedQuery(Skill goal){return CrabOptimizer.ownedQuery(candidates,levels,goal,true,scenario());}
     private final Map<List<?>,MeleeQuery> queries=new HashMap<>();
     private MeleeQuery budgetQuery(Skill goal,boolean quest){
-        // Comparing whole shops takes longer than drawing the answer, so keep the queries that are asked again.
+        // Comparing whole shops takes longer than drawing the answer, so recent queries are kept.
         if(queries.size()>12)queries.clear();
         return queries.computeIfAbsent(List.of(goal,quest,uptime(),scenario(),levels,candidates,futureOwned,allQuotes,questLocks,searchOwned()),
             k->new MeleeQuery(budgetCandidates(quest),searchOwned(),filteredQuotes(allQuotes,quest),levels,goal,true,uptime(),scenario(),true));
     }
-    /** What the user can reach from here with one click, nearest first: the
-     * selected style, then the same with the quest option changed, then the others. */
+    /** What's one click away, nearest first: this style, the same with the quest option changed, then the others. */
     private List<ResultCache.Query<?>> usefulSearches(){
         var out=new ArrayList<ResultCache.Query<?>>();
         if(levels==null)return out;

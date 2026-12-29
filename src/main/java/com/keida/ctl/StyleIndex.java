@@ -5,12 +5,7 @@ import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/**
- * Immutable v1 adapter over the two checksummed style tables. Item contains the
- * actual ID, requirements, policy and profile. Thrown weapon and ammo rows can
- * share an ID, so a context row (not an ID or alias) identifies a profile.
- * Prices, player state and unlock decisions never enter this index.
- */
+/** The Ranged and Magic tables by slot and weapon. A thrown weapon and ammunition can share an ID. */
 final class StyleIndex {
     static final StyleIndex RANGED=new StyleIndex(true);
     static final StyleIndex MAGIC=new StyleIndex(false);

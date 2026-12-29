@@ -2,10 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Expected replacement resources, not guaranteed attacks or remaining charges.
- * Physical item IDs and synthetic charge pools never share a balance.
- * Keep unknown rates explicit. Never infer internal charge count from item ID.
- */
+/** What training uses up on average. Items and loaded charges are counted apart, and unknown stays unknown. */
 final class ResourceLedger implements TrainingResources.Sink {
     static final class Line {
         final String key,label;

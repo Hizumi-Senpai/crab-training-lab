@@ -18,7 +18,7 @@ final class MeleeQuery implements ResultCache.Query<BudgetOptimizer.SearchResult
     private final Boost boost;
     private final List<?> key;
     private final int hash;
-    /** Without quotes: the best usable owned kits. With quotes: kits to buy, including future ones. */
+    /** Without prices: the best owned kits. With prices: kits to buy, including future ones. */
     MeleeQuery(List<Gear> owned,Set<Integer> ids,List<Quote> quotes,GearCatalog.Levels levels,Skill skill,boolean shared,double uptime,Boost boost,boolean purchases){
         this.owned=owned;this.ids=ids;this.quotes=quotes;this.levels=levels;this.skill=skill;this.shared=shared;this.uptime=uptime;this.boost=boost;this.purchases=purchases;
         key=List.of(gear(owned),ids,prices(quotes),levels.key(),skill,shared,uptime,boost,purchases);

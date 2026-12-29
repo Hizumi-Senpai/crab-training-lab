@@ -7,12 +7,10 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleAcquisition.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** Ranged attacks for WinnerSearch: weapon, ammunition, attack speed, set
- * bonus, cape behaviour and Hopper. XP then depends on total accuracy, total
- * Strength and, for crystal bows, crystal armour. Capes with the same ammo
- * saving and quiver behaviour differ only by additive stats.
- * StyleWinnerModelTest compares this projection with the authoritative
- * scorer for every catalog item; a new effect must be represented here. */
+/**
+ * Ranged for {@link WinnerSearch}: weapon, ammunition, speed, set bonus, kind of cape and Hopper decide everything but
+ * accuracy, strength and crystal armour. StyleWinnerModelTest compares that with the scorer for every item.
+ */
 final class RangedWinnerSearch extends StyleWinnerSearch {
     private static final List<GearSlot> ARMOUR=List.of(GearSlot.HEAD,GearSlot.LEGS,GearSlot.BODY);
     private static final int HOPPER=32879;
@@ -25,8 +23,7 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
         if(q.ledger)for(int n=0;n<3;n++)for(var i:available(ARMOUR.get(n)))
             if(shared(i)&&(crafted[n]==null||candidates.costs.get(i)<candidates.costs.get(crafted[n])))crafted[n]=i;
     }
-    /** Crystal purchases draw on the same shards and seeds, so they are priced
-     * as one total. Recolours have equal stats; only the cheapest is needed. */
+    /** Crystal pieces share shards and seeds, so they're priced together. Recolours are equal; the cheapest is enough. */
     private boolean shared(Item i){return q.ledger&&crystalComponent(i.id)&&!owns(q.owned,i.id);}
 
     final class Shot extends StyleAttack {
@@ -64,8 +61,7 @@ final class RangedWinnerSearch extends StyleWinnerSearch {
     }
     private static boolean mayHop(Item weapon){return !weapon.gear.isTwoHanded()&&weapon.gear.getCategory().equalsIgnoreCase("Crossbow");}
 
-    /** Everything a cape changes besides additive stats: ammunition saved,
-     * the quiver's bonus and whether that bonus consumes splinters. */
+    /** What a cape does besides stats: how much ammo it saves, the quiver's bonus, and whether that uses splinters. */
     private Object behaviour(Item cape,Item weapon,Item ammo){
         boolean saves=ammo==null?weapon.thrown()&&!weapon.chin():ammo.id!=4740&&!weapon.salamander();
         var kit=new EnumMap<GearSlot,Item>(GearSlot.class);kit.put(GearSlot.WEAPON,weapon);

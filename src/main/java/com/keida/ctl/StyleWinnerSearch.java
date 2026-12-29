@@ -7,8 +7,7 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleAcquisition.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** What Ranged and Magic share in WinnerSearch: candidates, set bonuses,
- * accessory totals, prices and the full check of each winner. */
+/** What Ranged and Magic share in {@link WinnerSearch}. */
 abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.StyleKit> {
     /** Everything the player and sidebar fix before a search. */
     static final class Query {
@@ -61,9 +60,10 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
             accuracy=accuracy(weapon)+(ammo==null?0:accuracy(ammo));damage=damage(weapon,this)+(ammo==null?0:damage(ammo,this));
             prayer=weapon.gear.getBonuses().getPrayer()+(ammo==null||weapon.blowpipe()?blessing:0);
         }
-        /** Price everything but additive accessories; false if it cannot attack.
-         * Attack speed never depends on accessories. Ample stats keep a poor
-         * bare weapon from looking unusable; xp() still decides real totals. */
+        /**
+         * Prices everything but the accessories; false if it can't attack. The made-up stats keep a weak weapon from
+         * looking useless.
+         */
         boolean ready(){
             var kit=new EnumMap<>(fixed);kit.put(GearSlot.FEET,statsOnly(300,100));
             var plan=plan(kit,this,0);if(plan==null)return false;
@@ -71,8 +71,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
             for(var i:fixed.values())if(i!=weapon)upkeep-=repair(i)/HOURS*q.uptime;
             return true;
         }
-        /** Totals are independent of which slot supplies them, so the real
-         * scorer can price them through one stat-only item. */
+        /** It doesn't matter which slot gives the stats, so the scorer gets them all on one made-up item. */
         final double scored(Map<GearSlot,Item> effects,int flags,int a,int d){
             long key=(long)flags<<48|(long)(a+(1<<20))<<24|d+(1<<20);
             var known=scored.get(key);
@@ -110,8 +109,7 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item,WholeKitWinners.Style
     private static final Set<GearSlot> VOID_SLOTS=Set.of(GearSlot.HEAD,GearSlot.BODY,GearSlot.LEGS,GearSlot.HANDS);
     static final Map<SetBonus,Set<GearSlot>> SET_SLOTS=Map.of(SetBonus.NONE,Set.of(),SetBonus.VOID,VOID_SLOTS,SetBonus.ELITE_VOID,VOID_SLOTS,
         SetBonus.AHRIM,Set.of(GearSlot.HEAD,GearSlot.BODY,GearSlot.LEGS,GearSlot.NECK));
-    /** SetBonus.NONE never credits a bonus, even for a kit that has one: that kit
-     * is valued exactly by its own set case and cannot be lost. */
+    /** NONE never counts a set bonus. A kit that has one is found under that set. */
     static boolean inSet(Item i,SetBonus set,boolean range){
         var slot=i.slot;
         if(!SET_SLOTS.get(set).contains(slot))return true;

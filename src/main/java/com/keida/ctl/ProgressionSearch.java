@@ -3,13 +3,10 @@ package com.keida.ctl;
 import java.util.*;
 import java.util.function.IntFunction;
 
-/** Bounded, level-by-level route search over a supplied set of executable kits.
- * Owns route inputs/results, stage and recipe enumeration. Resource accounting
- * is ProgressionSettlement, gear identity is ProgressionInventory, retained
- * route dominance is ProgressionFrontier; all share one ProgressionWork.
- * A route state retains actual equipment IDs, cash and prepaid physical stock.
- * No single-level Pareto frontier is a sufficient route candidate generator.
- * Expected quantities/costs are fractional, not guaranteed purchases or AFK.
+/**
+ * Finds the fastest route, level by level, through a set of kits. {@link ProgressionSettlement} pays for a stage, {@link
+ * ProgressionInventory} decides what gear is left, {@link ProgressionFrontier} keeps the routes worth keeping. Amounts
+ * are averages, not guarantees.
  */
 final class ProgressionSearch {
     static final class Quote {
@@ -100,8 +97,7 @@ final class ProgressionSearch {
                 if(q.requiredComponents.stream().anyMatch(id->!owned.contains(id)&&!possible.contains(id)))continue;
                 long cost=q.buy;
                 for(var e:q.componentCredits.entrySet())if(owned.contains(e.getKey())||possible.contains(e.getKey()))cost-=e.getValue();
-                // A required component may be obtained earlier in a route.
-                // This is only a lower bound; stage transitions verify ownership.
+                // A needed part may be bought earlier in the route, so this is only the least it can cost.
                 best=Math.min(best,cost);
             }
             return best;
@@ -228,9 +224,7 @@ final class ProgressionSearch {
                          Map<Integer,Double> stock,Map<Integer,Long> supplyPrices,boolean allowSales,long limit,boolean compressStages,Map<Integer,Double> loaded,int stateLimit,boolean seedExchange){
         return solve(xp,target,kits,owned,cash,quotes,stock,supplyPrices,allowSales,limit,compressStages,loaded,stateLimit,seedExchange,false);
     }
-    /** The dialog requests the fastest executable route, then greatest
-     * remaining cash. Unlike search(), this need not return every distinct
-     * final inventory. Keep exhaustive search as the full-state oracle. */
+    /** Only the fastest route, then the most cash. search() returns every different outcome and is used to check this. */
     static Result searchFastest(int xp,int target,List<Kit> kits,Set<Integer> owned,double cash,Map<Integer,Quote> quotes,
                          Map<Integer,Double> stock,Map<Integer,Long> supplyPrices,boolean allowSales,long limit,
                          Map<Integer,Double> loaded,int stateLimit,boolean seedExchange){
@@ -270,10 +264,7 @@ final class ProgressionSearch {
             return true;
         }
     }
-    /** Same retained identity and acquisition obligations, at one specific
-     * level. Compare total consumption, not hourly rate. No cross-gear
-     * merging. Minimum GP offsets can depend on the chosen consumption
-     * recipe; keep those alternatives distinct. */
+    /** The same gear and purchases at one level. Compares total use, not use per hour. */
     private List<Offer> offers(int level,double remaining){
         var groups=new LinkedHashMap<List<Set<Integer>>,List<Offer>>();
         var distinct=new ArrayList<Offer>();
@@ -290,11 +281,8 @@ final class ProgressionSearch {
                 seedExchange&&offer.consumption.getOrDefault(CraftingLedger.SHARDS,0.0)>0){
                 distinct.add(offer);continue;
             }
-            // Permanently retained gear is neither bought, sold nor consumed
-            // by any route. Omitting only those identities preserves every
-            // future inventory, sale subset and acquisition obligation.
-            // Tome readiness can mutate loaded state even without a charge
-            // rate, so keep tome identities in the key.
+            // Gear that's never bought, sold or used up doesn't tell routes apart. Tomes do, since their pages can
+            // change.
             var group=groups.computeIfAbsent(List.of(variableGear(kit.gear),variableGear(kit.requiredOwned)),k->new ArrayList<>());
             boolean dominated=false;
             var removed=new ArrayList<Offer>();
@@ -348,8 +336,7 @@ final class ProgressionSearch {
     private Result result(Status status,List<Route> options,String reason){
         return new Result(status,work.visited(),options,work.excludedUnknown(),reason);
     }
-    /** Every compatible acquisition variant for the kit's missing gear.
-     * A required component can support only one purchase per stage. */
+    /** Every way to get the gear this kit is missing. One part can go into one purchase per stage. */
     private final class RecipeChoice {
         final ProgressionSettlement settlement;final Route state;final Offer offer;final int level;
         final List<Integer> bought;

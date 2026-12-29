@@ -4,9 +4,7 @@ import java.util.*;
 import com.keida.ctl.ProgressionInventory.Transition;
 import com.keida.ctl.ProgressionSearch.*;
 
-/** Routes retained after one level, grouped by exact owned gear.
- * Reaching the resident limit stops the search; it never drops a route
- * and continues. */
+/** The routes kept after each level, grouped by gear. A full list stops the search; it never drops one silently. */
 final class ProgressionFrontier {
     private final ProgressionWork work;
     private final int stateLimit;
@@ -16,8 +14,7 @@ final class ProgressionFrontier {
 
     ProgressionFrontier(ProgressionWork work,int stateLimit){this.work=work;this.stateLimit=stateLimit;}
 
-    /** terminal keeps only the fastest route, then the most cash: valid
-     * solely for the last level of a fastest-only search. */
+    /** terminal: keep only the fastest route, then the most cash. Only right for the last level. */
     void begin(boolean terminal){groups=new LinkedHashMap<>();count=0;this.terminal=terminal;}
 
     List<Route> routes(){
@@ -53,8 +50,7 @@ final class ProgressionFrontier {
         if(loaded.isEmpty())return Map.of();
         var out=new HashMap<>(loaded);out.keySet().removeIf(key->!owned.contains(PrepaidCharges.owner(key)));return out;
     }
-    // Same retained inventory, at least as much of each stock resource and
-    // cash, no more elapsed time: every future action remains affordable.
+    // The same gear, no less of anything, no more time: whatever the other can do, this one can too.
     private static boolean dominates(double cashA,double hoursA,Map<Integer,Double> stockA,Map<Integer,Double> loadedA,
                                      double cashB,double hoursB,Map<Integer,Double> stockB,Map<Integer,Double> loadedB){
         if(cashA<cashB||hoursA>hoursB)return false;

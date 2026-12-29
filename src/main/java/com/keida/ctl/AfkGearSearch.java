@@ -11,9 +11,7 @@ import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** Exhaustive within currently eligible owned/direct-price pool, with explicit cap.
- * No XP-only dominance: slower gear can have longer ready-supply duration.
- * No cross-weapon sharing of internal charge balances. */
+/** Tries every eligible kit up to a limit. Slower gear can last longer, so nothing is skipped for having less XP. */
 final class AfkGearSearch extends KitWalk {
     static final long LIMIT=20_000;
     static final class Result {

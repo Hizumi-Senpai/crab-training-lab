@@ -7,8 +7,7 @@ import com.keida.ctl.OtherStyleOptimizer.Item;
 import java.util.*;
 import java.util.function.*;
 
-/** Visits every affordable kit of a prepared pool, up to a work limit.
- * Once exhausted, results are incomplete and must not be shown as winners. */
+/** Visits every affordable kit, up to a limit. If the limit is hit, the result is incomplete and must not be shown. */
 abstract class KitWalk {
     final long limit,capital;
     long visited;
@@ -45,7 +44,7 @@ abstract class KitWalk {
         }
     }
     interface Attack {void visit(Map<GearSlot,Item> kit,Spell spell,long cost);}
-    /** @param usable which projectile a weapon may use @param choices the worthwhile items of a slot for a weapon */
+    /** usable: which projectiles a weapon fires. choices: the items worth trying in a slot. */
     final void style(Map<GearSlot,List<Item>> slots,boolean range,GearCatalog.Levels lv,int selectedAmmo,Spell selectedSpell,BiPredicate<Item,Item> usable,
             BiFunction<Item,List<Item>,List<Item>> choices,ToLongFunction<Item> price,Attack attack){
         for(var w:slots.getOrDefault(GearSlot.WEAPON,List.of())){

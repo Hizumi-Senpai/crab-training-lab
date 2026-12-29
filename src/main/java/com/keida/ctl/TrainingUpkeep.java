@@ -2,7 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Partial running costs in GP per elapsed hour. A missing required price is NaN, never free. */
+/** Running costs in GP per hour. A missing price is NaN, never free. */
 final class TrainingUpkeep {
     static final class Prices {
         final long superCombat,divine,prayer,blood,vial,whip,ascension,nature,death,ether;

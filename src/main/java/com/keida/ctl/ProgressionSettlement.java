@@ -5,11 +5,10 @@ import java.util.function.BiConsumer;
 import com.keida.ctl.ProgressionSearch.*;
 import com.keida.ctl.ProgressionStage.Settled;
 
-/** Physical-resource accounting for one stage: starter obligations, loaded
- * charges, refills, alternate recipes, seed exchange and supply payment.
- * Emits every retained settlement in a stable order. Knows nothing about
- * selling gear, route dominance or which level comes next.
- * Missing quotes exclude a settlement; they never make a resource free. */
+/**
+ * Pays for one stage: first charges, refills, other recipes, seeds and supplies. Without a price, an option is left out,
+ * never free.
+ */
 final class ProgressionSettlement {
     private static final int[] SEED_IDS={23959,23956,4207,25859};
     private static final int[] SEED_YIELDS={150,250,10,1500};
@@ -77,9 +76,7 @@ final class ProgressionSettlement {
             }
             return true;
         }
-        /** For fixed-recipe weapons, separate newly loaded charge capacity
-         * from every other physical use. True when this stage's own charge
-         * use is supplied by the starter batch. */
+        /** True when the first batch of charges covers what this stage uses. */
         private boolean starter(int id,Quote quote){
             var rate=stage.rate;
             double starter=PrepaidCharges.starterCasts(id,quote);
@@ -95,8 +92,7 @@ final class ProgressionSettlement {
                     starterGp+=surplus*rate.charge.gpPerCharge;
                 }
             }else if(id==34715&&starter>0&&rate.charges.stream().noneMatch(c->c.gearId==id)){
-                // A newly charged Obligator can train with Smash without
-                // spending its prepaid Thrust charges.
+                // A new Obligator can train with Smash and keep its Thrust charges.
                 starterSurplus.put(id,starter);
             }else quote.minimumStock.forEach((material,qty)->minimum.merge(material,qty,Double::sum));
             return starter>0&&chargeMatch;
@@ -122,8 +118,7 @@ final class ProgressionSettlement {
             for(var c:stage.rate.charges)
                 if(stage.kit.gear.contains(c.gearId)&&(stage.from.owned.contains(c.gearId)||initialPools.containsKey(c.key)))charge(c);
             readyTomes();
-            // Newly prepaid capacity is not free material stock. Only
-            // the actual surplus of the paid recipe is carried forward.
+            // Charges that were paid for aren't materials. Only what's left of the recipe is.
             starterSurplus.forEach((id,qty)->{
                 PrepaidCharges.materials(id).forEach((material,amount)->resources.merge(material,amount*qty,Double::sum));
                 loaded.put(id,qty);
@@ -142,16 +137,13 @@ final class ProgressionSettlement {
             else fixed(c,have,demand);
         }
         private void eye(ChargeUse c,double have,double demand){
-            // Consume existing charges first, then buy whole casts using
-            // either recipe. Sequential depletion permits switching;
-            // no refund or simultaneous mixed loaded charges is assumed.
+            // Uses up the old charges first, then buys whole casts with either recipe.
             eyeRefills=wholeCharges(afterCredit(demand,have),1);
             c.materials.forEach((id,q)->resources.compute(id,(k,v)->afterCredit(v==null?0:v,demand*q)));
             loaded.put(c.key,Math.max(0,have+eyeRefills-demand));
         }
         private void crystal(ChargeUse c,double have,double demand){
-            // Each item needs whole shards; one shard cannot
-            // be divided between two depleted armour pieces.
+            // Two armour pieces can't share one shard.
             double refill=wholeUnits(afterCredit(demand,have)/100);
             resources.compute(CraftingLedger.SHARDS,(k,v)->afterCredit(v==null?0:v,demand/100)+refill);
             loaded.put(c.key,Math.max(0,have+100*refill-demand));
@@ -162,16 +154,14 @@ final class ProgressionSettlement {
             }
         }
         private void batch(ChargeUse c,double have,double demand){
-            // Refill in whole recipe batches; banked surplus stays
-            // in the weapon, not in the physical rune/vial inventory.
+            // Refills in whole batches; what's left over stays in the weapon.
             double refill=wholeCharges(afterCredit(demand,have),PrepaidCharges.refillBatch(c.gearId));
             c.materials.forEach((id,amount)->resources.compute(id,(k,v)->afterCredit(v==null?0:v,demand*amount)+refill*amount));
             loaded.put(c.key,Math.max(0,have+refill-demand));
         }
         private void tome(ChargeUse c,double have,double demand){
             int page=c.materials.keySet().iterator().next();
-            // Only one page type can be loaded. Switching discards the
-            // old modeled balance; no refund for partially used pages.
+            // One kind of page at a time. Switching loses the pages already loaded.
             loaded.keySet().removeIf(k->k!=c.key&&PrepaidCharges.owner(k)==c.gearId);
             // A partially used page cannot be split into supply stock.
             double refill=wholeUnits(afterCredit(demand,have)/20);
@@ -181,15 +171,12 @@ final class ProgressionSettlement {
         private void fixed(ChargeUse c,double have,double demand){
             double use=Math.min(have,demand);
             if(use<=0)return;
-            // Equal arithmetic quantities may differ at the last
-            // floating-point bit. Do not require a market quote
-            // for a rounding residual after full prepayment.
+            // Rounding can leave a tiny remainder; that needs no price.
             c.materials.forEach((id,q)->resources.compute(id,(k,v)->afterCredit(v==null?0:v,q*use)));
             spend=afterCredit(spend,c.gpPerCharge*use);
             loaded.put(c.key,Math.max(0,have-use));
         }
-        /** A charged tome used only for infinite runes still needs a
-         * positive loaded balance. An unobserved balance gets no free credit. */
+        /** A tome that only saves runes still needs a page in it. */
         private void readyTomes(){
             for(int id:stage.kit.gear)if(PrepaidCharges.tome(id)&&stage.rate.charges.stream().noneMatch(c->c.gearId==id)){
                 boolean ready=loaded.entrySet().stream().anyMatch(e->PrepaidCharges.owner(e.getKey())==id&&e.getValue()>0);
@@ -211,9 +198,7 @@ final class ProgressionSettlement {
         }
     }
 
-    /** Every integer split may retain different future crafting or
-     * casting materials. When no stock can be retained, only the
-     * cheaper fully quoted recipe matters. */
+    /** Different splits leave different materials for later. If nothing carries over, only the cheaper recipe matters. */
     private void splitEyeRefills(Draft draft){
         var balance=draft.stage.from.stock;var resources=draft.resources;
         long count=(long)draft.eyeRefills;
@@ -246,8 +231,7 @@ final class ProgressionSettlement {
         var balance=draft.stage.from.stock;
         double deficit=demand.getOrDefault(CraftingLedger.SHARDS,0.0)-balance.getOrDefault(CraftingLedger.SHARDS,0.0);
         if(!seedExchange||deficit<=0){pay(draft,new HashMap<>(balance),demand,recipe);return;}
-        // Only whole seeds. Do not exchange extra seeds beyond a minimal
-        // cover of this stage's deficit; future exchanges can be deferred.
+        // Whole seeds, and no more than this stage needs.
         double available=0;
         for(int i=0;i<SEED_IDS.length;i++){
             if(supplyPrices.containsKey(SEED_IDS[i])){available=Double.POSITIVE_INFINITY;break;}
@@ -295,8 +279,7 @@ final class ProgressionSettlement {
         }
     }
 
-    /** Use retained stock first, then buy the shortfall at known prices.
-     * Takes ownership of stock. */
+    /** Uses what's kept, then buys the rest. */
     private void pay(Draft draft,Map<Integer,Double> stock,Map<Integer,Double> demand,String recipe){
         var stage=draft.stage;double spend=draft.spend;
         for(var entry:demand.entrySet()){

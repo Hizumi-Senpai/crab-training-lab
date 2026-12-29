@@ -7,10 +7,7 @@ import com.bestdps.data.*;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 
-/** Pure fixed-kit selected-skill XP scoring adapter. No candidate enumeration,
- * pricing search, client access or UI. Preserve distinct XP-awarding damage
- * and base casting XP, and the same legality and resource assumptions.
- */
+/** XP and running cost of one Ranged or Magic kit. Damage that gives no XP is left out of XP. */
 final class StyleScoring {
     private StyleScoring(){}
     static final DpsCalculator ENGINE=new DpsCalculator(), XP_ENGINE=new DpsCalculator(false);

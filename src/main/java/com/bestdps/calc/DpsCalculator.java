@@ -1,13 +1,13 @@
-/* Derived from Best DPS by Noid (2026), BSD-2-Clause. Full notice: META-INF/licenses/best-dps.txt. Pinned source 1ee5b22ba1475ce31cd671e4c08bf83ab16a9c56. */
+/* Derived from Best DPS by Noid (2026), BSD-2-Clause. See META-INF/licenses/best-dps.txt. */
 package com.bestdps.calc;
 
 import com.bestdps.data.*;
 import java.util.Locale;
 
-/** Normal-attack distributions against Gemstone Crab, using OSRS Wiki combat formulae.
- * Sources: https://oldschool.runescape.wiki/w/Damage_per_second and item mechanics pages.
- * Rules for other monsters are left out; the unreduced calculator is kept in the test
- * sources and must agree with this one. Special attacks are not modelled.
+/**
+ * Damage against the Gemstone Crab with the OSRS Wiki's combat formulas
+ * (https://oldschool.runescape.wiki/w/Damage_per_second). Rules for other monsters are left out; the tests compare this
+ * with the full calculator. No special attacks.
  */
 public final class DpsCalculator
 {
@@ -39,7 +39,7 @@ public final class DpsCalculator
 	public DpsCalculator() { this(true); }
 	public DpsCalculator(boolean includeNonXpDamage) { this.includeNonXpDamage = includeNonXpDamage; }
 
-	/** Evaluate exactly the requested stance: 3 accurate or aggressive, 1 controlled, 0 otherwise. */
+	/** Stance bonus: 3 accurate or aggressive, 1 controlled, 0 otherwise. */
 	public DpsResult melee(AttackRequest request, Loadout loadout, String attackType, int accurate, int aggressive)
 	{
 		PlayerLevels levels = request.levels;
@@ -271,7 +271,7 @@ public final class DpsCalculator
 			: ammo.startsWith("pearl") ? ranged / (zaryte ? 18 : 20) : 0;
 	}
 
-	/** Enchanted bolt normal-attack procs; the optional Kandarin diary boosts proc chance by 10%. */
+	/** Enchanted bolts. The Kandarin diary makes effects 10% more likely. */
 	private static double rangedExpected(AttackRequest request, Loadout loadout, String ammo, boolean zaryte, double accuracy, int maxHit, int minimum)
 	{
 		double ordinary = RollMath.expectedHit(accuracy, 0, maxHit, minimum);
@@ -315,10 +315,8 @@ public final class DpsCalculator
 			&& !loadout.getWeapon().isTwoHanded() && isCategory(loadout, "crossbow");
 	}
 
-	// The published effect specifies reduced accuracy/damage/proc chance,
-	// not rounding order. Estimate 2/3 hit probability and scale each
-	// successful damage roll by 1/3; clamp a successful hit to one.
-	// These assumptions require independent live confirmation.
+	// The Wiki gives the Hopper's reduced accuracy, damage and effect chance, but not how they round. Not confirmed in
+	// game.
 	private static double hopperExtra(AttackRequest request, String ammo, boolean zaryte, double accuracy, int maxHit, int minimum)
 	{
 		double a = accuracy * 2 / 3;
@@ -523,7 +521,7 @@ public final class DpsCalculator
 		}
 		if (wearing(loadout, "toxic blowpipe") || wearing(loadout, "blazing blowpipe"))
 		{
-			// The tradeable empty entry has zero strength; the charged weapon contributes 20 plus loaded darts.
+			// The empty blowpipe has no strength of its own; a charged one adds 20 plus its darts.
 			rangedStrength += Math.max(0, 20 - loadout.getWeapon().getBonuses().getRangedStrength());
 		}
 		return rangedStrength;

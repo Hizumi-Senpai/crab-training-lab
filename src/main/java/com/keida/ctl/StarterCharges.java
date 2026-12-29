@@ -3,7 +3,7 @@ package com.keida.ctl;
 import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 
-/** Minimum usable starter batch, priced separately from recurring upkeep. One weapon per kit. */
+/** The first charges a new weapon needs, apart from its running cost. */
 final class StarterCharges {
     private static final Set<Integer> WEAPONS=Set.of(12926,11905,12899,22323,27275,34725,31113,28585,22555,27665,22550,27655,28922);
     static boolean weapon(int id){return WEAPONS.contains(id);}
@@ -14,7 +14,7 @@ final class StarterCharges {
         return result;
     }
     static long weaponCost(int id,Map<Integer,Long> prices,Levels lv){
-        // 1 cast/throw, or the minimum mandatory activation batch. Darts are separate modeled ammunition.
+        // One cast or throw, or the smallest batch that activates it.
         if(!weapon(id))return Long.MAX_VALUE;
         // Tears are also used by boots and gloves; do not independently credit them.
         if(id==31113)return Math.min(CraftingLedger.buy(prices,31111,1),materials(Map.of(560,2,562,1),prices,lv));

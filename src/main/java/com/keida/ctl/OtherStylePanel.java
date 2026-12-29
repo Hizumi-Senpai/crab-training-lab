@@ -227,8 +227,7 @@ final class OtherStylePanel extends JPanel {
         boolean changed=!Levels.same(levels,lv)||!StyleQuery.counted(snapshot.owned()).equals(StyleQuery.counted(snap.owned()))||
             view()==0&&(!snapshot.worn.equals(snap.worn)||!snapshot.wornSlots.equals(snap.wornSlots)||snapshot.ammo!=snap.ammo)||!prices.equals(quotes)||snapshot.bankScanned!=snap.bankScanned;
         if(lv==null){
-            // These are account-specific manual confirmations, not
-            // preferences that may be carried to a different character.
+            // The player confirmed these for one character, so they don't carry over to another.
             levels=null;scenarios.clear();SessionDialogs.invalidate(this);
             godSara.setSelected(false);godGuthix.setSelected(false);godZam.setSelected(false);godCharge.setSelected(false);
             skillCapeVorkath.setSelected(false);quiverRecovery.setSelectedIndex(0);crystalHits.setValue(-1);

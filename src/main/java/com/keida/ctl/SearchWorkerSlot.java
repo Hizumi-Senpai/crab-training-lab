@@ -2,9 +2,9 @@ package com.keida.ctl;
 
 import javax.swing.SwingWorker;
 
-/** EDT-owned single current task. Detach before cancel: SwingWorker.done()
- * may execute synchronously on the EDT during cancellation. Stale tasks
- * cannot publish, clear replacements or restore obsolete controls.
+/**
+ * One background task at a time. The old one is let go before it's cancelled, so it can't publish or clear anything
+ * afterwards.
  */
 final class SearchWorkerSlot<T> {
     private SwingWorker<T,Void> current;

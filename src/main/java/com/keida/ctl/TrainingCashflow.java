@@ -2,9 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Explicit hypothetical liquidation and supply scenario, not market prediction.
- * Starting charges included in quoted acquisition are not independently credited
- * here: the recurring GP/hr model uses replacement consumption. */
+/** What training would cost if the player sold what they entered. Not a prediction. */
 final class TrainingCashflow {
     private TrainingCashflow(){}
     static long geFee(long sale,boolean exempt){

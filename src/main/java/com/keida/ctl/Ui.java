@@ -17,7 +17,7 @@ final class Ui {
     static void height(JComponent c,int most){c.setMaximumSize(new Dimension(Integer.MAX_VALUE,most));}
     static void readOnly(JTextArea text){text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);}
     static JLabel label(String text,java.awt.Color color){var l=new JLabel(text);l.setForeground(color);return l;}
-    /** For GP and other large amounts. Plain long arguments would select the decimal model, whose arrows reject whole numbers. */
+    /** For large amounts. A plain long would get arrows that reject whole numbers. */
     static JSpinner whole(long value,long least,long most,long step){return new JSpinner(new SpinnerNumberModel(Long.valueOf(value),Long.valueOf(least),Long.valueOf(most),Long.valueOf(step)));}
     /** A button that appears only when its action is possible. */
     static void tool(JButton b,String name,Runnable action){b.setName(name);b.setVisible(false);b.addActionListener(e->action.run());}
@@ -27,7 +27,7 @@ final class Ui {
         b.addItemListener(e->{body.setVisible(b.isSelected());b.setText((b.isSelected()?"– ":"+ ")+title);body.revalidate();});
         return b;
     }
-    /** The item's picture instead of a name, once it has loaded. Without pictures the name stays. */
+    /** The item's picture instead of its name, once it has loaded. */
     static void icon(JButton b,ItemManager images,int id){
         if(images==null)return;
         var image=images.getImage(id);var icon=new ImageIcon(image);
@@ -62,7 +62,7 @@ final class Ui {
         if(locked>0)text+=(buy>0?" · ":"")+"<font color=#d98585>"+locked+" not usable yet</font>";
         return text+(hint?(text.isEmpty()?"":"<br>")+"<font color=#e2b85e>Glowing: click for a better one</font>":"");
     }
-    /** Every row of a column and of the columns inside it. One centred row would push the others aside. */
+    /** Left-aligns every row, also in columns inside this one. */
     static void alignLeft(java.awt.Container panel){
         for(var c:panel.getComponents())if(c instanceof JComponent){
             var row=(JComponent)c;row.setAlignmentX(Component.LEFT_ALIGNMENT);

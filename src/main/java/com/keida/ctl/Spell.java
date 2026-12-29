@@ -6,8 +6,7 @@ import com.bestdps.data.*;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 
-/** Supported direct casts and their model legality. Enum order is part of
- * the existing spell selector and deterministic traversal contract. */
+/** Spells and who can cast them. Saved choices depend on this order. */
 enum Spell {
     STRIKE("Wind Strike",1,2,5.5,558,1),BOLT("Wind Bolt",17,9,13.5,562,2),
     BLAST("Wind Blast",41,13,25.5,560,3),WAVE("Wind Wave",62,17,36,565,5),

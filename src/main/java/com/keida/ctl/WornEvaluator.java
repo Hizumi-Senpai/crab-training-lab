@@ -9,8 +9,7 @@ import static com.keida.ctl.StyleScoring.*;
 /** Pure one-kit path. No bank, price-based equipment selection or global optimizer. */
 final class WornEvaluator {
     enum Status { MODELED, PARTIAL, NO_LEGAL_SETUP }
-    // Lazy source profile lookup for actually equipped accessories only.
-    // This map is never visible to StyleIndex or either recommendation search.
+    // Items that only count when they're worn; no search ever suggests them.
     private static final class Raw {
         static final Map<Integer,Item> ACCESSORIES=load("worn-accessory-stats.tsv");
     }

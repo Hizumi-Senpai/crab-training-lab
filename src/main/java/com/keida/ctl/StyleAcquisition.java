@@ -6,11 +6,9 @@ import com.bestdps.data.GearSlot;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import static com.keida.ctl.OtherStyleOptimizer.tomeRune;
 
-/** Shared ownership and equipment-capital policy for Ranged/Magic.
- * Raw GE quotes and transformed recipe quotes remain distinct. Legacy
- * quote sentinels are preserved: kitCost uses MAX_VALUE for unavailable,
- * individual recipe helpers retain their documented zero/-1 conventions.
- * No client reads, scoring or candidate traversal.
+/**
+ * What Ranged and Magic gear costs to get, and what counts as owned. No price is MAX_VALUE for a kit; single recipes
+ * return 0 or -1.
  */
 final class StyleAcquisition {
     private StyleAcquisition(){}

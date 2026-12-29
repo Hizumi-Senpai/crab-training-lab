@@ -1,4 +1,4 @@
-/* Derived from Best DPS by Noid (2026), BSD-2-Clause. Full notice: META-INF/licenses/best-dps.txt. Pinned source 1ee5b22ba1475ce31cd671e4c08bf83ab16a9c56. */
+/* Derived from Best DPS by Noid (2026), BSD-2-Clause. See META-INF/licenses/best-dps.txt. */
 package com.bestdps.calc;
 
 /** Combat rolls against a non-negative defence roll. Negative attack rolls never hit. */
@@ -52,7 +52,7 @@ public final class RollMath
 		return (long) effectiveLevel * (attackBonus + 64L);
 	}
 
-	/** Mean damage of an attack whose successful hits deal at least {@code minimumSuccessfulHit}. */
+	/** Average damage when every successful hit deals at least the minimum. */
 	public static double expectedHit(double accuracy, int minHit, int maxHit, int minimumSuccessfulHit)
 	{
 		if (maxHit <= 0 || accuracy <= 0.0) return 0.0;

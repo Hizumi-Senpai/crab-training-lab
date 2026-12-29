@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
-/** Observe only a ready, visible bank; wait one tick for the container to settle.
- * Forgetting during a visit suppresses re-saving until the next visit. */
+/** Reads the bank only while it's open, one tick after it appears. After "forget", nothing is saved until the next visit. */
 final class BankVisit {
     enum Action { NONE, OPEN, REFRESH }
     private int readyTicks;

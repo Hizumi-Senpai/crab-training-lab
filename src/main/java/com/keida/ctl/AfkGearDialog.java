@@ -6,8 +6,7 @@ import java.awt.event.*;
 import java.util.*;
 import javax.swing.*;
 
-/** Search frozen owned/direct-price gear. Ready quantities are explicit scenario
- * inputs, scoped to individual equipped item IDs for internal pools. */
+/** Finds owned or directly priced gear for longer AFK time, with the supplies the player says are ready. */
 final class AfkGearDialog {
     interface Calculate {Result run(AfkTraining.Inputs inputs,double target,long budget);}
     private AfkGearDialog(){}

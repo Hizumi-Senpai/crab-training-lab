@@ -1,8 +1,6 @@
 package com.keida.ctl;
 
-/** One search's shared work budget and stop state. Every enumerating
- * component charges visits here, so splitting responsibilities cannot
- * raise the caller's limit. Not thread-safe; belongs to a single worker. */
+/** The work limit all parts of one search share. */
 final class ProgressionWork {
     private final long limit;
     private long visited;

@@ -5,10 +5,7 @@ import com.keida.ctl.ProgressionSearch.Quote;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
-/** Snapshot-scoped read-only preview; optional modeled sales and explicit
- * acquisition recipes. Gear and consumables have disjoint balances. Bank/pouch/quiver
- * quantities are not automatically added to observed carried quantities.
- */
+/** A preview from one snapshot. Only carried supplies are counted, never the bank. */
 final class ProgressionPreview {
     private ProgressionPreview(){}
     static final long GENERATION_LIMIT=20_000, ROUTE_LIMIT=100_000;

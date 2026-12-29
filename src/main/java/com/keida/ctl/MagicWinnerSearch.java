@@ -5,10 +5,10 @@ import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** Magic attacks for WinnerSearch: weapon, spell, set bonus, tome and Charge.
- * XP depends on total Magic accuracy, total Magic damage and a few effects.
- * StyleWinnerModelTest compares this projection with the authoritative
- * scorer for every catalog item; a new effect must be represented here. */
+/**
+ * Magic for {@link WinnerSearch}: weapon, spell, set bonus, tome and Charge decide everything but accuracy, damage and a
+ * few effects. StyleWinnerModelTest compares that with the scorer for every item.
+ */
 final class MagicWinnerSearch extends StyleWinnerSearch {
     // ELEMENT: matching elemental amulet; CHAOS: chaos gauntlets on a bolt.
     static final int ELEMENT=1,CHAOS=2,CONFLICTION=4,BRIMSTONE=8;
@@ -127,8 +127,7 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
             for(var i:items){long c=capital(pair(i,null));if(c<=budget&&c!=Long.MAX_VALUE)row.add(choice(i,null,c,attack));}
             out.add(row);
         }
-        // Confliction gauntlets, Avernic treads and Eye of Ayak can share
-        // demon tears. Price them together, never as independent discounts.
+        // Confliction gauntlets, Avernic treads and the Eye of Ayak can share demon tears, so they're priced together.
         boolean eye=q.ledger&&attack.weapon.id==31113;long weapon=eye?attack.cost:0;
         var row=new ArrayList<Choice<Item>>();
         for(var h:pair.get(GearSlot.HANDS))for(var f:pair.get(GearSlot.FEET)){

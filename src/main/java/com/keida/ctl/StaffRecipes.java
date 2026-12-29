@@ -1,6 +1,6 @@
 package com.keida.ctl;
 import java.util.*;
-/** One weapon slot, so these non-stackable components cannot be allocated to two staff recipes in a kit. */
+/** A kit has one weapon, so two staffs never compete for the same parts. */
 final class StaffRecipes {
     static boolean supported(int id){return id==12902||id==22296;}
     static long quote(int id,Set<Integer> owned,Map<Integer,Long> prices,GearCatalog.Levels lv){

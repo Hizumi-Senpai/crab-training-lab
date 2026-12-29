@@ -1,4 +1,4 @@
-/* Derived from Best DPS by Noid (2026), BSD-2-Clause. Full notice: META-INF/licenses/best-dps.txt. Pinned source 1ee5b22ba1475ce31cd671e4c08bf83ab16a9c56. */
+/* Derived from Best DPS by Noid (2026), BSD-2-Clause. See META-INF/licenses/best-dps.txt. */
 package com.bestdps.calc;
 
 import com.bestdps.data.*;
@@ -21,7 +21,7 @@ public final class RangedAmmo
 
 	private RangedAmmo() { }
 
-	/** A weapon without ammunition may still have a passive item, or ice arrows, in the ammo slot. */
+	/** Without ammunition the slot may still hold a passive item, or ice arrows. */
 	public static boolean compatible(GearItem ammo, GearItem weapon)
 	{
 		if (PROJECTILES.containsKey(weapon.getId())) return strengthApplies(ammo, weapon);

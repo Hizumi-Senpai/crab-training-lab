@@ -1,6 +1,6 @@
 package com.keida.ctl;
 
-/** Sustained selected offensive prayers only, no flicking, regeneration or protection prayer. */
+/** Offensive prayers only, always on. */
 final class PrayerSustain {
     private PrayerSustain(){}
     static int meleeDrain(CrabOptimizer.Boost boost){

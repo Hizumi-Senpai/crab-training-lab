@@ -5,17 +5,14 @@ import java.util.function.*;
 import javax.swing.*;
 import javax.swing.Timer;
 
-/** Works out complete budget ranges before they are asked for, one at a time and
- * most useful first, while the panel is on screen. EDT-owned; only the search
- * itself runs in the background. */
+/** Works out answers before they're asked for, one at a time and most useful first, while the panel is open. */
 final class Preload {
     private final ResultCache cache;
     private final BooleanSupplier visible;
     private final Supplier<List<ResultCache.Query<?>>> wanted;
     private final Runnable ready;
     private final SearchWorkerSlot<ResultCache.Entry> worker=new SearchWorkerSlot<>();
-    /** Started before for the present inputs. Never repeated, even if the
-     * search was too large or its result no longer fits in memory. */
+    /** Already tried for the current inputs, so never repeated, even if it was too large. */
     private final Set<ResultCache.Query<?>> tried=new HashSet<>();
     private final Timer settle=new Timer(400,e->next());
     private Object running;

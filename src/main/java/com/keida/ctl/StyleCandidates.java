@@ -6,11 +6,7 @@ import com.keida.ctl.OtherStyleOptimizer.Item;
 import static com.keida.ctl.OtherStyleOptimizer.OWNED_QUEST_PROJECTILES;
 import static com.keida.ctl.StyleAcquisition.*;
 
-/** Builds a fresh ordered candidate pool for a single query.
- * Callers may compress their own mutable slot lists, never the catalog.
- * Supply eligibility, acquisition semantics and traversal order are shared
- * by normal XP and economic searches; route identity is a separate policy.
- */
+/** The items a search may choose from, with their prices. */
 final class StyleCandidates {
     private StyleCandidates(){}
     /** Shared eligibility, price and ownership policy. Prices must be scenario-adjusted. */
@@ -29,9 +25,7 @@ final class StyleCandidates {
         for(var i:ordered)if(i.previewEligible(lv,range,allowLevels)){
             long c=acquisition(i,owned,prices,lv);
             int id=i.id;
-            // Ordinary projectiles are supply assumptions, not gear capital.
-            // Quest ammo requires ownership. A charged-state quote is not
-            // proof that the charged state is already owned.
+            // Ordinary ammunition counts as supplies, not gear. Quest ammunition has to be owned.
             if((i.slot==GearSlot.AMMO&&!OWNED_QUEST_PROJECTILES.contains(id))
                 ||owns(owned,id)
                 ||((!i.ownedOnly()||crystalComponent(id)&&owned.contains(inactiveCrystal(id)))

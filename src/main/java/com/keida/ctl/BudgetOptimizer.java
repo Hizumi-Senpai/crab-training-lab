@@ -92,8 +92,10 @@ final class BudgetOptimizer {
         }
         return out;
     }
-    /** Add one item to every kit of a front and merge the result into another.
-     * Both are sorted, so beaten kits are dropped before they are built. */
+    /**
+     * Adds one item to every kit of a list and merges the result into another. Both are sorted, so beaten kits are
+     * dropped before they're built.
+     */
     private static List<State> merge(List<State> into,List<State> from,State item,long budget){
         var c=item.last;int attack=item.attack,strength=item.strength;
         var out=new ArrayList<State>();var best=new Best();
@@ -122,8 +124,7 @@ final class BudgetOptimizer {
         for(var slot:Slot.values()){
             check();
             if(slot==Slot.WEAPON||two&&slot==Slot.SHIELD)continue;
-            // Exact local reduction first. Items are grouped by the same set
-            // effects as whole kits, so a weaker set piece is not discarded.
+            // Items are compared within the same set effects, so a weaker set piece is kept.
             var local=new ArrayList<State>();if(!forced(by,slot,levels))local.add(State.EMPTY);
             for(var c:by.getOrDefault(slot,List.of()))if(c.price<=budget)
                 local.add(new State(State.EMPTY,c,c.gear.attack(d),c.gear.frontierStrength(scaled),effects(c.gear.entry,d,moonRelevant,obsidianRelevant,dharokRelevant),c.price,0));
@@ -153,8 +154,7 @@ final class BudgetOptimizer {
             return new Plan(scorer.apply(gear,style),cost,buy);
         }
     }
-    /** Every useful cost step up to a budget, overall and for each weapon.
-     * Any smaller budget can be read from it without searching again. */
+    /** Every useful price step up to a budget, overall and per weapon. Smaller budgets are read from it. */
     static final class SearchResult implements ResultCache.Entry {
         final long envelope;
         final List<Plan> frontier,weapons;
@@ -183,9 +183,8 @@ final class BudgetOptimizer {
         @Override public int points(){return families.stream().mapToInt(List::size).sum();}
     }
     private static boolean dominatedEquivalentStance(Choice w,Style style,List<Choice> weapons){
-        // Same canonical functional family (including poison/ornament aliases)
-        // is sufficient even for detailed per-family search. Preserve distinct
-        // charged/degraded IDs unless the catalog explicitly marks equivalence.
+        // The same weapon under another ID (poisoned, ornamented). Charged and degraded versions stay apart unless the
+        // catalog links them.
         int canonical=equivalentId(w.gear.entry.id);
         for(var other:weapons){
             if(other==w||other.price>w.price||other.gear.entry.twoHanded!=w.gear.entry.twoHanded
@@ -200,8 +199,7 @@ final class BudgetOptimizer {
     }
     static Map<Slot,List<Choice>> eligibleChoices(List<Gear> owned,Set<Integer> ownedIds,List<Quote> quotes,Levels levels,long budget,boolean futureLevels){
         if(budget<0)throw new IllegalArgumentException("negative budget");
-        // Existing scanned items cost zero. A stat-equivalent owned alias blocks
-        // purchasing the same item; unknown/unpriced gear is not assumed free.
+        // Owned items are free, and owning any version of an item means it's never bought again.
         var ownedEquivalents=new HashSet<Integer>();
         for(int id:ownedIds)ownedEquivalents.add(equivalentId(id));
         Map<Integer,Choice> choices=new TreeMap<>();
@@ -220,9 +218,10 @@ final class BudgetOptimizer {
     private static boolean pinned(Choice c,Levels levels){return c.gear.entry.id==Pins.at(levels,c.gear.entry.slot);}
     /** A pinned item must be worn, so its slot may not stay empty. */
     static boolean forced(Map<Slot,List<Choice>> by,Slot slot,Levels levels){return by.containsKey(slot)&&by.get(slot).stream().anyMatch(c->pinned(c,levels));}
-    /** Highest XP one weapon and style can reach near a kit's bonuses. With the
-     * same set effects, XP never falls as attack or Strength bonus rises, so
-     * the scorer's answer for the top of each block covers the whole block. */
+    /**
+     * The most XP one weapon and style can reach near a kit's bonuses. More attack or Strength never lowers XP, so the
+     * top of a block covers the whole block.
+     */
     private static final class Ceiling {
         private static final int BLOCK=8;
         private final Map<Long,Double> known=new HashMap<>();

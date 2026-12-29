@@ -7,8 +7,7 @@ import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** Explicit active-casting comparison. Not a member of StyleIndex and
- * never exposed to the automatic, AFK or progression optimizers. */
+/** Casting by hand. Never part of the automatic, AFK or progression searches. */
 final class ManualMagicPreview {
     static final Map<Integer,Item> WEAPONS=load("manual-magic-weapons.tsv");
     private ManualMagicPreview(){}

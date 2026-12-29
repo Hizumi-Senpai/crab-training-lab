@@ -4,8 +4,7 @@ import com.keida.ctl.WinnerSearch.Goal;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
-/** The sidebar's whole-kit comparison: at most four winners, or a stated
- * reason why no winner is claimed. */
+/** The sidebar's kit comparison: up to four winners, or why there are none. */
 final class WholeKitWinners<W> {
     /** The melee panel has no extended option, so it gets more headroom. */
     static final long MELEE_LIMIT=3_000_000;

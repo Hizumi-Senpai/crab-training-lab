@@ -4,7 +4,7 @@ import com.keida.ctl.TrainingMath.Stance;
 import java.util.*;
 import com.bestdps.data.Tables;
 
-/** Supported ordinary gear only. IDs are RuneLite gamevals; bonuses supplied by RuneLite ItemManager. */
+/** Supported melee gear. RuneLite supplies the bonuses. */
 final class GearCatalog {
     enum Slot { WEAPON, HEAD, BODY, LEGS, SHIELD, CAPE, NECK, HANDS, FEET, RING }
     enum Damage { STAB, SLASH, CRUSH }
@@ -51,8 +51,7 @@ final class GearCatalog {
         loadExpansion(m,"melee-reviewed.tsv");
         loadExpansion(m,"melee-catalog.tsv");
         loadExpansion(m,"melee-generated.tsv");
-        // Only aliases of already supported gear can become active. Preserve
-        // actual item ID for bank/worn/price matching and inherit base mechanics.
+        // Other versions of supported gear. They keep their own ID for ownership and prices.
         for(var pair:ALIASES.entrySet()){
             Entry base=m.get(pair.getValue());
             Entry existing=m.get(pair.getKey());

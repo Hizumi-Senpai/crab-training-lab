@@ -49,9 +49,7 @@ final class LevelProjection {
         switch(skill){case ATTACK:return base.attack;case STRENGTH:return base.strength;case DEFENCE:return base.defence;
             case RANGED:return base.ranged;case MAGIC:return base.magic;default:throw new IllegalArgumentException("skill");}
     }
-    /** Integrate time and replacement consumption at actual level boundaries.
-     * Unknown price does not block time. Unusable kit blocks the projection,
-     * never skip the inaccessible levels or present a partial total. */
+    /** Training time and supplies, level by level. Stops at a level where the kit can't be used, rather than skip it. */
     static Projection project(int xp,int target,Levels base,Skill skill,java.util.function.IntFunction<Rate> calculate){
         long left=remaining(xp,target);
         if(left==0)return new Projection(true,0,0,0);

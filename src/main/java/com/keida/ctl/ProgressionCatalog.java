@@ -11,11 +11,9 @@ import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** Route-safe enumeration of the explicitly supported direct/owned pool.
- * Never collapse different gear identities using a single-level XP frontier.
- * Bounded generation is separate from bounded route search; no partial
- * candidate list is returned after exhaustion. Non-direct recipes remain
- * excluded rather than silently treating their cost as a direct GE quote.
+/**
+ * Owned and directly buyable kits for a route. Kits that differ in gear stay apart, since what you keep matters later.
+ * Hitting the limit gives no list at all.
  */
 final class ProgressionCatalog extends KitWalk {
     static final class Result {
@@ -42,11 +40,10 @@ final class ProgressionCatalog extends KitWalk {
         protectedComponents=Set.copyOf(components);
         irreversible=quotes.values().stream().allMatch(q->q.variants().stream().allMatch(v->v.netSale<0));
     }
-    /** With no resale, replacing an ordinary same-slot purchase with an
-     * earlier/equal, no-costlier choice is valid across the whole route.
-     * The replacement can be retained forever. Neither side may be a
-     * recipe input or output, charge pool, or other identity-sensitive item.
-     * Quoted resale routes remain completely uncompressed here. */
+    /**
+     * Without selling, a plain item that comes no later, costs no more and is at least as good can always replace
+     * another. Never for recipe parts or charged items.
+     */
     private int[] routeStats(int id,int[] stats){
         if(stats==null||protectedComponents.contains(id))return null;
         var q=quotes.get(id);
@@ -56,9 +53,7 @@ final class ProgressionCatalog extends KitWalk {
     }
     private int[] routeStyleStats(Item i,Item w,boolean range){
         var stats=ReadyCandidateFront.style(i,w,range,false);
-        // A purchased item may be reused with a different weapon later.
-        // Compare all relevant ranged/strength dimensions and never
-        // substitute a weapon-restricted accessory in a priced route.
+        // A bought item may be used with another weapon later, so all its stats count.
         if(stats!=null&&!quotes.isEmpty()&&range){
             if(i.mode.equals("A")||i.mode.equals("AM"))return null;
             stats=EconomicCompression.styleStats(i,true);
@@ -73,8 +68,7 @@ final class ProgressionCatalog extends KitWalk {
         var q=quotes.get(id);
         return allowed&&q!=null?q.minimumCapital(owned,quotes.keySet()):Long.MAX_VALUE;
     }
-    // Upper bound: initial liquid cash plus explicitly allowed net sales.
-    // Static capital never grows by buying and selling at a loss.
+    // The most that can ever be spent: starting cash plus everything that may be sold.
     static long capital(long cash,Set<Integer> owned,Map<Integer,Quote> quotes,boolean sell){
         if(cash<0)throw new IllegalArgumentException("negative cash");
         long total=cash;
@@ -123,9 +117,7 @@ final class ProgressionCatalog extends KitWalk {
             List.of(RangedStance.RAPID):List.of(RangedStance.RAPID,RangedStance.ACCURATE):List.of(RangedStance.AUTO);
         for(var stance:stances){
             if(!visit())return;
-            // Eligibility at the last training level is monotone for the
-            // selected skill with all other unlocks held fixed. Validate the
-            // actual combination without dropping unknown upkeep.
+            // If the kit can be worn at the last level, that's enough to try it.
             var p=score(kit,range,end,potion,prayers,uptime,spell,0,prices,false,stance);
             if(p==null)continue;
             var ids=new TreeMap<String,Integer>();kit.forEach((slot,i)->ids.put(slot.name(),i.id));

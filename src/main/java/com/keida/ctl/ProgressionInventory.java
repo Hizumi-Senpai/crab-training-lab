@@ -5,10 +5,10 @@ import java.math.BigInteger;
 import com.keida.ctl.ProgressionSearch.*;
 import com.keida.ctl.ProgressionStage.Settled;
 
-/** Gear-identity transitions for one paid stage: which owned components a
- * recipe consumes and which retained gear is sold. Every distinct feasible
- * inventory is offered to the receiver in a stable order; none is chosen
- * here. No resource, charge or price policy belongs in this class. */
+/**
+ * What happens to gear after a stage: which parts a recipe uses up and what's sold. Every possibility is offered; none
+ * is chosen here.
+ */
 final class ProgressionInventory {
     interface Receiver {
         /** Called once per affordable outcome. May stop the shared work. */
@@ -50,18 +50,14 @@ final class ProgressionInventory {
         this.compressStages=compressStages;this.terminalLevel=terminalLevel;this.stateLimit=stateLimit;this.receiver=receiver;
     }
 
-    /** Only initially owned gear that can NEVER enter a modeled
-     * kit, recipe, or loaded pool can be exchanged by equal
-     * resale-value multiplicity. Actual sale IDs are retained. */
+    /** Gear that no kit, recipe or charge ever needs can be sold in any order, so equal prices are counted together. */
     static Set<Integer> fungibleSales(List<Kit> kits,Map<Integer,Quote> quotes,Route initial){
         var unused=new HashSet<>(initial.owned);
         for(var kit:kits)unused.removeAll(kit.gear);
         for(var q:quotes.values())unused.removeAll(q.allComponentIds());
         for(int key:initial.loaded.keySet())unused.remove(PrepaidCharges.owner(key));
         unused.removeIf(id->!quotes.containsKey(id)||quotes.get(id).netSale<0);
-        // All future sold IDs come from this finite quote set. Bound
-        // every possible ordered proceeds sum, not just today's
-        // inventory: later purchases may introduce larger sale values.
+        // The most that sales can ever bring in, counting things bought later.
         long allProceeds=0;
         for(var q:quotes.values())if(q.netSale>=0){
             if(q.netSale>(1L<<53)-allProceeds)return Set.of();
@@ -70,8 +66,7 @@ final class ProgressionInventory {
         return Set.copyOf(unused);
     }
 
-    /** Each owned component may be consumed or retained, but
-     * never both or used twice to construct two outputs. */
+    /** A part is used or kept, never both, and never used twice. */
     void expand(ProgressionStage stage,Settled settled){
         var owned=stage.from.owned;
         var transforms=new ArrayList<Map.Entry<Integer,Integer>>();
@@ -94,8 +89,7 @@ final class ProgressionInventory {
             }
             if(!valid)continue;
             var sellable=sellable(stage,consumed);
-            // Match settlement's addition order. Adding each sale to cash
-            // individually can round away small proceeds at a large balance.
+            // Added in the same order as in settlement, so nothing is lost to rounding.
             if(stage.from.cash+proceeds(sellable)-acquisition-settled.spend<0)continue;
             sell(new Transition(stage,settled,acquisition,consumed,transformed),sellable);
             if(work.exhausted())break;
@@ -114,8 +108,7 @@ final class ProgressionInventory {
         double sum=0;for(int id:ids)sum+=quotes.get(id).netSale;return sum;
     }
 
-    /** Enumerate explicitly quoted sale subsets before purchase. Keeping an
-     * item may avoid a later reacquisition; never force liquidation. */
+    /** Tries every set of things to sell. Keeping an item can save buying it back. */
     private void sell(Transition t,List<Integer> sellable){
         if(t.stage.level==terminalLevel&&sellForFinish(t,sellable))return;
         var space=new SaleSpace(sellable);
@@ -136,9 +129,7 @@ final class ProgressionInventory {
             if(work.exhausted())return;
         }
     }
-    /** On the final stage, the route objective has no future inventory
-     * constraint. Maximum finite net proceeds is optimal for fixed
-     * hours/cost. Zero-value sales need not be made. */
+    /** At the last stage nothing has to be kept, so sell everything worth something. */
     private boolean sellForFinish(Transition t,List<Integer> sellable){
         var sold=new TreeSet<Integer>();
         for(int id:sellable)if(quotes.get(id).netSale>0)sold.add(id);
@@ -152,13 +143,10 @@ final class ProgressionInventory {
         var owned=new HashSet<>(t.retained);owned.removeAll(sold);
         receiver.accept(t,owned,sold,proceeds,cash);
     }
-    /** Prove an inevitable resident limit from a feasible subcube of
-     * sale choices. Fix enough high-value sales to fund the stage,
-     * then let the remaining bits vary independently. Every subset
-     * gives a distinct retained inventory key: bought and consumed
-     * gear are disjoint from sellable. Same-key dominance cannot
-     * remove the last route in any group. Never force liquidation or
-     * publish partial winners. Use exact settlement addition order. */
+    /**
+     * Checks early whether the limit is certain to be hit: if the best few sales pay for the stage, every combination of
+     * the others gives another set of gear to remember.
+     */
     private boolean provesStateLimit(Transition t,List<Integer> sellable,BigInteger count){
         if(count.compareTo(BigInteger.valueOf(stateLimit))<=0||work.remaining()<=stateLimit)return false;
         int freeBits=Integer.SIZE-Integer.numberOfLeadingZeros(stateLimit);
@@ -172,12 +160,10 @@ final class ProgressionInventory {
         return least>=0&&Double.isFinite(least)&&Double.isFinite(most);
     }
 
-    /** Stable mixed-radix enumeration of sale subsets. Ordinary items are
-     * single binary digits, giving the plain subset-mask order. Equal-value,
-     * permanently unused items share one digit that selects a prefix of
-     * their sorted IDs; remaining IDs are never acquired or used later.
-     * Integer proceeds <= 2^53 for such groups, so different summation
-     * orders cannot create floating-point distinctions. */
+    /**
+     * Goes through the sets of things to sell in a fixed order. Items with equal prices that are never needed again
+     * count as one digit.
+     */
     private final class SaleSpace {
         final List<List<Integer>> groups;
         final BigInteger count;
@@ -212,10 +198,10 @@ final class ProgressionInventory {
             }
             return sold;
         }
-        /** At an aligned block boundary, prove that even taking every
-         * lower digit cannot fund the stage, and skip only that block.
-         * Larger blocks are tried first; an infeasible block makes every
-         * smaller one infeasible too. Uses settlement's addition order. */
+        /**
+         * If even selling the rest of a block can't pay for the stage, the whole block is skipped. Larger blocks are
+         * tried first.
+         */
         BigInteger skip(BigInteger ordinal,Transition t){
             var strides=new ArrayList<BigInteger>();var stride=BigInteger.ONE;
             for(var group:groups){

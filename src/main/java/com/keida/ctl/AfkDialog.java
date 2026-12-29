@@ -25,8 +25,7 @@ final class AfkDialog {
         var inputs=new LinkedHashMap<String,JSpinner>();
         for(var profile:profiles)for(var line:profile.ledger.readyLines()){
             if(inputs.containsKey(line.key))continue;
-            // A carried stack may not be the active ammo slot. Require manual
-            // confirmation rather than crediting unready bank/pouch/quiver items.
+            // A carried stack may not be what's equipped, so the player confirms it.
             long observed=line.physical?snapshot.carriedCount(line.itemId):-1;
             var spin=Ui.whole(-1L,-1L,100_000_000L,1L);
             panel.add(new JLabel(line.label+" · ready quantity (-1 unknown)"));

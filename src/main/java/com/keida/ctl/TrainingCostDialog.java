@@ -5,8 +5,7 @@ import javax.swing.event.*;
 import java.awt.Component;
 import java.util.Locale;
 
-/** Snapshot of the selected kit. Liquidation and edited supply counts are user
- * assumptions; carried prayer doses are observed where available, never a trade instruction or inferred bank quantity. */
+/** Cost of the selected kit. What to sell and which supplies are left is up to the player. */
 final class TrainingCostDialog {
     private TrainingCostDialog(){}
     private static String gp(double value){return Double.isFinite(value)?String.format(Locale.US,"%,.0f GP",value):"Unknown";}

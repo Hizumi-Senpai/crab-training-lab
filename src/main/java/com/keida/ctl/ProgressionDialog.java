@@ -6,9 +6,7 @@ import java.awt.event.*;
 import java.util.*;
 import javax.swing.*;
 
-/** Opt-in snapshot preview, with a cancellable worker and bounded result.
- * The dialog is advisory and has no access to game input or trade actions.
- */
+/** A preview in a window. It can be cancelled and never touches the game. */
 final class ProgressionDialog {
     interface Calculate {Result run(long cash,boolean buy,boolean credit,boolean sell,Map<Integer,Double> loaded);}
     private ProgressionDialog(){}

@@ -3,8 +3,7 @@ package com.keida.ctl;
 import java.util.*;
 import static com.keida.ctl.TrainingMath.*;
 
-/** The Gemstone Crab guide and its XP multiplier.
- * Realization is a user-set scenario, combining downtime and overkill. */
+/** The Gemstone Crab guide. Combat time is the player's estimate. */
 final class TrainingMethods {
     enum Access { AVAILABLE, LOCKED, UNKNOWN }
     enum Method {

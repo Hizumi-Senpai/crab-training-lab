@@ -6,10 +6,10 @@ import com.keida.ctl.CrabOptimizer.Boost;
 import java.util.*;
 import com.bestdps.calc.PrayerBonuses;
 
-/** Read-only comparison of time to the first intervention that maintains
- * the selected modeled XP rate. A supply stockpile is not an AFK window.
- * Full attacking rate (not average uptime) consumes ready resources.
- * No clicks, alerts, inferred live timers, or guaranteed safety. */
+/**
+ * How long each boost option lasts before the player has to do something, at the full attack rate. An estimate: no live
+ * timers, clicks or alerts.
+ */
 final class AfkTraining {
     private AfkTraining(){}
     static final class Profile {

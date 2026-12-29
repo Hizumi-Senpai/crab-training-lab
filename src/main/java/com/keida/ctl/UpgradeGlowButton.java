@@ -5,7 +5,7 @@ import java.awt.geom.Path2D;
 import javax.swing.*;
 import net.runelite.client.ui.ColorScheme;
 
-/** Gear slot. Sun rays behind the item invite a click; a short flash shows that the item changed. */
+/** A gear slot. Rays behind the item invite a click; a short flash shows that it changed. */
 final class UpgradeGlowButton extends JButton {
     private static final int RAYS=12;
     private int item,flash;

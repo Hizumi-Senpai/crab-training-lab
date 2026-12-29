@@ -2,8 +2,7 @@ package com.keida.ctl;
 
 import java.util.Set;
 
-/** Ideal continuous prayer, full base-level points at start, no overheal,
- * regeneration, flicking, travel, or prayer activation delay. */
+/** Assumes full prayer at the start and no wasted restore. */
 final class PrayerSupply {
     private static final Set<Integer> BOOSTERS=Set.of(9759,9760,13342,13202,25252,26764);
     private PrayerSupply(){}

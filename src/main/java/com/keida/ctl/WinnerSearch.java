@@ -2,19 +2,12 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Exact bounded search for the four displayed whole-kit winners, shared by
- * combat styles. It is not a frontier: use the economic reference searches
- * when every trade-off is required.
- *
- * For a fixed attack on Gemstone Crab, XP depends on a few accessory totals
- * and effects; capital, prayer and repairs are additive. An Attack fixes
- * everything that is not additive. Each goal keeps only the totals it needs.
- *
- * Styles supply attacks, slot choices and full confirmation. Their model
- * tests compare that projection with the authoritative scorer for every
- * catalog item. A winner that fails confirmation is reported so the caller
- * can use the reference. Single-worker; not reusable.
- * I is a style's item type, W its displayed option type. */
+/**
+ * Finds four exact winners among all affordable kits: most XP, lowest running cost, lowest cost per XP and longest
+ * prayer. An {@link Attack} fixes everything that isn't simply added up; the accessories then only add totals. Each goal
+ * keeps just the totals it needs. Every winner is scored again in full, and if that disagrees, nothing is shown. I is an
+ * item, W what's shown for a winner.
+ */
 abstract class WinnerSearch<I,W> {
     static final long DEFAULT_LIMIT=1_000_000,EXTENDED_LIMIT=10_000_000;
     static final int DEFAULT_LIVE_KITS=65_536;
@@ -29,8 +22,7 @@ abstract class WinnerSearch<I,W> {
         Optional<W> winner(Goal goal){return Optional.ofNullable(winners.get(goal));}
     }
 
-    /** Flag: larger prayer potion doses. Lower bits are style-specific
-     * effects that can only raise XP. */
+    /** Flag for restores that give more prayer. The lower bits are effects that can only raise XP. */
     static final int RESTORE=1<<16,XP_FLAGS=RESTORE-1;
     /** Repair totals are thousandths of a GP per 45 active hours. */
     static final long UNIT=1000;static final double HOURS=45*UNIT;
@@ -118,12 +110,10 @@ abstract class WinnerSearch<I,W> {
         abstract List<List<Choice<I>>> choices();
         /** XP/hr for accessory totals; NaN or nonpositive if it awards none. */
         abstract double xp(int flags,int accuracy,int damage,int guard);
-        /** GP/hr, or infinity when any part cannot be priced. Offence and XP
-         * flags matter only when offenceCosts; more must never cost less. */
+        /** GP per hour, or infinity without a price. Must never go down with better offence. */
         abstract double upkeep(long repair,int prayer,int flags,int accuracy,int damage);
         abstract double minutes(int prayer);
-        /** True when every effect flag can be scored at once, so one score of
-         * the best separate totals safely overstates any completion. */
+        /** True if all effects can be scored together. */
         boolean flagsCombine(){return false;}
     }
     static final class Best<I> {
@@ -243,8 +233,7 @@ abstract class WinnerSearch<I,W> {
         return kept;
     }
 
-    /** Lexicographic goal, smaller is better. Every goal ends with running
-     * cost, so equal winners prefer the cheaper kit to train with. */
+    /** Smaller is better, first difference decides. Every goal ends with running cost. */
     static double[] key(Goal goal,double xp,double cost,double upkeep,double minutes){
         xp=steady(xp);upkeep=steady(upkeep);minutes=steady(minutes);
         switch(goal){
@@ -254,9 +243,7 @@ abstract class WinnerSearch<I,W> {
             default:return new double[]{-minutes,-xp,cost,upkeep};
         }
     }
-    /** Drop rounding noise, so equal values tie instead of letting a
-     * difference of 1e-12 GP outrank a real difference in XP. Rounding is
-     * monotonic, so a bound still never excludes a better kit. */
+    /** Rounds, so that kits that are really equal count as equal. */
     private static double steady(double v){return Double.isInfinite(v)?v:Math.rint(v*1e6)/1e6;}
     static boolean near(double a,double b){return a==b||Math.abs(a-b)<=1e-9*Math.max(1,Math.max(Math.abs(a),Math.abs(b)));}
     /** Compare a fully scored kit with the projected winner. */
@@ -271,8 +258,7 @@ abstract class WinnerSearch<I,W> {
     private Best<I> solve(List<? extends Attack> attacks,Goal goal){
         var best=new Best<I>();
         pass(attacks,goal,totals(goal),false,best);
-        // Break exact XP/capital or prayer ties by running cost. Only kits
-        // equal to the winner survive the bound, so this pass is small.
+        // Breaks ties by running cost.
         if(best.key!=null&&totals(goal)!=Totals.ALL)pass(attacks,goal,Totals.ALL,true,best);
         return best;
     }
@@ -287,16 +273,13 @@ abstract class WinnerSearch<I,W> {
         }
         open.sort((a,b)->compare(a.bound,b.bound));
         if(!ties){
-            // A narrow first look finds a strong winner that lets the
-            // exact pass skip most attacks. It never decides the result.
+            // A quick narrow look first: with a good winner in hand, most attacks can be skipped. It never decides.
             int tried=0;
             for(var attack:open)if(best.improvedBy(attack.bound)){extend(attack,goal,false,best,40);if(++tried==12)break;}
         }
         for(var attack:open)if(best.improvedBy(attack.bound)&&bound(attack,Partial.empty(),0,goal,ties,best,false)!=null)extend(attack,goal,ties,best,0);
     }
-    /** Best conceivable key for any completion of this partial kit, or null
-     * when none can improve on the current winner. quick settles for a
-     * looser one-score bound where the attack supports it. */
+    /** The best this partial kit could become, or null if it can't win. quick accepts a rougher answer. */
     private double[] bound(Attack attack,Partial<I> kit,int depth,Goal goal,boolean ties,Best<I> best,boolean quick){
         var s=attack.slots;long left=budget-attack.cost-kit.cost;
         int more=s.prayer[depth].within(left);
@@ -305,8 +288,7 @@ abstract class WinnerSearch<I,W> {
         double minutes=0,upkeep=Double.POSITIVE_INFINITY;
         if(goal==Goal.PRAYER){minutes=steady(attack.minutes(kit.prayer+more));if(Double.isNaN(minutes))return null;}
         if(ties||totals(goal)==Totals.ALL){
-            // The most prayer and a restore boost may need the same slot, so
-            // price completions with and without the boost separately.
+            // The most prayer and a better restore may need the same slot, so both are tried.
             long repair=Math.min(UNPRICED,kit.repair+s.leastRepair[depth]);int accuracy=kit.accuracy+s.leastAccuracy[depth],damage=kit.damage+s.leastDamage[depth];
             double cheapest=attack.upkeep(repair,kit.prayer+more,kit.flags,accuracy,damage);
             int boosted=s.restoring[depth].within(left);

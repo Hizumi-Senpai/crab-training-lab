@@ -2,9 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Shared level/unlock rules. Preview relaxes skill levels, not quest or state flags.
- * Requirements remain style-specific source records until each profile is reviewed.
- */
+/** Level and unlock rules. Previews ignore levels, not quests. */
 final class EquipmentRequirements {
     private EquipmentRequirements(){}
     private static final Set<String> SKILLS=Set.of("attack","strength","defence","ranged","magic","hitpoints",

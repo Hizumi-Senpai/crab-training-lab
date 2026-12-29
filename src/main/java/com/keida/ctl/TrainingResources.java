@@ -9,9 +9,7 @@ import com.bestdps.calc.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
-/** Defines the supported recurring cost assumptions; separate expected
- * replenishment quantities from ready-to-use internal charges.
- * Two sinks share the same recipes: a cost accumulator for scoring and a detailed ledger on demand. */
+/** What each weapon, spell and boost uses up. The scorer only adds up the cost; the detailed list uses the same recipes. */
 final class TrainingResources {
     private TrainingResources(){}
     interface Sink {

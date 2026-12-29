@@ -3,9 +3,7 @@ package com.keida.ctl;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import java.util.*;
 
-/** Manual, snapshot-only loaded and reserved charges for reviewed recipes.
- * No observation of hidden counters, no transfer to another item ID.
- * Expected fractional attack consumption, not a live charge tracker. */
+/** Charges the player entered by hand. Hidden counters aren't read, and charges stay with their weapon. */
 final class PrepaidCharges {
     private PrepaidCharges(){}
     static boolean pipe(int id){return Set.of(12926,28688,31575,31579,31583).contains(id);}
@@ -28,10 +26,7 @@ final class PrepaidCharges {
     static boolean crystal(int id){
         return id==23995||id==23987||StyleAcquisition.inactiveCrystal(id)>0;
     }
-    // Negative keys encode an exact pipe ID and physical material ID,
-    // never an inventory item ID. Existing positive fixed-charge keys stay compatible.
-    // Separate non-spendable progress counter; units are attacks, not
-    // loaded charges. Only base active enhanced weapons are supported.
+    // Negative keys are a blowpipe and its material, or attacks counted toward crystal corruption, never an item.
     static long progressCapacity(int id){
         return id==25865?200000:id==23995?100000:0;
     }
@@ -68,8 +63,7 @@ final class PrepaidCharges {
     static ProgressionSearch.ChargeUse use(int id,ResourceLedger ledger){
         var recipe=materials(id);
         if(id==31113){
-            // Charges can be consumed before switching recipe; do not
-            // assign the paid balance a market value or refund materials.
+            // Charges left when the recipe changes are used up, not refunded.
             recipe=ledger.lines().stream().anyMatch(l->l.physical&&l.itemId==31111)
                 ?Map.of(31111,1.0):Map.of(560,2.0,562,1.0);
         }
@@ -81,8 +75,7 @@ final class PrepaidCharges {
     static double gp(int id){
         var recipe=ChargeRecipes.fixed(id);return recipe==null?0:recipe.gp;
     }
-    /** An exact fixed-recipe starter batch. Reserved activation deposits
-     * are deliberately excluded. Do not credit partial or mixed recipes. */
+    /** One full batch of a fixed recipe, without the activation deposit. */
     static double starterCasts(int id,ProgressionSearch.Quote q){
         var recipe=materials(id);
         if(recipe==null||!recipe.keySet().equals(q.minimumStock.keySet()))return 0;

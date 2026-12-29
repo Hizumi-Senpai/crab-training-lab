@@ -114,10 +114,9 @@ public class CombatTrainingLabPlugin extends Plugin {
     @Subscribe public void onGameTick(GameTick event) {
         if (client.getGameState() != GameState.LOGGED_IN || panel==null) return;
         String profile=configManager.getRSProfileKey();
-        // During a character/mode transition RuneLite can briefly expose a
-        // missing or stale profile, even with an unchanged key. Do not scan,
-        // display, or persist that account's bank until matched. Matching reads
-        // every saved profile, so an unchanged combination is not repeated.
+        // While switching character, RuneLite can briefly report the old profile. Nothing is read or saved until
+        // account, profile and mode belong together. The check reads every saved profile, so it's only repeated when one
+        // changes.
         var type=net.runelite.client.config.RuneScapeProfileType.getCurrent(client);
         long hash=client.getAccountHash();
         var account=Arrays.asList(profile,hash,type);
@@ -172,13 +171,11 @@ public class CombatTrainingLabPlugin extends Plugin {
         extraLevels.put("rfd_equip_stage",kitchenEquipStage());
         QUESTS.forEach((key,quest)->extraLevels.put(key,done(quest)?1:0));
         extraLevels.put("western_hard",on(VarbitID.WESTERN_DIARY_HARD_COMPLETE)?1:0);
-        // Full miniquest or worn weapon is conservative evidence; partial Smithing
-        // varbit semantics remain unverified, so never guess a numeric threshold.
+        // Finished, or wearing a weapon that needs it. A partly finished miniquest isn't recognised.
         int actualWeapon=itemAt(worn(),EquipmentInventorySlot.WEAPON);
         // Do not infer early quest progression from ownership.
         int offhand=itemAt(worn(),EquipmentInventorySlot.SHIELD);
-        // Exact live CA status encoding still needs verification. Worn reward
-        // proves the current equip gate; unknown bank-only tier stays locked.
+        // Combat achievement tiers aren't read yet; wearing the reward proves the tier.
         extraLevels.put("ghommal_master",offhand==27550||offhand==27552?1:0);
         extraLevels.put("ghommal_grandmaster",offhand==27552?1:0);
         extraLevels.put("ward_access",extraLevels.get("dragon_slayer")==1||offhand==ItemID.DRAGONFIRE_WARD||offhand==ItemID.DRAGONFIRE_WARD_UNCHARGED?1:0);
@@ -243,8 +240,7 @@ public class CombatTrainingLabPlugin extends Plugin {
         var worn=worn();
         int ammo=itemAt(worn,EquipmentInventorySlot.AMMO);
         var ammoStats=ammo>0?itemManager.getItemStats(ammo):null;
-        // Ammo is outside the melee optimizer. Only ignore it for worn scoring if
-        // known stats prove zero melee attack/strength contribution.
+        // Ammo isn't part of melee. It can only be ignored if it gives no melee bonus.
         var ammoEquip=ammoStats==null?null:ammoStats.getEquipment();
         boolean neutralAmmo=ammoEquip!=null&&ammoEquip.getAstab()==0&&ammoEquip.getAslash()==0&&ammoEquip.getAcrush()==0&&ammoEquip.getStr()==0;
         equipment=equipment.containers(ids(worn),ownedIds(client.getItemContainer(InventoryID.INV)),wornSlots(worn),ammo,neutralAmmo).withPrayerDoses(prayerDoses(client.getItemContainer(InventoryID.INV)))
@@ -294,21 +290,18 @@ public class CombatTrainingLabPlugin extends Plugin {
         extraLevels.put(CraftingLedger.ACTIVE,1);
         materialCounts.forEach((id,qty)->extraLevels.put(CraftingLedger.key(id),qty));
         var lv=new GearCatalog.Levels(levels[0],levels[1],levels[2],levels[3],levels[4],levels[5],extraLevels);
-        // Eligibility and the charged Scythe acquisition quote depend on real levels and ownership.
-        // Reuse cached quotes on unrelated inventory events; refresh when these inputs change.
+        // Prices are read again only when levels or ownership change what can be bought.
         if(priceScan || pricesRead&&(changed||!previousMaterials.equals(materialCounts)||!oldOwned.equals(equipment.owned())||ownedUncharged!=equipment.owned().contains(22486)||ownedObligator!=equipment.owned().contains(34717))) {
             pricesRead=true;
             Map<Integer,String> reasons=new HashMap<>();
             {
                 var collected=new ArrayList<UpgradePlanner.Quote>();
                 for(var entry:GearCatalog.ITEMS.values()) {
-                    // Keep cached quotes for future level/quest diagnostics; optimizer still enforces levels.
-                    // Only quote the canonical charged Scythe; the actual GE purchase is
-                    // the uncharged item plus the first batch of 100 charges.
+                    // Prices of locked gear are kept to explain them. A charged Scythe costs the uncharged one plus its
+                    // first 100 charges.
                     if(GearCatalog.chargedScythe(entry)&&entry.id!=22325&&!equipment.owned().contains(GearCatalog.purchaseId(entry)))continue;
                     if(entry.id==23995||entry.id==24551||entry.id==23987){
-                        // Progression-only recipe candidate, never a direct GE
-                        // purchase of a charged/corrupted item.
+                        // Only made during a progression route, never bought.
                         if(ProgressionAcquisition.shared(entry.id,prices(25859,23997,4207),lv,equipment.owned())!=null){
                             var stats=itemManager.getItemStats(entry.id);
                             if(stats!=null&&stats.isEquipable()&&stats.getEquipment()!=null){
@@ -365,7 +358,7 @@ public class CombatTrainingLabPlugin extends Plugin {
             long cost=CraftingLedger.add(book,StarterCharges.materials(Map.of(OtherStyleOptimizer.tomePage(id),1),stylePrices,lv));
             if(cost!=Long.MAX_VALUE)stylePrices.put(id,cost);else stylePrices.remove(id);
         }
-        // Retain the direct gauntlet quote; CraftingLedger compares it to crafting across the whole kit.
+        // The gauntlets' market price stays; crafting them is compared across the whole kit.
         for(int id:List.of(12926,11905,12899,22323,27275,34725,31113,28585,22555,27665,22550,27655,28922)){
             long cost=StarterCharges.quote(id,equipment.owned(),stylePrices,lv);
             if(cost!=Long.MAX_VALUE)stylePrices.put(id,cost);else stylePrices.remove(id);
@@ -399,7 +392,7 @@ public class CombatTrainingLabPlugin extends Plugin {
         final var equippedNameSnapshot=Map.copyOf(equippedNames);
         update(target->{target.updateSupplyPrices(supplyPrices);target.updateWornNames(equippedNameSnapshot);target.updateEligibility(reasonSnapshot);target.updateFutureGear(locks,future);target.updateEquipment(immutable,lv,statusMessage,snapshot,priced);target.updateCatalogAudit(catalogAudit);target.updateOtherStyles(lv,snapshot,styleQuotes,directStyleQuotes,prayerLevel,rigour,augury,deadeye,vigour);});
     }
-    /** Market prices of all Ranged and Magic gear and supplies. They change far less often than the inventory. */
+    /** Prices of all Ranged and Magic gear and supplies. They change far less often than the inventory. */
     private void readMarket(){
         var market=new HashMap<Integer,Long>();var direct=new HashMap<Integer,Long>();marketRead=System.nanoTime();
         var styleIds=new HashSet<>(OtherStyleOptimizer.ITEMS.keySet());styleIds.addAll(OtherStyleOptimizer.SUPPLIES);styleIds.addAll(OtherStyleOptimizer.THROWN.keySet());styleIds.addAll(Set.of(23997,25862,31088,31111,13239,13237,13235,23956,25859,20716,25576,30066));
@@ -419,10 +412,10 @@ public class CombatTrainingLabPlugin extends Plugin {
     private TrainingMethods.Access questAccess(Quest quest){
         return done(quest)?TrainingMethods.Access.AVAILABLE:TrainingMethods.Access.LOCKED;
     }
-    /** Do not count the pure-account alternate Awowogei completion as
-     * equipment eligibility. Final battle proves full reward access.
-     * Until the exact normal/alternate state is distinguished, count the
-     * other seven subquests only; this is deliberately conservative. */
+    /**
+     * The number of finished Recipe for Disaster parts, which unlock kitchen weapons. Awowogei isn't counted until the
+     * final battle is done, since it can be finished in a way that unlocks nothing.
+     */
     private int kitchenEquipStage(){
         if(done(Quest.RECIPE_FOR_DISASTER__CULINAROMANCER))return 9;
         int count=0;

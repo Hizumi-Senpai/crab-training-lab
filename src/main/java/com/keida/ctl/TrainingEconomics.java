@@ -3,10 +3,7 @@ package com.keida.ctl;
 import java.util.*;
 import java.util.function.*;
 
-/** Fixed-rate economics for already evaluated alternatives, NOT a global
- * economics optimizer. Keep unknown prices out of monetary dominance.
- * Acquisition is capital; consumption is irreversible, resale not assumed.
- */
+/** Compares finished results by cost. An unknown price never counts as cheap. */
 final class TrainingEconomics {
     enum Order {
         XP("XP / hr"), UPKEEP("Modeled GP / hr"), GP_PER_XP("Modeled GP / 1m XP");

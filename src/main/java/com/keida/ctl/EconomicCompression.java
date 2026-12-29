@@ -7,20 +7,13 @@ import com.bestdps.data.Tables;
 import java.util.function.*;
 import java.util.regex.Pattern;
 
-/** Narrow, explicit ordinary armour equivalence for economic search only.
- * Not a general name/stats alias rule. Only explicitly reviewed owned
- * special variants may share a key; charged pieces and unknown effects do not. Actual
- * eligible ID and acquisition price are preserved on the retained witness.
- */
+/** Treats plain armour with the same stats as one item. Charged pieces and anything with an effect stay apart. */
 final class EconomicCompression {
     private static final Pattern PLAIN=Pattern.compile(
         "(?:(?:bronze|iron|steel|black|mithril|adamant|rune) (?:full helm|med helm|platebody|platelegs|plateskirt|chainbody)|(?:green|blue|red|black) d'hide (?:body|chaps|vambraces))(?: \\([gt]\\))?");
-    // Explicit ordinary stat-only accessories in the current crab model.
-    // Excludes sets, charge/degrade effects, prayer restoration boosters,
-    // recovery capes, salve/berserker necklaces, special rings and shields.
+    // Accessories that are nothing but stats: no sets, charges, prayer or recovery effects.
     private static final Set<String> SIMPLE=Tables.names("plain-accessories");
-    // Reviewed R/M stat-only armour rows; exact IDs avoid accidental
-    // inclusion of similarly named charged or set-effect equipment.
+    // Ranged and Magic armour that is nothing but stats, by exact ID.
     private static final Set<Integer> STYLE_ARMOUR=Tables.ids("plain-style-armour");
     private EconomicCompression(){}
     static boolean ordinary(String name){return family(name)!=null||SIMPLE.contains(name.toLowerCase(Locale.ROOT));}
@@ -32,9 +25,7 @@ final class EconomicCompression {
         var o=i.gear.getOffensive();var b=i.gear.getBonuses();
         return new int[]{o.getRanged(),o.getMagic(),b.getRangedStrength(),b.getMagicDamage(),b.getStrength(),b.getPrayer()};
     }
-    /** Only the selected attack model consumes these ordinary stats.
-     * Ranged retains melee strength for atlatl/hunter weapons; prayer is
-     * always retained. No special-effect rows enter this projection. */
+    /** The stats this weapon uses. Ranged keeps melee strength for the atlatl and hunter's spear. */
     static int[] styleStats(Item i,boolean range){
         int[] all=styleStats(i);
         if(all==null)return null;
@@ -54,9 +45,7 @@ final class EconomicCompression {
             e.slot==Slot.SHIELD||e.moon||e.mechanic!=GearCatalog.Mechanic.NORMAL)return null;
         return new int[]{g.stab,g.slash,g.crush,g.str,g.defence,g.prayer};
     }
-    /** Damage-dependent hourly costs are not monotone in accuracy.
-     * Preserve all four offensive axes exactly, while still compressing
-     * defence, prayer and capital. Also safe across low-max-hit thresholds. */
+    /** When running cost depends on damage, offence has to be equal, not just better. */
     static int[] chargeSensitiveMelee(int[] stats){
         if(stats==null)return null;
         var v=Arrays.copyOf(stats,stats.length+4);

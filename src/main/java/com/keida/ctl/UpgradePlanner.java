@@ -4,7 +4,7 @@ import com.keida.ctl.CrabOptimizer.*;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
 
-/** Compares complete supported worn kits and single purchases against the free owned optimum. */
+/** Compares what's worn and single purchases with the best owned kit. */
 final class UpgradePlanner {
     static final class Quote {
         final Gear gear;

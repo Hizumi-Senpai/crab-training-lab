@@ -2,11 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** Reviewed fixed physical inputs per cast/attack, independent of how
- * a caller accounts for starter capital, ready charges or expected upkeep.
- * Activation deposits, alternate recipes and fractional batch costs
- * deliberately remain in their accounting owners.
- */
+/** What one attack or cast uses up, for weapons with a fixed recipe. */
 enum ChargeRecipes {
     SEAS(10,560,1,562,1,554,5),
     SWAMP(0,560,1,562,1,554,5,12934,1),
@@ -32,8 +28,7 @@ enum ChargeRecipes {
         }
         units=Map.copyOf(ints);quantities=Map.copyOf(doubles);
     }
-    // Recurring powered-staff scope remains narrower than the prepaid
-    // pool's supported identities. Do not infer readiness from a recipe.
+    // Fewer weapons than prepaid charges support.
     static ChargeRecipes powered(int id){
         switch(id){
             case 11905:case 11907:case 22288:case 33326:case 33323:case 33322:return SEAS;
@@ -58,8 +53,7 @@ enum ChargeRecipes {
         }
     }
     void emit(TrainingResources.Sink out,double attacks){
-        // Preserve the original resource order and floating arithmetic;
-        // immutable lookup tables avoid per-cast varargs allocations.
+        // Kept in this order, so sums round the same way everywhere.
         for(int i=0;i<pairs.length;i+=2)
             out.item(pairs[i],TrainingResources.runeName(pairs[i]),attacks*pairs[i+1]);
         if(gp>0)out.gp(attacks*gp).caveat("Trident also requires 10 GP per cast.");

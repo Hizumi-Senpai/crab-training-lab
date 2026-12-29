@@ -2,10 +2,7 @@ package com.keida.ctl;
 
 import java.util.*;
 
-/** One fixed decision: train this level with this kit from this route,
- * buying the missing gear through the selected acquisition recipes.
- * Settlement and inventory transitions derive outcomes from it and never
- * modify it. */
+/** One decision: train this level with this kit, coming from this route, and buy what's missing this way. */
 final class ProgressionStage {
     final ProgressionSearch.Route from;
     final ProgressionSearch.Kit kit;
@@ -22,9 +19,7 @@ final class ProgressionStage {
         this.selected=Collections.unmodifiableSortedMap(new TreeMap<>(selected));
     }
 
-    /** A fully paid resource outcome, before component credits and resale.
-     * Collections are shared by every inventory outcome of this settlement;
-     * receivers must not modify them. */
+    /** A stage that's paid for, before parts are used up and gear is sold. */
     static final class Settled {
         final double acquisition,spend;
         final Map<Integer,Double> stock,loaded;

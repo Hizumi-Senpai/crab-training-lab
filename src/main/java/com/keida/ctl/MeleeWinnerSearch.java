@@ -4,11 +4,10 @@ import com.keida.ctl.CrabOptimizer.Gear;
 import java.util.*;
 import static com.keida.ctl.GearCatalog.*;
 
-/** Melee attacks for WinnerSearch: weapon, attack style and set bonus.
- * XP depends on the style's attack bonus, Strength bonus, defence (Dinh's
- * bulwark only) and a few effects. MeleeWinnerModelTest compares this
- * projection with the authoritative scorer for every catalog item; a new
- * effect must be represented here. */
+/**
+ * Melee for {@link WinnerSearch}: weapon, style and set bonus decide everything but attack, Strength, defence (Dinh's
+ * bulwark) and a few effects. MeleeWinnerModelTest compares that with the scorer for every item.
+ */
 final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeKitWinners.MeleeKit> {
     // Inquisitor's pieces help crush only; the necklace obsidian weapons only.
     static final int INQUISITOR_HELM=1,INQUISITOR_BODY=2,INQUISITOR_LEGS=4,BERSERKER=8;
@@ -59,9 +58,10 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
     /** One weapon and style with a fixed set bonus. */
     final class Swing extends Attack {
         final BudgetOptimizer.Choice weapon;final Style style;final SetBonus set;
-        /** Scythe only. 0: unused. n: the first n-1 Void slots hold Void and
-         * slot n does not. Together these cover every kit without full Void
-         * once, so its rising charge cost is never understated. */
+        /**
+         * Scythe only, 0 if unused. With n, the first n-1 Void slots hold Void and slot n doesn't: that covers every kit
+         * without full Void once, so its charges are never priced too low.
+         */
         final int voidGap;
         final boolean obsidian,bulwark;
         private final double upkeep;private final int prayer;
@@ -75,8 +75,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
             double use=offenceCosts?0:TrainingResources.meleeWeaponCost(result(0,60,60,0),uptime,prices);
             upkeep=use+fixedUpkeep+(barrows(e)?100_000/15.0*uptime:0);
         }
-        /** Totals are independent of which slot supplies them, so the real
-         * scorer can price them through one stat-only item. */
+        /** It doesn't matter which slot gives the stats, so the scorer gets them all on one made-up item. */
         private CrabOptimizer.Result result(int flags,int accuracy,int damage,int guard){
             flags&=EFFECTS;
             long key=((((long)flags<<16|accuracy+(1<<15))<<16)|damage+(1<<15))<<20|guard+(1<<19);
@@ -153,8 +152,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
 
     // ---- Slot choices --------------------------------------------------
 
-    /** NONE never credits a set bonus, even for a kit that has one: its own
-     * set case values that kit exactly, so it cannot be lost. */
+    /** NONE never counts a set bonus. A kit that has one is found under that set. */
     private static boolean fits(Entry e,Swing swing){
         if(swing.set.pieces.containsKey(e.slot))return swing.set.has(e);
         int at=VOID_ORDER.indexOf(e.slot)+1;

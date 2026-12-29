@@ -4,8 +4,7 @@ import com.bestdps.calc.PrayerBonuses;
 import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 
-/** A session-local fixed-level XP query. The engine, target and data are static
- * for the lifetime of the plugin. No cross-session or persistent identity. */
+/** Everything one search depends on. */
 final class StyleQuery implements ResultCache.Query<StyleFrontier> {
     /** Owned items that can affect a search. Drinking a potion must not repeat one. */
     private static final Set<Integer> COUNTED=new HashSet<>(Set.of(CraftingLedger.ENHANCED_SEED,31109,31115));
@@ -31,8 +30,7 @@ final class StyleQuery implements ResultCache.Query<StyleFrontier> {
         this.range=range;this.lv=lv;this.owned=counted(owned);this.prices=Map.copyOf(prices);
         this.purchases=purchases;this.potion=potion;this.prayers=prayers;this.uptime=uptime;
         this.ammo=ammo;this.spell=spell;this.preview=preview;
-        // extra includes modeled quantities, boosts, charge and unlock assumptions.
-        // Character/mode switches discard the panel cache in resetSession.
+        // lv also holds supplies, boosts, charges and unlocks.
         key=List.of(range,lv.key(),
             this.owned,this.prices,purchases,potion,prayers.getRangedAccuracy(),prayers.getRangedStrength(),
             prayers.getMagicAccuracy(),prayers.getMagicDamagePercent(),uptime,ammo,spell==null?-1:spell.ordinal(),preview);

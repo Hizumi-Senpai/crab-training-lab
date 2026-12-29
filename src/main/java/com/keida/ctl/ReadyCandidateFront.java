@@ -5,11 +5,10 @@ import java.util.function.*;
 import com.bestdps.data.GearSlot;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 
-/** Local ordinary accessory dominance. Unlike economic projection, never
- * substitutes charge/recovery/set identities. Progression can use it only
- * in a fixed retained inventory, with earlier-or-equal unlock availability.
- * AFK retains defensive dimensions and uses the same entered health limit
- * for all candidates, not a simulated survival guarantee. */
+/**
+ * Drops plain accessories that another one beats in every way. Never touches sets, charges or recovery items. AFK also
+ * compares defence.
+ */
 final class ReadyCandidateFront {
     private ReadyCandidateFront(){}
     static int[] style(Item i,Item w,boolean range,boolean afk){
@@ -36,9 +35,7 @@ final class ReadyCandidateFront {
             if(legal.test(LevelProjection.at(base,skill,l)))return l;
         return target;
     }
-    /** Keep actual witnesses. Empty is removable only by a free ordinary
-     * piece that is legal from the first stage and componentwise nonnegative.
-     * Later unlocks cannot replace empty earlier in a progression route. */
+    /** An empty slot is only dropped for a free item that can be worn from the start and has no negative stats. */
     static <T> List<T> choices(List<T> rows,Function<T,int[]> stats,ToIntFunction<T> first,
                               int start,ToLongFunction<T> cost,ToIntFunction<T> id,boolean compress){
         var out=new ArrayList<T>();

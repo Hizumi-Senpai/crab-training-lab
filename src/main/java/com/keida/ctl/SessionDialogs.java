@@ -4,8 +4,7 @@ import java.awt.Component;
 import java.beans.PropertyChangeListener;
 import javax.swing.*;
 
-/** EDT-confined snapshot dialogs. Logout/disable invalidates the owner
- * and closes any dialog holding its old equipment or supply snapshot. */
+/** Windows that show a snapshot. Logging out closes them. */
 final class SessionDialogs {
     private static final String KEY="ctl.snapshot.session";
     private SessionDialogs(){}

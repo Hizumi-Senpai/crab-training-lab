@@ -4,8 +4,10 @@ import java.util.*;
 import java.util.function.*;
 import javax.swing.*;
 
-/** Items the user chose to keep in every suggestion, separately for each style.
- * Each is a row under the budget; clicking it lets the plugin choose again. */
+/**
+ * Items the player wants in every suggestion, per style. Each is a row under the budget; clicking it lets the plugin
+ * choose again.
+ */
 final class Pins extends JPanel {
     private static final String KEY="ctl_pin_";
     private final Map<String,Map<String,Integer>> styles=new TreeMap<>();

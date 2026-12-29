@@ -5,16 +5,14 @@ import com.keida.ctl.ProgressionSearch.Quote;
 import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
 
-/** Explicit fresh-market acquisition alternatives. May transform an explicitly retained uncharged base. Other owned
- * equipment-component combinations remain separate. A minimum starter batch is
- * allocated from physical stock before purchases, overlaps recurring use,
- * and is charged only once for a newly acquired state. Fixed-recipe surplus remains in the exact weapon charge pool; other
- * starter excess remains conservative and nontransferable. */
+/**
+ * Ways to make or charge gear from market parts or an uncharged item the player kept. The first batch of charges is paid
+ * once and stays with the weapon.
+ */
 final class ProgressionAcquisition {
     private ProgressionAcquisition(){}
     static Map<Integer,Double> starter(int id){
-        // Preserve the explicit activation whitelist, not every prepaid
-        // or recurring recipe identity. Deposits are settled separately.
+        // Deposits are settled separately.
         switch(id){
             case 12926:case 11905:case 22288:case 33326:
             case 12899:case 22292:case 33314:case 33318:
@@ -25,8 +23,7 @@ final class ProgressionAcquisition {
             default:return null;
         }
     }
-    // Exact state pairs for already-owned ornamented/enhanced variants.
-    // They are not aliases for an ordinary market purchase.
+    // Charged and uncharged pairs for ornamented versions, which the market doesn't sell.
     static int ownedActivationBase(int id){
         switch(id){
             case 22288:return 22290;
@@ -79,8 +76,7 @@ final class ProgressionAcquisition {
         var q=new ProgressionSearch.Quote(cost,-1,Map.of(),reserved,label,0,0,cost==0?0:base).initialCharges(charges);
         return cost==0?q.requiring(base):q;
     }
-    // Use the independently captured raw base price, never the existing
-    // single-kit charge-adjusted quote. Only canonical fresh states.
+    // Uses the plain market price, never one that already includes charges.
     static Quote melee(UpgradePlanner.Quote q){
         return melee(q,Set.of());
     }
@@ -99,8 +95,7 @@ final class ProgressionAcquisition {
         return new ProgressionSearch.Quote(0,-1,minimum,Map.of(),
             "Activate retained uncharged weapon and load minimum whole charge batch",0,0).requiring(base);
     }
-    // Enhanced crystal weapons: only base-colour corruption is modeled.
-    // Credit only entered historical progress and projected attacks.
+    // Corrupting a crystal weapon in its base colour. Only attacks the player entered or will make count toward it.
     static int corruptionBase(int id){return id==24551?23995:id==25867?25865:0;}
     static boolean enhancedCrystal(int id){return id==23995||id==25865||corruptionBase(id)>0;}
     static int inactiveEnhanced(int id){return id==23995?23997:id==25865?25862:0;}
@@ -128,8 +123,7 @@ final class ProgressionAcquisition {
                     "Buy inactive enhanced crystal weapon and reactivate with one shard",0,0,inactive).initialCharges(100);
                 q=q==null?buy:q.withAlternative(buy);
             }
-            // Keep existing Bowfa fresh recipe available to callers that
-            // supply stock directly; quote generation is bounded separately.
+            // Kept for callers that bring their own materials.
             if(seed||id==25865){
                 var fresh=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.ENHANCED_SEED,1.0,CraftingLedger.SHARDS,(double)create),
                     "Sing enhanced crystal weapon; 10000 initial charges",0,0).initialCharges(10000);
@@ -140,13 +134,11 @@ final class ProgressionAcquisition {
         int full=corruptionShards(id),fee=skilled?0:full/2;
         int inactive=inactiveEnhanced(source);
         long market=CraftingLedger.buy(raw,inactive,1);
-        // A fresh creation loads 10k charges, worth 100 shards of
-        // corruption credit. The NPC creation surcharge buys no charges.
+        // A new weapon holds 10,000 charges, worth 100 shards toward corruption. The fee buys no charges.
         if(seed)q=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.ENHANCED_SEED,1.0,CraftingLedger.SHARDS,(double)(create+full-100+fee)),
             "Sing and corrupt fresh enhanced weapon (base colour)",0,0);
         if(owned.contains(inactive)||market!=Long.MAX_VALUE){
-            // The inactive base must be activated first; that shard's
-            // charge credit offsets one shard of the corruption price.
+            // An inactive weapon needs one shard first, which counts toward the corruption price.
             if(owned.contains(inactive)){
                 var r=new ProgressionSearch.Quote(0,-1,Map.of(),Map.of(CraftingLedger.SHARDS,(double)(full+fee)),
                     "Reactivate and corrupt retained inactive weapon (base colour)",0,0).requiring(inactive);
@@ -193,9 +185,7 @@ final class ProgressionAcquisition {
         if(mask>0){
             if(!CraftingFacts.canUpgradeTreads(lv))return null;
             Quote result=null;
-            // A partial upgrade is not a tradeable base. It must exist at
-            // the start of the stage and be consumed, with only missing
-            // boots and tears charged. Fresh assembly remains an option.
+            // Half-upgraded treads can't be bought. They're used up, and only the missing boots and tears are paid for.
             for(int base:CraftingFacts.TREAD_STATES){
                 int installed=treadsMask(base);
                 if(installed==mask||(installed&mask)!=installed)continue;

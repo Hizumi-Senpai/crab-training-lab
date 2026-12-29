@@ -9,8 +9,7 @@ final class BudgetScale {
         if(index<0||index>last())throw new IllegalArgumentException("budget slider index");
         return index==last()?UNLIMITED:MILLIONS[index]*1_000_000L;
     }
-    // Positive custom budgets must never share the Owned / Free position.
-    // The exact GP field remains authoritative between slider stops.
+    // A small custom budget must not look like "Owned / Free" on the slider.
     static int position(long gp){
         if(gp==UNLIMITED)return last();
         int i=0;

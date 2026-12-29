@@ -3,7 +3,7 @@ package com.keida.ctl;
 import java.util.*;
 import net.runelite.api.Prayer;
 
-/** Observed player levels and standard melee prayer multipliers, not a potion identity detector. */
+/** The player's boosted levels and active melee prayers. */
 final class LiveBoosts {
     final int attack,strength,defence;
     final double accuracy,multiplier;

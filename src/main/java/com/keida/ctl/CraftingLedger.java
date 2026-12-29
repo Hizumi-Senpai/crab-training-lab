@@ -13,8 +13,7 @@ final class CraftingLedger {
     static String key(int id){return "ctl_material_"+id;}
     static boolean active(Levels lv){return lv.has(ACTIVE);}
     static int count(Levels lv,int id){return Math.max(0,lv.get(key(id)));}
-    /** Quantities, without the part no recipe could use. Otherwise every
-     * spent rune would look like a change and restart the searches. */
+    /** Only what a recipe could use. Otherwise every rune spent would restart the searches. */
     static Map<Integer,Integer> useful(Map<Integer,Integer> counts){
         var out=new HashMap<Integer,Integer>();
         counts.forEach((id,qty)->out.put(id,Math.min(qty,id==TEARS?25_000:id==SHARDS||id==21820?1_001:250)));
@@ -54,8 +53,7 @@ final class CraftingLedger {
         int tears=Math.max(0,count(lv,TEARS)-reservedTears);
         long direct=add(treads(boots,owned,prices,lv,tears),gloves?buy(prices,31106,1):0);
         if(!gloves||!owned.contains(31109)||!CraftingFacts.canCraftGloves(lv))return direct;
-        // All tears have the same GP replacement price; allocating them to gloves first
-        // is equivalent to allocating to boots first. Compare complete routes, not independent discounts.
+        // All tears cost the same, so it doesn't matter which item gets them first.
         long craft=owned.contains(19544)?0:buy(prices,19544,1);
         craft=add(craft,buy(prices,TEARS,Math.max(0,CraftingFacts.GLOVE_TEARS-tears)));
         craft=add(craft,treads(boots,owned,prices,lv,Math.max(0,tears-CraftingFacts.GLOVE_TEARS)));
@@ -107,8 +105,10 @@ final class CraftingLedger {
         }
         return add(add(total,shared),crystals(crystal,owned,prices,lv));
     }
-    /** No persisted bank quantities. A fresh simultaneous scan may increase credit;
-     * outside the bank, conservatively subtract inventory consumption, never double-count withdrawals. */
+    /**
+     * Material counts, never saved. Outside the bank, what leaves the inventory is subtracted and withdrawals aren't
+     * counted twice.
+     */
     static final class Snapshot {
         private Map<Integer,Integer> combined=Map.of(), previousInventory=Map.of();
         private boolean scanned;

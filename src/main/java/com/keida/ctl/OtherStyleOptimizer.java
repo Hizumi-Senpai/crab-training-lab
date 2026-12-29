@@ -33,9 +33,8 @@ final class OtherStyleOptimizer {
             plainName=gear.getNormalizedName();traits=GearTraits.of(this);
         }
         boolean matches(boolean range){return mode.equals("B")||mode.equals(range?"R":"M")||range&&mode.equals("A")||mode.equals("AM");}
-        // Items are shared by concurrent workers. Both caches are safe under
-        // races: the mask is one int derived from immutable names/IDs, and a
-        // permit pairs an immutable Levels with its answer in final fields.
+        // Items are shared between threads. Both caches are safe: they hold one value that anyone would work out the
+        // same.
         private int runeMask=-1;
         private Permit permit;
         private static final class Permit {
@@ -114,7 +113,7 @@ final class OtherStyleOptimizer {
     static boolean manualCape(Plan p,Set<Integer> owned){
         var cape=p.kit.get(GearSlot.CAPE);return cape!=null&&cape.rewardCape()&&!owns(owned,cape.id);
     }
-    // Ordinary prayer blessings occupy the physical ammo slot, not the damage engine's projectile slot.
+    // Blessings sit in the ammo slot but aren't ammunition.
     static final Map<Integer,String> BLESSINGS=Map.ofEntries(
         Map.entry(20235,"Ancient blessing"),Map.entry(20220,"Holy blessing"),Map.entry(20229,"Honourable blessing"),
         Map.entry(20226,"Peaceful blessing"),Map.entry(20223,"Unholy blessing"),Map.entry(20232,"War blessing"),
@@ -217,9 +216,7 @@ final class OtherStyleOptimizer {
         private State(Map<GearSlot,Item> k,int a,int d,long c,int repair,long traits){
             kit=k;accuracy=a;damage=d;cost=c;this.repair=repair;this.traits=traits;
         }
-        // Lower three bits count Moon pieces. Above them, one bit per
-        // Barrows slot and one for unknown degradation. A subset cannot cost
-        // more, even if an unknown supply makes both totals unavailable.
+        // Moon pieces in the lowest three bits, then a bit per Barrows slot and one for unknown wear.
         boolean noMoreRepairsThan(State s){
             return (repair&7)<=(s.repair&7)&&(repair&~7&~s.repair)==0;
         }
@@ -257,8 +254,10 @@ final class OtherStyleOptimizer {
             return new State(k,accuracy+accuracy(i,range),damage+damage(i,k,range),cost+price,repair+repair(i),traits+i.traits);
         }
     }
-    /** Drops every kit that a cheaper or equally cheap one matches or beats. Kits are only compared if their
-     * relevant traits are the same. */
+    /**
+     * Drops every kit that a cheaper or equally cheap one matches or beats. Only kits with the same relevant traits are
+     * compared.
+     */
     static List<State> prune(List<State> states,long relevant,boolean materialAware,Set<Integer> owned,boolean setsClosed){
         states.sort(Comparator.comparingLong((State s)->s.cost)
             .thenComparing(Comparator.comparingInt((State s)->s.accuracy).reversed())
@@ -280,7 +279,7 @@ final class OtherStyleOptimizer {
     private static final class Dominance {
         /** Best damage of all cheaper kits, by accuracy rank (a Fenwick tree of maximums). */
         final int[] cheaper;
-        /** Kits at the current price. Running costs decide between those, so they're compared like for like. */
+        /** Kits at the current price. Running costs decide between those. */
         final Map<Long,List<State>> samePrice=new HashMap<>();
         long cost=-1;
         Dominance(int width){cheaper=new int[width+1];Arrays.fill(cheaper,Integer.MIN_VALUE);}
@@ -471,8 +470,10 @@ final class OtherStyleOptimizer {
     static void checkCancelled(){
         if(Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();
     }
-    /** Every combination of accessories worth its price with this kind of attack. The weapon only stands in for its context,
-     * unless it shares crafting materials with them: then its price is part of the total. */
+    /**
+     * Every combination of accessories worth its price for this kind of attack. The weapon only counts if it shares
+     * crafting materials with them.
+     */
     static List<State> accessories(Item w,long relevant,long wc,boolean priced,boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,
             boolean ledger,StyleCandidates.Candidates candidates,XpSearchGuard guard){
         var empty=new State(Map.of(GearSlot.WEAPON,w),0,0,0);

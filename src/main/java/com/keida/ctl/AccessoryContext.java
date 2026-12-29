@@ -4,10 +4,7 @@ import java.util.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleAcquisition.*;
 
-/**
- * Weapons and spells in the same context share one list of accessory kits. Valid only inside one query,
- * which fixes prices, eligibility, budget and model.
- */
+/** Weapons and spells in the same context share one list of accessory kits. Only valid within one search. */
 final class AccessoryContext {
     /** Ranged weapons that hit with Strength instead. */
     private final boolean strength;

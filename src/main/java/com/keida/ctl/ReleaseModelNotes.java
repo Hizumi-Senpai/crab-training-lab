@@ -3,9 +3,7 @@ package com.keida.ctl;
 import com.bestdps.data.GearSlot;
 import java.util.*;
 
-/** Visible release caveats for known independent-reference gaps.
- * Do not turn reference participation into a certification of game behavior.
- */
+/** Shown next to results that aren't confirmed in game. */
 final class ReleaseModelNotes {
     private ReleaseModelNotes(){}
     static String style(StyleScoring.Plan p){
