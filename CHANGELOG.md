@@ -4,6 +4,7 @@
 
 - Ranged and Magic searches are 4 to 5 times faster and use about a quarter of
   the memory.
+- Melee searches are about 8 times faster and use an eighth of the memory.
 - Removed the experimental tools: Progression, AFK gear, AFK profiles and
   Manual casting. Their code is kept on the branch research/experimental-tools.
 

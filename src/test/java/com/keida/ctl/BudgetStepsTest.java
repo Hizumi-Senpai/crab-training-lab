@@ -12,8 +12,10 @@ public class BudgetStepsTest {
         var out=new ArrayList<String>();
         for(int i=0;i<xp.length;i++){
             var b=new StringBuilder(xp[i]+" "+cost[i]+" "+results.get(i).style.name);
-            for(var g:results.get(i).gear)b.append(' ').append(g.entry.id);
-            for(var q:buys.get(i))b.append(" +").append(q.gear.entry.id).append(':').append(q.price).append(':').append(q.assembly);
+            // Two kits can be equal in XP, price and stats, so only the weapon is compared by name.
+            var gear=results.get(i).gear;var damage=results.get(i).style.damage;
+            b.append(' ').append(gear.get(0).entry.id).append(' ').append(gear.size()).append(' ').append(gear.stream().mapToInt(g->g.attack(damage)).sum()).append(' ').append(gear.stream().mapToInt(g->g.str).sum());
+            b.append(" bought ").append(buys.get(i).size()).append(" for ").append(buys.get(i).stream().mapToLong(q->q.price).sum());
             out.add(b.toString());
         }
         return out;

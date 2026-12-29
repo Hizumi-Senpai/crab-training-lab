@@ -28,6 +28,8 @@ public final class DpsCalculator
 	private static final String[] KARIL = {"karil's crossbow", "karil's coif", "karil's leathertop", "karil's leatherskirt", "amulet of the damned"};
 	private static final String[] AHRIM = {"ahrim's staff", "ahrim's hood", "ahrim's robetop", "ahrim's robeskirt", "amulet of the damned"};
 	private static final String[] TWO_ROLLS = {"earthbound tecpatl", "sulphur blades", "glacial temotli", "torag's hammers"};
+	private static final String[] MELEE_RULES = {"soulreaper axe", "bulwark", "keris partisan of amascut", "colossal blade", "osmumten's fang",
+		"scythe of vitur", "dual macuahuitl", "verac's flail", "dharok's greataxe"};
 	private static final String[] TZHAAR = {"tzhaar-ket-em", "tzhaar-ket-om", "toktz-xil-ak", "toktz-xil-ek", "toktz-mej-tal"};
 	private static final String[] OBSIDIAN = {"obsidian helmet", "obsidian platebody", "obsidian platelegs"};
 	private static final String[] POWERED = {"trident", "thammaron", "accursed sceptre", "sanguinesti", "tumeken", "warped sceptre", "eye of ayak"};
@@ -38,6 +40,16 @@ public final class DpsCalculator
 
 	public DpsCalculator() { this(true); }
 	public DpsCalculator(boolean includeNonXpDamage) { this.includeNonXpDamage = includeNonXpDamage; }
+
+	/** Whether a melee weapon has a rule of its own below. All others differ only in stats and speed. */
+	public static boolean hasMeleeRule(GearItem weapon)
+	{
+		for (String[] group : new String[][]{MELEE_RULES, TWO_ROLLS, TZHAAR})
+		{
+			for (String name : group) if (weapon.getNormalizedName().contains(name)) return true;
+		}
+		return false;
+	}
 
 	/** Stance bonus: 3 accurate or aggressive, 1 controlled, 0 otherwise. */
 	public DpsResult melee(AttackRequest request, Loadout loadout, String attackType, int accurate, int aggressive)
