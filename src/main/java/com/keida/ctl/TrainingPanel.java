@@ -470,7 +470,7 @@ class TrainingPanel extends PluginPanel {
             about.append("<br>Str ").append(GearExplanation.signed(o.item.str)).append(" · ").append(o.result.style.damage).append(" ").append(GearExplanation.signed(o.item.attack(o.result.style.damage)));
             if(GearCatalog.soulreaper(e))about.append("<br>").append(GearCatalog.soulreaperStacks(levels)).append(" stacks assumed");
             if(GearCatalog.chargedObligator(e))about.append("<br>Thrust uses charges; Smash is free");
-            if(GearCatalog.chargedScythe(e))about.append("<br>Charged · upkeep extra");
+            if(GearCatalog.chargedScythe(e))about.append("<br>Uses charges");
             rows.add(new ItemList.Row(e.id,e.name,o.result.xp-base.xp,about.toString(),"Click for a quick look with only this item changed",()->use(o,base),()->previewSwap(o,base)));
         }
         var worn=base.gear.stream().map(g->g.entry.name).collect(Collectors.toSet());
@@ -580,8 +580,7 @@ class TrainingPanel extends PluginPanel {
         return (kit.style.stance==Stance.CONTROLLED?"<br>"+Text.of("split-xp"):"")
             +(GearCatalog.dharok(weapon)?"<br>Dharok assumed HP: "+GearCatalog.dharokHp(levels)+"/"+levels.hp:"")
             +(GearCatalog.soulreaper(weapon)?"<br>Soulreaper: "+GearCatalog.soulreaperStacks(levels)+" stacks assumed.":"")
-            +(GearCatalog.chargedObligator(weapon)&&!kit.style.name.equals("Smash")?Text.of("charged-thrust-2"):"")
-            +(GearCatalog.chargedScythe(weapon)?"<br>Scythe charges cost extra.":"");
+            +(GearCatalog.chargedObligator(weapon)&&!kit.style.name.equals("Smash")?Text.of("charged-thrust-2"):"");
     }
     /** Fill the gear picture. worn also shows equipped items that the estimate leaves out. */
     private void showGear(Result kit,List<Quote> purchases,boolean worn){
