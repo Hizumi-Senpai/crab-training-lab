@@ -1,88 +1,303 @@
 # id	name	slot	category	ticks	twoHanded	mechanic	attack	strength	defence	ranged	magic	hitpoints	extraRequirements
 35	Excalibur	WEAPON	Slash Sword	5	false	NORMAL	20	0	0	0	0	0	-
+278	Cattleprod	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+426	Priest gown (top)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+428	Priest gown (bottom)	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+538	Druid's robe	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+540	Druid's robe top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+542	Monk's robe	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+544	Monk's robe top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+546	Shade robe top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+548	Shade robe	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+577	Blue wizard robe	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+579	Blue wizard hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+581	Black robe	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+616	Beads of the Dead	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+656	Pink hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+658	Green hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+660	Blue hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+662	Cream hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+664	Turquoise hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+667	Blurite sword	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+746	Dark dagger	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+747	Glowing dagger	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+772	Dramen staff	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+775	Cooking gauntlets	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+776	Goldsmith gauntlets	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+778	Steel gauntlets	HANDS		0	false	NORMAL	0	0	5	0	0	0	-
+975	Machete	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+1017	Wizard hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+1033	Zamorak monk bottom	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+1035	Zamorak monk top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+1063	Leather vambraces	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+1067	Iron platelegs	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+1069	Steel platelegs	LEGS		0	false	NORMAL	0	0	5	0	0	0	-
+1071	Mithril platelegs	LEGS		0	false	NORMAL	0	0	20	0	0	0	-
+1073	Adamant platelegs	LEGS		0	false	NORMAL	0	0	30	0	0	0	-
+1075	Bronze platelegs	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+1077	Black platelegs	LEGS		0	false	NORMAL	0	0	10	0	0	0	-
+1079	Rune platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+1081	Iron plateskirt	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+1083	Steel plateskirt	LEGS		0	false	NORMAL	0	0	5	0	0	0	-
+1085	Mithril plateskirt	LEGS		0	false	NORMAL	0	0	20	0	0	0	-
+1087	Bronze plateskirt	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+1089	Black plateskirt	LEGS		0	false	NORMAL	0	0	10	0	0	0	-
+1091	Adamant plateskirt	LEGS		0	false	NORMAL	0	0	30	0	0	0	-
+1093	Rune plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+1095	Leather chaps	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+1101	Iron chainbody	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+1103	Bronze chainbody	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+1105	Steel chainbody	BODY		0	false	NORMAL	0	0	5	0	0	0	-
+1107	Black chainbody	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+1109	Mithril chainbody	BODY		0	false	NORMAL	0	0	20	0	0	0	-
+1111	Adamant chainbody	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+1113	Rune chainbody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+1115	Iron platebody	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+1117	Bronze platebody	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+1119	Steel platebody	BODY		0	false	NORMAL	0	0	5	0	0	0	-
+1121	Mithril platebody	BODY		0	false	NORMAL	0	0	20	0	0	0	-
+1123	Adamant platebody	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+1125	Black platebody	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+1127	Rune platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+1129	Leather body	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+1137	Iron med helm	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+1139	Bronze med helm	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+1141	Steel med helm	HEAD		0	false	NORMAL	0	0	5	0	0	0	-
+1143	Mithril med helm	HEAD		0	false	NORMAL	0	0	20	0	0	0	-
+1145	Adamant med helm	HEAD		0	false	NORMAL	0	0	30	0	0	0	-
+1147	Rune med helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+1149	Dragon med helm	HEAD		0	false	NORMAL	0	0	60	0	0	0	-
+1151	Black med helm	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+1153	Iron full helm	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+1155	Bronze full helm	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+1157	Steel full helm	HEAD		0	false	NORMAL	0	0	5	0	0	0	-
+1159	Mithril full helm	HEAD		0	false	NORMAL	0	0	20	0	0	0	-
+1161	Adamant full helm	HEAD		0	false	NORMAL	0	0	30	0	0	0	-
+1163	Rune full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+1165	Black full helm	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+1167	Leather cowl	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+1173	Bronze sq shield	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+1175	Iron sq shield	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+1177	Steel sq shield	SHIELD		0	false	NORMAL	0	0	5	0	0	0	-
+1179	Black sq shield	SHIELD		0	false	NORMAL	0	0	10	0	0	0	-
+1181	Mithril sq shield	SHIELD		0	false	NORMAL	0	0	20	0	0	0	-
+1183	Adamant sq shield	SHIELD		0	false	NORMAL	0	0	30	0	0	0	-
+1185	Rune sq shield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+1187	Dragon sq shield	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
+1189	Bronze kiteshield	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+1191	Iron kiteshield	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+1193	Steel kiteshield	SHIELD		0	false	NORMAL	0	0	5	0	0	0	-
+1195	Black kiteshield	SHIELD		0	false	NORMAL	0	0	10	0	0	0	-
+1197	Mithril kiteshield	SHIELD		0	false	NORMAL	0	0	20	0	0	0	-
+1199	Adamant kiteshield	SHIELD		0	false	NORMAL	0	0	30	0	0	0	-
+1201	Rune kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+1203	Iron dagger	WEAPON	Stab Sword	4	false	NORMAL	1	0	0	0	0	0	-
+1205	Bronze dagger	WEAPON	Stab Sword	4	false	NORMAL	1	0	0	0	0	0	-
 1207	Steel dagger	WEAPON	Stab Sword	4	false	NORMAL	5	0	0	0	0	0	-
 1209	Mithril dagger	WEAPON	Stab Sword	4	false	NORMAL	20	0	0	0	0	0	-
 1211	Adamant dagger	WEAPON	Stab Sword	4	false	NORMAL	30	0	0	0	0	0	-
 1213	Rune dagger	WEAPON	Stab Sword	4	false	NORMAL	40	0	0	0	0	0	-
 1215	Dragon dagger	WEAPON	Stab Sword	4	false	NORMAL	60	0	0	0	0	0	-
 1217	Black dagger	WEAPON	Stab Sword	4	false	NORMAL	10	0	0	0	0	0	-
+1237	Bronze spear	WEAPON	Spear	4	true	NORMAL	1	0	0	0	0	0	-
+1239	Iron spear	WEAPON	Spear	4	true	NORMAL	1	0	0	0	0	0	-
 1241	Steel spear	WEAPON	Spear	4	true	NORMAL	5	0	0	0	0	0	-
 1243	Mithril spear	WEAPON	Spear	4	true	NORMAL	20	0	0	0	0	0	-
 1245	Adamant spear	WEAPON	Spear	4	true	NORMAL	30	0	0	0	0	0	-
 1247	Rune spear	WEAPON	Spear	4	true	NORMAL	40	0	0	0	0	0	-
 1249	Dragon spear	WEAPON	Spear	4	true	NORMAL	60	0	0	0	0	0	-
-1269	Steel pickaxe	WEAPON	Pickaxe	5	false	NORMAL	5	0	0	0	0	0	mining=6
-1271	Adamant pickaxe	WEAPON	Pickaxe	5	false	NORMAL	30	0	0	0	0	0	mining=31
-1273	Mithril pickaxe	WEAPON	Pickaxe	5	false	NORMAL	20	0	0	0	0	0	mining=21
-1275	Rune pickaxe	WEAPON	Pickaxe	5	false	NORMAL	40	0	0	0	0	0	mining=41
+1265	Bronze pickaxe	WEAPON	Pickaxe	5	false	NORMAL	1	0	0	0	0	0	-
+1267	Iron pickaxe	WEAPON	Pickaxe	5	false	NORMAL	1	0	0	0	0	0	-
+1269	Steel pickaxe	WEAPON	Pickaxe	5	false	NORMAL	5	0	0	0	0	0	-
+1271	Adamant pickaxe	WEAPON	Pickaxe	5	false	NORMAL	30	0	0	0	0	0	-
+1273	Mithril pickaxe	WEAPON	Pickaxe	5	false	NORMAL	20	0	0	0	0	0	-
+1275	Rune pickaxe	WEAPON	Pickaxe	5	false	NORMAL	40	0	0	0	0	0	-
+1277	Bronze shortsword	WEAPON	Stab Sword	4	false	NORMAL	1	0	0	0	0	0	-
+1279	Iron shortsword	WEAPON	Stab Sword	4	false	NORMAL	1	0	0	0	0	0	-
 1281	Steel shortsword	WEAPON	Stab Sword	4	false	NORMAL	5	0	0	0	0	0	-
 1283	Black shortsword	WEAPON	Stab Sword	4	false	NORMAL	10	0	0	0	0	0	-
 1285	Mithril shortsword	WEAPON	Stab Sword	4	false	NORMAL	20	0	0	0	0	0	-
 1287	Adamant shortsword	WEAPON	Stab Sword	4	false	NORMAL	30	0	0	0	0	0	-
 1289	Rune shortsword	WEAPON	Stab Sword	4	false	NORMAL	40	0	0	0	0	0	-
+1291	Bronze longsword	WEAPON	Slash Sword	5	false	NORMAL	1	0	0	0	0	0	-
+1293	Iron longsword	WEAPON	Slash Sword	5	false	NORMAL	1	0	0	0	0	0	-
 1295	Steel longsword	WEAPON	Slash Sword	5	false	NORMAL	5	0	0	0	0	0	-
 1297	Black longsword	WEAPON	Slash Sword	5	false	NORMAL	10	0	0	0	0	0	-
 1299	Mithril longsword	WEAPON	Slash Sword	5	false	NORMAL	20	0	0	0	0	0	-
 1301	Adamant longsword	WEAPON	Slash Sword	5	false	NORMAL	30	0	0	0	0	0	-
 1303	Rune longsword	WEAPON	Slash Sword	5	false	NORMAL	40	0	0	0	0	0	-
 1305	Dragon longsword	WEAPON	Slash Sword	5	false	NORMAL	60	0	0	0	0	0	-
+1307	Bronze 2h sword	WEAPON	2h Sword	7	true	NORMAL	1	0	0	0	0	0	-
+1309	Iron 2h sword	WEAPON	2h Sword	7	true	NORMAL	1	0	0	0	0	0	-
 1311	Steel 2h sword	WEAPON	2h Sword	7	true	NORMAL	5	0	0	0	0	0	-
 1313	Black 2h sword	WEAPON	2h Sword	7	true	NORMAL	10	0	0	0	0	0	-
 1315	Mithril 2h sword	WEAPON	2h Sword	7	true	NORMAL	20	0	0	0	0	0	-
 1317	Adamant 2h sword	WEAPON	2h Sword	7	true	NORMAL	30	0	0	0	0	0	-
 1319	Rune 2h sword	WEAPON	2h Sword	7	true	NORMAL	40	0	0	0	0	0	-
+1321	Bronze scimitar	WEAPON	Slash Sword	4	false	NORMAL	1	0	0	0	0	0	-
+1323	Iron scimitar	WEAPON	Slash Sword	4	false	NORMAL	1	0	0	0	0	0	-
 1325	Steel scimitar	WEAPON	Slash Sword	4	false	NORMAL	5	0	0	0	0	0	-
 1327	Black scimitar	WEAPON	Slash Sword	4	false	NORMAL	10	0	0	0	0	0	-
 1329	Mithril scimitar	WEAPON	Slash Sword	4	false	NORMAL	20	0	0	0	0	0	-
 1331	Adamant scimitar	WEAPON	Slash Sword	4	false	NORMAL	30	0	0	0	0	0	-
 1333	Rune scimitar	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	-
-1339	Steel warhammer	WEAPON	Blunt	6	false	NORMAL	5	0	0	0	0	0	-
-1341	Black warhammer	WEAPON	Blunt	6	false	NORMAL	10	0	0	0	0	0	-
-1343	Mithril warhammer	WEAPON	Blunt	6	false	NORMAL	20	0	0	0	0	0	-
-1345	Adamant warhammer	WEAPON	Blunt	6	false	NORMAL	30	0	0	0	0	0	-
-1347	Rune warhammer	WEAPON	Blunt	6	false	NORMAL	40	0	0	0	0	0	-
+1335	Iron warhammer	WEAPON	Blunt	6	false	NORMAL	0	1	0	0	0	0	-
+1337	Bronze warhammer	WEAPON	Blunt	6	false	NORMAL	0	1	0	0	0	0	-
+1339	Steel warhammer	WEAPON	Blunt	6	false	NORMAL	0	5	0	0	0	0	-
+1341	Black warhammer	WEAPON	Blunt	6	false	NORMAL	0	10	0	0	0	0	-
+1343	Mithril warhammer	WEAPON	Blunt	6	false	NORMAL	0	20	0	0	0	0	-
+1345	Adamant warhammer	WEAPON	Blunt	6	false	NORMAL	0	30	0	0	0	0	-
+1347	Rune warhammer	WEAPON	Blunt	6	false	NORMAL	0	40	0	0	0	0	-
+1349	Iron axe	WEAPON	Axe	5	false	NORMAL	1	0	0	0	0	0	-
+1351	Bronze axe	WEAPON	Axe	5	false	NORMAL	1	0	0	0	0	0	-
 1353	Steel axe	WEAPON	Axe	5	false	NORMAL	5	0	0	0	0	0	-
 1355	Mithril axe	WEAPON	Axe	5	false	NORMAL	20	0	0	0	0	0	-
 1357	Adamant axe	WEAPON	Axe	5	false	NORMAL	30	0	0	0	0	0	-
 1359	Rune axe	WEAPON	Axe	5	false	NORMAL	40	0	0	0	0	0	-
 1361	Black axe	WEAPON	Axe	5	false	NORMAL	10	0	0	0	0	0	-
+1363	Iron battleaxe	WEAPON	Axe	6	false	NORMAL	1	0	0	0	0	0	-
 1365	Steel battleaxe	WEAPON	Axe	6	false	NORMAL	5	0	0	0	0	0	-
 1367	Black battleaxe	WEAPON	Axe	6	false	NORMAL	10	0	0	0	0	0	-
 1369	Mithril battleaxe	WEAPON	Axe	6	false	NORMAL	20	0	0	0	0	0	-
 1371	Adamant battleaxe	WEAPON	Axe	6	false	NORMAL	30	0	0	0	0	0	-
 1373	Rune battleaxe	WEAPON	Axe	6	false	NORMAL	40	0	0	0	0	0	-
+1375	Bronze battleaxe	WEAPON	Axe	6	false	NORMAL	1	0	0	0	0	0	-
 1377	Dragon battleaxe	WEAPON	Axe	6	false	NORMAL	60	0	0	0	0	0	-
+1389	Magic staff	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+1391	Battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
+1393	Fire battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
+1395	Water battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
+1397	Air battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
+1399	Earth battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 1401	Mystic fire staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 1403	Mystic water staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 1405	Mystic air staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 1407	Mystic earth staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 1409	Iban's staff	WEAPON	Staff	5	false	NORMAL	50	0	0	0	50	0	-
+1420	Iron mace	WEAPON	Spiked	4	false	NORMAL	1	0	0	0	0	0	-
+1422	Bronze mace	WEAPON	Spiked	4	false	NORMAL	1	0	0	0	0	0	-
 1424	Steel mace	WEAPON	Spiked	4	false	NORMAL	5	0	0	0	0	0	-
 1426	Black mace	WEAPON	Spiked	4	false	NORMAL	10	0	0	0	0	0	-
 1428	Mithril mace	WEAPON	Spiked	4	false	NORMAL	20	0	0	0	0	0	-
 1430	Adamant mace	WEAPON	Spiked	4	false	NORMAL	30	0	0	0	0	0	-
 1432	Rune mace	WEAPON	Spiked	4	false	NORMAL	40	0	0	0	0	0	-
 1434	Dragon mace	WEAPON	Spiked	4	false	NORMAL	60	0	0	0	0	0	-
+1478	Amulet of accuracy	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+1495	Klank's gauntlets	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+1718	Holy symbol	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+1724	Unholy symbol	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+1727	Amulet of magic	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+1731	Amulet of power	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+2402	Silverlight	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
 2415	Saradomin staff	WEAPON	Staff	4	false	NORMAL	0	0	0	0	60	0	-
 2416	Guthix staff	WEAPON	Staff	4	false	NORMAL	0	0	0	0	60	0	-
 2417	Zamorak staff	WEAPON	Staff	4	false	NORMAL	0	0	0	0	60	0	-
+2460	Assorted flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2462	Red flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2464	Blue flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2466	Yellow flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2468	Purple flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2470	Orange flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2472	Mixed flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2474	White flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2476	Black flowers	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+2583	Black platebody (t)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+2585	Black platelegs (t)	LEGS		0	false	NORMAL	0	0	10	0	0	0	-
+2587	Black full helm (t)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+2589	Black kiteshield (t)	SHIELD		0	false	NORMAL	0	0	10	0	0	0	-
+2591	Black platebody (g)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+2593	Black platelegs (g)	LEGS		0	false	NORMAL	0	0	10	0	0	0	-
+2595	Black full helm (g)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+2597	Black kiteshield (g)	SHIELD		0	false	NORMAL	0	0	10	0	0	0	-
+2599	Adamant platebody (t)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+2601	Adamant platelegs (t)	LEGS		0	false	NORMAL	0	0	30	0	0	0	-
+2603	Adamant kiteshield (t)	SHIELD		0	false	NORMAL	0	0	30	0	0	0	-
+2605	Adamant full helm (t)	HEAD		0	false	NORMAL	0	0	30	0	0	0	-
+2607	Adamant platebody (g)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+2609	Adamant platelegs (g)	LEGS		0	false	NORMAL	0	0	30	0	0	0	-
+2611	Adamant kiteshield (g)	SHIELD		0	false	NORMAL	0	0	30	0	0	0	-
+2613	Adamant full helm (g)	HEAD		0	false	NORMAL	0	0	30	0	0	0	-
+2615	Rune platebody (g)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+2617	Rune platelegs (g)	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+2619	Rune full helm (g)	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+2621	Rune kiteshield (g)	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+2623	Rune platebody (t)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+2625	Rune platelegs (t)	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+2627	Rune full helm (t)	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+2629	Rune kiteshield (t)	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+2653	Zamorak platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+2655	Zamorak platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+2657	Zamorak full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+2659	Zamorak kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+2661	Saradomin platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+2663	Saradomin platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+2665	Saradomin full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+2667	Saradomin kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+2669	Guthix platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+2671	Guthix platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+2673	Guthix full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+2675	Guthix kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+2900	Grey hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+2910	Red hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+2920	Yellow hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+2930	Teal hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+2940	Purple hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+2952	Wolfbane	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+2961	Silver sickle	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+2963	Silver sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
 3053	Lava battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 3054	Mystic lava staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
+3095	Bronze claws	WEAPON	Claw	4	true	NORMAL	1	0	0	0	0	0	-
+3096	Iron claws	WEAPON	Claw	4	true	NORMAL	1	0	0	0	0	0	-
 3097	Steel claws	WEAPON	Claw	4	true	NORMAL	5	0	0	0	0	0	-
 3098	Black claws	WEAPON	Claw	4	true	NORMAL	10	0	0	0	0	0	-
 3099	Mithril claws	WEAPON	Claw	4	true	NORMAL	20	0	0	0	0	0	-
 3100	Adamant claws	WEAPON	Claw	4	true	NORMAL	30	0	0	0	0	0	-
 3101	Rune claws	WEAPON	Claw	4	true	NORMAL	40	0	0	0	0	0	-
+3107	Spiked boots	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+3140	Dragon chainbody	BODY		0	false	NORMAL	0	0	60	0	0	0	-
+3190	Bronze halberd	WEAPON	Polearm	7	true	NORMAL	1	0	0	0	0	0	-
+3192	Iron halberd	WEAPON	Polearm	7	true	NORMAL	1	0	0	0	0	0	-
 3194	Steel halberd	WEAPON	Polearm	7	true	NORMAL	5	0	0	0	0	0	-
 3196	Black halberd	WEAPON	Polearm	7	true	NORMAL	10	5	0	0	0	0	-
 3198	Mithril halberd	WEAPON	Polearm	7	true	NORMAL	20	10	0	0	0	0	-
 3200	Adamant halberd	WEAPON	Polearm	7	true	NORMAL	30	15	0	0	0	0	-
 3202	Rune halberd	WEAPON	Polearm	7	true	NORMAL	40	20	0	0	0	0	-
 3204	Dragon halberd	WEAPON	Polearm	7	true	NORMAL	60	30	0	0	0	0	-
+3472	Black plateskirt (t)	LEGS		0	false	NORMAL	0	0	10	0	0	0	-
+3473	Black plateskirt (g)	LEGS		0	false	NORMAL	0	0	10	0	0	0	-
+3474	Adamant plateskirt (t)	LEGS		0	false	NORMAL	0	0	30	0	0	0	-
+3475	Adamant plateskirt (g)	LEGS		0	false	NORMAL	0	0	30	0	0	0	-
+3476	Rune plateskirt (g)	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3477	Rune plateskirt (t)	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3478	Zamorak plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3479	Saradomin plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3480	Guthix plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3481	Gilded platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+3483	Gilded platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3485	Gilded plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+3486	Gilded full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+3488	Gilded kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
 3751	Berserker helm	HEAD		0	false	NORMAL	0	0	45	0	0	0	-
 3753	Warrior helm	HEAD		0	false	NORMAL	0	0	45	0	0	0	-
 3757	Fremennik blade	WEAPON	Slash Sword	4	false	NORMAL	30	0	0	0	0	0	-
+3797	Fremennik hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+3839	Damaged book (Saradomin)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+3840	Holy book	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+3841	Damaged book (Zamorak)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+3842	Unholy book	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+3843	Damaged book (Guthix)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+3844	Book of Balance	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+3899	Iron sickle	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
 4068	Decorative sword (red)	WEAPON	Slash Sword	5	false	NORMAL	5	0	0	0	0	0	-
+4081	Salve amulet	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
+4086	Trollweiss	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+4087	Dragon platelegs	LEGS		0	false	NORMAL	0	0	60	0	0	0	-
+4119	Bronze boots	FEET		0	false	NORMAL	0	0	1	0	0	0	-
+4121	Iron boots	FEET		0	false	NORMAL	0	0	1	0	0	0	-
+4123	Steel boots	FEET		0	false	NORMAL	0	0	5	0	0	0	-
+4125	Black boots	FEET		0	false	NORMAL	0	0	10	0	0	0	-
+4127	Mithril boots	FEET		0	false	NORMAL	0	0	20	0	0	0	-
 4129	Adamant boots	FEET		0	false	NORMAL	0	0	30	0	0	0	-
 4131	Rune boots	FEET		0	false	NORMAL	0	0	40	0	0	0	-
 4151	Abyssal whip	WEAPON	Whip	4	false	NORMAL	70	0	0	0	0	0	-
@@ -91,14 +306,39 @@
 4170	Slayer's staff	WEAPON	Staff	4	false	NORMAL	0	0	0	0	50	0	slayer=55
 4503	Decorative sword (white)	WEAPON	Slash Sword	5	false	NORMAL	5	0	0	0	0	0	-
 4508	Decorative sword (gold)	WEAPON	Slash Sword	5	false	NORMAL	5	0	0	0	0	0	-
+4566	Rubber chicken	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
 4580	Black spear	WEAPON	Spear	4	true	NORMAL	10	0	0	0	0	0	-
+4585	Dragon plateskirt	LEGS		0	false	NORMAL	0	0	60	0	0	0	-
 4587	Dragon scimitar	WEAPON	Slash Sword	4	false	NORMAL	60	0	0	0	0	0	-
+4599	Oak blackjack	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+4600	Willow blackjack	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
 4675	Ancient staff	WEAPON	Staff	4	false	NORMAL	50	0	0	0	50	0	-
 4747	Torag's hammers	WEAPON	Blunt	5	true	DOUBLE	70	70	0	0	0	0	-
 4958	Torag's hammers	WEAPON	Blunt	5	true	DOUBLE	70	70	0	0	0	0	-
 4959	Torag's hammers	WEAPON	Blunt	5	true	DOUBLE	70	70	0	0	0	0	-
 4960	Torag's hammers	WEAPON	Blunt	5	true	DOUBLE	70	70	0	0	0	0	-
 4961	Torag's hammers	WEAPON	Blunt	5	true	DOUBLE	70	70	0	0	0	0	-
+5016	Bone spear	WEAPON	Spear	6	false	NORMAL	0	0	0	0	0	0	-
+5018	Bone club	WEAPON	Blunt	6	false	NORMAL	0	0	0	0	0	0	-
+5574	Initiate sallet	HEAD		0	false	NORMAL	0	0	20	0	0	0	prayer=10
+5575	Initiate hauberk	BODY		0	false	NORMAL	0	0	20	0	0	0	prayer=10
+5576	Initiate cuisse	LEGS		0	false	NORMAL	0	0	20	0	0	0	prayer=10
+6106	Ghostly boots	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+6107	Ghostly robe (top)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+6108	Ghostly robe (bottom)	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+6109	Ghostly hood	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+6110	Ghostly gloves	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+6111	Ghostly cloak	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+6313	Opal machete	WEAPON	Slash Sword	4	false	NORMAL	0	0	0	0	0	0	-
+6315	Jade machete	WEAPON	Slash Sword	4	false	NORMAL	0	0	0	0	0	0	-
+6317	Red topaz machete	WEAPON	Slash Sword	4	false	NORMAL	0	0	0	0	0	0	-
+6408	Oak blackjack(o)	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+6410	Oak blackjack(d)	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+6412	Willow blackjack(o)	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+6414	Willow blackjack(d)	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+6416	Maple blackjack	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+6418	Maple blackjack(o)	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
+6420	Maple blackjack(d)	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
 6523	Toktz-xil-ak	WEAPON	Stab Sword	4	false	NORMAL	60	0	0	0	0	0	-
 6524	Toktz-ket-xil	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
 6525	Toktz-xil-ek	WEAPON	Slash Sword	4	false	NORMAL	60	0	0	0	0	0	-
@@ -107,34 +347,133 @@
 6528	Tzhaar-ket-om	WEAPON	Blunt	7	true	NORMAL	0	60	0	0	0	0	-
 6562	Mud battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 6563	Mystic mud staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
-6587	White claws	WEAPON	Claw	4	true	NORMAL	10	0	0	0	0	0	-
-6589	White battleaxe	WEAPON	Axe	6	false	NORMAL	10	0	0	0	0	0	-
-6591	White dagger	WEAPON	Stab Sword	4	false	NORMAL	10	0	0	0	0	0	-
-6599	White halberd	WEAPON	Polearm	7	true	NORMAL	10	5	0	0	0	0	-
-6601	White mace	WEAPON	Spiked	4	false	NORMAL	10	0	0	0	0	0	-
-6603	White magic staff	WEAPON	Staff	5	false	NORMAL	10	0	0	0	0	0	-
-6605	White shortsword	WEAPON	Stab Sword	4	false	NORMAL	10	0	0	0	0	0	-
-6607	White longsword	WEAPON	Slash Sword	5	false	NORMAL	10	0	0	0	0	0	-
-6609	White 2h sword	WEAPON	2h Sword	7	true	NORMAL	10	0	0	0	0	0	-
-6611	White scimitar	WEAPON	Slash Sword	4	false	NORMAL	10	0	0	0	0	0	-
-6613	White warhammer	WEAPON	Blunt	6	false	NORMAL	10	0	0	0	0	0	-
-6739	Dragon axe	WEAPON	Axe	5	false	NORMAL	61	0	0	0	0	0	-
+6570	Fire cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+6587	White claws	WEAPON	Claw	4	true	NORMAL	10	0	0	0	0	0	wanted=1
+6589	White battleaxe	WEAPON	Axe	6	false	NORMAL	10	0	0	0	0	0	wanted=1
+6591	White dagger	WEAPON	Stab Sword	4	false	NORMAL	10	0	0	0	0	0	wanted=1
+6599	White halberd	WEAPON	Polearm	7	true	NORMAL	10	5	0	0	0	0	wanted=1
+6601	White mace	WEAPON	Spiked	4	false	NORMAL	10	0	0	0	0	0	wanted=1
+6603	White magic staff	WEAPON	Staff	5	false	NORMAL	10	0	0	0	0	0	wanted=1
+6605	White shortsword	WEAPON	Stab Sword	4	false	NORMAL	10	0	0	0	0	0	wanted=1
+6607	White longsword	WEAPON	Slash Sword	5	false	NORMAL	10	0	0	0	0	0	wanted=1
+6609	White 2h sword	WEAPON	2h Sword	7	true	NORMAL	10	0	0	0	0	0	wanted=1
+6611	White scimitar	WEAPON	Slash Sword	4	false	NORMAL	10	0	0	0	0	0	wanted=1
+6613	White warhammer	WEAPON	Blunt	6	false	NORMAL	0	10	0	0	0	0	prayer=10,wanted=1
+6615	White chainbody	BODY		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6617	White platebody	BODY		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6619	White boots	FEET		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6621	White med helm	HEAD		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6623	White full helm	HEAD		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6625	White platelegs	LEGS		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6627	White plateskirt	LEGS		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6629	White gloves	HANDS		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6631	White sq shield	SHIELD		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6633	White kiteshield	SHIELD		0	false	NORMAL	0	0	10	0	0	0	wanted=1
+6739	Dragon axe	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+6745	Silverlight	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+6746	Darklight	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+6760	Guthix mjolnir	WEAPON	Polestaff	6	true	NORMAL	0	0	0	0	0	0	-
+6762	Saradomin mjolnir	WEAPON	Polestaff	6	true	NORMAL	0	0	0	0	0	0	-
+6764	Zamorak mjolnir	WEAPON	Polestaff	6	true	NORMAL	0	0	0	0	0	0	-
+6773	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+6774	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+6775	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+6776	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+6777	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+6778	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+6779	Rat pole	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
 7140	Lucky cutlass	WEAPON	Slash Sword	4	false	NORMAL	30	0	0	0	0	0	-
 7141	Harry's cutlass	WEAPON	Slash Sword	4	false	NORMAL	20	0	0	0	0	0	-
 7142	Rapier	WEAPON	Stab Sword	4	false	NORMAL	40	0	0	0	0	0	-
 7158	Dragon 2h sword	WEAPON	2h Sword	7	true	NORMAL	60	0	0	0	0	0	-
-7447	Kitchen knife	WEAPON	Stab Sword	4	false	NORMAL	40	0	0	0	0	0	-
+7390	Blue wizard robe (g)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+7392	Blue wizard robe (t)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+7394	Blue wizard hat (g)	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+7396	Blue wizard hat (t)	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+7409	Magic secateurs	WEAPON	Stab Sword	5	false	NORMAL	0	0	0	0	0	0	-
+7433	Wooden spoon	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	rfd_equip_stage=1
+7435	Egg whisk	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	rfd_equip_stage=2
+7437	Spork	WEAPON	Stab Sword	4	false	NORMAL	5	0	0	0	0	0	rfd_equip_stage=3
+7439	Spatula	WEAPON	2h Sword	7	true	NORMAL	10	0	0	0	0	0	rfd_equip_stage=4
+7441	Frying pan	WEAPON	Blunt	6	false	NORMAL	20	0	0	0	0	0	rfd_equip_stage=5
+7443	Skewer	WEAPON	Slash Sword	5	false	NORMAL	30	0	0	0	0	0	rfd_equip_stage=6
+7445	Rolling pin	WEAPON	Blunt	5	false	NORMAL	40	0	0	0	0	0	rfd_equip_stage=7
+7447	Kitchen knife	WEAPON	Stab Sword	4	false	NORMAL	40	0	0	0	0	0	rfd_equip_stage=8
+7449	Meat tenderiser	WEAPON	Blunt	6	false	NORMAL	40	0	0	0	0	0	rfd_equip_stage=9
+7451	Cleaver	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	rfd_equip_stage=9
+7453	Hardleather gloves	HANDS		0	false	NORMAL	0	0	1	0	0	0	-
+7454	Bronze gloves	HANDS		0	false	NORMAL	0	0	1	0	0	0	-
+7455	Iron gloves	HANDS		0	false	NORMAL	0	0	1	0	0	0	-
+7456	Steel gloves	HANDS		0	false	NORMAL	0	0	1	0	0	0	-
+7457	Black gloves	HANDS		0	false	NORMAL	0	0	1	0	0	0	-
+7458	Mithril gloves	HANDS		0	false	NORMAL	0	0	1	0	0	0	-
+7459	Adamant gloves	HANDS		0	false	NORMAL	0	0	13	0	0	0	-
+7460	Rune gloves	HANDS		0	false	NORMAL	0	0	34	0	0	0	-
+7461	Dragon gloves	HANDS		0	false	NORMAL	0	0	34	0	0	0	-
+7537	Crab claw	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+7639	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7640	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7641	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7642	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7643	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7644	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7645	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7646	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7647	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+7648	Rod of Ivandis	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
 7668	Gadderhammer	WEAPON	Blunt	5	true	NORMAL	30	0	0	0	0	0	-
+8650	Banner (Arrav)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8652	Banner (Asgarnia)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8654	Banner (Dorgeshuun)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8656	Banner (Dragon)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8658	Banner (Fairy)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8660	Banner (Guthix)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8662	Banner (HAM)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8664	Banner (Horse)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8666	Banner (Jogre)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8668	Banner (Kandarin)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8670	Banner (Misthalin)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8672	Banner (Money)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8674	Banner (Saradomin)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8676	Banner (Skull)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8678	Banner (Varrock)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
+8680	Banner (Zamorak)	WEAPON	Banner	4	false	NORMAL	0	0	0	0	0	0	-
 8846	Steel defender	SHIELD		0	false	NORMAL	5	0	5	0	0	0	-
 8847	Black defender	SHIELD		0	false	NORMAL	10	0	10	0	0	0	-
 8848	Mithril defender	SHIELD		0	false	NORMAL	20	0	20	0	0	0	-
 8849	Adamant defender	SHIELD		0	false	NORMAL	30	0	30	0	0	0	-
 8850	Rune defender	SHIELD		0	false	NORMAL	40	0	40	0	0	0	-
+8872	Bone dagger	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+8929	Crabclaw hook	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+9013	Skull sceptre	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+9068	Moonclan helm	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+9069	Moonclan hat	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+9070	Moonclan armour	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+9071	Moonclan skirt	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+9072	Moonclan gloves	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+9073	Moonclan boots	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+9074	Moonclan cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
 9084	Lunar staff	WEAPON	Staff	5	false	NORMAL	0	0	0	0	65	0	-
+9102	Lunar amulet	NECK		0	false	NORMAL	0	0	40	0	65	0	-
+9104	Lunar ring	RING		0	false	NORMAL	0	0	40	0	65	0	-
+9672	Proselyte sallet	HEAD		0	false	NORMAL	0	0	30	0	0	0	prayer=20
+9674	Proselyte hauberk	BODY		0	false	NORMAL	0	0	30	0	0	0	prayer=20
+9676	Proselyte cuisse	LEGS		0	false	NORMAL	0	0	30	0	0	0	prayer=20
+9678	Proselyte tasset	LEGS		0	false	NORMAL	0	0	30	0	0	0	prayer=20
+9703	Training shortsword	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+10077	Spiky vambraces	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
 10079	Green spiky vambraces	HANDS		0	false	NORMAL	0	0	0	40	0	0	-
 10081	Blue spiky vambraces	HANDS		0	false	NORMAL	0	0	0	50	0	0	-
 10083	Red spiky vambraces	HANDS		0	false	NORMAL	0	0	0	60	0	0	-
 10085	Black spiky vambraces	HANDS		0	false	NORMAL	0	0	0	70	0	0	-
+10129	Barb-tail harpoon	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+10146	Orange salamander	WEAPON	Salamander	5	true	NORMAL	50	0	0	50	50	0	-
+10147	Red salamander	WEAPON	Salamander	5	true	NORMAL	60	0	0	60	60	0	-
+10148	Black salamander	WEAPON	Salamander	5	true	NORMAL	70	0	0	70	70	0	-
+10149	Swamp lizard	WEAPON	Salamander	5	true	NORMAL	30	0	0	30	30	0	-
+10150	Noose wand	WEAPON	Spear	4	false	NORMAL	0	0	0	0	0	0	-
+10364	Strength amulet (t)	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+10366	Amulet of magic (t)	NECK		0	false	NORMAL	0	0	0	0	0	0	-
 10440	Saradomin crozier	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	prayer=60
 10442	Guthix crozier	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	prayer=60
 10444	Zamorak crozier	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	prayer=60
@@ -142,12 +481,27 @@
 10548	Fighter hat	HEAD		0	false	NORMAL	0	0	45	0	0	0	-
 10551	Fighter torso	BODY		0	false	NORMAL	0	0	40	0	0	0	-
 10581	Keris	WEAPON	Stab Sword	4	false	NORMAL	50	0	0	0	0	0	-
+10588	Salve amulet (e)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
 10828	Helm of Neitiznot	HEAD		0	false	NORMAL	0	0	55	0	0	0	-
 10887	Barrelchest anchor	WEAPON	Spiked	6	true	NORMAL	60	40	0	0	0	0	-
+11014	Beacon ring	RING		0	false	NORMAL	0	0	0	0	0	0	-
 11037	Brine sabre	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	-
 11061	Ancient mace	WEAPON	Spiked	5	false	NORMAL	15	0	0	0	0	0	prayer=25
+11128	Berserker necklace	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+11136	Karamja gloves 1	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11138	Karamja gloves 2	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+11140	Karamja gloves 3	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
 11200	Dwarven helmet	HEAD		0	false	NORMAL	0	0	50	0	0	0	-
 11283	Dragonfire shield	SHIELD		0	false	NORMAL	0	0	75	0	0	0	-
+11284	Dragonfire shield	SHIELD		0	false	NORMAL	0	0	75	0	0	0	-
+11335	Dragon full helm	HEAD		0	false	NORMAL	0	0	60	0	0	0	-
+11367	Bronze hasta	WEAPON	Spear	4	false	NORMAL	1	0	0	0	0	0	barbarian_smithing=1
+11369	Iron hasta	WEAPON	Spear	4	false	NORMAL	1	0	0	0	0	0	barbarian_smithing=1
+11371	Steel hasta	WEAPON	Spear	4	false	NORMAL	5	0	0	0	0	0	barbarian_smithing=1
+11373	Mithril hasta	WEAPON	Spear	4	false	NORMAL	20	0	0	0	0	0	barbarian_smithing=1
+11375	Adamant hasta	WEAPON	Spear	4	false	NORMAL	30	0	0	0	0	0	barbarian_smithing=1
+11377	Rune hasta	WEAPON	Spear	4	false	NORMAL	40	0	0	0	0	0	barbarian_smithing=1
+11709	Cursed goblin staff	WEAPON	Staff	4	false	NORMAL	0	0	0	0	0	0	-
 11787	Steam battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 11789	Mystic steam staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 11791	Staff of the Dead	WEAPON	Bladed Staff	4	false	NORMAL	75	0	0	0	75	0	-
@@ -158,25 +512,99 @@
 11824	Zamorakian spear	WEAPON	Spear	4	true	NORMAL	70	0	0	0	0	0	-
 11832	Bandos chestplate	BODY		0	false	NORMAL	0	0	65	0	0	0	-
 11834	Bandos tassets	LEGS		0	false	NORMAL	0	0	65	0	0	0	-
+11836	Bandos boots	FEET		0	false	NORMAL	0	0	65	0	0	0	-
 11838	Saradomin sword	WEAPON	2h Sword	4	true	NORMAL	70	0	0	0	0	0	-
 11840	Dragon boots	FEET		0	false	NORMAL	0	0	60	0	0	0	-
+11865	Slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+11889	Zamorakian hasta	WEAPON	Spear	4	false	NORMAL	70	0	0	0	0	0	barbarian_smithing=1
 11902	Leaf-bladed sword	WEAPON	Stab Sword	4	false	NORMAL	50	0	0	0	0	0	slayer=55
 11920	Dragon pickaxe	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
 11998	Smoke battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 12000	Mystic smoke staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 12006	Abyssal tentacle	WEAPON	Whip	4	false	NORMAL	75	0	0	0	0	0	-
+12017	Salve amulet(i)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
+12018	Salve amulet(ei)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
 12199	Ancient crozier	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	prayer=60
+12205	Bronze platebody (g)	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+12207	Bronze platelegs (g)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12209	Bronze plateskirt (g)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12211	Bronze full helm (g)	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+12213	Bronze kiteshield (g)	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+12215	Bronze platebody (t)	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+12217	Bronze platelegs (t)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12219	Bronze plateskirt (t)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12221	Bronze full helm (t)	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+12223	Bronze kiteshield (t)	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+12225	Iron platebody (t)	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+12227	Iron platelegs (t)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12229	Iron plateskirt (t)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12231	Iron full helm (t)	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+12233	Iron kiteshield (t)	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
+12235	Iron platebody (g)	BODY		0	false	NORMAL	0	0	1	0	0	0	-
+12237	Iron platelegs (g)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12239	Iron plateskirt (g)	LEGS		0	false	NORMAL	0	0	1	0	0	0	-
+12241	Iron full helm (g)	HEAD		0	false	NORMAL	0	0	1	0	0	0	-
+12243	Iron kiteshield (g)	SHIELD		0	false	NORMAL	0	0	1	0	0	0	-
 12263	Armadyl crozier	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	prayer=60
 12275	Bandos crozier	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	prayer=60
+12277	Mithril platebody (g)	BODY		0	false	NORMAL	0	0	20	0	0	0	-
+12279	Mithril platelegs (g)	LEGS		0	false	NORMAL	0	0	20	0	0	0	-
+12281	Mithril kiteshield (g)	SHIELD		0	false	NORMAL	0	0	20	0	0	0	-
+12283	Mithril full helm (g)	HEAD		0	false	NORMAL	0	0	20	0	0	0	-
+12285	Mithril plateskirt (g)	LEGS		0	false	NORMAL	0	0	20	0	0	0	-
+12287	Mithril platebody (t)	BODY		0	false	NORMAL	0	0	20	0	0	0	-
+12289	Mithril platelegs (t)	LEGS		0	false	NORMAL	0	0	20	0	0	0	-
+12291	Mithril kiteshield (t)	SHIELD		0	false	NORMAL	0	0	20	0	0	0	-
+12293	Mithril full helm (t)	HEAD		0	false	NORMAL	0	0	20	0	0	0	-
+12295	Mithril plateskirt (t)	LEGS		0	false	NORMAL	0	0	20	0	0	0	-
 12297	Black pickaxe	WEAPON	Pickaxe	5	false	NORMAL	10	0	0	0	0	0	-
+12357	Katana	WEAPON	Slash Sword	4	true	NORMAL	40	0	0	0	0	0	-
 12373	Dragon cane	WEAPON	Polestaff	5	false	NORMAL	60	0	0	0	0	0	-
 12375	Black cane	WEAPON	Spiked	5	false	NORMAL	10	0	0	0	0	0	-
 12377	Adamant cane	WEAPON	Spiked	5	false	NORMAL	30	0	0	0	0	0	-
 12379	Rune cane	WEAPON	Spiked	5	false	NORMAL	40	0	0	0	0	0	-
 12389	Gilded scimitar	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	-
 12391	Gilded boots	FEET		0	false	NORMAL	0	0	40	0	0	0	-
+12414	Dragon chainbody (g)	BODY		0	false	NORMAL	0	0	60	0	0	0	-
+12415	Dragon platelegs (g)	LEGS		0	false	NORMAL	0	0	60	0	0	0	-
+12416	Dragon plateskirt (g)	LEGS		0	false	NORMAL	0	0	60	0	0	0	-
+12417	Dragon full helm (g)	HEAD		0	false	NORMAL	0	0	60	0	0	0	-
+12418	Dragon sq shield (g)	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
 12426	3rd Age longsword	WEAPON	2h Sword	5	false	NORMAL	65	0	0	0	0	0	-
+12436	Amulet of fury (or)	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+12437	3rd Age cloak	CAPE		0	false	NORMAL	0	0	0	0	0	0	prayer=65
+12449	Black wizard robe (g)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+12451	Black wizard robe (t)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+12453	Black wizard hat (g)	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+12455	Black wizard hat (t)	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+12460	Ancient platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+12462	Ancient platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+12464	Ancient plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+12466	Ancient full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+12468	Ancient kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+12470	Armadyl platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+12472	Armadyl platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+12474	Armadyl plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+12476	Armadyl full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+12478	Armadyl kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+12480	Bandos platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+12482	Bandos platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+12484	Bandos plateskirt	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+12486	Bandos full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+12488	Bandos kiteshield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
+12598	Holy sandals	FEET		0	false	NORMAL	0	0	0	0	0	0	prayer=31
+12601	Ring of the gods	RING		0	false	NORMAL	0	0	0	0	0	0	-
+12607	Damaged book (Bandos)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+12608	Book of War	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+12609	Damaged book (Armadyl)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+12610	Book of Law	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+12611	Damaged book (Ancient)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+12612	Book of Darkness	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+12637	Saradomin halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+12638	Zamorak halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+12639	Guthix halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
 12658	Iban's staff (u)	WEAPON	Staff	5	false	NORMAL	50	0	0	0	50	0	-
+12727	Goblin paint cannon	WEAPON	Unarmed	3	true	NORMAL	0	0	0	0	0	0	-
 12773	Volcanic abyssal whip	WEAPON	Whip	4	false	NORMAL	70	0	0	0	0	0	-
 12774	Frozen abyssal whip	WEAPON	Whip	4	false	NORMAL	70	0	0	0	0	0	-
 12795	Steam battlestaff (or)	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
@@ -184,87 +612,225 @@
 12797	Dragon pickaxe (upgraded)	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
 12808	Saradomin's blessed sword	WEAPON	2h Sword	4	true	NORMAL	75	0	0	0	0	0	-
 12809	Saradomin's blessed sword	WEAPON	2h Sword	4	true	NORMAL	75	0	0	0	0	0	-
+12817	Elysian spirit shield	SHIELD		0	false	NORMAL	0	0	75	0	0	0	prayer=75
+12821	Spectral spirit shield	SHIELD		0	false	NORMAL	0	0	75	0	65	0	prayer=70
+12829	Spirit shield	SHIELD		0	false	NORMAL	0	0	45	0	0	0	prayer=55
+12831	Blessed spirit shield	SHIELD		0	false	NORMAL	0	0	70	0	0	0	prayer=60
 12848	Granite maul	WEAPON	Blunt	7	true	NORMAL	50	0	0	0	0	0	-
 12904	Toxic Staff of the Dead	WEAPON	Bladed Staff	4	false	NORMAL	75	0	0	0	75	0	-
 12931	Serpentine helm	HEAD		0	false	NORMAL	0	0	75	0	0	0	-
 12954	Dragon defender	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
+13068	Quest point cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+13069	Achievement diary cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+13103	Karamja gloves 4	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+13108	Wilderness sword 1	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+13109	Wilderness sword 2	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+13110	Wilderness sword 3	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+13111	Wilderness sword 4	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-
+13117	Falador shield 1	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+13118	Falador shield 2	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+13119	Falador shield 3	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+13120	Falador shield 4	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+13125	Explorer's ring 1	RING		0	false	NORMAL	0	0	0	0	0	0	-
+13126	Explorer's ring 2	RING		0	false	NORMAL	0	0	0	0	0	0	-
+13127	Explorer's ring 3	RING		0	false	NORMAL	0	0	0	0	0	0	-
+13128	Explorer's ring 4	RING		0	false	NORMAL	0	0	0	0	0	0	-
+13129	Fremennik sea boots 1	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+13130	Fremennik sea boots 2	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+13131	Fremennik sea boots 3	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+13132	Fremennik sea boots 4	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+13141	Western banner 1	WEAPON	Polestaff	5	false	NORMAL	0	0	0	0	0	0	-
+13142	Western banner 2	WEAPON	Polestaff	5	false	NORMAL	0	0	0	0	0	0	-
+13143	Western banner 3	WEAPON	Polestaff	5	false	NORMAL	0	0	0	0	0	0	-
+13144	Western banner 4	WEAPON	Polestaff	5	false	NORMAL	0	0	0	0	0	0	-
 13197	Tanzanite helm	HEAD		0	false	NORMAL	0	0	75	0	0	0	-
 13199	Magma helm	HEAD		0	false	NORMAL	0	0	75	0	0	0	-
+13202	Ring of the gods (i)	RING		0	false	NORMAL	0	0	0	0	0	0	-
+13222	Music cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
 13239	Primordial boots	FEET		0	false	NORMAL	0	75	75	0	0	0	-
+13241	Infernal axe	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+13242	Infernal axe	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+13243	Infernal pickaxe	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
+13244	Infernal pickaxe	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
 13263	Abyssal bludgeon	WEAPON	Bludgeon	4	true	NORMAL	70	70	0	0	0	0	-
 13265	Abyssal dagger	WEAPON	Stab Sword	4	false	NORMAL	70	0	0	0	0	0	-
-13329	Fire max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+13329	Fire max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+13331	Saradomin max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+13333	Zamorak max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+13335	Guthix max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+13337	Accumulator max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+13342	Max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
 13362	Shayzien gloves (2)	HANDS		0	false	NORMAL	0	0	20	0	0	0	-
 13367	Shayzien gloves (3)	HANDS		0	false	NORMAL	0	0	20	0	0	0	-
 13372	Shayzien gloves (4)	HANDS		0	false	NORMAL	0	0	20	0	0	0	-
 13377	Shayzien gloves (5)	HANDS		0	false	NORMAL	0	0	20	0	0	0	-
 13576	Dragon warhammer	WEAPON	Blunt	6	false	NORMAL	0	60	0	0	0	0	-
 13652	Dragon claws	WEAPON	Claw	4	true	NORMAL	60	0	0	0	0	0	-
+19476	Achievement diary cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+19550	Ring of suffering	RING		0	false	NORMAL	0	0	0	0	0	75	-
 19553	Amulet of torture	NECK		0	false	NORMAL	0	0	0	0	0	75	-
+19641	Black slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+19645	Green slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+19649	Red slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
 19675	Arclight	WEAPON	Slash Sword	4	false	NORMAL	75	0	0	0	0	0	-
+19689	Clue hunter garb	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+19693	Clue hunter trousers	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+19710	Ring of suffering (i)	RING		0	false	NORMAL	0	0	0	0	0	75	-
 19722	Dragon defender (t)	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
+19918	Nunchaku	WEAPON	Blunt	5	true	NORMAL	0	0	0	0	0	0	-
+19941	Heavy casket	WEAPON	Blunt	6	true	NORMAL	0	0	0	0	0	0	-
+19997	Holy wraps	HANDS		0	false	NORMAL	0	0	0	0	0	0	prayer=31
 20000	Dragon scimitar (or)	WEAPON	Slash Sword	4	false	NORMAL	60	0	0	0	0	0	-
 20011	3rd Age axe	WEAPON	Axe	5	false	NORMAL	65	0	0	0	0	0	-
 20014	3rd Age pickaxe	WEAPON	Pickaxe	5	false	NORMAL	65	0	0	0	0	0	-
 20041	Samurai gloves	HANDS		0	false	NORMAL	0	0	35	0	0	0	-
+20146	Gilded med helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+20149	Gilded chainbody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+20152	Gilded sq shield	SHIELD		0	false	NORMAL	0	0	40	0	0	0	-
 20155	Gilded 2h sword	WEAPON	2h Sword	7	true	NORMAL	40	0	0	0	0	0	-
 20158	Gilded spear	WEAPON	Spear	4	true	NORMAL	40	0	0	0	0	0	-
+20161	Gilded hasta	WEAPON	Spear	4	false	NORMAL	40	0	0	0	0	0	barbarian_smithing=1
+20169	Steel platebody (g)	BODY		0	false	NORMAL	0	0	5	0	0	0	-
+20172	Steel platelegs (g)	LEGS		0	false	NORMAL	0	0	5	0	0	0	-
+20175	Steel plateskirt (g)	LEGS		0	false	NORMAL	0	0	5	0	0	0	-
+20178	Steel full helm (g)	HEAD		0	false	NORMAL	0	0	5	0	0	0	-
+20181	Steel kiteshield (g)	SHIELD		0	false	NORMAL	0	0	5	0	0	0	-
+20184	Steel platebody (t)	BODY		0	false	NORMAL	0	0	5	0	0	0	-
+20187	Steel platelegs (t)	LEGS		0	false	NORMAL	0	0	5	0	0	0	-
+20190	Steel plateskirt (t)	LEGS		0	false	NORMAL	0	0	5	0	0	0	-
+20193	Steel full helm (t)	HEAD		0	false	NORMAL	0	0	5	0	0	0	-
+20196	Steel kiteshield (t)	SHIELD		0	false	NORMAL	0	0	5	0	0	0	-
+20199	Monk's robe top (g)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+20202	Monk's robe (g)	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
 20366	Amulet of torture (or)	NECK		0	false	NORMAL	0	0	0	0	0	75	-
 20368	Armadyl godsword (or)	WEAPON	2h Sword	6	true	NORMAL	75	0	0	0	0	0	-
 20370	Bandos godsword (or)	WEAPON	2h Sword	6	true	NORMAL	75	0	0	0	0	0	-
 20372	Saradomin godsword (or)	WEAPON	2h Sword	6	true	NORMAL	75	0	0	0	0	0	-
 20374	Zamorak godsword (or)	WEAPON	2h Sword	6	true	NORMAL	75	0	0	0	0	0	-
+20655	Ring of suffering	RING		0	false	NORMAL	0	0	0	0	0	75	-
+20657	Ring of suffering (i)	RING		0	false	NORMAL	0	0	0	0	0	75	-
+20720	Bruma torch	WEAPON	Unarmed	4	false	NORMAL	0	0	0	0	0	0	firemaking=50
 20727	Leaf-bladed battleaxe	WEAPON	Axe	5	false	NORMAL	65	0	0	0	0	0	slayer=55
 20730	Mist battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 20733	Mystic mist staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 20736	Dust battlestaff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 20739	Mystic dust staff	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 20756	Hill giant club	WEAPON	Blunt	7	true	NORMAL	40	0	0	0	0	0	-
-20760	Ardougne max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+20760	Ardougne max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
 21003	Elder maul	WEAPON	Blunt	6	true	NORMAL	75	75	0	0	0	0	-
 21009	Dragon shortsword	WEAPON	Stab Sword	4	false	NORMAL	60	0	0	0	0	0	-
+21015	Dinh's bulwark	WEAPON	Bulwark	5	true	NORMAL	75	0	75	0	0	0	-
 21028	Dragon harpoon	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
+21031	Infernal harpoon	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
+21033	Infernal harpoon	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
 21198	Lava battlestaff (or)	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 21200	Mystic lava staff (or)	WEAPON	Staff	5	false	NORMAL	40	0	0	0	40	0	-
 21255	Slayer's staff (e)	WEAPON	Staff	4	false	NORMAL	0	0	0	0	50	0	slayer=55
-21285	Infernal max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+21266	Purple slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+21276	Skull sceptre (i)	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+21285	Infernal max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+21295	Infernal cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
 21298	Obsidian helmet	HEAD		0	false	NORMAL	0	0	60	0	0	0	-
 21301	Obsidian platebody	BODY		0	false	NORMAL	0	0	60	0	0	0	-
 21304	Obsidian platelegs	LEGS		0	false	NORMAL	0	0	60	0	0	0	-
+21633	Ancient wyvern shield	SHIELD		0	false	NORMAL	0	0	75	0	70	0	-
 21643	Granite boots	FEET		0	false	NORMAL	0	0	50	0	0	0	-
 21646	Granite longsword	WEAPON	Slash Sword	5	false	NORMAL	50	50	0	0	0	0	-
+21649	Merfolk trident	WEAPON	Spear	5	true	NORMAL	0	0	0	0	0	0	-
 21733	Guardian boots	FEET		0	false	NORMAL	0	0	75	0	0	0	-
 21736	Granite gloves	HANDS		0	false	NORMAL	0	50	50	0	0	0	-
 21742	Granite hammer	WEAPON	Blunt	4	false	NORMAL	50	50	0	0	0	0	-
+21760	Kharedst's memoirs	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+21776	Imbued Saradomin max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+21780	Imbued Zamorak max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+21784	Imbued Guthix max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+21838	Shaman mask	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+21890	Turquoise slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+21892	Dragon platebody	BODY		0	false	NORMAL	0	0	60	0	0	0	-
+21895	Dragon kiteshield	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
+21898	Assembler max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
 22111	Dragonbone necklace	NECK		0	false	NORMAL	0	0	0	0	0	0	prayer=80
 22234	Dragon boots (g)	FEET		0	false	NORMAL	0	0	60	0	0	0	-
+22242	Dragon platebody (g)	BODY		0	false	NORMAL	0	0	60	0	0	0	-
+22244	Dragon kiteshield (g)	SHIELD		0	false	NORMAL	0	0	60	0	0	0	-
 22296	Staff of Light	WEAPON	Bladed Staff	4	false	NORMAL	75	0	0	0	75	0	-
 22322	Avernic defender	SHIELD		0	false	NORMAL	70	0	70	0	0	0	-
 22324	Ghrazi rapier	WEAPON	Stab Sword	4	false	NORMAL	80	0	0	0	0	0	-
 22325	Scythe of Vitur	WEAPON	Scythe	5	true	NORMAL	80	90	0	0	0	0	-
+22326	Justiciar faceguard	HEAD		0	false	NORMAL	0	0	75	0	0	0	-
+22327	Justiciar chestguard	BODY		0	false	NORMAL	0	0	75	0	0	0	-
+22328	Justiciar legguards	LEGS		0	false	NORMAL	0	0	75	0	0	0	-
+22368	Bryophyta's staff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 22370	Bryophyta's staff	WEAPON	Staff	5	false	NORMAL	30	0	0	0	30	0	-
 22398	Ivandis flail	WEAPON	Staff	5	false	NORMAL	40	0	0	0	0	0	-
+22433	Emerald sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+22435	Enchanted emerald sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+22486	Scythe of Vitur	WEAPON	Scythe	5	true	NORMAL	80	90	0	0	0	0	-
+22542	Viggora's chainmace	WEAPON	Spiked	4	false	NORMAL	60	0	0	0	0	0	-
+22545	Viggora's chainmace	WEAPON	Spiked	4	false	NORMAL	60	0	0	0	0	0	-
+22557	Amulet of avarice	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+22731	Dragon hasta	WEAPON	Spear	4	false	NORMAL	60	0	0	0	0	0	barbarian_smithing=1
+22840	Golden tench	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	-
 22951	Boots of Brimstone	FEET		0	false	NORMAL	0	0	70	70	70	0	slayer=44
+22954	Devout boots	FEET		0	false	NORMAL	0	0	0	0	0	0	prayer=60
+22978	Dragon hunter lance	WEAPON	Spear	4	false	NORMAL	78	0	0	0	0	0	barbarian_smithing=1
 22981	Ferocious gloves	HANDS		0	false	NORMAL	80	0	80	0	0	0	-
 22986	Bonecrusher necklace	NECK		0	false	NORMAL	0	0	0	0	0	0	prayer=80
+23075	Hydra slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	slayer=60
+23206	Dual sai	WEAPON	Stab Sword	5	true	NORMAL	0	0	0	0	0	0	-
+23209	Rune platebody (h1)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+23212	Rune platebody (h2)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+23215	Rune platebody (h3)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+23218	Rune platebody (h4)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+23221	Rune platebody (h5)	BODY		0	false	NORMAL	0	0	40	0	0	0	-
 23230	Rune defender (t)	SHIELD		0	false	NORMAL	40	0	40	0	0	0	-
 23235	Tzhaar-ket-om (t)	WEAPON	Blunt	7	true	NORMAL	0	40	0	0	0	0	-
+23240	Berserker necklace (or)	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+23246	Fremennik kilt	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+23258	Gilded coif	HEAD		0	false	NORMAL	0	0	0	20	0	0	-
 23276	Gilded pickaxe	WEAPON	Pickaxe	5	false	NORMAL	40	0	0	0	0	0	mining=41
 23279	Gilded axe	WEAPON	Axe	5	false	NORMAL	40	0	0	0	0	0	woodcutting=41
 23330	Rune scimitar (guthix)	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	-
 23332	Rune scimitar (saradomin)	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	-
 23334	Rune scimitar (zamorak)	WEAPON	Slash Sword	4	false	NORMAL	40	0	0	0	0	0	-
+23336	3rd Age druidic robe top	BODY		0	false	NORMAL	0	0	65	0	0	0	prayer=65
+23339	3rd Age druidic robe bottoms	LEGS		0	false	NORMAL	0	0	65	0	0	0	prayer=65
 23342	3rd Age druidic staff	WEAPON	Staff	5	false	NORMAL	65	0	0	0	0	0	prayer=65
+23354	Amulet of power (t)	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+23360	Ham joint	WEAPON	Blunt	3	false	NORMAL	0	0	0	0	0	0	-
+23363	Staff of Bob the Cat	WEAPON	Staff	5	false	NORMAL	0	0	0	0	0	0	-
+23366	Black platebody (h1)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+23369	Black platebody (h2)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+23372	Black platebody (h3)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+23375	Black platebody (h4)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+23378	Black platebody (h5)	BODY		0	false	NORMAL	0	0	10	0	0	0	-
+23381	Leather body (g)	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+23384	Leather chaps (g)	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+23392	Adamant platebody (h1)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+23395	Adamant platebody (h2)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+23398	Adamant platebody (h3)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+23401	Adamant platebody (h4)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+23404	Adamant platebody (h5)	BODY		0	false	NORMAL	0	0	30	0	0	0	-
+23522	Mask of Ranul	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
 23528	Sarachnis cudgel	WEAPON	Spiked	4	false	NORMAL	65	0	0	0	0	0	-
-23673	Crystal axe	WEAPON	Axe	5	false	NORMAL	70	0	0	0	0	0	agility=50,woodcutting=71
+23673	Crystal axe	WEAPON	Axe	5	false	NORMAL	70	0	0	0	0	0	agility=50
+23675	Crystal axe	WEAPON	Axe	5	false	NORMAL	70	0	0	0	0	0	agility=50
 23677	Dragon pickaxe (or)	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	mining=61
-23680	Crystal pickaxe	WEAPON	Pickaxe	5	false	NORMAL	70	0	0	0	0	0	agility=50,mining=71
-23762	Crystal harpoon	WEAPON	Stab Sword	5	false	NORMAL	70	0	0	0	0	0	agility=50,fishing=71
-23987	Crystal halberd	WEAPON	Polearm	7	true	NORMAL	70	35	0	0	0	0	agility=50
+23680	Crystal pickaxe	WEAPON	Pickaxe	5	false	NORMAL	70	0	0	0	0	0	agility=50
+23682	Crystal pickaxe	WEAPON	Pickaxe	5	false	NORMAL	70	0	0	0	0	0	agility=50
+23762	Crystal harpoon	WEAPON	Stab Sword	5	false	NORMAL	70	0	0	0	0	0	agility=50
+23764	Crystal harpoon	WEAPON	Stab Sword	5	false	NORMAL	70	0	0	0	0	0	agility=50
+23987	Crystal halberd	WEAPON	Polearm	7	true	NORMAL	70	35	0	0	0	0	agility=50,western_hard=1
 23995	Blade of Saeldor	WEAPON	Slash Sword	4	false	NORMAL	80	0	0	0	0	0	-
 24043	Dragonstone boots	FEET		0	false	NORMAL	0	0	40	0	0	0	-
 24046	Dragonstone gauntlets	HANDS		0	false	NORMAL	0	0	40	0	0	0	-
 24144	Staff of Balance	WEAPON	Bladed Staff	4	false	NORMAL	75	0	0	0	75	0	-
+24192	Armadyl halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+24195	Bandos halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+24198	Seren halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+24201	Ancient halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+24204	Brassica halo	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+24219	Swift blade	WEAPON	Stab Sword	3	false	NORMAL	0	0	0	0	0	0	-
 24225	Granite maul (ornate handle)	WEAPON	Blunt	7	true	NORMAL	50	0	0	0	0	0	-
 24227	Granite maul (ornate handle)	WEAPON	Blunt	7	true	NORMAL	50	0	0	0	0	0	-
 24271	Neitiznot faceguard	HEAD		0	false	NORMAL	0	0	70	0	0	0	-
@@ -272,21 +838,186 @@
 24419	Inquisitor's great helm	HEAD		0	false	NORMAL	0	70	30	0	0	0	-
 24420	Inquisitor's hauberk	BODY		0	false	NORMAL	0	70	30	0	0	0	-
 24421	Inquisitor's plateskirt	LEGS		0	false	NORMAL	0	70	30	0	0	0	-
+24444	Twisted slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
 24551	Blade of Saeldor (c)	WEAPON	Slash Sword	4	false	NORMAL	80	0	0	0	0	0	-
+24693	Ruby sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+24695	Enchanted ruby sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+24697	Blisterwood sickle	WEAPON	Slash Sword	5	false	NORMAL	50	0	0	0	0	0	-
 24699	Blisterwood flail	WEAPON	Staff	5	false	NORMAL	50	0	0	0	0	0	-
-24855	Mythical max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+24855	Mythical max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+24880	Amy's saw	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+25059	Infernal harpoon (or)	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
+25063	Infernal pickaxe (or)	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
+25066	Infernal axe (or)	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+25171	Decorative boots (gold)	FEET		0	false	NORMAL	0	0	30	0	0	0	-
+25177	Slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25179	Black slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25181	Green slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25183	Red slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25185	Purple slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25187	Turquoise slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25189	Hydra slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25191	Twisted slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25246	Ring of suffering (i)	RING		0	false	NORMAL	0	0	0	0	0	75	-
+25248	Ring of suffering (i)	RING		0	false	NORMAL	0	0	0	0	0	75	-
+25250	Salve amulet(i)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
+25252	Ring of the gods (i)	RING		0	false	NORMAL	0	0	0	0	0	0	-
+25278	Salve amulet(ei)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
+25367	Infernal harpoon (or)	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
+25369	Infernal pickaxe (or)	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
+25371	Infernal axe (or)	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+25434	Zealot's robe top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+25436	Zealot's robe bottom	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+25438	Zealot's helm	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+25440	Zealot's boots	FEET		0	false	NORMAL	0	0	0	0	0	0	-
 25641	Barronite mace	WEAPON	Blunt	4	false	NORMAL	40	0	0	0	0	0	-
+25644	Imcando hammer	WEAPON	Blunt	6	false	NORMAL	0	0	0	0	0	0	-
 25736	Holy Scythe of Vitur	WEAPON	Scythe	5	true	NORMAL	80	90	0	0	0	0	-
+25738	Holy Scythe of Vitur	WEAPON	Scythe	5	true	NORMAL	80	90	0	0	0	0	-
 25739	Sanguine Scythe of Vitur	WEAPON	Scythe	5	true	NORMAL	80	90	0	0	0	0	-
+25741	Sanguine Scythe of Vitur	WEAPON	Scythe	5	true	NORMAL	80	90	0	0	0	0	-
+25818	Book of the Dead	SHIELD		0	false	NORMAL	0	0	0	0	0	0	kingdom=1
+25900	Tztok slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25902	Tztok slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25906	Vampyric slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25908	Vampyric slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25912	Tzkal slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25914	Tzkal slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+25979	Keris partisan	WEAPON	Partisan	4	false	NORMAL	65	0	0	0	0	0	-
+25981	Keris partisan of breaching	WEAPON	Partisan	4	false	NORMAL	80	0	0	0	0	0	-
+26221	Ancient ceremonial top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+26223	Ancient ceremonial legs	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+26225	Ancient ceremonial mask	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+26227	Ancient ceremonial gloves	HANDS		0	false	NORMAL	0	0	0	0	0	0	-
+26229	Ancient ceremonial boots	FEET		0	false	NORMAL	0	0	0	0	0	0	-
+26488	Book of Balance (or)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+26490	Book of Darkness (or)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+26492	Book of Law (or)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+26494	Book of War (or)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+26496	Holy book (or)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+26498	Unholy book (or)	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
+26531	Mystic hat (or)	HEAD		0	false	NORMAL	0	0	20	0	40	0	-
+26533	Mystic robe top (or)	BODY		0	false	NORMAL	0	0	20	0	40	0	-
+26535	Mystic robe bottom (or)	LEGS		0	false	NORMAL	0	0	20	0	40	0	-
+26537	Mystic gloves (or)	HANDS		0	false	NORMAL	0	0	20	0	40	0	-
+26539	Mystic boots (or)	FEET		0	false	NORMAL	0	0	20	0	40	0	-
+26674	Slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26675	Black slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26676	Green slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26677	Red slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26678	Purple slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26679	Turquoise slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26680	Hydra slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26681	Twisted slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26682	Tztok slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26683	Vampyric slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26684	Tzkal slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+26720	Bandos boots (or)	FEET		0	false	NORMAL	0	0	65	0	0	0	-
+26761	Ring of suffering (i)	RING		0	false	NORMAL	0	0	0	0	0	75	-
+26762	Ring of suffering (i)	RING		0	false	NORMAL	0	0	0	0	0	75	-
+26763	Salve amulet(i)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
+26764	Ring of the gods (i)	RING		0	false	NORMAL	0	0	0	0	0	0	-
+26782	Salve amulet(ei)	NECK		0	false	NORMAL	0	0	0	0	0	0	haunted_mine=1
+26945	Pharaoh's sceptre	WEAPON	Polestaff	5	false	NORMAL	30	0	0	0	30	0	-
+26948	Pharaoh's sceptre	WEAPON	Polestaff	5	false	NORMAL	30	0	0	0	30	0	-
+27021	Colossal blade	WEAPON	2h Sword	6	true	NORMAL	60	0	0	0	0	0	-
+27115	Elder chaos top (or)	BODY		0	false	NORMAL	0	0	0	0	40	0	-
+27117	Elder chaos robe (or)	LEGS		0	false	NORMAL	0	0	0	0	40	0	-
+27119	Elder chaos hood (or)	HEAD		0	false	NORMAL	0	0	0	0	40	0	-
+27253	Elidinis' ward (or)	SHIELD		0	false	NORMAL	0	0	80	0	80	0	prayer=80
+27287	Keris partisan of corruption	WEAPON	Partisan	4	false	NORMAL	80	0	0	0	0	0	-
+27291	Keris partisan of the sun	WEAPON	Partisan	4	false	NORMAL	80	0	0	0	0	0	-
+27363	Masori assembler max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+27550	Ghommal's avernic defender 5	SHIELD		0	false	NORMAL	70	0	70	0	0	0	ghommal_master=1
+27552	Ghommal's avernic defender 6	SHIELD		0	false	NORMAL	70	0	70	0	0	0	ghommal_grandmaster=1
+27645	Mystic cards	WEAPON	Blunt	3	true	NORMAL	0	0	0	0	0	0	-
+27657	Ursine chainmace	WEAPON	Spiked	4	false	NORMAL	70	0	0	0	0	0	-
+27660	Ursine chainmace	WEAPON	Spiked	4	false	NORMAL	70	0	0	0	0	0	-
 27690	Voidwaker	WEAPON	Slash Sword	4	false	NORMAL	75	0	0	0	0	0	-
+28196	Bronze felling axe	WEAPON	Axe	7	true	NORMAL	1	0	0	0	0	0	-
+28199	Iron felling axe	WEAPON	Axe	7	true	NORMAL	1	0	0	0	0	0	-
+28202	Steel felling axe	WEAPON	Axe	7	true	NORMAL	5	0	0	0	0	0	-
+28205	Black felling axe	WEAPON	Axe	7	true	NORMAL	10	0	0	0	0	0	-
+28208	Mithril felling axe	WEAPON	Axe	7	true	NORMAL	20	0	0	0	0	0	-
+28211	Adamant felling axe	WEAPON	Axe	7	true	NORMAL	30	0	0	0	0	0	-
+28214	Rune felling axe	WEAPON	Axe	7	true	NORMAL	40	0	0	0	0	0	-
+28217	Dragon felling axe	WEAPON	Axe	7	true	NORMAL	60	0	0	0	0	0	-
+28220	Crystal felling axe	WEAPON	Axe	7	true	NORMAL	70	0	0	0	0	0	agility=50
+28223	Crystal felling axe	WEAPON	Axe	7	true	NORMAL	70	0	0	0	0	0	agility=50
+28226	3rd Age felling axe	WEAPON	Axe	7	true	NORMAL	65	0	0	0	0	0	-
+28327	Ring of shadows	RING		0	false	NORMAL	0	0	0	0	0	0	desert_treasure_ii=1
+28329	Ring of shadows	RING		0	false	NORMAL	0	0	0	0	0	0	desert_treasure_ii=1
+28682	Dinh's blazing bulwark	WEAPON	Bulwark	5	true	NORMAL	75	0	75	0	0	0	-
 28810	Zombie axe	WEAPON	Axe	5	false	NORMAL	65	0	0	0	0	0	-
+28834	Tecu salamander	WEAPON	Salamander	5	true	NORMAL	80	0	0	80	80	0	-
+28902	Dizana's max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+28933	Sunfire fanatic helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	prayer=60
+28936	Sunfire fanatic cuirass	BODY		0	false	NORMAL	0	0	40	0	0	0	prayer=60
+28939	Sunfire fanatic chausses	LEGS		0	false	NORMAL	0	0	40	0	0	0	prayer=60
+28945	Echo boots	FEET		0	false	NORMAL	0	0	75	0	0	0	-
+28988	Blue Moon spear	WEAPON	Bladed Staff	5	true	NORMAL	70	0	0	0	75	0	-
+29560	Elite black full helm	HEAD		0	false	NORMAL	0	0	40	0	0	0	-
+29562	Elite black platebody	BODY		0	false	NORMAL	0	0	40	0	0	0	-
+29564	Elite black platelegs	LEGS		0	false	NORMAL	0	0	40	0	0	0	-
+29566	Dark squall hood	HEAD		0	false	NORMAL	0	0	0	0	0	0	-
+29568	Dark squall robe top	BODY		0	false	NORMAL	0	0	0	0	0	0	-
+29570	Dark squall robe bottom	LEGS		0	false	NORMAL	0	0	0	0	0	0	-
+29589	Emberlight	WEAPON	Slash Sword	4	false	NORMAL	77	0	0	0	0	0	while_guthix_sleeps=1
 29801	Amulet of rancour	NECK		0	false	NORMAL	0	0	0	0	0	90	-
+29818	Araxyte slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+29820	Araxyte slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+29822	Araxyte slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+29893	Pendant of Ates	NECK		0	false	NORMAL	0	0	0	0	0	0	-
+30070	Dragon hunter wand	WEAPON	Staff	4	false	NORMAL	0	0	0	0	65	0	-
+30073	Hueycoatl hide coif	HEAD		0	false	NORMAL	0	0	40	70	0	0	-
+30076	Hueycoatl hide body	BODY		0	false	NORMAL	0	0	40	70	0	0	-
+30079	Hueycoatl hide chaps	LEGS		0	false	NORMAL	0	0	0	70	0	0	-
+30082	Hueycoatl hide vambraces	HANDS		0	false	NORMAL	0	0	0	70	0	0	-
+30305	Arclight	WEAPON	Slash Sword	5	false	NORMAL	75	0	0	0	0	0	-
+30321	Zombie helmet	HEAD		0	false	NORMAL	0	50	50	0	0	0	-
+30342	Infernal harpoon (or) (Trailblazer Reloaded)	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
+30343	Infernal harpoon (or) (Trailblazer Reloaded)	WEAPON	Stab Sword	5	false	NORMAL	60	0	0	0	0	0	-
+30345	Infernal pickaxe (or) (Trailblazer Reloaded)	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
+30346	Infernal pickaxe (or) (Trailblazer Reloaded)	WEAPON	Pickaxe	5	false	NORMAL	60	0	0	0	0	0	-
+30347	Infernal axe (or) (Trailblazer Reloaded)	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+30348	Infernal axe (or) (Trailblazer Reloaded)	WEAPON	Axe	5	false	NORMAL	60	0	0	0	0	0	-
+30597	Bronze staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=1
+30599	Iron staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=2
+30601	Steel staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=3
+30603	Black staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=4
+30605	Mithril staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=5
+30607	Adamant staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=6
+30609	Rune staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=7
+30611	Dragon staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=8
+30613	Gilded staff of collection	WEAPON	Blunt	4	false	NORMAL	0	0	0	0	0	0	collection_rank=9
 30750	Oathplate helm	HEAD		0	false	NORMAL	0	0	78	0	0	0	-
 30753	Oathplate chest	BODY		0	false	NORMAL	0	0	78	0	0	0	-
 30756	Oathplate legs	LEGS		0	false	NORMAL	0	0	78	0	0	0	-
 30777	Radiant oathplate helm	HEAD		0	false	NORMAL	0	0	78	0	0	0	-
 30779	Radiant oathplate chest	BODY		0	false	NORMAL	0	0	78	0	0	0	-
 30781	Radiant oathplate legs	LEGS		0	false	NORMAL	0	0	78	0	0	0	-
+30891	Keris partisan of amascut	WEAPON	Partisan	4	false	NORMAL	80	0	0	0	0	0	-
+30955	Arkan blade	WEAPON	Slash Sword	4	false	NORMAL	60	0	0	0	0	0	final_dawn=1
+31248	Belle's folly	WEAPON	Stab Sword	5	false	NORMAL	65	0	0	0	0	0	-
+31290	Sailing cape	CAPE		0	false	NORMAL	0	0	0	0	0	0	-
+33002	Holy moleys	FEET		0	false	NORMAL	0	0	0	0	0	0	prayer=31
+33068	Hooded slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33070	Hooded slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33072	Hooded slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33101	Mooleta	SHIELD		0	false	NORMAL	0	0	0	0	0	0	-
 33330	Iban's staff (o)	WEAPON	Staff	5	false	NORMAL	50	0	0	0	50	0	-
 33332	Iban's staff (u) (o)	WEAPON	Staff	5	false	NORMAL	50	0	0	0	50	0	-
+33439	Oathplate slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33441	Oathplate slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33443	Oathplate slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33445	Radiant slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33447	Radiant slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33449	Radiant slayer helmet (i)	HEAD		0	false	NORMAL	0	0	10	0	0	0	-
+33631	Crimson kisten	WEAPON	Spiked	4	true	NORMAL	60	85	0	0	0	0	-
+33709	Diamond sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
+33711	Enchanted diamond sickle (b)	WEAPON	Slash Sword	5	false	NORMAL	0	0	0	0	0	0	-
 33718	Hallowed flail	WEAPON	Flail	4	false	NORMAL	50	0	0	0	0	0	-
+33722	Sunspear	WEAPON	Spear	5	true	NORMAL	0	0	0	0	0	0	-
+34027	Hallowfell	WEAPON	2h Sword	6	true	NORMAL	75	0	0	0	0	0	-
+34625	Imbued ancient max cape	CAPE		0	false	NORMAL	99	99	99	99	99	99	agility=99,construction=99,cooking=99,crafting=99,farming=99,firemaking=99,fishing=99,fletching=99,herblore=99,hunter=99,mining=99,prayer=99,runecraft=99,sailing=99,slayer=99,smithing=99,thieving=99,woodcutting=99
+34766	Painted shortsword	WEAPON	Stab Sword	4	false	NORMAL	0	0	0	0	0	0	-

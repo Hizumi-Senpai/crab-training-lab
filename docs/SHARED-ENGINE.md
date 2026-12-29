@@ -1,9 +1,11 @@
 # Shared calculation engine and data pipeline (v0.1.8-dev)
 
 ## Scope
-Gemstone Crab, melee normal attacks, selected-skill XP. CTL retains legal stance filtering before optimization, real-level gates, ownership, GP budget, time estimates and guidance. No other locations, no automated inputs. The upstream generic DPS optimizer is present as a calculator dependency but is NOT the search engine used by CTL.
+Gemstone Crab, melee normal attacks, selected-skill XP. CTL retains legal stance filtering before optimization, real-level gates, ownership, GP budget, time estimates and guidance. No other locations, no automated inputs. The upstream generic DPS optimizer is not included.
 
 ## Engine
+Since v1.7 the shipped `com.bestdps` classes hold only the rules that can apply to Gemstone Crab (Defence and Magic 1, size 5, no attributes, weakness or flat armour). Other monsters, raid scaling, budgets and the generic optimizer were removed to stay under the Plugin Hub automatic review size. The unreduced calculator lives in the test sources as `com.bestdps.reference`; `CrabCalculatorParityTest` requires exactly equal results for every catalog weapon across varied kits, levels, prayers, spells and settings. Change both, or explain the difference, when a combat rule changes. Ammunition compatibility, melee styles and the hand-reviewed melee rows are data tables (`ranged-ammo.tsv`, `combat-styles.tsv`, `melee-reviewed.tsv`).
+
 Best DPS BSD-2-Clause revision 1ee5b22ba1475ce31cd671e4c08bf83ab16a9c56.
 The calculation classes previously kept in test scope were moved into production; the original license is bundled under META-INF/licenses/best-dps.txt. Explicit-stance adapter retains CTL's stance type and attack/strength boosts; CTL derives selected XP from normal attack DPS. Two adaptations: exact 33% Bloodrager proc and Earthbound tecpatl independent hits. Current Fang displayed maximum is the capped max, not the internal pre-cap max. The old score implementation is preserved in Git history, not called in production.
 The CTL frontier retains Moon, Inquisitor and Obsidian counts. Additional gear interactions or inputs require appropriate search-state handling; imported engine support alone is not sufficient to safely recommend every item.

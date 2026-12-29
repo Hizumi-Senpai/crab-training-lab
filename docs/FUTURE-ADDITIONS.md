@@ -10,6 +10,13 @@ This is a backlog, not a promise of implementation. Finish acceptance testing, s
 - Consumable economics: potions, prayer restoration, weapon charges, repair/degradation costs, ammo and supply availability. Distinguish one-time acquisition from hourly cost.
 - Level-up-aware training projections: update DPS/max-hit breakpoints over the route to the target; allow future equipment unlock milestones without implying it is usable now.
 
+- Suggested inventory (requested by the user, after the first public release). Show what to bring for the chosen kit and boosts:
+  - Divine potions cost 10 Hitpoints per 5-minute dose. A regen bracelet restores 2 per minute, so 10 in the same time: no food needed. It takes the hands slot, so show the XP/hr it costs.
+  - Without the bracelet, natural regeneration restores about 5 per dose: a mix of food and potions.
+  - With prayers on: prayer potions, divine potions and food.
+  - Magic: saturated heart (5-minute boost, reusable) instead of potions.
+  - The crab itself hits for at most 1. Check all numbers in game before release.
+
 ## Priority 2: accuracy and equipment coverage
 - More independently verified weapon effects, including Obliterator/other deferred items where reliable data exists; requirements, quest and boss unlocks, variants, ornaments, charge states and untradeable acquisition.
 - Validate weapon and armour effects, rounding and level gates against independent reference vectors; audit data provenance before expanding imports.

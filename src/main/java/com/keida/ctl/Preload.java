@@ -1,0 +1,123 @@
+package com.keida.ctl;
+
+import java.util.*;
+import java.util.function.*;
+import javax.swing.Timer;
+
+/** Works out answers before they're asked for, one at a time and most useful first, while the panel is open. */
+final class Preload
+{
+	private final ResultCache cache;
+	private final BooleanSupplier visible;
+	private final Supplier<List<ResultCache.Query<?>>> wanted;
+	private final Runnable ready;
+	private final SearchWorkerSlot<ResultCache.Entry> worker = new SearchWorkerSlot<>();
+	/** Already tried for the current inputs, so never repeated, even if it was too large. */
+	private final Set<ResultCache.Query<?>> tried = new HashSet<>();
+	private final Timer settle = new Timer(400, e -> next());
+	private Object running;
+
+	/** @param ready called after each finished range, so that a waiting view can use it */
+	Preload(ResultCache cache, BooleanSupplier visible, Supplier<List<ResultCache.Query<?>>> wanted, Runnable ready)
+	{
+		this.cache = cache;
+		this.visible = visible;
+		this.wanted = wanted;
+		this.ready = ready;
+		settle.setRepeats(false);
+	}
+
+	/** Inputs may have changed. Repeated calls do not push the start further back. */
+	void refresh()
+	{
+		if (!settle.isRunning())
+		{
+			settle.start();
+		}
+	}
+
+	void stop()
+	{
+		settle.stop();
+		worker.cancel();
+		running = null;
+		tried.clear();
+	}
+
+	boolean active()
+	{
+		return worker.active();
+	}
+
+	void next()
+	{
+		if (!visible.getAsBoolean())
+		{
+			return;
+		} // a search that already started may finish
+		var queries = wanted.get();
+		tried.retainAll(new HashSet<>(queries));
+		for (var query : queries)
+		{
+			if (cache.lookup(query, range(query)) != null)
+			{
+				continue;
+			}
+			if (worker.active() && query.equals(running))
+			{
+				return;
+			}
+			if (!tried.add(query))
+			{
+				continue;
+			}
+			if (worker.active())
+			{
+				tried.remove(running);
+			} // interrupted, so not finished
+			start(query);
+			return;
+		}
+		worker.cancel();
+		running = null;
+	}
+
+	private static long range(ResultCache.Query<?> query)
+	{
+		return query.purchases() ? Long.MAX_VALUE : 0;
+	}
+
+	private <T extends ResultCache.Entry> void start(ResultCache.Query<T> query)
+	{
+		running = query;
+		worker.start(
+			() ->
+			{
+				var thread = Thread.currentThread();
+				int normal = thread.getPriority();
+				thread.setPriority(Thread.MIN_PRIORITY);
+				try
+				{
+					return query.calculate(range(query));
+				}
+				finally
+				{
+					thread.setPriority(normal);
+				}
+			},
+			() -> {},
+			found ->
+			{
+				cache.remember(query, found);
+				ready.run();
+				next();
+			},
+			// Too large for one search: each budget is searched when it's chosen.
+			failed ->
+			{
+				ready.run();
+				next();
+			}
+		);
+	}
+}

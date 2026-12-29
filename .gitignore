@@ -14,3 +14,10 @@ logs/
 .runelite/
 
 .ctl-test-home/
+
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key

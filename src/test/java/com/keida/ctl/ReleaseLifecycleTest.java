@@ -1,0 +1,81 @@
+package com.keida.ctl;
+
+import static org.junit.Assert.*;
+
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.*;
+import org.junit.Test;
+
+public class ReleaseLifecycleTest
+{
+	@Test
+	public void queuedOldAccountPublicationIsDiscarded()
+	{
+		var session = new SessionPublication();
+		var count = new AtomicInteger();
+		var stale = session.guarded(() -> count.addAndGet(100));
+		session.invalidate();
+		var current = session.guarded(count::incrementAndGet);
+		stale.run();
+		current.run();
+		assertEquals(1, count.get());
+		session.invalidate();
+		current.run();
+		assertEquals(1, count.get());
+	}
+
+	@Test
+	public void accountConfirmationsStayWithTheirCharacter() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			var p = new OtherStylePanel(null);
+			p.snapshot(XpBenchmark.MAX, EquipmentSnapshot.empty(), Map.of());
+			var quiver = XpBenchmark.field(p, "Ava's in the quiver", JComboBox.class);
+			var hits = XpBenchmark.field(p, "Hits taken an hour", JSpinner.class);
+			var names = List.of(
+				"Style skill cape recovery confirmation",
+				"Style Saradomin confirmation",
+				"Style Guthix confirmation",
+				"Style Zamorak confirmation",
+				"Style Charge assumption"
+			);
+			for (String name : names)
+			{
+				XpBenchmark.field(p, name, JCheckBox.class).setSelected(true);
+			}
+			quiver.setSelectedIndex(2);
+			hits.setValue(80);
+			p.character("one");
+			p.snapshot(null, EquipmentSnapshot.empty(), Map.of());
+			p.character("one");
+			for (String name : names)
+			{
+				assertTrue("only a world hop: " + name, XpBenchmark.field(p, name, JCheckBox.class).isSelected());
+			}
+			assertEquals(80, hits.getValue());
+			p.snapshot(null, EquipmentSnapshot.empty(), Map.of());
+			p.character("two");
+			for (String name : names)
+			{
+				assertFalse(name, XpBenchmark.field(p, name, JCheckBox.class).isSelected());
+			}
+			assertEquals(0, quiver.getSelectedIndex());
+			assertEquals(-1, hits.getValue());
+			assertFalse(XpBenchmark.field(p, "Gear summary", JLabel.class).getText().contains("XP/hr"));
+			p.cancel();
+		});
+	}
+
+	@Test
+	public void prayerUnlockSnapshotInvalidatesQuery()
+	{
+		var a = new GearCatalog.Levels(99, 99, 99, 99, 99, 99, Map.of("ctl_rigour", 0));
+		var b = new GearCatalog.Levels(99, 99, 99, 99, 99, 99, Map.of("ctl_rigour", 1));
+		var pr = com.bestdps.calc.PrayerBonuses.NONE;
+		var x = new StyleQuery(true, a, Set.of(861), Map.of(), false, false, pr, .9, 882, null, false);
+		var y = new StyleQuery(true, b, Set.of(861), Map.of(), false, false, pr, .9, 882, null, false);
+		assertNotEquals(x, y);
+	}
+}

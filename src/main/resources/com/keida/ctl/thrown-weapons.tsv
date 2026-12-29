@@ -1,0 +1,81 @@
+# mode	id	name	slot	category	speed	2h	version	r	m	d	a	h	accuracyR	strengthR	accuracyM	damageM	extra	policy	meleeStrength
+R	800	Bronze thrownaxe	weapon	Thrown	5	0		0	0	0	0	0	4	5	0	0	-	buy	0
+R	801	Iron thrownaxe	weapon	Thrown	5	0		0	0	0	0	0	5	7	0	0	-	buy	0
+R	802	Steel thrownaxe	weapon	Thrown	5	0		5	0	0	0	0	8	11	0	0	-	buy	0
+R	803	Mithril thrownaxe	weapon	Thrown	5	0		20	0	0	0	0	12	16	0	0	-	buy	0
+R	804	Adamant thrownaxe	weapon	Thrown	5	0		30	0	0	0	0	17	23	0	0	-	buy	0
+R	805	Rune thrownaxe	weapon	Thrown	5	0		40	0	0	0	0	26	36	0	0	-	buy	0
+R	806	Bronze dart	weapon	Thrown	3	0	Unpoisoned	0	0	0	0	0	0	1	0	0	-	buy	0
+R	807	Iron dart	weapon	Thrown	3	0	Unpoisoned	0	0	0	0	0	0	2	0	0	-	buy	0
+R	808	Steel dart	weapon	Thrown	3	0	Unpoisoned	5	0	0	0	0	0	3	0	0	-	buy	0
+R	809	Mithril dart	weapon	Thrown	3	0	Unpoisoned	20	0	0	0	0	0	9	0	0	-	buy	0
+R	810	Adamant dart	weapon	Thrown	3	0	Unpoisoned	30	0	0	0	0	0	17	0	0	-	buy	0
+R	811	Rune dart	weapon	Thrown	3	0	Unpoisoned	40	0	0	0	0	0	26	0	0	-	buy	0
+R	812	Bronze dart	weapon	Thrown	3	0	Poison	0	0	0	0	0	0	1	0	0	-	buy	0
+R	813	Iron dart	weapon	Thrown	3	0	Poison	0	0	0	0	0	0	2	0	0	-	buy	0
+R	814	Steel dart	weapon	Thrown	3	0	Poison	5	0	0	0	0	0	3	0	0	-	buy	0
+R	815	Mithril dart	weapon	Thrown	3	0	Poison	20	0	0	0	0	0	9	0	0	-	buy	0
+R	816	Adamant dart	weapon	Thrown	3	0	Poison	30	0	0	0	0	0	17	0	0	-	buy	0
+R	817	Rune dart	weapon	Thrown	3	0	Poison	40	0	0	0	0	0	26	0	0	-	buy	0
+R	863	Iron knife	weapon	Thrown	3	0	Unpoisoned	0	0	0	0	0	5	4	0	0	-	buy	0
+R	864	Bronze knife	weapon	Thrown	3	0	Unpoisoned	0	0	0	0	0	4	3	0	0	-	buy	0
+R	865	Steel knife	weapon	Thrown	3	0	Unpoisoned	5	0	0	0	0	8	7	0	0	-	buy	0
+R	866	Mithril knife	weapon	Thrown	3	0	Unpoisoned	20	0	0	0	0	11	10	0	0	-	buy	0
+R	867	Adamant knife	weapon	Thrown	3	0	Unpoisoned	30	0	0	0	0	15	14	0	0	-	buy	0
+R	868	Rune knife	weapon	Thrown	3	0	Unpoisoned	40	0	0	0	0	25	24	0	0	-	buy	0
+R	869	Black knife	weapon	Thrown	3	0	Unpoisoned	10	0	0	0	0	10	8	0	0	-	buy	0
+R	870	Bronze knife	weapon	Thrown	3	0	Poison	0	0	0	0	0	4	3	0	0	-	buy	0
+R	871	Iron knife	weapon	Thrown	3	0	Poison	0	0	0	0	0	5	4	0	0	-	buy	0
+R	872	Steel knife	weapon	Thrown	3	0	Poison	5	0	0	0	0	8	7	0	0	-	buy	0
+R	873	Mithril knife	weapon	Thrown	3	0	Poison	20	0	0	0	0	11	10	0	0	-	buy	0
+R	874	Black knife	weapon	Thrown	3	0	Poison	10	0	0	0	0	10	8	0	0	-	buy	0
+R	875	Adamant knife	weapon	Thrown	3	0	Poison	30	0	0	0	0	15	14	0	0	-	buy	0
+R	876	Rune knife	weapon	Thrown	3	0	Poison	40	0	0	0	0	25	24	0	0	-	buy	0
+R	3093	Black dart	weapon	Thrown	3	0	Unpoisoned	10	0	0	0	0	0	6	0	0	-	buy	0
+R	3094	Black dart	weapon	Thrown	3	0	Poison	10	0	0	0	0	0	6	0	0	-	buy	0
+R	5628	Bronze dart	weapon	Thrown	3	0	Poison+	0	0	0	0	0	0	1	0	0	-	buy	0
+R	5629	Iron dart	weapon	Thrown	3	0	Poison+	0	0	0	0	0	0	2	0	0	-	buy	0
+R	5630	Steel dart	weapon	Thrown	3	0	Poison+	5	0	0	0	0	0	3	0	0	-	buy	0
+R	5631	Black dart	weapon	Thrown	3	0	Poison+	10	0	0	0	0	0	6	0	0	-	buy	0
+R	5632	Mithril dart	weapon	Thrown	3	0	Poison+	20	0	0	0	0	0	9	0	0	-	buy	0
+R	5633	Adamant dart	weapon	Thrown	3	0	Poison+	30	0	0	0	0	0	17	0	0	-	buy	0
+R	5634	Rune dart	weapon	Thrown	3	0	Poison+	40	0	0	0	0	0	26	0	0	-	buy	0
+R	5635	Bronze dart	weapon	Thrown	3	0	Poison++	0	0	0	0	0	0	1	0	0	-	buy	0
+R	5636	Iron dart	weapon	Thrown	3	0	Poison++	0	0	0	0	0	0	2	0	0	-	buy	0
+R	5637	Steel dart	weapon	Thrown	3	0	Poison++	5	0	0	0	0	0	3	0	0	-	buy	0
+R	5638	Black dart	weapon	Thrown	3	0	Poison++	10	0	0	0	0	0	6	0	0	-	buy	0
+R	5639	Mithril dart	weapon	Thrown	3	0	Poison++	20	0	0	0	0	0	9	0	0	-	buy	0
+R	5640	Adamant dart	weapon	Thrown	3	0	Poison++	30	0	0	0	0	0	17	0	0	-	buy	0
+R	5641	Rune dart	weapon	Thrown	3	0	Poison++	40	0	0	0	0	0	26	0	0	-	buy	0
+R	5654	Bronze knife	weapon	Thrown	3	0	Poison+	0	0	0	0	0	4	3	0	0	-	buy	0
+R	5655	Iron knife	weapon	Thrown	3	0	Poison+	0	0	0	0	0	5	4	0	0	-	buy	0
+R	5656	Steel knife	weapon	Thrown	3	0	Poison+	5	0	0	0	0	8	7	0	0	-	buy	0
+R	5657	Mithril knife	weapon	Thrown	3	0	Poison+	20	0	0	0	0	11	10	0	0	-	buy	0
+R	5658	Black knife	weapon	Thrown	3	0	Poison+	10	0	0	0	0	10	8	0	0	-	buy	0
+R	5659	Adamant knife	weapon	Thrown	3	0	Poison+	30	0	0	0	0	15	14	0	0	-	buy	0
+R	5660	Rune knife	weapon	Thrown	3	0	Poison+	40	0	0	0	0	25	24	0	0	-	buy	0
+R	5661	Bronze knife	weapon	Thrown	3	0	Poison++	0	0	0	0	0	4	3	0	0	-	buy	0
+R	5662	Iron knife	weapon	Thrown	3	0	Poison++	0	0	0	0	0	5	4	0	0	-	buy	0
+R	5663	Steel knife	weapon	Thrown	3	0	Poison++	5	0	0	0	0	8	7	0	0	-	buy	0
+R	5664	Mithril knife	weapon	Thrown	3	0	Poison++	20	0	0	0	0	11	10	0	0	-	buy	0
+R	5665	Black knife	weapon	Thrown	3	0	Poison++	10	0	0	0	0	10	8	0	0	-	buy	0
+R	5666	Adamant knife	weapon	Thrown	3	0	Poison++	30	0	0	0	0	15	14	0	0	-	buy	0
+R	5667	Rune knife	weapon	Thrown	3	0	Poison++	40	0	0	0	0	25	24	0	0	-	buy	0
+R	6522	Toktz-xil-ul	weapon	Thrown	4	0		60	0	0	0	0	69	49	0	0	-	buy	0
+R	10033	Chinchompa	weapon	Chinchompas	4	0		45	0	0	0	0	45	0	0	0	-	buy	0
+R	10034	Red chinchompa	weapon	Chinchompas	4	0		55	0	0	0	0	70	15	0	0	-	buy	0
+R	11230	Dragon dart	weapon	Thrown	3	0	Unpoisoned	60	0	0	0	0	0	35	0	0	-	buy	0
+R	11231	Dragon dart	weapon	Thrown	3	0	Poison	60	0	0	0	0	0	35	0	0	-	buy	0
+R	11233	Dragon dart	weapon	Thrown	3	0	Poison+	60	0	0	0	0	0	35	0	0	-	buy	0
+R	11234	Dragon dart	weapon	Thrown	3	0	Poison++	60	0	0	0	0	0	35	0	0	-	buy	0
+R	11959	Black chinchompa	weapon	Chinchompas	4	0		65	0	0	0	0	80	30	0	0	-	buy	0
+R	20849	Dragon thrownaxe	weapon	Thrown	5	0		61	0	0	0	0	36	47	0	0	-	buy	0
+R	22804	Dragon knife	weapon	Thrown	3	0	Unpoisoned	60	0	0	0	0	28	30	0	0	-	buy	0
+R	22806	Dragon knife	weapon	Thrown	3	0	Poison	60	0	0	0	0	28	30	0	0	-	buy	0
+R	22808	Dragon knife	weapon	Thrown	3	0	Poison+	60	0	0	0	0	28	30	0	0	-	buy	0
+R	22810	Dragon knife	weapon	Thrown	3	0	Poison++	60	0	0	0	0	28	30	0	0	-	buy	0
+R	25849	Amethyst dart	weapon	Thrown	3	0	Unpoisoned	50	0	0	0	0	0	28	0	0	-	buy	0
+R	25851	Amethyst dart	weapon	Thrown	3	0	Poison	50	0	0	0	0	0	28	0	0	-	buy	0
+R	25855	Amethyst dart	weapon	Thrown	3	0	Poison+	50	0	0	0	0	0	28	0	0	-	buy	0
+R	25857	Amethyst dart	weapon	Thrown	3	0	Poison++	50	0	0	0	0	0	28	0	0	-	buy	0
+R	29305	Hunter's spear	weapon	Thrown	6	0		55	0	0	0	0	73	0	0	0	strength=30	buy	48

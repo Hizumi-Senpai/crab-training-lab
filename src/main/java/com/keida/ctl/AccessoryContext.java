@@ -1,0 +1,43 @@
+package com.keida.ctl;
+
+import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.StyleAcquisition.*;
+
+import java.util.*;
+
+/** Weapons and spells in the same context share one list of accessory kits. Only valid within one search. */
+final class AccessoryContext
+{
+	/** Ranged weapons that hit with Strength instead. */
+	private final boolean strength;
+	private final boolean twoHanded;
+	/** Effects that can change XP with these attacks. */
+	final long relevant;
+	final int recipeWeapon;
+
+	AccessoryContext(Item w, Spell spell, boolean range, boolean ledger, Set<Integer> owned)
+	{
+		strength = range && w.atlatl();
+		twoHanded = w.gear.isTwoHanded();
+		relevant = GearTraits.relevant(w, spell, range);
+		int id = w.id;
+		recipeWeapon = ledger && CraftingLedger.recipe(id) && !owns(owned, id) ? id : 0;
+	}
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if (!(o instanceof AccessoryContext))
+		{
+			return false;
+		}
+		var c = (AccessoryContext) o;
+		return strength == c.strength && relevant == c.relevant && twoHanded == c.twoHanded && recipeWeapon == c.recipeWeapon;
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return Objects.hash(strength, relevant, twoHanded, recipeWeapon);
+	}
+}

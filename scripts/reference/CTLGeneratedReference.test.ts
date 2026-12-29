@@ -5,8 +5,12 @@ import { getCombatStylesForCategory } from '@/utils';
 import { EquipmentCategory } from '@/enums/EquipmentCategory';
 import fs from 'fs';
 test('Generated CTL melee catalog reference sweep',()=>{
-  const file=process.env.CTL_GENERATED_CATALOG || '/path/to/crab-training-lab/src/main/resources/com/keida/ctl/melee-generated.tsv';
-  const ids=fs.readFileSync(file,'utf8').split('\n').filter(x=>x && !x.startsWith('#')).map(x=>x.split('\t')).filter(x=>x[2]==='WEAPON').map(x=>Number(x[0]));
+  // Reproduce the frozen legacy sweep, not an unrelated local checkout.
+  // The current expanded catalog is covered by CTLWeaponReference.
+  const file=process.env.CTL_GENERATED_FIXTURE;
+  if(!file)throw new Error('Set CTL_GENERATED_FIXTURE to the checked-in wiki-generated-vectors.tsv');
+  const ids=[...new Set(fs.readFileSync(file,'utf8').split('\n')
+    .filter(x=>x && !x.startsWith('#')).map(x=>Number(x.split('\t')[9].split(',')[0])))];
   const monster=getTestMonsterById(14779);
   const rows:any[]=[];
   for(const id of ids) {

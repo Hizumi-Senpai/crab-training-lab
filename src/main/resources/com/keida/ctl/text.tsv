@@ -1,0 +1,70 @@
+# key	text
+# Longer sidebar explanations. \n is a line break. A leading or trailing space is deliberate.
+what-to-bring	Average use for the kit shown, rounded up. Prayer starts full. The Gemstone Crab hits very little, so food is not listed.
+open-github-issue	Open the GitHub issue tracker. No player or equipment data is sent automatically.
+include-hypothetical-quest	Also look at gear behind quests and bosses you have not done, and levels you do not have yet.
+peak-5-15	Counts the boost of a super combat potion. The potion is in the running cost.
+uses-strongest-supported	Counts your best melee prayer, always on. Prayer potions are in the running cost.
+bounded-whole-kit	Finds the kit with the most XP, the cheapest one per hour and the cheapest per XP, within your budget.
+compare-each-weapon	Compare each weapon with its own best supported kit within the total budget
+no-cached-eligible	No Grand Exchange prices yet.
+full-kit-search	Full-kit search unavailable; reduce budget or turn off full-kit mode.
+no-listed-alternative	<html>Nothing here is better or cheaper.</html>
+equipped-gear-shown	Equipped gear shown; estimate unavailable (unsupported item or stance).
+charged-thrust-2	<br>Charged Thrust · 2 rolls assumed (live validation pending)
+estimated-xp-hr	Estimated XP/hr for the displayed kit and selected boost scenario, including configured uptime.
+future-setup-unlocks	<b>Future setup — unlocks needed</b><br>
+hypothetical-sustained-hp	How low you keep your Hitpoints with Dharok's set. 0 means full.
+hypothetical-sustained-stacks	How many Soulreaper stacks you keep up. The more, the higher you hit.
+integrates-xp-needed	Counts the levels you gain on the way, with the same gear, prayer and boosts.
+partial-running-costs	Ammunition, runes, charges, potions and repairs at Grand Exchange prices. Food is not counted.
+recent-selected-skill	<html>Recent selected-skill XP/hr; 60-second half-life.<br>Starts on XP gain; updates every second and decays during breaks.<br>30-second warm-up. Counts all XP in this skill, not only crab XP.<br>Actual is based on worn gameplay, not the displayed preview.
+cost-per-hour	<br><br><b>Cost per hour saved</b> is what you pay to reach your goal one hour sooner.<br>Lower is better. Excludes resale value, fees and supplies.
+hypothetical-strength-boost	The atlatl hits harder with Strength, so a super combat potion helps too. Counted on top of the ranging potion.
+account-wide-upgrade	Tick this if you gave your skill cape the assembler's effect with a Vorkath head. It saves more ammunition.
+select-ava-upgrade	Which Ava's device you added to your quiver. The plugin cannot see it. It decides how much ammunition you get back.
+single-target-distance	How many tiles away you stand. It changes how often chinchompas hit.
+number-charge-consuming	How often something hits you in an hour, which uses up crystal armour. -1 leaves the repairs out.
+assume-charge-maintained	Cast Charge every 7 minutes, with the matching god cape. The runes are in the running cost.
+select-standard-or	Select Standard or Ancient spell. Auto compares supported unlocked spells and powered staves.
+exact-bounded-comparison	Finds the kit with the most XP, the cheapest one per hour and the cheapest per XP, within your budget.
+keep-currently-displayed	Compare armour and ammunition for the weapon that is shown.
+supported-model-only	Some effects are not counted.
+supported-gear-spells	Supported gear and spells only. Budget may preview level-locked gear at current stats; red borders indicate requirements. Spell unlocks still apply. Ongoing supplies are separate. Minimum starter charges included for modeled purchases; darts are separate. Some reward gear is owned-only.
+narrow-budget-or	. Narrow the budget or select ammo/spell. No optimal result claimed.
+shared-shard-balance	 · Shared shard balance; inactive owned items require one shard to recharge
+direct-ge-or	 · Direct GE or staff + component assembly; owned parts credited
+missing-base-upgrade	 · Missing base/upgrade boots + demon tears; shared tears and installed upgrades credited; 80 Magic/60 Runecraft to assemble
+20-charges-page	 · 20 charges/page; matching spells consume one charge. Ordinary pages assumed unless a searing-page scenario is selected; no automatic page detection.
+one-handed-magic	 · One-handed magic: accuracy reroll after a miss; GE or owned-cloth recipe, whichever costs less for the whole setup.
+strength-level-melee	 · Strength level and melee strength gear; ranging potion affects accuracy only; burn XP excluded
+loaded-darts-only	 · Loaded darts only; no Zulrah scales. Dart tier restrictions apply.
+reusable-weapon-charged	 · Reusable weapon; charged state attacks twice, consumes one splinter per attack. Both direct hits count toward XP.
+one-ether-per	 · One ether per shot; no Wilderness damage bonus at Gemstone Crab.
+minimum-starter-charge	 · Minimum starter charge priced for new purchases; remaining supply quantities not guaranteed.
+iban-blast-upkeep	 · Iban Blast upkeep assumes free recharge trips; actual charge count and trip downtime not modeled.
+10-scales-minute	 · 10 scales/minute of continuous combat; venom XP excluded, re-entry overhead not modeled.
+one-revenant-ether	 · One revenant ether per attack; purchase includes activation and first charge. Wilderness bonus does not apply here.
+ruby-proc-60	 · Ruby proc: 60 damage (66 Zaryte), grants Ranged XP, costs player HP. Estimate assumes HP stays at least 10; healing/downtime not included.
+normal-attacks-only	 · Normal attacks only; 3 astral + 2 nature runes per cast
+standard-spell-bonus	 · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost
+unverified	<br><b>Unverified:</b> 
+sort-evaluated-single	How to sort this list. Items without a known price come last.
+no-eligible-alternatives	<html>No eligible alternatives within this budget.</html>
+normal-attacks-only-no	Normal attacks only; no vampyre affinity or Seeking Lunge credit at Gemstone Crab.
+single-target-primary	Single-target primary hit only; no secondary cleave XP.
+assumes-recoil-disabled	Assumes recoil disabled; no recoil damage, charges or XP credited.
+compatible-tar-required	<br>Compatible tar required (one per attack); supply quantity unverified
+one-revenant-ether-per	<br>One revenant ether per attack; no Wilderness bonus at crab
+nblood-moon-pieces	\nBlood Moon pieces may enable the full-set effect.
+ancient-blessing-1	Ancient blessing (+1 Prayer); no direct melee DPS bonus
+budget-marks	Gold marks show where your gear really improves. Type any exact amount above.
+next-upgrade	The next budget that raises XP by 1% or more. Click to go there.
+total-damage-dps	Total damage DPS includes non-XP extra hits; estimated XP excludes them.
+use-item	Keep this item on and build the rest of the kit around it.
+pinned	Stays on while you move the budget or change options, and is not in the GP cost. Click to unpin.
+pins-block	No kit fits your pinned gear. Click a pinned item above to unpin it.
+split-xp	This attack style splits its XP between Attack, Strength and Defence.
+potion-kind	Divine keeps the boost up the whole time. A regular super combat costs less and wears off between doses, which is not counted here.
+fighting-time	How much of an hour you are really hitting the crab. The rest is walking, banking and breaks.
+forget-bank	Forget what is in your bank until you open it again.

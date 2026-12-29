@@ -1,0 +1,213 @@
+package com.keida.ctl;
+
+import static com.keida.ctl.OtherStyleOptimizer.*;
+
+import com.bestdps.calc.*;
+import com.bestdps.data.*;
+import com.keida.ctl.GearCatalog.Levels;
+import com.keida.ctl.OtherStyleOptimizer.Item;
+import java.util.*;
+
+/** XP and running cost of one Ranged or Magic kit. Damage that gives no XP is left out of XP. */
+final class StyleScoring
+{
+	private StyleScoring() {}
+
+	static Plan score(
+		Map<GearSlot, Item> kit,
+		boolean range,
+		Levels lv,
+		boolean potion,
+		PrayerBonuses prayers,
+		double uptime,
+		Spell spell,
+		long cost,
+		Map<Integer, Long> prices
+	)
+	{
+		return score(kit, range, lv, potion, prayers, uptime, spell, cost, prices, false);
+	}
+
+	static Plan score(
+		Map<GearSlot, Item> kit,
+		boolean range,
+		Levels lv,
+		boolean potion,
+		PrayerBonuses prayers,
+		double uptime,
+		Spell spell,
+		long cost,
+		Map<Integer, Long> prices,
+		boolean allowLevels
+	)
+	{
+		return score(kit, range, lv, potion, prayers, uptime, spell, cost, prices, allowLevels, RangedStance.AUTO);
+	}
+
+	enum RangedStance
+	{
+		AUTO,
+		RAPID,
+		ACCURATE,
+	}
+
+	static Plan score(
+		Map<GearSlot, Item> kit,
+		boolean range,
+		Levels lv,
+		boolean potion,
+		PrayerBonuses prayers,
+		double uptime,
+		Spell spell,
+		long cost,
+		Map<Integer, Long> prices,
+		boolean allowLevels,
+		RangedStance stance
+	)
+	{
+		var w = kit.get(GearSlot.WEAPON);
+		if (
+			w == null ||
+			!w.previewEligible(lv, range, allowLevels) ||
+			(!range && w.powered() != (spell == null)) ||
+			(w.gear.isTwoHanded() && kit.containsKey(GearSlot.SHIELD))
+		)
+		{
+			return null;
+		}
+		if (
+			kit
+				.values()
+				.stream()
+				.anyMatch(i -> !i.previewEligible(lv, range, allowLevels) || !supportsWeapon(i, w, range))
+		)
+		{
+			return null;
+		}
+		if ((range || w.salamander()) && (w.selfAmmo() ? kit.containsKey(GearSlot.AMMO) : !compatibleAmmo(kit.get(GearSlot.AMMO), w)))
+		{
+			return null;
+		}
+		if (!range && spell != null && !spell.allowed(w, lv, kit))
+		{
+			return null;
+		}
+		int rl = lv.ranged + (potion ? 4 + lv.ranged / 10 : 0),
+			ml = lv.magic + (potion ? 4 : 0);
+		var req = new AttackRequest(
+			new PlayerLevels(lv.attack, lv.strength + (w.atlatl() && lv.has("ctl_atlatl_boost") ? 5 + (lv.strength * 15) / 100 : 0), rl, ml),
+			prayers,
+			spell == null ? null : effectiveSpell(spell, lv, kit),
+			new CombatContext(
+				lv.has("ctl_ruby_low_hp") ? Math.min(9, lv.hp) : lv.hp,
+				lv.hp,
+				0,
+				lv.has("kandarin_hard"),
+				lv.extra.getOrDefault("ctl_chin_distance", 1)
+			)
+		);
+		var loadout = loadout(kit);
+		boolean defensive = defenceTraining(lv);
+		if (defensive && (w.salamander() || (spell != null && spell.manualCast(w))))
+		{
+			return null;
+		}
+		var result = styleResult(ENGINE, req, loadout, range, defensive, stance);
+		if (result.getAttackSpeed() <= 0 || (result.getDps() <= 0 && (range || spell == null || spell.baseXp <= 0 || result.getSpellName().isEmpty())))
+		{
+			return null;
+		}
+		double upkeep = TrainingResources.styleCost(kit, range, lv, potion, uptime, result.getAttackSpeed(), spell, prices, loadout);
+		double xpDps =
+			(range && barrowsSet(kit, "karil's") && damned(kit)) || (!range && w.id == 30634)
+				? styleResult(XP_ENGINE, req, loadout, range, defensive, stance).getDps()
+				: result.getDps();
+		return new Plan(
+			kit,
+			result,
+			spell,
+			defensive ? defenceRate(range, xpDps, uptime) : rate(range, xpDps, result.getAttackSpeed(), spell == null ? 0 : spell.baseXp, uptime),
+			upkeep,
+			cost
+		);
+	}
+
+	static SpellStats effectiveSpell(Spell spell, Levels lv, Map<GearSlot, Item> kit)
+	{
+		if (spell.charge(lv, kit))
+		{
+			return new SpellStats(spell.stats.getName(), 30, spell.stats.getMagicLevel(), "standard", "");
+		}
+		return effectiveSpell(spell, lv);
+	}
+
+	static SpellStats effectiveSpell(Spell spell, Levels lv)
+	{
+		var s = spell.stats;
+		int bonus = !s.getElement().isEmpty() && lv.has("fragment_" + s.getElement()) ? 2 : 0;
+		return bonus == 0 && !spell.manualSupply()
+			? s
+			: new SpellStats(s.getName(), s.getMaxHit(), s.getMagicLevel(), s.getSpellbook(), s.getElement(), bonus, spell.manualSupply());
+	}
+
+	static Loadout loadout(Map<GearSlot, Item> kit)
+	{
+		Map<GearSlot, GearItem> gear = new EnumMap<>(GearSlot.class);
+		kit.forEach((k, v) -> gear.put(k, v.gear));
+		return new Loadout(gear);
+	}
+
+	private static DpsResult styleResult(DpsCalculator engine, AttackRequest req, Loadout loadout, boolean range, boolean defensive, RangedStance stance)
+	{
+		if (defensive)
+		{
+			return range ? engine.rangedLongrange(req, loadout) : engine.magicDefensive(req, loadout);
+		}
+		if (range && stance != RangedStance.AUTO)
+		{
+			return engine.rangedStance(req, loadout, stance == RangedStance.RAPID);
+		}
+		return range ? engine.ranged(req, loadout) : engine.magic(req, loadout);
+	}
+
+	static final DpsCalculator ENGINE = new DpsCalculator(),
+		XP_ENGINE = new DpsCalculator(false);
+
+	static final class Plan
+	{
+		final Map<GearSlot, Item> kit;
+		final DpsResult result;
+		final Spell spell;
+		final double xp, upkeep;
+		final long cost;
+
+		Plan(Map<GearSlot, Item> kit, DpsResult r, Spell spell, double xp, double upkeep, long cost)
+		{
+			this.kit = Map.copyOf(kit);
+			result = r;
+			this.spell = spell;
+			this.xp = xp;
+			this.upkeep = upkeep;
+			this.cost = cost;
+		}
+
+		String attack()
+		{
+			return result.getAttackType().startsWith("defensive autocast")
+				? result.getAttackType()
+				: spell != null
+					? spell.displayName()
+					: result.getAttackType();
+		}
+	}
+
+	static double defenceRate(boolean range, double xpDps, double uptime)
+	{
+		return xpDps * (range ? 2 : 1) * .875 * 3600 * uptime;
+	}
+
+	static double rate(boolean range, double dps, int ticks, double castXp, double uptime)
+	{
+		return (dps * (range ? 4 : 2) * .875 + (castXp == 0 ? 0 : castXp / (ticks * .6))) * 3600 * uptime;
+	}
+}

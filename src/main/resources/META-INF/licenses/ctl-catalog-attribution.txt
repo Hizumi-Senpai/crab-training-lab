@@ -16,3 +16,7 @@ https://github.com/weirdgloop/osrs-dps-calc/tree/69eb3b45194c34c35a7f6aa976baea4
 Equipment discovery and generated candidate rows are derived data, with the above Wiki attribution and terms where applicable. No GPL source code in the production artifact.
 
 0.1.9: filtered numerical equivalence links from equipment_aliases.json in the same pinned Wiki calculator revision; adapted for CTL eligibility.
+
+1.5 local preview: ranged-magic-preview.tsv is a selected numerical metadata adaptation from the same pinned OSRS Wiki calculator equipment dataset used in this project, with explicit selected requirements and dart-as-ammo conversion for blowpipe modeling. Separate Wiki data attribution/CC BY-NC-SA 3.0 terms where applicable; no change to code license. Final redistribution review required before any publication of this development version.
+
+1.5.1 generated ranged/magic metadata uses the same pinned Wiki equipment and Best DPS requirements sources; see scripts/generate_style_catalog.py. Reviewed seed and overrides are separate. Existing attribution and data licensing terms apply.
