@@ -2,8 +2,8 @@
 
 **A free RuneLite plugin that finds the gear giving you the most XP per hour at the Gemstone Crab**, using what you own, or what you could buy with the GP you choose.
 
-> [!NOTE]
-> **Not on the Plugin Hub yet.** Version 2.1.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
+> [!TIP]
+> **Now on the Plugin Hub.** In RuneLite, open the settings, go to **Plugin Hub**, search for **Crab Training Lab** and press **Install**.
 
 <p align="center"><img src="docs/images/panel.png" width="290" alt="Screenshot of the sidebar: 115,942 estimated XP per hour for Strength, 39.5 hours to level 99, 62 max hit, the running cost, the budget slider with gold upgrade marks, the suggested gear with gold and red borders, and what to bring"><br><em>A real screenshot. Your numbers depend on your levels, gear and prices.</em></p>
 
@@ -46,12 +46,11 @@ See the [changelog](https://github.com/Hizumi-Senpai/crab-training-lab/blob/rele
 
 ## Getting started
 
-Once it's on the Plugin Hub:
-
-1. Pick a skill, and set your target level next to **hours to**.
-2. Open your bank once, so the plugin knows which training gear you own.
-3. Choose **Worn**, **Owned** or **Budget**. In Budget, drag the slider or press **Next upgrade**.
-4. Click a gear slot to compare, and **Use** to pin an item.
+1. Install it from the Plugin Hub, and click the crab in the sidebar.
+2. Pick a skill, and set your target level next to **hours to**.
+3. Open your bank once, so the plugin knows which training gear you own.
+4. Choose **Worn**, **Owned** or **Budget**. In Budget, drag the slider or press **Next upgrade**.
+5. Click a gear slot to compare, and **Use** to pin an item.
 
 ## Good to know
 
