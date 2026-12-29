@@ -3,9 +3,9 @@
 **A free RuneLite plugin that finds the gear giving you the most XP per hour at the Gemstone Crab**, using what you own, or what you could buy with the GP you choose.
 
 > [!NOTE]
-> **Not on the Plugin Hub yet.** Version 2.0.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
+> **Not on the Plugin Hub yet.** Version 2.1.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
 
-<p align="center"><img src="docs/images/panel.png" width="290" alt="Screenshot of the sidebar: 108,433 estimated XP per hour for Strength, 3.7 hours to level 93, 58 max hit, the budget slider with gold upgrade marks, and the suggested gear with a glowing cape slot"><br><em>A real screenshot. Your numbers depend on your levels, gear and prices.</em></p>
+<p align="center"><img src="docs/images/panel.png" width="290" alt="Screenshot of the sidebar: 108,433 estimated XP per hour for Strength, 3.7 hours to level 93, 58 max hit, the budget slider with gold upgrade marks, and the suggested gear with a glowing cape slot"><br><em>A real screenshot, taken in 2.0. Version 2.1 adds the costs and what to bring. Your numbers depend on your levels, gear and prices.</em></p>
 
 ## See it at a glance
 
@@ -42,7 +42,7 @@ It covers Attack, Strength, Defence, Ranged and Magic, with prayers, potions and
 - **Small steps for small budgets:** 1m, 2m, 3m, 5m and up, or type any amount.
 - **Lighter on the game** while you play.
 
-See the [changelog](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/CHANGELOG.md) for everything.
+See the [changelog](https://github.com/Hizumi-Senpai/crab-training-lab/blob/release/v2.1.0/CHANGELOG.md) for everything.
 
 ## Getting started
 
@@ -60,7 +60,7 @@ Once it's on the Plugin Hub:
 - Budget can include gear you can't use yet. It has a red border, and hovering shows what it needs.
 - Costs leave out resale value and trading fees. A few item effects are still unconfirmed and are marked where they matter.
 
-[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V2.1.0.md)
+[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/release/v2.1.0/docs/V2.1.0.md)
 
 ## Privacy and safety
 
@@ -83,13 +83,13 @@ Every game tick, the plugin checks if your levels, gear or prices changed. If th
 | **Never** | Clicks, types, equips, buys, or changes anything in the game |
 | **Doesn't use** | Its own network requests, files, reflection, native code or extra libraries |
 
-- **Start here:** [`CombatTrainingLabPlugin.onGameTick`](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/src/main/java/com/keida/ctl/CombatTrainingLabPlugin.java) is the whole plugin in one method. Only that class, `Unlocks` and `Containers` talk to the game.
-- **Full guide:** [How the code works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/ARCHITECTURE.md) has a diagram, every file in one line, and what is tested.
+- **Start here:** [`CombatTrainingLabPlugin.onGameTick`](https://github.com/Hizumi-Senpai/crab-training-lab/blob/release/v2.1.0/src/main/java/com/keida/ctl/CombatTrainingLabPlugin.java) is the whole plugin in one method. Only that class, `Unlocks` and `Containers` talk to the game.
+- **Full guide:** [How the code works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/release/v2.1.0/docs/ARCHITECTURE.md) has a diagram, every file in one line, and what is tested.
 - **Checked on every push:** a script searches the source for anything that would break the table above.
-- **Build it:** Java 11 target, JDK 21, `./gradlew test build`. See [how development works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/DEVELOPMENT.md).
+- **Build it:** Java 11 target, JDK 21, `./gradlew test build`. See [how development works](https://github.com/Hizumi-Senpai/crab-training-lab/blob/release/v2.1.0/docs/DEVELOPMENT.md).
 
 ## Credits and license
 
-Made by **Hizumi-Senpai** with AI-assisted development. Java code is [BSD-2-Clause](LICENSE), including the attributed [Best DPS](https://github.com/guccifurs/best-dps) engine by Noid. Equipment data credits the OSRS Wiki contributors; Wiki-derived data is licensed separately under CC BY-NC-SA 3.0 where applicable, and its distribution is still under review. See the [third-party notices](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/THIRD-PARTY-NOTICES.md).
+Made by **Hizumi-Senpai** with AI-assisted development. Java code is [BSD-2-Clause](LICENSE), including the attributed [Best DPS](https://github.com/guccifurs/best-dps) engine by Noid. Equipment data credits the OSRS Wiki contributors; Wiki-derived data is licensed separately under CC BY-NC-SA 3.0 where applicable, and its distribution is still under review. See the [third-party notices](https://github.com/Hizumi-Senpai/crab-training-lab/blob/release/v2.1.0/THIRD-PARTY-NOTICES.md).
 
 This is a free, noncommercial, independent fan project. It is not endorsed by Jagex, RuneLite, Best DPS or the OSRS Wiki.

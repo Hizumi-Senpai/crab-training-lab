@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 — release candidate (2026-12-29)
+## 2.1.0 (2026-12-29)
 
 - GP per hour and GP per XP next to XP per hour.
 - "What to bring" lists potions, ammunition, runes and charges for 30 minutes,
