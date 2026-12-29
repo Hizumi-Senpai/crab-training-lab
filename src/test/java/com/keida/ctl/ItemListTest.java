@@ -12,7 +12,7 @@ public class ItemListTest {
     private final List<String> done = new ArrayList<>();
 
     private ItemList.Row row(int id, String name, double gain) {
-        return new ItemList.Row(id, name, gain, "Owned", null, () -> done.add("use " + id), () -> done.add("look " + id));
+        return new ItemList.Row(id, name, gain, false, "Owned", null, () -> done.add("use " + id), () -> done.add("look " + id));
     }
 
     private static String text(Container in) {

@@ -74,7 +74,9 @@ final class OtherStyleOptimizer {
         }
         boolean ancientStaff(){return ANCIENT_STAVES.contains(gear.getId());}
         /** Charged and uncharged versions share a name. */
-        String label(){return gear.getName()+(gear.getVersion().equals("Uncharged")?" (uncharged)":"");}
+        String kind(){return gear.getName()+(gear.getVersion().equals("Uncharged")?" (uncharged)":"");}
+        /** So do poisoned ones, which cost different amounts. Named like in the game: "Rune dart(p+)". */
+        String label(){return kind()+(gear.getVersion().startsWith("Poison")?"("+gear.getVersion().replace("Poison","p")+")":"");}
         boolean rewardCape(){return gear.getSlot()==GearSlot.CAPE&&ownedOnly();}
         String capeUnlock(){
             int id=gear.getId();

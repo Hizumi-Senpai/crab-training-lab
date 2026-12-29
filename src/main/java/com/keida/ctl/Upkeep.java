@@ -57,6 +57,15 @@ final class Upkeep {
         if(Double.isFinite(toGoal)&&toGoal>0)b.append("<br>To your goal: ").append(number(toGoal)).append(" GP");
         return b.append("</html>").toString();
     }
+    /** What another choice does to the running cost, or nothing if it makes no difference. ammo always gets a line, since that's what it's picked by. */
+    static String compare(double before,double after,double xp,boolean ammo){
+        if(!Double.isFinite(after))return ammo?"Price missing":"";
+        double more=after-before;boolean same=Math.abs(more)<.5;
+        if(same&&!ammo)return "";
+        return (Double.isFinite(more)?same?"Same cost<br>":"<font color="+(more<0?"#8fd397>-":"#d98585>+")+BudgetScale.compact(Math.abs(more))+" GP/hr</font><br>":"")
+            +BudgetScale.compact(after)+" GP/hr"+(xp>0?String.format(Locale.US," · %.2f GP/XP",after/xp):"");
+    }
+    static boolean cheaper(double before,double after){return after<before-.5;}
     static String perHour(double gp){return Double.isFinite(gp)?number(gp)+" GP/hr":"Price unavailable";}
     private static String number(double n){return String.format(Locale.US,"%,.0f",n);}
 }

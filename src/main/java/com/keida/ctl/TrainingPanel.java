@@ -462,7 +462,7 @@ class TrainingPanel extends PluginPanel {
         return List.copyOf(out);
     }
     private void showItems(List<Option> options,Result base,Slot slot){
-        var rows=new ArrayList<ItemList.Row>();
+        var rows=new ArrayList<ItemList.Row>();double now=running(base);
         for(var o:options){
             var e=o.item.entry;boolean craft=o.purchases.stream().anyMatch(q->q.assembly);
             var about=new StringBuilder(o.reward?LOCKED_TEXT+"Not owned · "+rewardFrom(e.id)+"</font>":o.cost>0?PRICE_TEXT+rate(o.cost)+" GP"+(o.fullSetup?" total":"")+"</font>":craft?PRICE_TEXT+"Craft · 0 GP</font>":"Owned");
@@ -471,7 +471,9 @@ class TrainingPanel extends PluginPanel {
             if(GearCatalog.soulreaper(e))about.append("<br>").append(GearCatalog.soulreaperStacks(levels)).append(" stacks assumed");
             if(GearCatalog.chargedObligator(e))about.append("<br>Thrust uses charges; Smash is free");
             if(GearCatalog.chargedScythe(e))about.append("<br>Uses charges");
-            rows.add(new ItemList.Row(e.id,e.name,o.result.xp-base.xp,about.toString(),"Click for a quick look with only this item changed",()->use(o,base),()->previewSwap(o,base)));
+            double running=running(o.result);String change=Upkeep.compare(now,running,o.result.xp,false);
+            if(!change.isEmpty())about.append("<br>").append(change);
+            rows.add(new ItemList.Row(e.id,e.name,o.result.xp-base.xp,Upkeep.cheaper(now,running),about.toString(),"Click for a quick look with only this item changed",()->use(o,base),()->previewSwap(o,base)));
         }
         var worn=base.gear.stream().map(g->g.entry.name).collect(Collectors.toSet());
         var locked=allQuotes.stream().filter(q->q.actionable()&&q.gear.entry.slot==slot&&!worn.contains(q.gear.entry.name)&&(!levels.permits(q.gear.entry)||questLocks.containsKey(q.gear.entry.id)))
@@ -750,6 +752,7 @@ class TrainingPanel extends PluginPanel {
             supplyPrices.weaponPrices(),levels==null?0:levels.get("prayer"),PrayerSustain.meleeDrain(scenario()),
             kit.gear.stream().mapToInt(g->g.prayer).sum()+blessing(kit),restoreBoost(kit),Ui.number(restoreDoses));
     }
+    private double running(Result kit){var u=upkeep(kit);return u==null?Double.NaN:u.total();}
     private void openMeleeCashflow(){
         var kit=shown();var upkeep=upkeep(kit);
         if(upkeep==null||levels==null)return;

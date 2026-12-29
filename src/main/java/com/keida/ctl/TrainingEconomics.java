@@ -6,7 +6,7 @@ import java.util.function.*;
 /** Compares finished results by cost. An unknown price never counts as cheap. */
 final class TrainingEconomics {
     enum Order {
-        XP("XP / hr"), UPKEEP("Modeled GP / hr"), GP_PER_XP("Modeled GP / 1m XP");
+        XP("Sort: most XP"), UPKEEP("Sort: cheapest per hour"), GP_PER_XP("Sort: cheapest per XP");
         final String label; Order(String label){this.label=label;}
         @Override public String toString(){return label;}
     }

@@ -5,6 +5,10 @@
 - GP per hour and GP per XP next to XP per hour.
 - "What to bring" lists potions, ammunition, runes and charges for 30 minutes,
   1, 2 or 4 hours, in every style.
+- Every ammunition in the list shows what it costs per hour, what that saves or
+  adds, and GP per XP. Weapons and capes do too when it makes a difference.
+- Poisoned ammunition no longer repeats the plain kind. The cheapest one is
+  listed, and named, such as "Rune dart(p)".
 - All styles share one gear picture, item list, comparison and upkeep, so they
   look and work the same. Ranged and Magic gain the item search and a quick look
   when you click an item.

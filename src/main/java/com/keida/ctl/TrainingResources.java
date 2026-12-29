@@ -63,7 +63,7 @@ final class TrainingResources {
                 double loss=ammo.id==4740||w.salamander()?1:recovery(cape,lv);
                 boolean hopper=hopperApplies(kit);
                 double shots=a*(w.plainName.equals("dark bow")?2:hopper?1+DpsCalculator.HOPPER_CHANCE:1);
-                if(w.blowpipe())out.refill(ammo.id,ammo.gear.getName(),shots*loss);else out.item(ammo.id,ammo.gear.getName(),shots*loss);
+                if(w.blowpipe())out.refill(ammo.id,ammo.label(),shots*loss);else out.item(ammo.id,ammo.label(),shots*loss);
                 if(hopper)out.caveat("Hopper: estimated extra-shot damage/accuracy rounding and one additional bolt per proc; AFK budgets two bolts per cycle. Live verification pending.");
                 if(w.blowpipe())out.pool("darts","Darts in the blowpipe",a*loss);
                 if(w.blowpipe()&&!w.woodenPipe())out.refill(12934,"Zulrah's scales",a*2/3).pool("scales","Scales in the blowpipe",a*2/3);

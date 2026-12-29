@@ -12,9 +12,9 @@ final class ItemList extends JPanel {
     private static final int PAGE=8,LOCKED_ROWS=4;
     /** An item to try. use picks it, look only shows it. */
     static final class Row {
-        final int id;final String name,details,tip;final double gain;final Runnable use,look;
-        Row(int id,String name,double gain,String details,String tip,Runnable use,Runnable look){
-            this.id=id;this.name=name;this.gain=gain;this.details=details;this.tip=tip;this.use=use;this.look=look;
+        final int id;final String name,details,tip;final double gain;final boolean cheaper;final Runnable use,look;
+        Row(int id,String name,double gain,boolean cheaper,String details,String tip,Runnable use,Runnable look){
+            this.id=id;this.name=name;this.gain=gain;this.cheaper=cheaper;this.details=details;this.tip=tip;this.use=use;this.look=look;
         }
     }
     /** An item the player can't use yet, and why. Some are only listed when searched for. */
@@ -58,7 +58,7 @@ final class ItemList extends JPanel {
         String query=search.getText().strip().toLowerCase(Locale.ROOT);
         var found=rows.stream().filter(r->matches(r.name,query)).collect(Collectors.toList());
         if(found.isEmpty())cards.add(new JLabel(Text.of("no-eligible-alternatives")));
-        else if(found.stream().noneMatch(r->r.gain>1e-7))cards.add(new JLabel(Text.of("no-listed-alternative")));
+        else if(found.stream().noneMatch(r->r.gain>1e-7||r.cheaper))cards.add(new JLabel(Text.of("no-listed-alternative")));
         for(var row:found.subList(0,Math.min(limit,found.size()))){
             var card=Ui.card(images,row.id,row.name,row.gain,row.details,previewOnly.getAsBoolean(),row.use);
             card.setName("Preview swap "+row.id);card.setToolTipText(row.tip);

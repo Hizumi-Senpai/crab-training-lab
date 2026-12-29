@@ -70,4 +70,16 @@ public class UpkeepTest {
         }
         return null;
     }
+
+    @Test public void otherChoicesSayWhatTheyCost() {
+        assertEquals("<font color=#8fd397>-1.6m GP/hr</font><br>1.1m GP/hr · 12.79 GP/XP", Upkeep.compare(2_700_000, 1_100_000, 86_000, true));
+        assertTrue(Upkeep.compare(100_000, 350_000, 86_000, false).startsWith("<font color=#d98585>+250k GP/hr"));
+        assertEquals("Same cost<br>100k GP/hr · 1.00 GP/XP", Upkeep.compare(100_000, 100_000, 100_000, true));
+        assertEquals("nothing to say about a helmet", "", Upkeep.compare(100_000, 100_000, 100_000, false));
+        assertEquals("never free", "Price missing", Upkeep.compare(100_000, Double.NaN, 100_000, true));
+        assertEquals("", Upkeep.compare(100_000, Double.NaN, 100_000, false));
+        assertEquals("nothing to compare with", "50k GP/hr · 0.50 GP/XP", Upkeep.compare(Double.NaN, 50_000, 100_000, true));
+        assertTrue(Upkeep.cheaper(100_000, 50_000));
+        assertFalse(Upkeep.cheaper(100_000, Double.NaN) || Upkeep.cheaper(Double.NaN, 50_000) || Upkeep.cheaper(100_000, 100_000));
+    }
 }

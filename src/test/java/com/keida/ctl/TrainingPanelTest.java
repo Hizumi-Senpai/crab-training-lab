@@ -807,6 +807,16 @@ public class TrainingPanelTest {
             var supply=field(p,"Style supply choice",JComboBox.class);
             assertTrue(supply.isVisible());
             assertEquals("Auto loaded darts",supply.getItemAt(0));
+            // Four versions of each dart, one line for each kind.
+            var offered=new java.util.ArrayList<String>();for(int i=1;i<supply.getItemCount();i++)offered.add(supply.getItemAt(i).toString());
+            assertTrue(offered.toString(),offered.contains("Rune dart")&&offered.stream().noneMatch(o->o.contains("(p")));
+            assertEquals(offered.size(),new java.util.HashSet<>(offered).size());
+            var names=new java.util.ArrayList<String>();var all=new StringBuilder();
+            for(var c:field(p,"Style alternatives",JPanel.class).getComponents())if(c instanceof JPanel){String t=texts((JPanel)c);all.append(t);names.add(t.replaceAll("(?s).*<b>(.*?)</b>.*","$1"));}
+            else if(c instanceof JLabel)all.append(((JLabel)c).getText());
+            assertTrue(names.toString(),names.size()>3&&names.size()==new java.util.HashSet<>(names).size());
+            assertTrue(all.toString(),all.toString().contains("GP/XP")&&all.toString().contains("Price missing"));
+            assertFalse("only darts",all.toString().toLowerCase().contains("bow"));
             cape.doClick();assertEquals(Boolean.FALSE,cape.getClientProperty("upgradeHint"));
             p.dispose();
         });
@@ -930,5 +940,10 @@ public class TrainingPanelTest {
             }
             p.dispose();
         });
+    }
+    private static String texts(java.awt.Container in){
+        var b=new StringBuilder();
+        for(var c:in.getComponents())b.append(c instanceof JLabel?((JLabel)c).getText()+"\n":c instanceof java.awt.Container?texts((java.awt.Container)c):"");
+        return b.toString();
     }
 }
