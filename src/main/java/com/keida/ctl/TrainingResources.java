@@ -15,8 +15,6 @@ final class TrainingResources {
     interface Sink {
         Sink item(int id,String name,double rate);
         Sink pool(String key,String name,double rate);
-        default Sink ready(int id,String name,double rate){return this;}
-        default Sink readyPool(String key,String name,double rate){return this;}
         Sink caveat(String text);
         Sink gp(double rate);
         Sink unknown(String text);
@@ -52,7 +50,7 @@ final class TrainingResources {
         if(range){
             var ammo=kit.get(GearSlot.AMMO);var cape=kit.get(GearSlot.CAPE);
             if(w.selfAmmo()){
-                if(w.thrown())out.item(id,w.gear.getName(),a*(w.chin()?1:recovery(cape,lv))).ready(id,w.gear.getName(),a);
+                if(w.thrown())out.item(id,w.gear.getName(),a*(w.chin()?1:recovery(cape,lv)));
                 else if(w.revenantBow())out.item(21820,"Revenant ether",a).pool("weapon","Loaded weapon charges",a);
                 else if(id==28922)out.item(28924,"Sunfire splinters",a).pool("weapon","Loaded weapon charges",a);
                 else if(id==25865||id==23983)out.item(23959,"Enhanced crystal teleport seed equivalent",a/15000).pool("weapon","Loaded crystal weapon charges",a)
@@ -64,13 +62,11 @@ final class TrainingResources {
                 double shots=a*(w.plainName.equals("dark bow")?2:hopper?1+DpsCalculator.HOPPER_CHANCE:1);
                 out.item(ammo.id,ammo.gear.getName(),shots*loss);
                 if(hopper)out.caveat("Hopper: estimated extra-shot damage/accuracy rounding and one additional bolt per proc; AFK budgets two bolts per cycle. Live verification pending.");
-                if(w.blowpipe())out.pool("darts","Loaded darts (expected losses)",a*loss).readyPool("darts","Loaded darts (no recovery credit)",shots);
-                else out.ready(ammo.id,ammo.gear.getName(),hopper?2*a:shots);
-                if(w.blowpipe()&&!w.woodenPipe())out.item(12934,"Zulrah's scales",a*2/3).pool("scales","Loaded scales (expected use)",a*2/3)
-                    .readyPool("scales","Loaded scales (no random savings credited)",a);
+                if(w.blowpipe())out.pool("darts","Loaded darts (expected losses)",a*loss);
+                if(w.blowpipe()&&!w.woodenPipe())out.item(12934,"Zulrah's scales",a*2/3).pool("scales","Loaded scales (expected use)",a*2/3);
                 if(id==27610||id==30434)out.item(27616,"Ancient essence",a).pool("weapon","Loaded weapon charges",a);
                 if(cape!=null&&cape.id==28951&&!w.venator()){
-                    if(DpsCalculator.quiverApplies(loadout)){double rate=hopper?shots/3:a/3;out.item(28924,"Sunfire splinters",rate).pool("quiver","Loaded quiver splinters",rate);if(hopper)out.readyPool("quiver","Hopper quiver splinters (conservative)",2*a);}
+                    if(DpsCalculator.quiverApplies(loadout)){double rate=hopper?shots/3:a/3;out.item(28924,"Sunfire splinters",rate).pool("quiver","Loaded quiver splinters",rate);}
                 }
             }
             long pieces=crystalArmourPieces(kit);int hits=lv.extra.getOrDefault("ctl_crystal_hits",-1);
@@ -79,17 +75,12 @@ final class TrainingResources {
                 else {
                     out.item(23959,"Enhanced crystal teleport seed equivalent",pieces*hits*uptime/15000)
                         .caveat("Crystal armour charge expenditure uses assumed incoming hits; remaining charge pools are separate.");
-                    if(hits>0&&uptime>0)for(var piece:kit.values()){
-                        String name=piece.plainName;
-                        if(name.startsWith("crystal helm")||name.startsWith("crystal body")||name.startsWith("crystal legs"))
-                            out.readyPool("crystal:"+piece.id,piece.gear.getName()+" remaining charges (assumed hit rate)",hits*uptime);
-                    }
                 }
             }
             if(skillCapeRecovery(cape))out.caveat("Ranging / Max cape ammo recovery uses manually selected Vorkath head upgrade (72% default, 80% upgraded).");
             out.caveat("Ammo rates are expected losses after assumed recovery, not guaranteed shot counts. Hidden quiver/blowpipe contents are not counted.");
         }else if(w.salamander()){
-            var ammo=kit.get(GearSlot.AMMO);out.item(ammo.id,ammo.gear.getName(),a).ready(ammo.id,ammo.gear.getName(),a);
+            var ammo=kit.get(GearSlot.AMMO);out.item(ammo.id,ammo.gear.getName(),a);
         }else if(spell!=null){
             spell(out,spell,w,kit.get(GearSlot.SHIELD),a);
             if(spell.charge(lv,kit))charge(out,w,kit.get(GearSlot.SHIELD),3600.0/420*uptime);
@@ -126,8 +117,8 @@ final class TrainingResources {
         double consume=id==21006?.85:Set.of(11791,12902,12904,22296,24144).contains(id)?.875:1;
         for(var e:spell.runes().entrySet()){
             int rune=e.getKey();
-            if(spell.fireSupply==2&&rune==554)out.item(28929,"Sunfire rune",casts*e.getValue()*consume).ready(28929,"Sunfire rune",casts*e.getValue());
-            else if(rune!=supplied&&!suppliesRune(staff,rune))out.item(rune,runeName(rune),casts*e.getValue()*consume).ready(rune,runeName(rune),casts*e.getValue());
+            if(spell.fireSupply==2&&rune==554)out.item(28929,"Sunfire rune",casts*e.getValue()*consume);
+            else if(rune!=supplied&&!suppliesRune(staff,rune))out.item(rune,runeName(rune),casts*e.getValue()*consume);
         }
         if(id==27788||id==27679)out.item(21820,"Revenant ether",casts).pool("weapon","Loaded weapon charges",casts);
         String element=spell.stats.getElement();
@@ -152,8 +143,7 @@ final class TrainingResources {
         else if(chargedScythe(w)){
             double expected=a*CrabOptimizer.scytheChargeProbability(kit.accuracy,kit.maxHit);
             scythe(out,expected);
-            out.readyPool("weapon","Loaded Scythe charges (no miss savings credited)",a)
-                .caveat("Scythe expected consumption uses independent damage rolls on Gemstone Crab; AFK reserves one charge per attack. Live verification pending.");
+            out.caveat("Scythe expected consumption uses independent damage rolls on Gemstone Crab; AFK reserves one charge per attack. Live verification pending.");
         }
         else if(chargedSaeldor(w)||w.id==23987)out.item(23959,"Enhanced crystal teleport seed equivalent",a/15000)
             .pool("weapon","Loaded crystal weapon charges",a)
@@ -163,7 +153,7 @@ final class TrainingResources {
     }
     static void fuel(Sink out,GearCatalog.Entry w,double attacks){
         int tar=GearCatalog.fuel(w);
-        if(tar!=0)out.item(tar,runeName(tar),attacks).ready(tar,runeName(tar),attacks);
+        if(tar!=0)out.item(tar,runeName(tar),attacks);
         else if(chargedChainmace(w))out.item(21820,"Revenant ether",attacks).pool("weapon","Loaded weapon charges",attacks);
     }
     static void obligator(Sink out,double attacks){

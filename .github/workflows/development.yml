@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p build/benchmark
-          for fixture in guarded-full economic-scaling ready-candidate-bank; do
+          for fixture in guarded-full economic-scaling; do
             ./gradlew --no-daemon --max-workers=4 xpBench -Pfixture="$fixture" -Pruns=1 | tee "build/benchmark/$fixture.log"
           done
           python3 scripts/verify_benchmarks.py build/benchmark

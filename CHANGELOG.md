@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 — in development
+
+- Ranged and Magic searches are 4 to 5 times faster and use about a quarter of
+  the memory.
+- Removed the experimental tools: Progression, AFK gear, AFK profiles and
+  Manual casting. Their code is kept on the branch research/experimental-tools.
+
 ## 2.0.0 — release candidate (2026-12-25)
 
 - New look: XP/hr, hours to your goal, max hit, hit chance and DPS at the top,

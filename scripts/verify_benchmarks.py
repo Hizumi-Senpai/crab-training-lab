@@ -6,7 +6,7 @@ import sys
 import difflib
 
 root = pathlib.Path(__file__).resolve().parent
-fixtures = {"guarded-full": "witness ", "economic-scaling": "scaling ", "ready-candidate-bank": "ready-bank "}
+fixtures = {"guarded-full": "witness ", "economic-scaling": "scaling "}
 for fixture, prefix in fixtures.items():
     expected = (root / "baselines" / (fixture + ".txt")).read_text().splitlines()
     output = pathlib.Path(sys.argv[1], fixture + ".log").read_text().splitlines()

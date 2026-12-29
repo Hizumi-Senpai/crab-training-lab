@@ -111,26 +111,3 @@ test('barbed bolt arithmetic with explicitly substituted compatibility ID', () =
   }
   fs.writeFileSync('ctl-barbed-proxy-vectors.tsv',rows.join('\n')+'\n');
 });
-
-// Manual-only exact uncharged powered staff states; deliberately separate
-// from the automatic profile audit.
-test('manual uncharged powered staff spell arithmetic', () => {
-  const monster=getTestMonsterById(14779,{inputs:{monsterCurrentHp:300}});
-  const rows=['# Pinned Wiki calculator 69eb3b4; explicit Manual Cast, lvl 99',
-    '# id\tspell\taccuracy\tmax\texpected\tticks\tdps'];
-  for(const id of [11908,12900,22290,22294,33316,33320,33328,27277,28583,31115]){
-    for(const spell of ['Fire Surge','Ice Burst','Undead Grasp']){
-      const player=getTestPlayer(monster,{
-        skills:{atk:99,str:99,def:99,hp:99,ranged:99,magic:99},
-        style:{name:'Spell',type:'magic',stance:'Manual Cast'},
-        equipment:{weapon:findEquipmentById(id)},
-        spell:findSpell(spell),
-      });
-      const calc=new PlayerVsNPCCalc(player,monster);
-      const values=[calc.getDisplayHitChance(),calc.getDistribution().getMax(),calc.getExpectedDamage(),calc.getExpectedAttackSpeed(),calc.getDps()];
-      if(values.some(v=>!Number.isFinite(v))||values[2]<=0)throw Error('invalid manual reference');
-      rows.push([id,spell,...values].join('\t'));
-    }
-  }
-  fs.writeFileSync('ctl-manual-magic-vectors.tsv',rows.join('\n')+'\n');
-});

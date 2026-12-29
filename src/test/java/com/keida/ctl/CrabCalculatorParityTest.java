@@ -104,7 +104,7 @@ public class CrabCalculatorParityTest {
     }
     @Test public void everyRangedAndMagicWeaponMatchesTheUnreducedCalculator(){
         var items=new ArrayList<OtherStyleOptimizer.Item>();
-        for(var m:List.of(OtherStyleOptimizer.ITEMS,OtherStyleOptimizer.THROWN,ManualMagicPreview.WEAPONS))items.addAll(m.values());
+        for(var m:List.of(OtherStyleOptimizer.ITEMS,OtherStyleOptimizer.THROWN))items.addAll(m.values());
         for(boolean range:new boolean[]{true,false}){
             var by=new EnumMap<GearSlot,List<OtherStyleOptimizer.Item>>(GearSlot.class);
             for(var i:items)if(i.matches(range)||i.gear.getSlot()==GearSlot.AMMO)by.computeIfAbsent(i.gear.getSlot(),k->new ArrayList<>()).add(i);
@@ -140,8 +140,7 @@ public class CrabCalculatorParityTest {
                         Map.entry("fragment_fire",random.nextInt(2)),Map.entry("fragment_water",random.nextInt(2)),Map.entry("fragment_air",random.nextInt(2))));
                     for(int k=0;k<4;k++){
                         var spell=Spell.values()[random.nextInt(Spell.values().length)];
-                        // Spell legality now lives only in Spell and ManualMagicPreview.
-                        if(!spell.allowed(w,lv,kit)&&!ManualMagicPreview.supports(w,spell,lv))continue;
+                        if(!spell.allowed(w,lv,kit))continue;
                         var s=StyleScoring.effectiveSpell(spell,lv,kit);
                         same(what+" "+spell,full.calculate(state.full(CombatStyle.MAGIC,s),fullKit),slim.magic(state.slim(s),slimKit),true);
                         same(what+" "+spell,full.compareMagicDefensive(state.full(CombatStyle.MAGIC,s),fullKit),slim.magicDefensive(state.slim(s),slimKit),true);

@@ -336,11 +336,6 @@ def main(best,wiki):
     # Keep charged purchase IDs separate; never quote a nontradeable charged variant.
     for i in (12926,11905,12899,22323,27275):rows[i][-1]="buy"
     (OUT/"ranged-magic-preview.tsv").write_text("# mode\tid\tname\tslot\tcategory\tspeed\t2h\tversion\tr\tm\td\ta\th\taccuracyR\tstrengthR\taccuracyM\tdamageM\textra\tpolicy\tmeleeStrength\tprayer\n"+"".join("\t".join(rows[i]+[str(strength.get(i,0)),str(prayer.get(i,0))])+"\n" for i in sorted(rows)))
-    # Separate manual-only uncharged powered profiles; never enter StyleIndex or
-    # automatic/AFK/progression recommendations. Use exact pinned stats.
-    manual={11908:75,22290:75,33328:75,12900:78,22294:78,33316:78,33320:78,27277:85,28583:62,31115:83}
-    (OUT/"manual-magic-weapons.tsv").write_text("# Manual-only uncharged powered staff profiles, pinned stats\n"+"".join(
-        "\t".join(map(str,["M",i,byid[i]["name"],"weapon",byid[i]["category"],byid[i]["speed"],int(byid[i]["isTwoHanded"]),byid[i]["version"],0,manual[i],0,0,0,0,0,byid[i]["offensive"]["magic"],byid[i]["bonuses"]["magic_str"],"-","owned",strength.get(i,0),prayer.get(i,0)]))+"\n" for i in sorted(manual)))
     # Worn-only accessories: actual equipped IDs can contribute negative stats
     # without being candidates for the selected training skill. Unknown effects
     # remain partial, and no acquisition or equip gate is inferred.

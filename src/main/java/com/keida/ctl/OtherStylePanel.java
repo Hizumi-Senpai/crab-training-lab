@@ -28,10 +28,6 @@ final class OtherStylePanel extends JPanel {
     private final JPanel alternatives=new JPanel();
     private final JCheckBox economicExtended=new JCheckBox("Extended economic comparison");
     private final JCheckBox economicWeaponOnly=new JCheckBox("Compare selected weapon only");
-    private final JButton afkGearButton=new JButton("AFK gear (experimental)");
-    private final JButton manualMagicButton=new JButton("Manual casting (experimental)");
-    private final JButton afkButton=new JButton("AFK profiles (experimental)");
-    private final JButton progressionButton=new JButton("Progression (experimental)");
     private final JButton cashflowButton=new JButton("Training costs & supplies");
     private final KitCosts<StyleKit> costs=new KitCosts<>("Style",Text.of("exact-bounded-comparison"),this::compareEconomics,economicWeaponOnly,economicExtended);
     private final JButton exitPreview=new JButton("Return to best setup");
@@ -134,9 +130,6 @@ final class OtherStylePanel extends JPanel {
         economicExtended.setName("Style economic extended");
         economicExtended.setToolTipText(Text.of("allow-larger-search"));tools.add(economicExtended);
         tools.add(costs.button);tool(cashflowButton,"Style cashflow scenario",this::openCashflow);
-        tool(progressionButton,"Style progression preview",this::openProgression);
-        progressionButton.setToolTipText(Text.of("bounded-training-route"));
-        tool(manualMagicButton,"Manual magic preview",this::openManualMagic);tool(afkButton,"Style AFK preview",this::openAfk);tool(afkGearButton,"Style owned AFK search",this::openAfkGear);
         tools.add(costs.results);
         add(selection);
         exitPreview.setName("Style exit preview");exitPreview.setVisible(false);
@@ -465,50 +458,7 @@ final class OtherStylePanel extends JPanel {
         TrainingCostDialog.open(this,xp<0?-1:TrainingMath.remaining(xp,goal),p.xp,modeledUpkeep(p,blessing),p.cost,
             prayerLevel,PrayerSupply.styleDrain(range,prayers),prayerBonus(p,blessing),restoreBoost(p),p.result.getAttackSpeed(),uptime,snapshot.inventoryPrayerDoses,TrainingResources.style(p,range,scenarioLevels(),potion.isSelected(),uptime,prices),snapshot,projection);
     }
-    private void openManualMagic(){
-        if(range||defensive||levels==null)return;
-        var lv=scenarioLevels();var choices=ManualMagicPreview.spells(lv);
-        if(choices.isEmpty())return;
-        var names=choices.stream().map(Spell::displayName).toArray(String[]::new);
-        var select=new JComboBox<String>(names);
-        if(SessionDialogs.confirm(this,new Object[]{"Select a spell to cast manually (not AFK).",select},"Manual casting",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
-        int i=select.getSelectedIndex();if(i<0||levels==null)return;
-        var pr=boosts(lv);
-        var result=ManualMagicPreview.compare(snapshot,lv,potion.isSelected(),pr,uptime,choices.get(i),prices);
-        var text=new JTextArea(ManualMagicPreview.describe(result),15,40);Ui.readOnly(text);text.setCaretPosition(0);
-        SessionDialogs.message(this,new JScrollPane(text),"Experimental manual staff casting estimate",JOptionPane.INFORMATION_MESSAGE);
-    }
-    private void openAfkGear(){
-        if(levels==null)return;
-        var lv=scenarioLevels();var owned=Set.copyOf(snapshot.owned());var quotes=Map.copyOf(prices);var direct=Map.copyOf(directPrices);
-        boolean r=range,p=potion.isSelected();int ammo=selectedAmmo;var spell=selectedSpell;
-        var pr=boosts(lv);
-        AfkGearDialog.open(this,prayerLevel,snapshot,(inputs,target,budget)->
-            AfkGearSearch.style(owned,lv,r,p,pr,quotes,ammo,spell,inputs,target,AfkGearSearch.LIMIT,direct,budget,true));
-    }
-    private void openAfk(){
-        var p=displayed;if(p==null||levels==null||manualCape(p,snapshot.owned()))return;
-        var lv=scenarioLevels();
-        var pr=boosts(lv);
-        AfkDialog.open(this,AfkTraining.style(p,lv,range,potion.isSelected(),pr,blessingPrayer(physicalAmmo()),prices),snapshot,prayerLevel);
-    }
-    private void openProgression(){
-        if(levels==null||xp<0||TrainingMath.remaining(xp,goal)==0)return;
-        var lv=scenarioLevels();var snap=snapshot;var raw=directPrices;
-        final int current=xp,target=goal,ammo=selectedAmmo,points=prayerLevel;
-        final boolean r=range,p=potion.isSelected(),inventoryBoost=PrayerSupply.inventoryBoost(snap.inventory);
-        final double active=uptime;
-        final var spell=selectedSpell;
-        final var boosts=boosts(lv);
-        ProgressionDialog.open(this,current,target,dash.budget==Long.MAX_VALUE?0:dash.budget,snap.bankLabel(),(cash,buy,credit,sell,loaded)->
-            ProgressionPreview.style(current,target,lv,r,snap,raw,raw,cash,buy,credit,p,boosts,active,ammo,spell,points,
-                inventoryBoost,ProgressionPreview.GENERATION_LIMIT,ProgressionPreview.ROUTE_LIMIT,sell,loaded));
-    }
     private void renderText(){
-        manualMagicButton.setVisible(!range&&!defensive&&levels!=null);
-        afkGearButton.setVisible(levels!=null&&!snapshot.owned().isEmpty());
-        afkButton.setVisible(displayed!=null&&levels!=null&&!manualCape(displayed,snapshot.owned()));
-        progressionButton.setVisible(levels!=null&&xp>=0&&TrainingMath.remaining(xp,goal)>0);
 
         cashflowButton.setVisible(displayed!=null&&levels!=null);
         costs.show(view()!=0&&basePlan!=null&&!worker.active());

@@ -37,22 +37,6 @@ final class SessionDialogs {
         var value=pane.getValue();
         return value instanceof Integer?(Integer)value:JOptionPane.CLOSED_OPTION;
     }
-    /** Asks for the inputs of a form; false if the player closed it. */
-    static boolean ask(Component parent,JPanel form,String title,int width,int height){
-        var scroll=new JScrollPane(form);scroll.setPreferredSize(new Dimension(width,height));
-        return confirm(parent,scroll,title,JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)==JOptionPane.OK_OPTION;
-    }
-    /** A window whose text is worked out in the background. Closing it stops the work. */
-    static void results(Component parent,String title,String waiting,String failed,Callable<String> work){
-        var dialog=new JDialog(SwingUtilities.getWindowAncestor(parent),title,Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        var text=new JTextArea(waiting,18,50);Ui.readOnly(text);
-        var close=new JButton("Close");close.addActionListener(e->dialog.dispose());
-        dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(close,BorderLayout.SOUTH);
-        var worker=new SearchWorkerSlot<String>();
-        worker.start(work,()->{},result->{text.setText(result);text.setCaretPosition(0);},ex->text.setText(failed));
-        dialog.pack();dialog.setLocationRelativeTo(parent);show(parent,dialog,worker::cancel);
-    }
     static void message(Component parent,Object content,String title,int message){
         confirm(parent,content,title,JOptionPane.DEFAULT_OPTION,message);
     }

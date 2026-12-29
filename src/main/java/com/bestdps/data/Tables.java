@@ -29,7 +29,7 @@ public final class Tables
 	}
 
 	/** A named list from item-groups.tsv. */
-	public static Set<String> names(String group)
+	private static Set<String> names(String group)
 	{
 		for (String[] row : rows("item-groups.tsv"))
 		{

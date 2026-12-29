@@ -89,9 +89,6 @@ class TrainingPanel extends PluginPanel {
     private TrainingUpkeep.Prices supplyPrices;
     private Map<Integer,Long> rawRecipePrices=Map.of();
     private final KitCosts<MeleeKit> meleeCosts=new KitCosts<>("Melee",Text.of("bounded-whole-kit"),this::compareMeleeEconomics);
-    private final JButton meleeAfkGearButton=new JButton("AFK gear (experimental)");
-    private final JButton meleeAfkButton=new JButton("AFK profiles (experimental)");
-    private final JButton meleeProgressionButton=new JButton("Progression (experimental)");
     private final JButton meleeCashflowButton=new JButton("Training costs & supplies");
     private final JLabel liveBoostStatus=new JLabel(),upkeepStatus=new JLabel();
     private final JComboBox<String> potionType=new JComboBox<>(new String[]{"Divine super combat","Regular super combat"});
@@ -294,9 +291,7 @@ class TrainingPanel extends PluginPanel {
     private void buildTools(){
         upkeepStatus.setBorder(BorderFactory.createEmptyBorder(5,0,5,0));
         Ui.tool(meleeCashflowButton,"Melee cashflow scenario",this::openMeleeCashflow);
-        Ui.tool(meleeProgressionButton,"Melee progression preview",this::openMeleeProgression);
-        Ui.tool(meleeAfkButton,"Melee AFK preview",this::openMeleeAfk);Ui.tool(meleeAfkGearButton,"Melee owned AFK search",this::openMeleeAfkGear);
-        addAll(tools,upkeepStatus,meleeCosts.button,meleeCosts.results,meleeCashflowButton,meleeProgressionButton,meleeAfkButton,meleeAfkGearButton,otherStyle.tools);
+        addAll(tools,upkeepStatus,meleeCosts.button,meleeCosts.results,meleeCashflowButton,otherStyle.tools);
     }
     private static void addAll(JPanel into,Component... parts){for(var part:parts)into.add(part);}
     private static JScrollPane scroll(JTextArea text,int height,int most){
@@ -590,7 +585,7 @@ class TrainingPanel extends PluginPanel {
         meleePanel.setVisible(!other);
         for(var part:new JComponent[]{potion,prayer,advancedToggle,upkeepStatus,meleeCosts.results})part.setVisible(!other);
         advanced.setVisible(!other&&advancedToggle.isSelected());
-        if(other)for(var part:new JComponent[]{meleeProgressionButton,meleeAfkButton,meleeAfkGearButton,meleeCosts.button,meleeCashflowButton})part.setVisible(false);
+        if(other){meleeCosts.button.setVisible(false);meleeCashflowButton.setVisible(false);}
         otherStyle.setVisible(other);otherStyle.options.setVisible(other);otherStyle.tools.setVisible(other);
         cancelSearch();if(other){equipmentGrid.stopHints();otherStyle.setFuture(questGear.isSelected());otherStyle.mode(range,defence);}else{otherStyle.cancel();updateWornWarning();invalidateSearch();scheduleOwned();}
         preload.refresh();revalidate();
@@ -795,37 +790,6 @@ class TrainingPanel extends PluginPanel {
     private double potionCost(TrainingUpkeep.Prices p){return potion.isSelected()?TrainingUpkeep.doses(divine()?p.divine:p.superCombat,doses()):0;}
     private int blessing(Result kit){return GearCatalog.fuel(kit.gear.get(0).entry)!=0?0:blessingPrayer(wornView()&&selectedSwap==null?snapshot.ammo:bestBlessing(snapshot.owned(),0));}
     private boolean restoreBoost(Result kit){return PrayerSupply.inventoryBoost(snapshot.inventory)||kit.gear.stream().anyMatch(g->PrayerSupply.equippedBoost(g.entry.id));}
-    private void openMeleeAfkGear(){
-        if(otherMode()||levels==null)return;
-        var lv=levels;var owned=Set.copyOf(snapshot.owned());var pool=List.copyOf(candidates);var priced=allQuotes.stream().filter(q->!questLocks.containsKey(q.gear.entry.id)).collect(Collectors.toList());
-        var selected=goal();var b=scenario();
-        boolean divine=divine();
-        double doses=doses();
-        AfkGearDialog.open(this,lv.get("prayer"),snapshot,(inputs,target,budget)->
-            AfkGearSearch.melee(pool,owned,lv,selected,true,b,divine,doses,inputs,target,AfkGearSearch.LIMIT,priced,budget,true));
-    }
-    private void openMeleeAfk(){
-        var p=shown();
-        if(otherMode()||p==null||levels==null||!futureNotice(p).isEmpty())return;
-        int blessing=blessing(p);
-        boolean divine=divine();
-        AfkDialog.open(this,AfkTraining.melee(p,levels,goal(),scenario(),divine,doses(),blessing),snapshot,levels.get("prayer"));
-    }
-    private void openMeleeProgression(){
-        if(otherMode()||levels==null||supplyPrices==null||live.isSelected()&&liveXp==null)return;
-        int xp=Ui.integer(current),goalLevel=Ui.integer(target);
-        if(remaining(xp,goalLevel)==0)return;
-        var lv=levels;var snap=snapshot;var owned=List.copyOf(candidates);var priced=List.copyOf(allQuotes);var locks=questLocks;
-        var selected=goal();var scenario=scenario();
-        var p=supplyPrices;var prices=new HashMap<Integer,Long>(p.weaponPrices());
-        prices.put(12695,p.superCombat);prices.put(23685,p.divine);prices.put(2434,p.prayer);
-        var frozenPrices=Map.copyOf(prices);var raw=rawRecipePrices;
-        boolean divine=divine();
-        double active=uptime(),doses=doses(),restores=Ui.number(restoreDoses);
-        ProgressionDialog.open(this,xp,goalLevel,dash.budget==Long.MAX_VALUE?0:dash.budget,snap.bankLabel(),(cash,buy,credit,sell,loaded)->
-            ProgressionPreview.melee(xp,goalLevel,lv,selected,snap,owned,priced,locks,frozenPrices,cash,buy,credit,sell,
-                true,active,scenario,divine,doses,restores,ProgressionPreview.GENERATION_LIMIT,ProgressionPreview.ROUTE_LIMIT,raw,loaded));
-    }
     private void openMeleeCashflow(){
         var kit=shown();
         if(kit==null||supplyPrices==null||levels==null)return;
@@ -843,9 +807,6 @@ class TrainingPanel extends PluginPanel {
     private void refreshUpkeep(){
         var kit=shown();
         meleeCashflowButton.setVisible(!otherMode()&&kit!=null&&supplyPrices!=null);
-        meleeAfkGearButton.setVisible(!otherMode()&&levels!=null&&!candidates.isEmpty());
-        meleeAfkButton.setVisible(!otherMode()&&kit!=null&&levels!=null&&futureNotice(kit).isEmpty());
-        meleeProgressionButton.setVisible(!otherMode()&&levels!=null&&supplyPrices!=null&&xpKnown()&&remaining(Ui.integer(current),Ui.integer(target))>0);
         if(kit==null||supplyPrices==null){upkeepStatus.setVisible(false);upkeepStatus.setToolTipText(null);return;}
         upkeepStatus.setVisible(true);
         var p=supplyPrices;double active=uptime();

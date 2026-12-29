@@ -28,19 +28,11 @@ final class StyleScoring {
     }
     enum RangedStance { AUTO,RAPID,ACCURATE }
     static Plan score(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels,RangedStance stance){
-        return score(kit,range,lv,potion,prayers,uptime,spell,cost,prices,allowLevels,stance,false);
-    }
-    static Plan scoreManual(Map<GearSlot,Item> kit,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,Map<Integer,Long> prices){
-        return score(kit,false,lv,potion,prayers,uptime,spell,0,prices,false,RangedStance.AUTO,true);
-    }
-    private static Plan score(Map<GearSlot,Item> kit,boolean range,Levels lv,boolean potion,PrayerBonuses prayers,double uptime,Spell spell,long cost,Map<Integer,Long> prices,boolean allowLevels,RangedStance stance,boolean manual){
         var w=kit.get(GearSlot.WEAPON);
-        if(w==null||!w.previewEligible(lv,range,allowLevels)||(!range&&!manual&&w.powered()!=(spell==null))||w.gear.isTwoHanded()&&kit.containsKey(GearSlot.SHIELD))return null;
-        if(manual&&(!ManualMagicPreview.supports(w,spell,lv)||defenceTraining(lv)))return null;
-        if(!manual&&ManualMagicPreview.WEAPONS.containsKey(w.id))return null;
+        if(w==null||!w.previewEligible(lv,range,allowLevels)||(!range&&w.powered()!=(spell==null))||w.gear.isTwoHanded()&&kit.containsKey(GearSlot.SHIELD))return null;
         if(kit.values().stream().anyMatch(i->!i.previewEligible(lv,range,allowLevels)||!supportsWeapon(i,w,range)))return null;
         if((range||w.salamander())&&(w.selfAmmo()?kit.containsKey(GearSlot.AMMO):!compatibleAmmo(kit.get(GearSlot.AMMO),w)))return null;
-        if(!range&&!manual&&spell!=null&&!spell.allowed(w,lv,kit))return null;
+        if(!range&&spell!=null&&!spell.allowed(w,lv,kit))return null;
         int rl=lv.ranged+(potion?4+lv.ranged/10:0),ml=lv.magic+(potion?4:0);
         var req=new AttackRequest(new PlayerLevels(lv.attack,lv.strength+(w.atlatl()&&lv.has("ctl_atlatl_boost")?5+lv.strength*15/100:0),rl,ml),prayers,spell==null?null:effectiveSpell(spell,lv,kit),
             new CombatContext(lv.has("ctl_ruby_low_hp")?Math.min(9,lv.hp):lv.hp,lv.hp,0,lv.has("kandarin_hard"),lv.extra.getOrDefault("ctl_chin_distance",1)));

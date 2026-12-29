@@ -52,57 +52,6 @@ AvailableBoosts selects strongest standard offensive melee prayers using real Pr
 
 Reviewed direct ordinary attacks have a conservative perfect-accuracy upper XP bound, including full Void and maximum modeled Inquisitor bonus. Skip only when neither the cost frontier nor requested per-family best can improve. Nonordinary weapon effects remain in full scoring; Berserker necklace retained in separate relevant Obsidian effect group. Original search caps retained. See v1.6/WORK-LEDGER.md.
 
-### v1.6 P9/P10 progression foundation
-
-ProgressionSearch is bounded and independent of RuneLite/Swing: explicit
-candidate kits and level-specific rate functions, direct acquisition
-quotes, optional net resale and expected physical supply balances.
-Prefix dominance requires identical retained gear identities plus no
-worse cash, stock and time. ProgressionCandidates adapts existing
-scorers and resource recipes; it is not a global kit generator. Keep
-single-stage economic equivalence separate from route identity. Missing
-costs/limits remain visible, and no game action is performed.
-
-### v1.6 catalog-driven progression preview
-
-ProgressionCatalog enumerates bounded direct/owned identity-preserving
-kits for the selected skill's level range. ProgressionPreview uses raw
-exact-ID GE quotes separate from transformed acquisition valuations,
-filters physical supplies from gear identities and optionally credits
-carried observations only. R/M Swing modal captures a frozen snapshot
-and runs generation and search off EDT, reports limits without partial
-winners. No sales/crafting in this preview. Melee catalog adapter
-requires caller-supplied verified equipment stats.
-
-### v1.6 progression acquisition and resale
-
-Raw cached direct GE base prices are separate from transformed state
-quotes. Narrow fresh-market starter recipes overlap the first stage's
-expected supply consumption without creating free stock. Recipe quotes
-do not assume resale or owned-component credit. All styles expose
-the bounded frozen-snapshot progression preview; optional net resale
-is advisory only.
-
-### v1.6 interruption-aware training preview
-
-AfkTraining compares selected-kit boost variants with explicit
-relocation, prayer, refresh, ready supplies and other limits.
-ResourceLedger ready lines are separate from replacement materials.
-Unknown readiness blocks qualification; no live timer or automation.
-Progression stage dominance uses same gear/required identities,
-level-specific total physical consumption, GP and time; excludes
-starter-obligation quotes. The reference switch disables compression.
-
-### v1.6 owned AFK equipment and charged-state transitions
-
-AfkGearSearch is a bounded advisory owned-kit enumerator, not the
-normal XP search. Explicit readiness is keyed by item ID or internal
-pool owner, including dart type. Frozen background worker reports
-no partial optimum. ProgressionSearch branches between fresh base
-purchase and conversion of retained base IDs, removes consumed
-identities before sales, and adds reserved activation materials
-after overlapping starter quantities. No deposit recovery.
-
 ### v1.6 layered economic search and shared acquisition
 
 EconomicSearch builds one layer's same-effect ordinary-stat/cost
@@ -166,66 +115,6 @@ routes can compare different kits only when retained inventory
 is unchanged. Explicit next-stage state cap and no partial
 optimal route. AFK base scores reused only at full uptime.
 
-### Readiness-safe ordinary accessory generation
-
-ReadyCandidateFront removes locally dominated ordinary choices
-before complete-kit generation. AFK retains relevant defence,
-capital and supply/charge identity; health/durability remains
-an explicit scenario assumption. Quote-free progression adds
-earliest legal level to the dominance vector and preserves
-empty until an ordinary replacement is available. Quoted
-routes and all unreviewed effects retain distinct identities.
-Unpruned reference modes remain for validation.
-
-### Alternative acquisitions and scoped charge reserves
-
-Progression quotes retain separate acquisition alternatives,
-required owned components, optional component credits, physical
-starter/reserved materials and paid initial capacity. Stage
-transitions consume actual component identities before sale;
-generation capital is an optimistic bound, not affordability.
-Blowpipe reserves are exact weapon/material pairs; crystal
-uses individual item charge balances and whole physical shard
-refills rather than seed-equivalent economic valuations.
-Manual inputs and expected costs are advisory, not live counters.
-
-### Scoped crystal readiness and Hopper estimate
-
-Crystal armour ready pools carry exact piece IDs and use the
-manual incoming-hit assumption. Hopper extra-shot estimate is
-a distinct frontier effect, with conservative ready ammunition
-and separately expected replacement cost. Its pinned reference
-omits the extra shot; the effect is not independently certified.
-
-### Whole page and seed replenishment
-
-Progression retains prepaid Eye casts, scoped tome page types
-and unused whole-page charge capacity. Charged rune-source tomes
-must have a positive balance. Purchase-enabled post-quest
-crystal routes may convert entire enhanced teleport seeds
-into 150 physical shards and retain surplus. Other conversion
-routes are not implied; prequest NPC refill remains unknown.
-
-### No-resale paid route generation
-
-Reviewed ordinary accessories may dominate paid alternatives
-when the replacement unlocks no later, costs no more and
-preserves all relevant route-wide stat axes. Recipe inputs,
-outputs, special effects, restricted ranged accessories and
-resale contexts retain identity. Future component credits
-affect the optimistic generation bound only; stage settlement
-still requires actual owned components.
-
-### Affordability pruning and closed Magic contexts
-
-Resale mask traversal skips only aligned blocks whose maximum
-net proceeds cannot fund the current transition. Every feasible
-retained inventory stays distinct. Magic prefix signatures may
-discard dormant Void identity when no remaining slot can
-complete it; tome/gauntlet projections are conditional on the
-actual supported spell and weapon context. Exact raw unknown
-identities and shared recipe costs remain protected.
-
 ### Skillcape eligibility and recovery
 
 Max cape candidate requirements include Sailing. Snapshot
@@ -246,16 +135,6 @@ confirmed; normal and alternate quest-completion state
 distinction remains open. Ordinary teleport/skilling weapon
 attacks do not spend unrelated utility charges.
 
-### Exact inactive-state activation
-
-Retained inactive equipment can be transformed through an
-explicit required component even when no market base quote
-exists. Market acquisitions remain separate; ornamented and
-enhanced states do not receive ordinary market substitutes.
-Scythe variants distinguish charged and uncharged stats and
-whole 100-charge refills with exact weapon-scoped surplus.
-Hourly charge demand remains a conservative per-attack bound.
-
 ### Damage-dependent charge costs
 
 Gemstone Crab Scythe expected charge demand reflects the
@@ -267,19 +146,6 @@ their existing pruning. Progression accounts for whole
 Scythe and Obligator refill batches and retains exact
 paid charge capacity across stages, including Smash.
 
-### Inventory-aware replenishment and assembly
-
-Progression branches on sequential whole Eye charge recipes
-and minimal whole crystal seed exchange covers. Stage
-settlement shares a single physical stock balance across
-refills and crafting, preserving unused materials and paid
-charge capacity. Market-only Eye splits with no differing
-retained stock can collapse to the least-cost quoted recipe.
-Required unquoted owned assembly parts are consumed exactly;
-optional quoted component credits remain distinct. Explicit
-recipe notes identify exchanges and expected final stock.
-Existing route work and state limits remain enforced.
-
 ### Melee crystal charges
 
 Ordinary Blade of Saeldor uses the same shard replacement
@@ -290,38 +156,6 @@ progression can use the shared post-Song-of-the-Elves seed
 exchange search; this is not automatic acquisition or
 corruption. Hourly price estimates and actual carried
 shard capacity remain separate.
-
-### Crystal weapon acquisition transitions
-
-Progression distinguishes enhanced seed creation, exact
-inactive activation, and base-colour corruption. Corruption
-consumes the source and credits remaining whole loaded shards,
-not unknown historical or simulated passive progress. NPC
-fees are separate. Legacy post-SOTE crystal weapon singing
-uses real seed and shard stock. Route-only melee profiles are
-not actionable direct-market quotes. Existing work and
-resident-state bounds remain unchanged.
-
-### Passive crystal corruption progress
-
-The route's scoped state retains non-spendable earned
-attack progress independently from loaded charges. Both
-credit whole shards toward corruption, capped at base cost;
-NPC fees and physical refill costs remain separate. Unknown
-history receives no credit. Manual input requires exact
-retained active weapon. Transforming the source removes
-both pools. Uncharged autocast sceptres use ordinary rune
-costs, not powered attacks or ether.
-
-### Collection rank and manual Magic isolation
-
-Collection staff eligibility reads a current count/total
-snapshot with dynamic Gilded threshold; no rank inferred
-from owned gear or future skill levels. The manual-only
-trident preview has a separate generated profile table and
-explicit scoring entry point. It compares owned weapons
-with supported worn accessories and selected spells,
-without entering automatic, AFK or progression searches.
 
 ### Fixed-spell economic partitions
 
@@ -338,7 +172,7 @@ authoritative for retained options.
 
 ### v1.7 acquisition/candidate boundary
 
-StyleAcquisition owns R/M capital quotes, ownership and recipe-state identity. StyleCandidates builds a fresh ordered pool for each XP or economic query from immutable StyleIndex data and scenario-adjusted prices. OtherStyleOptimizer keeps scoring and frontier traversal; CraftingLedger retains shared-material settlement and ProgressionAcquisition retains stage-specific obligations. These accounting contracts are distinct; moving shared quote policy does not authorize changes to recipe semantics. See v1.7/README.md.
+StyleAcquisition owns R/M capital quotes, ownership and recipe-state identity. StyleCandidates builds a fresh ordered pool for each XP or economic query from immutable StyleIndex data and scenario-adjusted prices. OtherStyleOptimizer keeps scoring and frontier traversal; CraftingLedger retains shared-material settlement. These accounting contracts are distinct; moving shared quote policy does not authorize changes to recipe semantics. See v1.7/README.md.
 
 ### v1.7 spell and fixed-charge boundaries
 
@@ -347,10 +181,6 @@ Spell owns supported spell definitions and legality; StyleScoring owns fixed-kit
 ### v1.7 shared crafting and worker lifecycle
 
 CraftingFacts owns fixed crystal and Treads creation facts. Acquisition, shared material ledger and progression retain different quote/settlement contracts. SearchWorkerSlot is EDT-owned and shared by all seven sidebar workers: detach before cancellation, current-task-only publication and completion. No new executor or worker pool.
-
-### v1.7 progression boundaries
-
-ProgressionSearch owns route inputs, results, stage offers and acquisition-variant enumeration. ProgressionStage is one immutable decision (route, kit, level, purchases). ProgressionSettlement turns it into fully paid resource outcomes: starter obligations, loaded charges, refills, alternate recipes, seed exchange and supply purchases. ProgressionInventory turns each paid outcome into owned-component and resale choices. ProgressionFrontier keeps nondominated routes per exact owned-gear set and enforces the resident limit. They stream to each other in a fixed order and charge one shared ProgressionWork, so the split adds no work allowance and buffers no outcomes. Settlement must not sell gear; inventory must not price supplies; neither chooses a winner.
 
 ### v1.7 whole-kit winner search
 
@@ -375,5 +205,5 @@ Dashboard holds the rate card, the view and the budget for all styles; TrainingP
 ## 2.0.0 client thread
 `CombatTrainingLabPlugin.onGameTick` runs every 0.6 s for as long as the user plays. Three answers are kept: finished quests (each question runs a game script; unfinished ones are asked again every ten ticks), the last confirmed profile/account/mode combination, and Ranged/Magic market prices (read again after five minutes or on request). Everything that depends on owned items or levels is still recomputed on each inventory change.
 
-## 2.0.0 shared kit walk
-`KitWalk` enumerates kits for the AFK gear and Progression tools, with one work limit and budget check. Subclasses only score and collect.
+## 2.1 experimental tools removed
+Progression, AFK gear, AFK profiles and Manual casting are gone from this version. Nothing else used them. Their last working code is on the branch `research/experimental-tools`.

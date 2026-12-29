@@ -64,7 +64,7 @@ public class GearTraitsTest {
                     }
                     var spell = range || weapon.powered() ? null : Spell.values()[random.nextInt(Spell.values().length)];
                     // Only a god staff casts its god's spell, and the cape only matters with that one.
-                    if (spell != null && godStaff(weapon) && n % 2 == 0) for (var s : Spell.values()) if (s.god() != 0 && s.allowed(weapon, levels, kit)) spell = s;
+                    if (spell != null && n % 2 == 0) for (var s : Spell.values()) if (s.god() != 0 && s.allowed(weapon, levels, kit)) spell = s;
                     long relevant = GearTraits.relevant(weapon, spell, range);
                     assertTrue(GearTraits.has(relevant, GearTraits.VOID_BODY | GearTraits.ELITE));
                     var bare = new EnumMap<GearSlot, Item>(kit);

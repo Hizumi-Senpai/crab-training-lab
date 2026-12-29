@@ -68,9 +68,6 @@ final class Ui {
             if(row.getLayout() instanceof BoxLayout)alignLeft(row);
         }
     }
-    /** A labelled input in a form. */
-    static <C extends JComponent> C ask(JPanel form,String label,C input){form.add(new JLabel(label));form.add(input);return input;}
-    static JSpinner decimal(double value,double least,double most,double step){return new JSpinner(new SpinnerNumberModel(value,least,most,step));}
     static double number(JSpinner field){return ((Number)field.getValue()).doubleValue();}
     static int integer(JSpinner field){return ((Number)field.getValue()).intValue();}
     static long amount(JSpinner field){return ((Number)field.getValue()).longValue();}

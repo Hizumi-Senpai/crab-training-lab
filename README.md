@@ -52,7 +52,6 @@ Once it's on the Plugin Hub:
 - Boosts, stances and gear you haven't unlocked are "what if" setups. "Best" means best among the gear and effects the plugin supports.
 - Budget can include gear you can't use yet. It has a red border, and hovering shows what it needs.
 - Costs leave out resale value and trading fees. A few item effects are still unconfirmed and are marked where they matter.
-- Progression routes, AFK profiles and manual casting are **experimental**.
 
 [What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V2.0.0.md)
 

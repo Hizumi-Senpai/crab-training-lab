@@ -13,7 +13,6 @@ import static com.keida.ctl.StyleScoring.*;
 final class OtherStyleOptimizer {
     static final Map<Integer,Item> ITEMS=load("ranged-magic-preview.tsv");
     static final Map<Integer,Item> THROWN=load("thrown-weapons.tsv");
-    private static final Set<Integer> GOD_STAVES=Tables.ids("god-staves");
     private static final Set<Integer> NOTABLE_LOCKED=Tables.ids("notable-locked");
     private static final Set<Integer> ANCIENT_STAVES=Tables.ids("ancient-staves");
     static final Set<Integer> SUPPLIES=Tables.ids("supplies");
@@ -199,7 +198,6 @@ final class OtherStyleOptimizer {
             default:return 0;
         }
     }
-    static boolean godStaff(Item staff){return staff!=null&&GOD_STAVES.contains(staff.id);}
     static Levels godScenario(Levels lv,boolean sara,boolean guthix,boolean zam,boolean charge){
         if(lv==null)return null;
         var extra=new HashMap<>(lv.extra);

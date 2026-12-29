@@ -83,35 +83,6 @@ public final class XpBenchmark {
                 measure(n,r,unlocked,Set.of(),quotes(),Long.MAX_VALUE,true);
             return;
         }
-        if(fixture.equals("ready-candidate-bank")){
-            for(int n=0;n<Integer.parseInt(args[1]);n++)for(boolean range:new boolean[]{true,false}){
-                var owned=range?Set.of(861,882,10499,1065,2487,2489,2491,1099,2493,2495,2497,
-                    1135,2499,2501,2503,1167,1169,2581,1718,1731,6585,2577,4129,22234,6733,11771):
-                    Set.of(1387,20714,4089,4091,4093,4095,4097,4099,4101,4103,4105,4107,
-                    4109,4111,4113,4115,4117,6916,6918,6924,1718,1731,6585,777,22975,3393);
-                var supplies=new HashMap<Integer,Long>();for(int id:SUPPLIES)supplies.put(id,100L);supplies.put(882,100L);
-                var ready=new AfkTraining.Inputs(10,99,10,true,Map.of("item:882",2000L,"item:556",2000L,"item:558",2000L,"item:554",2000L,"pool:tome:20714",2000L));
-                var lv=new GearCatalog.Levels(99,99,99,80,80,99,Map.of("prayer",99));
-                var spell=range?null:Spell.FIRE_STRIKE;
-                for(boolean compact:new boolean[]{false,true}){
-                    long start=System.nanoTime();
-                    var a=AfkGearSearch.style(owned,lv,range,false,PrayerBonuses.NONE,supplies,range?882:0,spell,ready,5,1_000_000,Map.of(),0,compact);
-                    System.out.printf("ready-bank AFK %s run=%d compact=%s ms=%.3f complete=%s visited=%d scored=%d best=%.12f longest=%.12f%n",
-                        range?"R":"M",n,compact,(System.nanoTime()-start)/1e6,a.complete,a.visited,a.scored,
-                        a.fastest==null?0:a.fastest.profile.xp,a.longest==null?0:a.longest.minutes);
-                    start=System.nanoTime();
-                    var g=ProgressionCatalog.style(lv,range,82,owned,Map.of(),Set.of(),0,1_000_000,false,PrayerBonuses.NONE,1,supplies,range?882:0,spell,0,
-                        ProgressionCandidates.PrayerScenario.NONE,compact);
-                    long gen=System.nanoTime()-start;
-                    var retained=new HashSet<>(owned);retained.removeAll(supplies.keySet());
-                    var r=ProgressionSearchCalls.search(TrainingMath.xpForLevel(80),82,g.kits,retained,10_000_000,Map.of(),Map.of(),supplies,false,1_000_000,true);
-                    System.out.printf("ready-bank route %s run=%d compact=%s gen_ms=%.3f complete=%s visited=%d kits=%d route=%s routeVisits=%d hours=%.12f cash=%.12f%n",
-                        range?"R":"M",n,compact,gen/1e6,g.complete,g.visited,g.kits.size(),r.status,r.visited,
-                        r.fastest().map(x->x.hours).orElse(-1.0),r.fastest().map(x->x.cash).orElse(-1.0));
-                }
-            }
-            return;
-        }
         if(fixture.equals("economic-all-attacks")){
             var ex=new HashMap<>(MAX.extra);ex.put(CraftingLedger.ACTIVE,1);ex.put("ancient",1);ex.put("kingdom",1);ex.put("slayer",99);
             var lv=new GearCatalog.Levels(99,99,99,99,99,99,ex);
@@ -143,42 +114,6 @@ public final class XpBenchmark {
                 long start=System.nanoTime();
                 var r=MeleeEconomicSearch.search(pool,owned,offers,MAX,TrainingMath.Skill.ATTACK,false,.9,CrabOptimizer.Boost.PIETY,1500,false,prices,0,100000,true,true,false);
                 System.out.printf("melee-bank run=%d ms=%.3f complete=%s visited=%d scored=%d frontier=%d%n",n,(System.nanoTime()-start)/1e6,r.complete,r.visited,r.scored,r.options.size());
-            }
-            return;
-        }
-        if(fixture.equals("factored-resale-route")){
-            var owned=new TreeSet<Integer>();var quotes=new HashMap<Integer,ProgressionSearch.Quote>();
-            for(int id=1;id<=24;id++){owned.add(id);quotes.put(id,new ProgressionSearch.Quote(10,10));}
-            owned.add(101);owned.add(102);quotes.put(102,new ProgressionSearch.Quote(1000,50));
-            quotes.put(103,new ProgressionSearch.Quote(200,-1));
-            var kits=List.of(new ProgressionSearch.Kit("early",Set.of(101),l->new ProgressionSearch.Rate(100,0,Map.of())),
-                new ProgressionSearch.Kit("late",Set.of(102,103),l->l>=3?new ProgressionSearch.Rate(1000,0,Map.of()):null));
-            for(int n=0;n<Integer.parseInt(args[1]);n++)for(boolean fastest:new boolean[]{false,true}){
-                long start=System.nanoTime();
-                var r=fastest?ProgressionSearch.searchFastest(0,5,kits,owned,0,quotes,Map.of(),Map.of(),true,100000,Map.of(),4096,false):
-                    ProgressionSearchCalls.search(0,5,kits,owned,0,quotes,Map.of(),Map.of(),true,100000,true);
-                System.out.printf("factored-route run=%d fastestOnly=%s ms=%.3f status=%s visits=%d options=%d fastest=%.12f cash=%.12f retained=%s reason=%s%n",
-                    n,r.fastestOnly,(System.nanoTime()-start)/1e6,r.status,r.visited,r.options.size(),r.fastest().map(p->p.hours).orElse(-1.0),
-                    r.fastest().map(p->p.cash).orElse(-1.0),r.fastest().map(p->new TreeSet<>(p.owned)).orElseGet(TreeSet::new),r.limitReason);
-            }
-            return;
-        }
-        if(fixture.equals("mixed-retained-route")){
-            var owned=new HashSet<Integer>();var kits=new ArrayList<ProgressionSearch.Kit>();
-            for(int i=1;i<=60;i++){
-                final int n=i;owned.add(i);
-                kits.add(new ProgressionSearch.Kit("owned"+i,Set.of(i,90),l->new ProgressionSearch.Rate(100+n,0,Map.of(101,40.0))));
-                kits.add(new ProgressionSearch.Kit("upgrade"+i,Set.of(i,91),l->new ProgressionSearch.Rate(200+n,0,Map.of(102,40.0))));
-            }
-            owned.add(90);owned.add(92);
-            var q=Map.of(90,new ProgressionSearch.Quote(30,20),91,new ProgressionSearch.Quote(40,25),92,new ProgressionSearch.Quote(20,10));
-            for(int n=0;n<Integer.parseInt(args[1]);n++){
-                long start=System.nanoTime();
-                var r=ProgressionSearchCalls.search(0,6,kits,owned,150,q,Map.of(101,30.0,102,20.0),Map.of(101,1L,102,2L),true,1_000_000,true);
-                var witnesses=new TreeSet<String>();
-                for(var p:r.options)witnesses.add(new TreeSet<>(p.owned)+"/"+new TreeMap<>(p.stock)+"/"+new TreeMap<>(p.loaded)+"/"+p.cash+"/"+p.hours);
-                System.out.printf("mixed-route run=%d ms=%.3f status=%s visits=%d frontier=%d objectiveHash=%08x fastest=%.12f reason=%s%n",
-                    n,(System.nanoTime()-start)/1e6,r.status,r.visited,r.options.size(),witnesses.hashCode(),r.fastest().map(p->p.hours).orElse(-1.0),r.limitReason);
             }
             return;
         }

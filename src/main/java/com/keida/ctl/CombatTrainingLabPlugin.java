@@ -301,8 +301,8 @@ public class CombatTrainingLabPlugin extends Plugin {
                     // first 100 charges.
                     if(GearCatalog.chargedScythe(entry)&&entry.id!=22325&&!equipment.owned().contains(GearCatalog.purchaseId(entry)))continue;
                     if(entry.id==23995||entry.id==24551||entry.id==23987){
-                        // Only made during a progression route, never bought.
-                        if(ProgressionAcquisition.shared(entry.id,prices(25859,23997,4207),lv,equipment.owned())!=null){
+                        // Never sold. Listed so a pinned one keeps its stats.
+                        if(lv.has("elves")&&(entry.id!=23987||lv.has("western_hard"))){
                             var stats=itemManager.getItemStats(entry.id);
                             if(stats!=null&&stats.isEquipable()&&stats.getEquipment()!=null){
                                 var g=stats.getEquipment();

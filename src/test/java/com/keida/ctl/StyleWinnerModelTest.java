@@ -25,10 +25,6 @@ public class StyleWinnerModelTest {
             for(var i:new Item[]{c.first,c.second})if(i!=null)items.put(i.gear.getSlot(),i);
         }
     }
-    private static Collection<Item> catalog(boolean range){
-        var all=new ArrayList<>(new TreeMap<>(OtherStyleOptimizer.ITEMS).values());if(range)all.addAll(new TreeMap<>(OtherStyleOptimizer.THROWN).values());
-        all.removeIf(i->!i.matches(range)||i.gear.getSlot()==GearSlot.AMMO||ManualMagicPreview.WEAPONS.containsKey(i.gear.getId()));return all;
-    }
     @Test public void magicProjectionMatchesFullScorerForEveryItem(){check(false);}
     @Test public void rangedProjectionMatchesFullScorerForEveryItem(){check(true);}
     private static void check(boolean range){
@@ -95,5 +91,9 @@ public class StyleWinnerModelTest {
             &&StyleWinnerSearch.SET_SLOTS.get(b.set).stream().allMatch(k.items::containsKey)&&k.items.values().stream().allMatch(i->StyleWinnerSearch.inSet(i,b.set,range))
             &&near(b.xp(k.flags,k.accuracy,k.damage,k.guard),xp))return true;
         return false;
+    }
+    private static Collection<Item> catalog(boolean range){
+        var all=new ArrayList<>(new TreeMap<>(OtherStyleOptimizer.ITEMS).values());if(range)all.addAll(new TreeMap<>(OtherStyleOptimizer.THROWN).values());
+        all.removeIf(i->!i.matches(range)||i.gear.getSlot()==GearSlot.AMMO);return all;
     }
 }

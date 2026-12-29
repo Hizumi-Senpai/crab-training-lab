@@ -36,7 +36,6 @@ final class StyleAcquisition {
             return id>=27697&&id<=27777&&(id-27697)%4==0?id+2:0;}
     }
     static boolean crystalComponent(int id){return inactiveCrystal(id)>0;}
-    static boolean baseCrystalRecipe(int id){return CraftingFacts.Crystal.of(id)!=null;}
     static long crystalAcquisition(int id,Map<Integer,Long> prices,Levels lv){return crystalAcquisition(id,prices,lv,Set.of());}
     static long crystalAcquisition(int id,Map<Integer,Long> prices,Levels lv,Set<Integer> owned){
         var recipe=CraftingFacts.Crystal.of(id);

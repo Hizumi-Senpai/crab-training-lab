@@ -35,22 +35,6 @@ public class MaxCapeMechanicsTest {
         assertFalse(PrayerSupply.equippedBoost(28902));
         assertFalse(PrayerSupply.inventoryBoost(Set.of(21285)));
     }
-    @Test public void recoveryAffectsOnlyExpectedConsumptionNotXpOrReadyShots(){
-        var lv=maxed(Map.of());var upgraded=skillCapeRecoveryScenario(lv,true);
-        var prices=Map.of(882,100L);
-        for(int id:new int[]{9756,9757,13342}){
-            var kit=Map.of(GearSlot.WEAPON,ITEMS.get(861),GearSlot.AMMO,ITEMS.get(882),GearSlot.CAPE,ITEMS.get(id));
-            var a=score(kit,true,lv,false,PrayerBonuses.NONE,1,null,0,prices);
-            var b=score(kit,true,upgraded,false,PrayerBonuses.NONE,1,null,0,prices);
-            assertNotNull(a);assertNotNull(b);assertEquals(a.xp,b.xp,0);
-            assertEquals(a.upkeep*5/7,b.upkeep,1e-8);
-            assertEquals(TrainingResources.style(a,true,lv,false,1,prices).readyLines().get(0).rate,
-                TrainingResources.style(b,true,upgraded,false,1,prices).readyLines().get(0).rate,0);
-        }
-        assertEquals(.28,recovery(ITEMS.get(13337),upgraded),0);
-        assertEquals(.20,recovery(ITEMS.get(21898),lv),0);
-        assertEquals(1,recovery(ITEMS.get(28902),upgraded),0);
-    }
     @Test public void economicSearchDoesNotMergeUpgradedSkillcapeWithAccumulator(){
         var owned=Set.of(861,9757,13342,10499,13202);
         var q=Map.of(882,100L,2434,1000L);
@@ -61,5 +45,19 @@ public class MaxCapeMechanicsTest {
             assertTrue(a.complete);assertTrue(b.complete);
             for(var y:b.options)assertTrue(a.options.stream().anyMatch(x->x.plan.xp+1e-8>=y.plan.xp&&x.plan.cost<=y.plan.cost&&x.upkeep<=y.upkeep+1e-8&&x.prayerMinutes+1e-8>=y.prayerMinutes));
         }
+    }
+    @Test public void recoveryAffectsOnlyExpectedConsumptionNotXp(){
+        var lv=maxed(Map.of());var upgraded=skillCapeRecoveryScenario(lv,true);
+        var prices=Map.of(882,100L);
+        for(int id:new int[]{9756,9757,13342}){
+            var kit=Map.of(GearSlot.WEAPON,ITEMS.get(861),GearSlot.AMMO,ITEMS.get(882),GearSlot.CAPE,ITEMS.get(id));
+            var a=score(kit,true,lv,false,PrayerBonuses.NONE,1,null,0,prices);
+            var b=score(kit,true,upgraded,false,PrayerBonuses.NONE,1,null,0,prices);
+            assertNotNull(a);assertNotNull(b);assertEquals(a.xp,b.xp,0);
+            assertEquals(a.upkeep*5/7,b.upkeep,1e-8);
+        }
+        assertEquals(.28,recovery(ITEMS.get(13337),upgraded),0);
+        assertEquals(.20,recovery(ITEMS.get(21898),lv),0);
+        assertEquals(1,recovery(ITEMS.get(28902),upgraded),0);
     }
 }

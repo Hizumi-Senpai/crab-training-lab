@@ -13,6 +13,10 @@ public class TrainingResourcesTest {
     private static double rate(ResourceLedger ledger,String key){
         return ledger.lines().stream().filter(l->l.key.equals(key)).findFirst().orElseThrow().rate;
     }
+    /** What the listed items would cost to buy. */
+    static double cost(ResourceLedger ledger,Map<Integer,Long> prices){
+        return ledger.lines().stream().filter(l->l.physical).mapToDouble(l->l.rate*prices.getOrDefault(l.itemId,0L)).sum();
+    }
     private static Plan plan(boolean range,Spell spell,int weapon,int ammo,int cape,int shield,Map<Integer,Long> prices){
         var kit=new EnumMap<GearSlot,Item>(GearSlot.class);
         kit.put(GearSlot.WEAPON,WeaponFixtureInputsTest.weapon(weapon,range));
@@ -28,15 +32,14 @@ public class TrainingResourcesTest {
         var ledger=TrainingResources.style(bow,true,XpBenchmark.MAX,false,.8,prices);
         double attacks=TrainingUpkeep.attacks(bow.result.getAttackSpeed(),.8);
         assertEquals(attacks*.2,rate(ledger,"item:882"),1e-8);
-        assertEquals(bow.upkeep,ledger.replacementCost(prices),1e-8);
+        assertEquals(bow.upkeep,cost(ledger,prices),1e-8);
         var pipe=plan(true,null,12926,11230,22109,0,prices);
         var pipeLedger=TrainingResources.style(pipe,true,XpBenchmark.MAX,false,.8,prices);
         double shots=TrainingUpkeep.attacks(pipe.result.getAttackSpeed(),.8);
         assertEquals(shots*.2,rate(pipeLedger,"pool:darts"),1e-8);
         assertEquals(shots*2/3,rate(pipeLedger,"pool:scales"),1e-8);
-        assertEquals(shots,pipeLedger.readyLines().stream().filter(l->l.key.equals("pool:scales")).findFirst().orElseThrow().rate,1e-8);
         assertEquals(shots*2/3,rate(pipeLedger,"item:12934"),1e-8);
-        assertEquals(pipe.upkeep,pipeLedger.replacementCost(prices),1e-8);
+        assertEquals(pipe.upkeep,cost(pipeLedger,prices),1e-8);
     }
     @Test public void staffAndTomeSuppliesMatchExistingCostModel(){
         var prices=Map.of(558,3L,554,7L,556,5L,20718,200L);
@@ -47,7 +50,7 @@ public class TrainingResourcesTest {
         assertEquals(casts/20,rate(ledger,"item:20718"),1e-8);
         assertEquals(casts,rate(ledger,"pool:tome"),1e-8);
         assertFalse(ledger.lines().stream().anyMatch(l->l.itemId==554||l.itemId==556));
-        assertEquals(p.upkeep,ledger.replacementCost(prices),1e-8);
+        assertEquals(p.upkeep,cost(ledger,prices),1e-8);
     }
     @Test public void poweredStaffReplacementAndLoadedCharges(){
         var prices=Map.of(560,100L,562,10L,554,4L,12934,30L,565,200L,31111,500L);
@@ -56,8 +59,7 @@ public class TrainingResourcesTest {
             var ledger=TrainingResources.style(p,false,XpBenchmark.MAX,false,.8,prices);
             double casts=TrainingUpkeep.attacks(p.result.getAttackSpeed(),.8);
             assertEquals(casts,rate(ledger,"pool:weapon"),1e-8);
-            assertEquals(p.upkeep-(id==11905?10*casts:0),ledger.replacementCost(prices),1e-7);
-            assertEquals(p.upkeep,ledger.modeledCost(prices),1e-7);
+            assertEquals(p.upkeep-(id==11905?10*casts:0),cost(ledger,prices),1e-7);
         }
     }
     @Test public void scytheAndTarQuantities(){
@@ -83,11 +85,6 @@ public class TrainingResourcesTest {
         assertEquals(135,l.required(resource,1.5),0);
         assertEquals(2,l.hours(resource,180),0);
         assertTrue(Double.isNaN(l.hours(resource,-1)));
-        assertEquals(360,l.replacementCost(Map.of(554,4L)),0);
-        assertTrue(Double.isNaN(l.replacementCost(Map.of())));
-        l.gp(50);assertEquals(410,l.modeledCost(Map.of(554,4L)),0);
-        l.unknown("Unverified degradation");assertTrue(Double.isNaN(l.modeledCost(Map.of(554,4L))));
-        assertEquals(360,l.replacementCost(Map.of(554,4L)),0);
         var snap=EquipmentSnapshot.empty().withCarriedSupplies(Map.of(554,180L),true);
         assertEquals(180,snap.carriedCount(554));
         assertEquals(0,snap.carriedCount(565));

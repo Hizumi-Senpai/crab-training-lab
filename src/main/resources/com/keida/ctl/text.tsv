@@ -59,7 +59,6 @@ select-standard-or	Select Standard or Ancient spell. Auto compares supported unl
 exact-bounded-comparison	Exact bounded comparison of modeled full kits; includes ideal prayer restoration; excludes resale and unmodeled supplies. Large searches may exceed the limit.
 keep-currently-displayed	Keep the currently displayed weapon fixed; search eligible armour and accessories.
 allow-larger-search	Allow a larger search; may take longer or still hit a limit.
-bounded-training-route	Bounded training route from a frozen snapshot. Direct-priced equipment or owned only; expected supplies; optional modeled resale and selected acquisition recipes.
 supported-model-only	<html>Supported model only · some effects unverified · supplies assumed.</html>
 supported-gear-spells	Supported gear and spells only. Budget may preview level-locked gear at current stats; red borders indicate requirements. Spell unlocks still apply. Ongoing supplies are separate. Minimum starter charges included for modeled purchases; darts are separate. Some reward gear is owned-only.
 narrow-budget-or	. Narrow the budget or select ammo/spell. No optimal result claimed.
@@ -93,20 +92,6 @@ compare-one-slot	<html>Compare one slot; other pieces stay fixed.</html>
 sort-evaluated-single	Sort evaluated single-slot alternatives only; not a global cost optimizer. Unknown costs last; includes ideal selected prayer restoration.
 no-eligible-alternatives	<html>No eligible alternatives within this budget.</html>
 unowned-rewards-are	<html>Unowned rewards are manual previews only. Budget can preview missing skill levels; reward acquisition is not priced.</html>
-experimental-snapshot-only	<html>Experimental snapshot only. Supported candidate pool and modeled mechanics; not a guaranteed route. Resale uses cached quotes less standard fee (no exemptions), not guaranteed proceeds. If enabled, fastest route wins, then greatest remaining cash; unused gear may be sold even if not needed for funding.<br>Selected fresh staff recipes and minimum powered-staff charges supported; owned base conversion, selected fresh treads/crystal recipes; partial treads, crystal reactivation/corruption and staff alternatives; no automatic conversion or automatic bank/pouch/quiver stock.<br>Fixed boosts; prayer restoration modeled, blessings omitted. Fractional expected costs, not guaranteed AFK time.<br>Large candidate or route searches may reach their safety limit.</html>
-optional-prepaid-loaded	<html>Optional prepaid loaded weapon charges (owned exact ID=count).<br>Example: 11905=250 (Trident); 34715=300 (Obligator).<br>Blowpipe: 12926:12934=500 scales, 12926:11230=500 dragon darts.<br>Crystal: active item ID=count; armour needs incoming-hit assumption.<br>Corruption credits loaded charges and projected attack progress. Optional confirmed prior progress: 25865:progress=10000 (attacks already spent; not remaining charges). Base colours only.<br>Eye of Ayak: 31113=count; tome: 20714=count (burnt), 20714:28931=count (searing).<br>With purchases and Song of the Elves, compare whole crystal seed exchanges when shards are short.<br>Crediting carried supplies permits consuming carried seeds and demon tears; inspect the route before acting.<br>Eye refills may use both recipes sequentially, after previous charges are depleted.<br>One initial dart type per pipe. Expected reserves, not live loaded counts. Blank = no credit.</html>
-unable-calculate-check	Unable to calculate. Check synchronized XP/levels, prices and supported gear.
-experimental-snapshot-preview	Experimental snapshot preview · expected costs\nUnverified effects may affect route selection (Barbed bolts, Hopper, Water Bolt/Tome; Obligator rounding). Check actual legality, charges and supply quantities before acting.\n
-candidate-limit-reached	Candidate limit reached. No route recommendation. Try owned-only or a smaller budget / selected ammo or spell.
-some-alternatives-were	Some alternatives were excluded because costs or resources were unknown.\n
-experimental-search-afk	<html><b>Experimental: search AFK equipment</b><br>
-currently-legal-gear	<br>Currently legal gear, selected attack/spell filters, enabled boosts or off.<br>Optional direct GE equipment only; no crafting, resale or supply purchases.<br>Unknown ready supplies exclude affected profiles.<br>All health/durability limits are assumptions for every candidate.<br>Modeled mechanics only; unverified effects may change results.</html>
-equipment-gp-budget	Equipment GP budget (0 = owned only; supplies separate)
-ready-quantities-one	<html>Ready quantities, one per line: item:882=1000 for arrows,<br>pool:weapon:11905=200 for trident casts.<br>Also pool:darts:weaponID:dartID, pool:scales:ID,<br>pool:tome:ID, pool:quiver:ID, pool:crystal:ID.<br>Leave unknowns blank. No bank, recovery or hidden charge credit.</html>
-observed-quantities-reference	Observed quantities (reference only; enter what will be ready)
-invalid-or-duplicate	Invalid or duplicate ready quantity. Check the item/pool examples, including dart type.
-visits-no-optimal	 visits). No optimal setup claimed. Narrow the budget, selected spell or ammo, or use the same-kit preview.
-no-fully-specified	No fully specified positive-XP profile qualifies.\n\n
 selected-kit-flat	<html><b>Selected kit · flat-rate scenario</b><br>Equipment outlay: 
 hr-not-purchase	/hr<br>Not a purchase order or cash-on-hand guarantee.</html>
 with-level-ups	<html><br><b>With level-ups · same kit</b><br>
@@ -119,12 +104,8 @@ expected-resource-usage	<html><b>Expected resource usage</b><br>Visible inventor
 not-included-in	<br>Not included in editable stock automatically.</html>
 assumes-full-starting	<br><br>Assumes full starting Prayer, continuous selected prayer,<br>no wasted doses, fixed XP rate and entered supply counts.<br>Other interruption sources, automatic starter-charge credits,<br>future prices and unmodeled costs excluded.</html>
 invalid-sale-price	<html>Invalid sale price input. Enter one whole GP value per line.</html>
-experimental-compare-interruption	<html><b>Experimental: compare interruption-free training profiles</b><br>Same selected kit; compare enabled boosts or turning them off.<br>Start with fresh boosts; full-speed attacking, no ammo recovery or rune saving credited.<br>Regular decaying potion peak duration is unknown; health and durability are manual assumptions.<br>Not a live timer, safety guarantee or global equipment search.</html>
-starting-prayer-points	Starting Prayer points (-1 unknown; base level prefilled)
 take-varlamore-route	Take a Varlamore route to the crab's current nest. Attack using your selected legal stance. When it burrows, use a nearby cave to follow it.
 melee-loadout-food	Melee loadout; food if needed; optional boosts and gem sack.
-manual-casting-only	Manual casting only — actively select each spell.\nFive-tick casts; normal rune costs; no built-in spell or weapon-charge credit.\nWorn supported accessories only; no bank accessory optimization.\nDirect-hit estimates; live manual casting/charge behavior still needs verification.\n\n
-no-eligible-owned	No eligible owned supported uncharged staff for this spell.\n
 normal-attacks-only-no	Normal attacks only; no vampyre affinity or Seeking Lunge credit at Gemstone Crab.
 single-target-primary	Single-target primary hit only; no secondary cleave XP.
 assumes-recoil-disabled	Assumes recoil disabled; no recoil damage, charges or XP credited.

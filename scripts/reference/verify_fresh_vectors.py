@@ -18,7 +18,7 @@ def rows(path):
     return [line for line in path.read_text().splitlines()
             if line and not line.startswith("#")]
 
-for suffix in ("weapon", "accessory", "blessing", "barbed-proxy", "manual-magic", "style", "level-defence"):
+for suffix in ("weapon", "accessory", "blessing", "barbed-proxy", "style", "level-defence"):
     a, b = rows(fixtures / f"wiki-{suffix}-vectors.tsv"), rows(reference / f"ctl-{suffix}-vectors.tsv")
     assert a == b, f"{suffix}: regenerated table differs"
     print(f"{suffix}: {len(a)} identical rows")

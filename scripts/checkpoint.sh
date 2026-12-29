@@ -8,7 +8,7 @@ cd -- "$(dirname -- "$0")/.."
 ./scripts/dev.sh clean test build
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
 mkdir -p logs/checkpoint
-for fixture in guarded-full economic-scaling ready-candidate-bank; do
+for fixture in guarded-full economic-scaling; do
   ./scripts/dev.sh xpBench -Pfixture="$fixture" -Pruns=1 | tee "logs/checkpoint/$fixture.log"
 done
 python3 scripts/verify_benchmarks.py logs/checkpoint
