@@ -44,6 +44,7 @@ class TrainingPanel extends PluginPanel {
     private Consumer<Preferences> preferencesSink=p->{};
     private boolean restoringPreferences;
     private String lastPreferences="";
+    private Runnable potionChosen=()->{};
     private final JCheckBox potion=new JCheckBox("Super combat");
     private final JCheckBox prayer=new JCheckBox("Best available prayer");
     private Boost availablePrayer=Boost.NONE;
@@ -162,7 +163,7 @@ class TrainingPanel extends PluginPanel {
         potion.addActionListener(e->{applyAvailableBoost();refreshSettings();savePreferences();});
         prayer.addActionListener(e->{applyAvailableBoost();savePreferences();});
         potionType.setName("Upkeep potion type");potionType.setToolTipText(Text.of("potion-kind"));Ui.height(potionType,26);
-        potionType.addActionListener(e->{meleeCosts.clear();refreshUpkeep();});
+        potionType.addActionListener(e->{meleeCosts.clear();refreshUpkeep();potionChosen.run();});
         uptime.setToolTipText(Text.of("fighting-time"));
         soulStacks.setToolTipText(Text.of("hypothetical-sustained-stacks"));
         soulStacks.addChangeListener(e->assume(GearCatalog.withSoulreaperStacks(levels,Ui.integer(soulStacks))));
@@ -252,6 +253,12 @@ class TrainingPanel extends PluginPanel {
     }
     /** Pins from an earlier session, and where to keep them. */
     void rememberPins(String saved,Consumer<String> save){dash.pins.restore(saved);dash.pins.save=save;}
+    /** Potions and prayer of every style from an earlier session, and where to keep them. */
+    void rememberBoosts(String saved,Consumer<String> save){
+        if(saved!=null&&saved.matches("[0-7]{4}[01]")){otherStyle.choices(saved);potionType.setSelectedIndex(saved.charAt(4)-'0');}
+        Runnable keep=()->save.accept(otherStyle.choices()+potionType.getSelectedIndex());
+        otherStyle.chosen=keep;potionChosen=keep;
+    }
     private static final String LOCKED_TEXT="<font color=#d98585>",PRICE_TEXT="<font color=#d5a64b>";
     private static String rewardFrom(int id){return id==21295?"Complete the Inferno":"Complete the Fight Caves";}
     private List<Gear> budgetCandidates(){return budgetCandidates(questGear.isSelected());}

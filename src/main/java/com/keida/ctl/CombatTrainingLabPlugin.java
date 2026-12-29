@@ -88,7 +88,7 @@ public class CombatTrainingLabPlugin extends Plugin {
             panel = new TrainingPanel(() -> pricesRequested.set(true), itemManager);
             panel.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS)));
             panel.setPreferencesSink(prefs->configManager.setConfiguration(SavedState.GROUP,SavedState.PREFS,prefs.encode()));
-            restorePins(panel);
+            restoreChoices(panel);
             panel.setForgetBankAction(()->forgetRequested.set(true));
             nav = NavigationButton.builder().tooltip("Crab Training Lab")
                 .icon(ImageUtil.loadImageResource(getClass(), "icon.png")).panel(panel).build();
@@ -450,11 +450,13 @@ public class CombatTrainingLabPlugin extends Plugin {
         return result;
     }
     @Subscribe public void onProfileChanged(net.runelite.client.events.ProfileChanged event){
-        update(p->{p.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS)));restorePins(p);});
+        update(p->{p.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP,SavedState.PREFS)));restoreChoices(p);});
     }
-    private void restorePins(TrainingPanel p){
-        p.rememberPins(configManager.getConfiguration(SavedState.GROUP,SavedState.PINS),text->configManager.setConfiguration(SavedState.GROUP,SavedState.PINS,text));
+    private void restoreChoices(TrainingPanel p){
+        p.rememberPins(saved(SavedState.PINS),save(SavedState.PINS));p.rememberBoosts(saved(SavedState.BOOSTS),save(SavedState.BOOSTS));
     }
+    private String saved(String key){return configManager.getConfiguration(SavedState.GROUP,key);}
+    private java.util.function.Consumer<String> save(String key){return text->configManager.setConfiguration(SavedState.GROUP,key,text);}
     @Subscribe public void onRuneScapeProfileChanged(net.runelite.client.events.RuneScapeProfileChanged event){reset();}
     @Subscribe public void onAccountHashChanged(AccountHashChanged event) {reset();}
     @Subscribe public void onGameStateChanged(GameStateChanged event) {

@@ -790,9 +790,28 @@ public class TrainingPanelTest {
             skill.setSelectedItem(TrainingMath.Skill.RANGED);assertTrue(potion.isSelected());assertFalse(prayer.isSelected());
             skill.setSelectedItem(TrainingMath.Skill.MAGIC);assertFalse(potion.isSelected());assertTrue(prayer.isSelected());
             p.character("one");p.resetSession();p.character("one");skill.setSelectedItem(TrainingMath.Skill.RANGED);assertTrue("a world hop changes nothing",potion.isSelected());
-            p.resetSession();p.character("two");assertFalse("settings belong to one account",potion.isSelected());
-            skill.setSelectedItem(TrainingMath.Skill.MAGIC);assertFalse(prayer.isSelected());
+            p.resetSession();p.character("two");assertTrue("the same as for melee",potion.isSelected());
             p.dispose();
+        });
+    }
+    @Test public void boostsOfEveryStyleSurviveARestart() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var kept=new java.util.concurrent.atomic.AtomicReference<String>();
+            var p=new TrainingPanel();p.rememberBoosts(null,kept::set);assertNull("nothing to save yet",kept.get());
+            var skill=field(p,"Skill",JComboBox.class);
+            skill.setSelectedItem(TrainingMath.Skill.RANGED);field(p,"Style potion",JCheckBox.class).doClick();
+            skill.setSelectedItem(TrainingMath.Skill.MAGIC);field(p,"Style prayer",JCheckBox.class).doClick();
+            field(p,"Upkeep potion type",JComboBox.class).setSelectedIndex(1);
+            assertEquals("10201",kept.get());p.dispose();
+
+            var next=new TrainingPanel();var again=field(next,"Skill",JComboBox.class);again.setSelectedItem(TrainingMath.Skill.MAGIC);
+            next.rememberBoosts(kept.get(),kept::set);
+            var potion=field(next,"Style potion",JCheckBox.class);var prayer=field(next,"Style prayer",JCheckBox.class);
+            assertFalse(potion.isSelected());assertTrue(prayer.isSelected());
+            again.setSelectedItem(TrainingMath.Skill.RANGED);assertTrue(potion.isSelected());assertFalse(prayer.isSelected());
+            assertEquals(1,field(next,"Upkeep potion type",JComboBox.class).getSelectedIndex());assertEquals("10201",kept.get());
+            for(String bad:new String[]{"","99999","1020","10201x"})next.rememberBoosts(bad,kept::set);
+            assertTrue("unreadable text changes nothing",potion.isSelected());next.dispose();
         });
     }
     @Test public void theSavedBankCanBeForgottenInEveryStyle() throws Exception {

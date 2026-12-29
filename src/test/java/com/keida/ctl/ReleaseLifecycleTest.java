@@ -21,7 +21,7 @@ public class ReleaseLifecycleTest {
             p.snapshot(XpBenchmark.MAX,EquipmentSnapshot.empty(),Map.of());
             var quiver=XpBenchmark.field(p,"Ava's in the quiver",JComboBox.class);
             var hits=XpBenchmark.field(p,"Hits taken an hour",JSpinner.class);
-            var names=List.of("Style skill cape recovery confirmation","Style Saradomin confirmation","Style Guthix confirmation","Style Zamorak confirmation","Style Charge assumption","Style prayer","Style potion");
+            var names=List.of("Style skill cape recovery confirmation","Style Saradomin confirmation","Style Guthix confirmation","Style Zamorak confirmation","Style Charge assumption");
             for(String name:names)XpBenchmark.field(p,name,JCheckBox.class).setSelected(true);
             quiver.setSelectedIndex(2);hits.setValue(80);
             p.character("one");p.snapshot(null,EquipmentSnapshot.empty(),Map.of());p.character("one");

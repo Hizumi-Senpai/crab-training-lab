@@ -57,6 +57,8 @@ final class OtherStylePanel extends JPanel {
     private boolean range=true,defensive,rigour,augury,deadeye,vigour;
     private int prayerLevel,goal=99,xp=-1;
     private String character;
+    /** Runs when the player ticks a potion or prayer. */
+    Runnable chosen=()->{};
     private double uptime=.9;
     private Plan displayed,ownedBest;
     private List<Plan> plans=List.of();
@@ -74,7 +76,7 @@ final class OtherStylePanel extends JPanel {
     }
     OtherStylePanel(ItemManager images,ResultCache cache,Runnable inputsChanged,Dashboard dash){
         this.dash=dash;Ui.column(options);Ui.column(tools);this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
-        potion.setName("Style potion");prayer.setName("Style prayer");options.add(potion);options.add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText(Text.of("hypothetical-strength-boost"));atlatlBoost.addActionListener(e->schedule());options.add(atlatlBoost);
+        potion.setName("Style potion");prayer.setName("Style prayer");options.add(potion);options.add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText(Text.of("hypothetical-strength-boost"));options.add(atlatlBoost);
         skillCapeVorkath.addActionListener(e->schedule());
         skillCapeVorkath.setName("Style skill cape recovery confirmation");skillCapeVorkath.setToolTipText(Text.of("account-wide-upgrade"));
         quiverRecovery.setToolTipText(Text.of("select-ava-upgrade"));quiverRecovery.addActionListener(e->schedule());
@@ -98,7 +100,7 @@ final class OtherStylePanel extends JPanel {
             }
             selectedSpell=spell;schedule();
         });
-        potion.addActionListener(e->schedule());prayer.addActionListener(e->schedule());
+        for(var check:List.of(potion,prayer,atlatlBoost))check.addActionListener(e->{schedule();chosen.run();});
         grid=new EquipmentGrid("Style gear ",images,slot->{dartInspect=false;selectedSlot=selectedSlot==slot?null:slot;renderSelection();});
         grid.darts.addActionListener(e->{grid.seen(GearSlot.WEAPON);dartInspect=!dartInspect;selectedSlot=dartInspect?GearSlot.WEAPON:null;renderSelection();});
         economicWeaponOnly.setName("Style economic weapon scope");
@@ -133,6 +135,18 @@ final class OtherStylePanel extends JPanel {
         return OtherStyleOptimizer.prayers(range,prayerLevel,lv.defence,rigour,augury,deadeye,vigour,prayer);
     }
     private boolean[] scenario(){return new boolean[]{potion.isSelected(),prayer.isSelected(),atlatlBoost.isSelected()};}
+    private void scenario(boolean[] on){potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}
+    private static final List<List<Boolean>> STYLES=List.of(List.of(true,false),List.of(true,true),List.of(false,false),List.of(false,true));
+    /** The potions and prayer of each style as one digit, to save. */
+    String choices(){
+        scenarios.put(List.of(range,defensive),scenario());var out=new StringBuilder();
+        for(var style:STYLES){var on=scenarios.getOrDefault(style,new boolean[3]);out.append((on[0]?1:0)+(on[1]?2:0)+(on[2]?4:0));}
+        return out.toString();
+    }
+    void choices(String saved){
+        for(int i=0;i<STYLES.size();i++){int on=saved.charAt(i)-'0';scenarios.put(STYLES.get(i),new boolean[]{(on&1)!=0,(on&2)!=0,(on&4)!=0});}
+        scenario(scenarios.get(List.of(range,defensive)));schedule();
+    }
     /** The same searches this panel would run after switching to a style. */
     List<StyleQuery> searches(boolean ranged,boolean defence,boolean quest){
         if(levels==null)return List.of();
@@ -151,7 +165,7 @@ final class OtherStylePanel extends JPanel {
         if(isVisible()&&levels!=null)dash.upgrades(cache.lookup(query(range,futureLevels(scenarioLevels(),future),potion.isSelected(),boosts(range,scenarioLevels(),prayer.isSelected()),selectedAmmo,selectedSpell,true,true),Long.MAX_VALUE));
     }
     void mode(boolean ranged){mode(ranged,false);}
-    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;pinPreview=null;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;var on=scenarios.getOrDefault(List.of(range,defensive),new boolean[3]);potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}refreshOptions();potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();dash.pins.style(style());schedule();}
+    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;pinPreview=null;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;scenario(scenarios.getOrDefault(List.of(range,defensive),new boolean[3]));}refreshOptions();potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();dash.pins.style(style());schedule();}
     void prayerState(int p,boolean r,boolean a,boolean d,boolean v){if(prayerLevel==p&&rigour==r&&augury==a&&deadeye==d&&vigour==v)return;prayerLevel=p;rigour=r;augury=a;deadeye=d;vigour=v;updatePrayerLabel();schedule();}
     private boolean spellAvailable(Spell spell){
         return levels!=null&&spell.unlocked(scenarioLevels());
@@ -190,12 +204,12 @@ final class OtherStylePanel extends JPanel {
         else if(changed)schedule();
         else if(restoreChanged){clearEconomics();renderText();if(selectedSlot!=null)renderSelection();}
     }
-    /** What the player confirmed or chose for one character doesn't carry over to another. */
+    /** Unlocks the player confirmed and supplies they chose for one character don't carry over to another. */
     void character(String key){
         if(key.equals(character))return;
         boolean first=character==null;character=key;if(first)return;
-        scenarios.clear();selectedAmmo=0;selectedSpell=null;
-        for(var check:List.of(godSara,godGuthix,godZam,godCharge,skillCapeVorkath,atlatlBoost,potion,prayer))check.setSelected(false);
+        selectedAmmo=0;selectedSpell=null;
+        for(var check:List.of(godSara,godGuthix,godZam,godCharge,skillCapeVorkath))check.setSelected(false);
         quiverRecovery.setSelectedIndex(0);crystalHits.setValue(-1);refreshMagicSpells();schedule();
     }
     void goal(int target,int current,double active){boolean change=uptime!=active;goal=target;xp=current;uptime=active;if(change)schedule();else renderText();}
