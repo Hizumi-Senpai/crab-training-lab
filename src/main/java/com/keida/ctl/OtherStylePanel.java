@@ -21,16 +21,15 @@ final class OtherStylePanel extends JPanel {
     private final Dashboard dash;
     /** Shown in the sidebar's Settings and More tools sections. */
     final JPanel options=new JPanel(),tools=new JPanel();
-    private final JLabel kitNote=new JLabel(),note=new JLabel(),comparison=new JLabel();
     private boolean future;
     /** Shown while the rest of a newly pinned kit is worked out. */
     private Plan pinPreview;
     private final ItemList itemList;
+    private final GearView gear;
     private final JCheckBox economicExtended=new JCheckBox("Extended economic comparison");
     private final JCheckBox economicWeaponOnly=new JCheckBox("Compare selected weapon only");
     private final JButton cashflowButton=new JButton("Training costs & supplies");
     private final KitCosts<StyleKit> costs=new KitCosts<>("Style",Text.of("exact-bounded-comparison"),this::compareEconomics,economicWeaponOnly,economicExtended);
-    private final JButton exitPreview=new JButton("Return to best setup");
     private WornEvaluator worn;
     private String failure;
     private Plan basePlan;
@@ -108,22 +107,18 @@ final class OtherStylePanel extends JPanel {
             selectedSpell=spell;schedule();
         });
         potion.addActionListener(e->schedule());prayer.addActionListener(e->schedule());
-        note.setName("Style note");note.setBorder(BorderFactory.createEmptyBorder(6,0,6,0));RateLayout.setupHeading(note,"");add(note);
         grid=new EquipmentGrid("Style gear ",images,slot->{dartInspect=false;selectedSlot=selectedSlot==slot?null:slot;renderSelection();});
         grid.darts.addActionListener(e->{grid.seen(GearSlot.WEAPON);dartInspect=!dartInspect;selectedSlot=dartInspect?GearSlot.WEAPON:null;renderSelection();});
-        add(RateLayout.centeredGrid(grid));
-        kitNote.setName("Style kit note");comparison.setName("Style comparison");add(kitNote);add(comparison);
         economicWeaponOnly.setName("Style economic weapon scope");
         economicWeaponOnly.setToolTipText(Text.of("keep-currently-displayed"));tools.add(economicWeaponOnly);
         economicExtended.setName("Style economic extended");
         economicExtended.setToolTipText(Text.of("allow-larger-search"));tools.add(economicExtended);
         tools.add(costs.button);tool(cashflowButton,"Style cashflow scenario",this::openCashflow);
         tools.add(costs.results);
-        exitPreview.setName("Style exit preview");exitPreview.setVisible(false);
-        exitPreview.addActionListener(e->{displayed=basePlan;manualBlessing=null;render();});add(exitPreview);
         supplies.setName("Style supply choice");alternativeOrder.setName("Style alternative sorting");
         alternativeOrder.setToolTipText(Text.of("sort-evaluated-single"));alternativeOrder.addActionListener(e->renderSelection());
-        itemList=new ItemList("Style",images,()->view()==0,supplies,alternativeOrder);add(itemList);
+        itemList=new ItemList("Style",images,()->view()==0,supplies,alternativeOrder);
+        gear=new GearView("Style",grid,itemList,()->{displayed=basePlan;manualBlessing=null;render();});add(gear);
         supplies.addActionListener(e->{if(editingSupplies)return;int index=supplies.getSelectedIndex();if(index<0)return;
             selectedAmmo=ammoOptions.get(index);schedule();});
         var caveat=new JLabel(Text.of("supported-model-only"));caveat.setToolTipText(Text.of("supported-gear-spells"));add(caveat);
@@ -257,7 +252,7 @@ final class OtherStylePanel extends JPanel {
             displayed=basePlan=worn.plan;plans=worn.plan==null?List.of():List.of(worn.plan);
             if(worn.plan==null){active=List.of();render();return;}
         }
-        RateLayout.setupHeading(note,"Calculating supported setups…");
+        gear.status("Calculating supported setups…");
         if(v==0)render();
         worker.start(()->{
             var owned=priorOwned==null?ownedQuery.calculate(0):priorOwned;
@@ -425,11 +420,11 @@ final class OtherStylePanel extends JPanel {
             dash.upkeep(p==null||levels==null?null:upkeep(p,physicalAmmo()),estimate(),xp<0?-1:TrainingMath.remaining(xp,goal),snapshot::carriedCount);
             dash.statsTip(p!=null&&(range&&barrowsSet(p.kit,"karil's")&&damned(p.kit)||!range&&p.kit.get(GearSlot.WEAPON).id==30634)?Text.of("total-damage-dps"):null);
         }
-        kitNote.setText("");
-        if(p==null){comparison.setText("");RateLayout.setupHeading(note,levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":view()!=0&&!dash.pins.isEmpty()&&!debounce.isRunning()?Text.of("pins-block"):!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
+        gear.clear();
+        if(p==null){gear.status(levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":view()!=0&&!dash.pins.isEmpty()&&!debounce.isRunning()?Text.of("pins-block"):!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
         String modelNote=ReleaseModelNotes.style(p);
         String attack=p.attack().replace("ranged ","");
-        RateLayout.setupHeading(note,"<b>"+attack.substring(0,1).toUpperCase(Locale.ROOT)+attack.substring(1)+"</b> · "+(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view()==0&&worn!=null?worn.description:view()==1?"Best owned":"Best within budget")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":"<br>")+p.kit.get(GearSlot.AMMO).gear.getName():"")+
+        gear.status("<b>"+attack.substring(0,1).toUpperCase(Locale.ROOT)+attack.substring(1)+"</b> · "+(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view()==0&&worn!=null?worn.description:view()==1?"Best owned":"Best within budget")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":"<br>")+p.kit.get(GearSlot.AMMO).gear.getName():"")+
             (!range&&p.spell!=null&&p.spell.charge(scenarioLevels(),p.kit)?"<br>Charge maintained · matching cape":"")+
             (!range&&p.spell!=null&&p.spell.manualCast(p.kit.get(GearSlot.WEAPON))?"<br>Manual casting required":"")+
             (modelNote.isEmpty()?"":Text.of("unverified")+modelNote)+
@@ -440,14 +435,9 @@ final class OtherStylePanel extends JPanel {
             if(!i.eligible(levels,range)||i.rewardCape()&&!owns(snapshot.owned(),i.id))locked++;
             if(!i.rewardCape()&&!owns(snapshot.owned(),i.id))buy++;
         }
-        RateLayout.setupHeading(kitNote,Ui.attention(buy,locked,grid.hinting()));
-        String compare="",tip=Text.of("estimated-incremental-equipment");
-        if((view()==2||p!=basePlan)&&ownedBest!=null){
-            double gain=p.xp-ownedBest.xp,saved=xp<0?Double.NaN:TrainingMath.hoursSaved(TrainingMath.remaining(xp,goal),ownedBest.xp,p.xp);
-            compare=Ui.tiles(gain,saved,p.cost)+(manualCape(p,snapshot.owned())?"Reward cape acquisition excluded":"");
-            if(saved>0&&Double.isFinite(saved))tip=num(TrainingMath.gpPerHourSaved(p.cost,saved))+" GP per hour saved. "+tip;
-        }
-        comparison.setText(compare);comparison.setToolTipText(tip);
+        gear.attention(buy,locked);
+        if((view()==2||p!=basePlan)&&ownedBest!=null)
+            gear.compare(ownedBest.xp,p.xp,p.cost,xp<0?-1:TrainingMath.remaining(xp,goal),manualCape(p,snapshot.owned())?"Reward acquisition excluded":"","<br>"+snapshot.bankLabel());
     }
     private void renderSelection(){
         boolean internal=internalAmmo(displayed),free=freeAmmoSlot(displayed,range);
@@ -459,7 +449,7 @@ final class OtherStylePanel extends JPanel {
             supplies.setSelectedIndex(Math.max(0,ammoOptions.indexOf(selectedAmmo)));
         }
         editingSupplies=false;
-        exitPreview.setVisible(displayed!=null&&basePlan!=null&&(displayed!=basePlan||manualBlessing!=null));
+        gear.previewing(displayed!=null&&basePlan!=null&&(displayed!=basePlan||manualBlessing!=null));
         alternativeOrder.setVisible(false);
         if(levels==null||selectedSlot==null||displayed==null&&!choose){itemList.close();revalidate();return;}
         if(displayed==null){itemList.open("AMMO alternatives","Choose ammunition, or Auto");itemList.message("No kit to compare yet.");revalidate();return;}

@@ -5,6 +5,9 @@
 - GP per hour and GP per XP next to XP per hour.
 - "What to bring" lists potions, ammunition, runes and charges for 30 minutes,
   1, 2 or 4 hours, in every style.
+- All styles share one gear picture, item list, comparison and upkeep, so they
+  look and work the same. Ranged and Magic gain the item search and a quick look
+  when you click an item.
 - Ranged and Magic searches are 4 to 5 times faster and use about a quarter of
   the memory.
 - Melee searches are about 8 times faster and use an eighth of the memory.

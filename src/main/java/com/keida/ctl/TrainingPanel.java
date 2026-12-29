@@ -29,7 +29,6 @@ class TrainingPanel extends PluginPanel {
     private final JSpinner target=dash.level;
     private String shownMode="Strength/0";
     private final JPanel meleePanel=new JPanel(),settings=new JPanel(),tools=new JPanel();
-    private final JLabel kitNote=new JLabel();
     private final OtherStylePanel otherStyle;
     private final JComboBox<Skill> skill = new JComboBox<>(Skill.values());
     private final JComboBox<String> defenceMethod=new JComboBox<>(new String[]{"Melee","Ranged","Magic"});
@@ -69,7 +68,6 @@ class TrainingPanel extends PluginPanel {
     private final JPanel advanced=new JPanel();
     private final JToggleButton purchaseDetailsToggle=new JToggleButton("Purchase details");
     private final JPanel purchaseDetails=new JPanel();
-    private final JLabel comparison=new JLabel();
     private final JPanel insights=new JPanel();
     private final JToggleButton insightsToggle=new JToggleButton("Training insights");
     private final JLabel sessionStatus=new JLabel(),valueStatus=new JLabel();
@@ -123,7 +121,6 @@ class TrainingPanel extends PluginPanel {
     private final SearchWorkerSlot<SearchResult> search=new SearchWorkerSlot<>();
     private Result best;
     private Slot budgetRestoreSlot;
-    private final JButton exitPreview=new JButton("Back to selected setup");
     private Result displayed, affordable;
     private long affordableCost;
     private List<Quote> affordablePurchases=List.of();
@@ -139,7 +136,6 @@ class TrainingPanel extends PluginPanel {
     private Slot inspectedSlot;
     private Option selectedSwap;
     private Result selectedSwapBase;
-    private final JLabel viewStatus=new JLabel(" ");
     private final ItemManager images;
     private final Runnable requestPrices;
     private final Timer budgetRefresh=new Timer(450,e->refreshBudgetPreview());
@@ -147,6 +143,7 @@ class TrainingPanel extends PluginPanel {
     private Slot pendingSlot;
     private final EquipmentGrid equipmentGrid;
     private final ItemList itemList;
+    private final GearView gear;
     private final SearchWorkerSlot<List<Option>> slotSearch=new SearchWorkerSlot<>();
     TrainingPanel() {this(()->{},null);}
 
@@ -156,6 +153,7 @@ class TrainingPanel extends PluginPanel {
         addHierarchyListener(e->{if((e.getChangeFlags()&HierarchyEvent.SHOWING_CHANGED)!=0)preload.refresh();});
         equipmentGrid=new EquipmentGrid("Gear slot ",images,slot->inspectSlot(Slot.valueOf(slot.name())));
         itemList=new ItemList("slot",images,this::wornView,optimizeWeaponKit);
+        gear=new GearView("Gear",equipmentGrid,itemList,()->{leavePreview();renderView();});
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         var header=new JPanel(new BorderLayout());
         header.add(Ui.label("Crab Training Lab",Dashboard.GOLD),BorderLayout.WEST);
@@ -201,17 +199,10 @@ class TrainingPanel extends PluginPanel {
         reportIssue.setName("Report unsupported gear");reportIssue.setVisible(false);
         reportIssue.setToolTipText(Text.of("open-github-issue"));
         reportIssue.addActionListener(e->LinkBrowser.browse("https://github.com/Hizumi-Senpai/crab-training-lab/issues"));
-        viewStatus.setName("Gear view status");
-        viewStatus.setBorder(BorderFactory.createEmptyBorder(6,0,6,0));RateLayout.setupHeading(viewStatus,"");
-        kitNote.setName("Kit note");RateLayout.setupHeading(kitNote,"");
-        exitPreview.setName("Exit swap preview");exitPreview.setVisible(false);
-        exitPreview.addActionListener(e->{selectedSwap=null;selectedSwapBase=null;exitPreview.setVisible(false);renderView();});
-        comparison.setName("Automatic upgrade comparison");comparison.setVisible(false);
         optimizeWeaponKit.setName("Optimize full weapon setup");optimizeWeaponKit.setVisible(false);
         optimizeWeaponKit.setToolTipText(Text.of("compare-each-weapon"));
         optimizeWeaponKit.addActionListener(e->inspectSlot(Slot.WEAPON,false));
-        addAll(meleePanel,equipmentStatus,unsupportedWarning,reportIssue,viewStatus,exitPreview,RateLayout.centeredGrid(equipmentGrid),kitNote,
-            comparison,itemList);
+        addAll(meleePanel,equipmentStatus,unsupportedWarning,reportIssue,gear);
     }
     private void buildSettings(){
         questGear.setName("Include quest-locked gear");
@@ -443,9 +434,9 @@ class TrainingPanel extends PluginPanel {
     private void clearSlot(){
         meleeCosts.clear();
         slotSearch.cancel();
-        inspectedSlot=null;selectedSwap=null;selectedSwapBase=null;exitPreview.setVisible(false);
-        itemList.close();
+        inspectedSlot=null;leavePreview();itemList.close();
     }
+    private void leavePreview(){selectedSwap=null;selectedSwapBase=null;gear.previewing(false);}
     private void inspectSlot(Slot slot){budgetRestoreSlot=null;if(inspectedSlot==slot&&selectedSwap==null){clearSlot();renderView();return;}inspectSlot(slot,true);}
     private void inspectSlot(Slot slot,boolean allowPriceRequest){
         if(displayed==null||levels==null)return;
@@ -506,14 +497,12 @@ class TrainingPanel extends PluginPanel {
     private void previewSwap(Option option,Result base){
         selectedSwap=option;selectedSwapBase=base;
         var previewPurchases=previewPurchases(option);
-        exitPreview.setVisible(true);
+        gear.previewing(true);
         showGear(option.result,previewPurchases,false);
         if(option.reward)equipmentGrid.tip(EquipmentGrid.slot(option.item.entry.slot),option.item.entry.name+" · Unowned reward · "+rewardFrom(option.item.entry.id),EquipmentGrid.LOCKED);
         refreshMeleeHints(option.result);
         showEstimated(option.result);
-        RateLayout.setupHeading(viewStatus,futureNotice(option.result)+(GearCatalog.dharok(option.result.gear.get(0).entry)?"Dharok assumed HP: "+GearCatalog.dharokHp(levels)+"/"+levels.hp+"<br>":"")+"Preview · "+(option.fullSetup?"full kit":"single swap")+"<br>"+(option.reward?"Unowned reward · unlock needed":rate(option.cost)+" GP "+(option.fullSetup?"total":"swap"))+
-            (GearCatalog.soulreaper(option.result.gear.get(0).entry)?"<br>"+GearCatalog.soulreaperStacks(levels)+" stacks assumed":"")+
-            (GearCatalog.chargedScythe(option.result.gear.get(0).entry)?"<br>Ongoing charges extra":""));
+        gear.status(futureNotice(option.result)+"Preview · "+(option.fullSetup?"full kit":"single swap")+"<br>"+(option.reward?"Unowned reward · unlock needed":rate(option.cost)+" GP "+(option.fullSetup?"total":"swap"))+assumptions(option.result));
         refreshGearTime();
         revalidate();repaint();
     }
@@ -576,19 +565,23 @@ class TrainingPanel extends PluginPanel {
         if(next==null&&best==null&&levels!=null&&!wornView()&&!dash.pins.isEmpty()&&!search.active()&&!autoSearch.isRunning())message=Text.of("pins-block");
         displayed=next;showGear(next,budgetView()?affordablePurchases:List.of(),wornView());
         refreshMeleeHints(next);
-        kitNote.setText("");
+        gear.clear();
         if(next!=null){
             message="<b>"+next.style.name+"</b> · "+message;
             attention(next,budgetView()?affordablePurchases.size():0);
         }
-        if(next!=null&&next.style.stance==Stance.CONTROLLED)message+="<br>"+Text.of("split-xp");
-        if(next!=null&&GearCatalog.dharok(next.gear.get(0).entry))message+="<br>Dharok assumed HP: "+GearCatalog.dharokHp(levels)+"/"+levels.hp;
-        RateLayout.setupHeading(viewStatus,message);
+        gear.status(message+(next==null?"":assumptions(next)));
         showEstimated(next);
-        if(next!=null&&GearCatalog.soulreaper(next.gear.get(0).entry))RateLayout.setupHeading(viewStatus,message+"<br>Soulreaper: "+GearCatalog.soulreaperStacks(levels)+" stacks assumed.");
-        if(next!=null&&GearCatalog.chargedObligator(next.gear.get(0).entry)&&!next.style.name.equals("Smash"))RateLayout.setupHeading(viewStatus,message+Text.of("charged-thrust-2"));
-        if(next!=null&&GearCatalog.chargedScythe(next.gear.get(0).entry))RateLayout.setupHeading(viewStatus,message+"<br>Charged Scythe; ongoing charges extra.");
         refreshGearTime();
+    }
+    /** What the estimate takes for granted about this kit. */
+    private String assumptions(Result kit){
+        var weapon=kit.gear.get(0).entry;
+        return (kit.style.stance==Stance.CONTROLLED?"<br>"+Text.of("split-xp"):"")
+            +(GearCatalog.dharok(weapon)?"<br>Dharok assumed HP: "+GearCatalog.dharokHp(levels)+"/"+levels.hp:"")
+            +(GearCatalog.soulreaper(weapon)?"<br>Soulreaper: "+GearCatalog.soulreaperStacks(levels)+" stacks assumed.":"")
+            +(GearCatalog.chargedObligator(weapon)&&!kit.style.name.equals("Smash")?Text.of("charged-thrust-2"):"")
+            +(GearCatalog.chargedScythe(weapon)?"<br>Scythe charges cost extra.":"");
     }
     /** Fill the gear picture. worn also shows equipped items that the estimate leaves out. */
     private void showGear(Result kit,List<Quote> purchases,boolean worn){
@@ -613,7 +606,7 @@ class TrainingPanel extends PluginPanel {
     private void attention(Result kit,int buy){
         for(var g:kit.gear)if(g.entry.id==Pins.at(levels,g.entry.slot)&&!wornView()&&!knownOwned(snapshot).contains(g.entry.id)&&SlotAlternatives.reward(g.entry.id)==null)buy++;
         int locked=(int)kit.gear.stream().filter(g->questLocks.containsKey(g.entry.id)||levels!=null&&!levels.permits(g.entry)||SlotAlternatives.reward(g.entry.id)!=null&&!knownOwned(snapshot).contains(g.entry.id)).count();
-        RateLayout.setupHeading(kitNote,Ui.attention(buy,locked,equipmentGrid.hinting()));
+        gear.attention(buy,locked);
     }
     private void refreshMeleeHints(Result kit){
         if(kit==null||levels==null||otherMode()){equipmentGrid.stopHints();return;}
@@ -821,36 +814,14 @@ class TrainingPanel extends PluginPanel {
         return option.fullSetup?option.purchases:TrainingComparison.swapPurchases(option,budgetView()?affordablePurchases:List.of());
     }
     private void refreshComparison(Result visible,boolean known){
-        if(best==null||visible==null){comparison.setText("");comparison.setToolTipText(null);comparison.setVisible(false);return;}
         long cost=selectedSwap!=null?TrainingComparison.totalCost(previewPurchases(selectedSwap)):
             budgetView()&&dash.budget!=0?affordableCost:0;
-        double delta=visible.xp-best.xp;
-        if(selectedSwap==null&&ownedView()&&cost==0&&Math.abs(delta)<1e-7){
-            comparison.setText("");comparison.setToolTipText(null);comparison.setVisible(false);return;
-        }
-        long left=known?remaining(Ui.integer(current),Ui.integer(target)):-1;
-        double saved=known?hoursSaved(left,best.xp,visible.xp):Double.NaN;
-        var b=new StringBuilder(Ui.tiles(delta,saved,cost));
-        if(selectedSwap!=null&&selectedSwap.reward)b.append("Reward acquisition excluded<br>");
-        if(cost>dash.budget)b.append("Preview exceeds budget<br>");
-        if(cost>0&&!snapshot.bankScanned)b.append("Bank ownership unconfirmed<br>");
-        else if(snapshot.rememberedBank&&cost>0)b.append("Based on your saved bank<br>");
+        if(best==null||visible==null||selectedSwap==null&&ownedView()&&cost==0&&Math.abs(visible.xp-best.xp)<1e-7){gear.noComparison();return;}
         var buys=selectedSwap!=null?previewPurchases(selectedSwap):budgetView()?affordablePurchases:List.<Quote>of();
-        double efficiency=gpPerHourSaved(cost,saved);
-        var detail=new StringBuilder("<html><b>Compared with your best usable gear</b><br>"+rate(best.xp)+" → "+rate(visible.xp)+" XP/hr");
-        if(known)detail.append("<br>").append(time(hours(left,best.xp))).append(" → ").append(time(hours(left,visible.xp))).append(" hrs");
-        if(Double.isFinite(efficiency))detail.append("<br>Cost per hour saved: ").append(rate(efficiency)).append(" GP");
-        detail.append("<br>Gross cost: ").append(rate(cost)).append(" GP<br>").append(snapshot.bankLabel());
-        for(var q:buys)detail.append("<br>").append(q.gear.entry.name).append(": ").append(rate(q.price)).append(" GP");
-        detail.append(Text.of("cost-per-hour"))
-            .append(Text.of("gp-spent-remove"))
-            .append(Text.of("formula-gross-purchase"))
-            .append(Text.of("example-100m-gp"))
-            .append(Text.of("lower-more-cost"))
-            .append(Text.of("excludes-resale-value"))
-            .append("Shown only when estimated time is saved.");
-        comparison.setToolTipText(detail.append("</html>").toString());
-        comparison.setText(b.append("</html>").toString());comparison.setVisible(true);
+        gear.compare(best.xp,visible.xp,cost,known?remaining(Ui.integer(current),Ui.integer(target)):-1,
+            (selectedSwap!=null&&selectedSwap.reward?"Reward acquisition excluded<br>":"")+(cost>dash.budget?"Preview exceeds budget<br>":"")+
+                (cost==0?"":!snapshot.bankScanned?"Bank ownership unconfirmed<br>":snapshot.rememberedBank?"Based on your saved bank<br>":""),
+            "<br>"+snapshot.bankLabel()+buys.stream().map(q->"<br>"+q.gear.entry.name+": "+rate(q.price)+" GP").collect(Collectors.joining()));
     }
     private void fetchPrices(){
         if(levels==null||pricesPending)return;

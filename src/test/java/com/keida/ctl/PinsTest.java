@@ -158,7 +158,7 @@ public class PinsTest {
             var p=ref[0]=new TrainingPanel();assertEquals(TrainingMath.Skill.STRENGTH,XpBenchmark.field(p,"Skill",JComboBox.class).getSelectedItem());
             p.updateEquipment(List.of(whip),MAX,"Ready",EquipmentSnapshot.empty().containers(Set.of(4151),Set.of(4151)).bank(Set.of(4151)),List.of());
         });
-        var status=XpBenchmark.field(ref[0],"Gear view status",JLabel.class);var weapon=XpBenchmark.field(ref[0],"Gear slot WEAPON",JButton.class);
+        var status=XpBenchmark.field(ref[0],"Gear status",JLabel.class);var weapon=XpBenchmark.field(ref[0],"Gear slot WEAPON",JButton.class);
         until(()->status.getText().contains("splits its XP")&&weapon.getToolTipText().contains("whip"));
         SwingUtilities.invokeAndWait(()->ref[0].updateEquipment(List.of(whip,SCIM),MAX,"Ready",EquipmentSnapshot.empty().containers(Set.of(4151),Set.of(4151,4587)).bank(Set.of(4151,4587)),List.of()));
         until(()->!status.getText().contains("splits its XP")&&weapon.getToolTipText().contains("scimitar"));
@@ -200,7 +200,7 @@ public class PinsTest {
             var gear=new CrabOptimizer.Gear(two,50,50,50,50);var shield=new CrabOptimizer.Gear(GearCatalog.ITEMS.get(22322),20,20,20,5);
             var ids=Set.of(two.id,22322);p.updateEquipment(List.of(gear,shield),MAX,"Ready",EquipmentSnapshot.empty().containers(Set.of(two.id),ids).bank(ids),List.of());
         });
-        var status=XpBenchmark.field(ref[0],"Gear view status",JLabel.class);
+        var status=XpBenchmark.field(ref[0],"Gear status",JLabel.class);
         until(()->XpBenchmark.field(ref[0],"Gear summary",JLabel.class).getText().matches("[0-9,]+"));
         SwingUtilities.invokeAndWait(()->((Pins)TrainingPanelTest.find(ref[0],"Pinned gear")).pin(Slot.SHIELD,22322));
         until(()->status.getText().contains("No kit fits"));
