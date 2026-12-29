@@ -14,12 +14,14 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 import java.util.function.*;
+import java.util.stream.Collectors;
 import javax.swing.*;
 import net.runelite.client.game.ItemManager;
 
 /** The gear part of the sidebar for Ranged and Magic. */
 final class OtherStylePanel extends JPanel
 {
+
 	private final Dashboard dash;
 	/** Shown in the sidebar's Settings and Costs sections. */
 	final JPanel options = new JPanel(),
@@ -1039,7 +1041,7 @@ final class OtherStylePanel extends JPanel
 				}
 				if (w.selfAmmo())
 				{
-					tip += (w.thrown() ? " · Consumed per throw; no separate projectile" : " · No separate projectile");
+					tip += w.thrown() ? " · Consumed per throw; no separate projectile" : " · No separate projectile";
 				}
 				if (internalAmmo(displayed))
 				{
@@ -1318,102 +1320,83 @@ final class OtherStylePanel extends JPanel
 		}
 	}
 
+	/** What's below the kit for the clicked slot: the ammo list, and what else could go in the slot. */
 	private void renderSelection()
 	{
-		boolean internal = internalAmmo(displayed),
-			free = freeAmmoSlot(displayed, range);
-		boolean choose = range && (internal ? selectedSlot == GearSlot.WEAPON : !free && selectedSlot == GearSlot.AMMO);
-		supplies.setVisible(choose);
-		editingSupplies = true;
-		if (choose)
+		boolean picksAmmo = picksAmmo();
+		supplies.setVisible(picksAmmo);
+		if (picksAmmo)
 		{
-			supplies.removeAllItems();
-			supplies.addItem(internal ? "Auto loaded darts" : "Auto ammunition");
-			ammoOptions.clear();
-			ammoOptions.add(0);
-			// One of each. The poisoned versions do the same damage here.
-			var kinds = new LinkedHashMap<String, Item>();
-			for (var item : ITEMS.values())
-			{
-				if (item.slot == GearSlot.AMMO && (displayed == null || compatibleAmmo(item, displayed.kit.get(GearSlot.WEAPON))))
-				{
-					kinds.merge(item.kind(), item, (a, b) -> b.id == selectedAmmo || (a.id != selectedAmmo && b.label().equals(b.kind())) ? b : a);
-				}
-			}
-			for (var item : kinds.values())
-			{
-				supplies.addItem(item.label());
-				ammoOptions.add(item.id);
-			}
-			supplies.setSelectedIndex(Math.max(0, ammoOptions.indexOf(selectedAmmo)));
+			listAmmo();
 		}
-		editingSupplies = false;
 		gear.previewing(displayed != null && basePlan != null && (displayed != basePlan || manualBlessing != null));
 		alternativeOrder.setVisible(false);
-		if (levels == null || selectedSlot == null || (displayed == null && !choose))
+		if (levels == null || selectedSlot == null || (displayed == null && !picksAmmo))
 		{
 			itemList.close();
-			revalidate();
-			return;
 		}
-		if (displayed == null)
+		else if (displayed == null)
 		{
 			itemList.open("AMMO alternatives", "Choose ammunition, or Auto");
 			itemList.message("No kit to compare yet.");
-			revalidate();
-			return;
 		}
-		if (selectedSlot == GearSlot.AMMO && free)
+		else if (selectedSlot == GearSlot.AMMO && freeAmmoSlot(displayed, range))
 		{
 			renderBlessings();
-			return;
 		}
-		boolean darts = dartInspect && internal;
-		var slot = darts ? GearSlot.AMMO : selectedSlot;
-		var lv = previewLevels();
-		long limit = view() == 1 ? 0 : dash.budget;
-		var bonuses = boosts(levels);
-		var current = displayed;
-		var worn = current.kit.get(slot);
-		itemList.open(
-			darts ? "Dart alternatives" : slot.name() + " alternatives",
-			(worn == null
-				? "Empty slot"
-				: worn.label() +
-					"<br>" +
-					(slot == GearSlot.AMMO || worn.thrown()
-						? "Modeled supply"
-						: owns(snapshot.owned(), worn.id)
-							? "Owned"
-							: worn.rewardCape()
-								? "Reward preview: " + worn.capeUnlock()
-								: "Purchase: " + acquisitionText(worn)) +
-					(internal && slot == GearSlot.WEAPON ? "<br>Loaded darts (assumed): " + projectileName() : "") +
-					"<br>" +
-					worn.requirements() +
-					(!worn.eligible(levels, range) ? "<br>Locked: " + worn.missingRequirements(levels) : "")) +
-				"<br>" +
-				(slot == GearSlot.WEAPON ? "Each weapon gets its own optimized kit." : "Compare one slot; other pieces stay fixed.")
-		);
-		var choices =
-			slot == GearSlot.WEAPON
-				? inspectionPlans
-				: slotAlternatives(current, slot, range, lv, searchOwned(range), prices, limit, potion.isSelected(), bonuses, uptime, view() == 2);
-		boolean cape = slot == GearSlot.CAPE;
-		if (cape)
+		else
 		{
-			choices = new ArrayList<>(choices);
-			choices.addAll(rewardCapeAlternatives(current, range, lv, searchOwned(range), prices, limit, potion.isSelected(), bonuses, uptime, view() == 2));
-			choices.sort(
-				Comparator.comparingDouble((Plan q) -> q.xp)
-					.reversed()
-					.thenComparing(q -> manualCape(q, snapshot.owned()))
-			);
+			renderAlternatives(dartInspect && internalAmmo(displayed) ? GearSlot.AMMO : selectedSlot);
 		}
-		var order = slot == GearSlot.WEAPON ? Order.XP : (Order) alternativeOrder.getSelectedItem();
-		alternativeOrder.setVisible(slot != GearSlot.WEAPON);
+		revalidate();
+		repaint();
+	}
+
+	/** Darts are picked at the blowpipe, other ammo at the ammo slot. */
+	private boolean picksAmmo()
+	{
+		if (!range)
+		{
+			return false;
+		}
+		return internalAmmo(displayed) ? selectedSlot == GearSlot.WEAPON : selectedSlot == GearSlot.AMMO && !freeAmmoSlot(displayed, true);
+	}
+
+	private void listAmmo()
+	{
+		// One of each. The poisoned versions do the same damage here.
+		var kinds = new LinkedHashMap<String, Item>();
+		for (var item : ITEMS.values())
+		{
+			if (item.slot == GearSlot.AMMO && (displayed == null || compatibleAmmo(item, displayed.kit.get(GearSlot.WEAPON))))
+			{
+				kinds.merge(item.kind(), item, (a, b) -> b.id == selectedAmmo || (a.id != selectedAmmo && b.label().equals(b.kind())) ? b : a);
+			}
+		}
+		editingSupplies = true;
+		supplies.removeAllItems();
+		supplies.addItem(internalAmmo(displayed) ? "Auto loaded darts" : "Auto ammunition");
+		ammoOptions.clear();
+		ammoOptions.add(0);
+		for (var item : kinds.values())
+		{
+			supplies.addItem(item.label());
+			ammoOptions.add(item.id);
+		}
+		supplies.setSelectedIndex(Math.max(0, ammoOptions.indexOf(selectedAmmo)));
+		editingSupplies = false;
+	}
+
+	/** Everything else that could go in a slot, with what it changes, and what's still locked. */
+	private void renderAlternatives(GearSlot slot)
+	{
+		itemList.open((slot == selectedSlot ? slot.name() : "Dart") + " alternatives", describeSlot(slot));
+		var current = displayed;
 		var upkeep = new HashMap<Plan, Double>();
 		ToDoubleFunction<Plan> cost = q -> upkeep.computeIfAbsent(q, x -> modeledUpkeep(x, freeAmmoSlot(x, range) ? bestBlessing(snapshot.owned(), 0) : 0));
+		var choices = alternatives(slot);
+		alternativeOrder.setVisible(slot != GearSlot.WEAPON);
+		var order = slot == GearSlot.WEAPON ? Order.XP : (Order) alternativeOrder.getSelectedItem();
 		if (order != Order.XP)
 		{
 			choices = TrainingEconomics.order(choices, order, q -> q.xp, q -> q.cost, cost);
@@ -1421,102 +1404,171 @@ final class OtherStylePanel extends JPanel
 		var rows = new ArrayList<ItemList.Row>();
 		for (var candidate : distinct(choices, current, slot, cost))
 		{
-			var item = candidate.kit.get(slot);
-			var about = new StringBuilder();
-			double running = cost.applyAsDouble(candidate);
-			if (manualCape(candidate, snapshot.owned()))
-			{
-				about.append("Not owned · ").append(candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0]);
-			}
-			else if (slot != GearSlot.AMMO)
-			{
-				about.append(candidate.cost == 0 ? "Owned" : num(candidate.cost) + " GP total");
-			}
-			String change = Upkeep.compare(cost.applyAsDouble(current), running, candidate.xp, slot == GearSlot.AMMO);
-			if (!change.isEmpty())
-			{
-				about.append(about.length() == 0 ? "" : "<br>").append(change);
-			}
-			else if (cape && capeImproves(current, candidate, range) && Math.round(candidate.xp - current.xp) == 0)
-			{
-				about.append("<br>Improved ammo conservation");
-			}
-			if (!ReleaseModelNotes.style(candidate).isEmpty())
-			{
-				about.append("<br>Unverified effect / compatibility");
-			}
-			about
-				.append("<br>")
-				.append(candidate.result.getMaxHit())
-				.append(String.format(Locale.US, " max · %.1f DPS", candidate.result.getDps()));
-			if (
-				candidate.kit
-					.values()
-					.stream()
-					.anyMatch(x -> !x.eligible(levels, range))
-			)
-			{
-				about.append("<br><font color=#d98585>Not usable yet</font>");
-			}
-			rows.add(
-				new ItemList.Row(
-					item.id,
-					item.label(),
-					candidate.xp - current.xp,
-					Upkeep.cheaper(cost.applyAsDouble(current), running),
-					about.toString(),
-					"<html>" +
-						(item.eligible(levels, range) ? item.requirements() : "Locked: " + item.missingRequirements(levels)) +
-						"<br>" +
-						ReleaseModelNotes.style(candidate) +
-						"</html>",
-					() -> use(candidate, item),
-					() ->
-					{
-						displayed = candidate;
-						manualBlessing = null;
-						render();
-					}
-				)
-			);
+			rows.add(row(candidate, slot, cost.applyAsDouble(current), cost.applyAsDouble(candidate)));
 		}
-		// Gear behind a level or boss is listed too, best known first.
-		var later = new ArrayList<Item>();
-		for (var item : ITEMS.values())
+		var notes = slot == GearSlot.CAPE ? new String[] { "Unowned rewards are previews only." } : new String[0];
+		itemList.show(rows, lockedItems(slot), query -> List.of(), notes);
+	}
+
+	private String describeSlot(GearSlot slot)
+	{
+		String compared = slot == GearSlot.WEAPON ? "Each weapon gets its own optimized kit." : "Compare one slot; other pieces stay fixed.";
+		var worn = displayed.kit.get(slot);
+		if (worn == null)
 		{
-			if (
-				item.matches(range) &&
-				item.slot == slot &&
-				(slot != GearSlot.AMMO || compatibleAmmo(item, current.kit.get(GearSlot.WEAPON))) &&
-				!owns(snapshot.owned(), item.id) &&
-				(!item.previewEligible(lv, range, view() == 2) || (notableLocked(item) && !prices.containsKey(item.id)))
-			)
-			{
-				later.add(item);
-			}
+			return "Empty slot<br>" + compared;
 		}
-		later.sort(
-			Comparator.comparingInt((Item q) -> notableLocked(q) ? 0 : 1).thenComparing(
-				Comparator.comparingLong((Item q) -> prices.getOrDefault(q.id, 0L)).reversed()
-			)
+		var lines = new ArrayList<>(List.of(worn.label(), howToGet(worn, slot)));
+		if (slot == GearSlot.WEAPON && internalAmmo(displayed))
+		{
+			lines.add("Loaded darts (assumed): " + projectileName());
+		}
+		lines.add(worn.requirements());
+		if (!worn.eligible(levels, range))
+		{
+			lines.add("Locked: " + worn.missingRequirements(levels));
+		}
+		lines.add(compared);
+		return String.join("<br>", lines);
+	}
+
+	private String howToGet(Item worn, GearSlot slot)
+	{
+		if (slot == GearSlot.AMMO || worn.thrown())
+		{
+			return "Modeled supply";
+		}
+		if (owns(snapshot.owned(), worn.id))
+		{
+			return "Owned";
+		}
+		return worn.rewardCape() ? "Reward preview: " + worn.capeUnlock() : "Purchase: " + acquisitionText(worn);
+	}
+
+	/** Weapons come from the search that already ran, since each gets its own kit. */
+	private List<Plan> alternatives(GearSlot slot)
+	{
+		if (slot == GearSlot.WEAPON)
+		{
+			return inspectionPlans;
+		}
+		var lv = previewLevels();
+		long limit = spendingLimit();
+		var bonuses = boosts(levels);
+		boolean future = view() == 2;
+		var out = slotAlternatives(displayed, slot, range, lv, searchOwned(range), prices, limit, potion.isSelected(), bonuses, uptime, future);
+		if (slot != GearSlot.CAPE)
+		{
+			return out;
+		}
+		out = new ArrayList<>(out);
+		out.addAll(rewardCapeAlternatives(displayed, range, lv, searchOwned(range), prices, limit, potion.isSelected(), bonuses, uptime, future));
+		out.sort(
+			Comparator.comparingDouble((Plan q) -> q.xp)
+				.reversed()
+				.thenComparing(q -> manualCape(q, snapshot.owned()))
 		);
-		var locked = new ArrayList<ItemList.Locked>();
-		for (var item : later)
+		return out;
+	}
+
+	private long spendingLimit()
+	{
+		return view() == 1 ? 0 : dash.budget;
+	}
+
+	private ItemList.Row row(Plan candidate, GearSlot slot, double costNow, double cost)
+	{
+		var item = candidate.kit.get(slot);
+		String requirements = item.eligible(levels, range) ? item.requirements() : "Locked: " + item.missingRequirements(levels);
+		return new ItemList.Row(
+			item.id,
+			item.label(),
+			candidate.xp - displayed.xp,
+			Upkeep.cheaper(costNow, cost),
+			describe(candidate, slot, costNow, cost),
+			"<html>" + requirements + "<br>" + ReleaseModelNotes.style(candidate) + "</html>",
+			() -> use(candidate, item),
+			() ->
+			{
+				displayed = candidate;
+				manualBlessing = null;
+				render();
+			}
+		);
+	}
+
+	private String describe(Plan candidate, GearSlot slot, double costNow, double cost)
+	{
+		var lines = new ArrayList<String>();
+		if (manualCape(candidate, snapshot.owned()))
 		{
-			boolean priced = prices.containsKey(item.id),
-				known = notableLocked(item) || item.rewardCape();
-			String why = item.rewardCape() ? item.requirements() : item.missingRequirements(levels);
-			locked.add(
-				new ItemList.Locked(
-					item.kind(),
-					why + (why.isEmpty() ? "" : "<br>") + (item.rewardCape() ? "" : priced ? num(prices.get(item.id)) + " GP" : "Price unavailable"),
-					!known && (view() == 1 || !priced || prices.get(item.id) > limit)
-				)
-			);
+			lines.add("Not owned · " + candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0]);
 		}
-		itemList.show(rows, locked, query -> List.of(), cape ? new String[] { "Unowned rewards are previews only." } : new String[0]);
-		revalidate();
-		repaint();
+		else if (slot != GearSlot.AMMO)
+		{
+			lines.add(candidate.cost == 0 ? "Owned" : num(candidate.cost) + " GP total");
+		}
+		String change = Upkeep.compare(costNow, cost, candidate.xp, slot == GearSlot.AMMO);
+		if (!change.isEmpty())
+		{
+			lines.add(change);
+		}
+		else if (slot == GearSlot.CAPE && capeImproves(displayed, candidate, range) && Math.round(candidate.xp - displayed.xp) == 0)
+		{
+			lines.add("Improved ammo conservation");
+		}
+		if (!ReleaseModelNotes.style(candidate).isEmpty())
+		{
+			lines.add("Unverified effect / compatibility");
+		}
+		lines.add(candidate.result.getMaxHit() + String.format(Locale.US, " max · %.1f DPS", candidate.result.getDps()));
+		if (
+			!candidate.kit
+				.values()
+				.stream()
+				.allMatch(x -> x.eligible(levels, range))
+		)
+		{
+			lines.add("<font color=#d98585>Not usable yet</font>");
+		}
+		return String.join("<br>", lines);
+	}
+
+	/** Gear behind a level or boss is listed too, best known first. */
+	private List<ItemList.Locked> lockedItems(GearSlot slot)
+	{
+		var lv = previewLevels();
+		return ITEMS.values()
+			.stream()
+			.filter(item -> isLocked(item, slot, lv))
+			.sorted(
+				Comparator.comparing((Item q) -> !notableLocked(q)).thenComparing(
+					Comparator.comparingLong((Item q) -> prices.getOrDefault(q.id, 0L)).reversed()
+				)
+			)
+			.map(this::locked)
+			.collect(Collectors.toList());
+	}
+
+	private boolean isLocked(Item item, GearSlot slot, Levels lv)
+	{
+		return (
+			item.matches(range) &&
+			item.slot == slot &&
+			(slot != GearSlot.AMMO || compatibleAmmo(item, displayed.kit.get(GearSlot.WEAPON))) &&
+			!owns(snapshot.owned(), item.id) &&
+			(!item.previewEligible(lv, range, view() == 2) || (notableLocked(item) && !prices.containsKey(item.id)))
+		);
+	}
+
+	private ItemList.Locked locked(Item item)
+	{
+		Long price = prices.get(item.id);
+		boolean known = notableLocked(item) || item.rewardCape();
+		boolean tooExpensive = view() == 1 || price == null || price > spendingLimit();
+		String why = item.rewardCape() ? item.requirements() : item.missingRequirements(levels);
+		String cost = item.rewardCape() ? "" : price == null ? "Price unavailable" : num(price) + " GP";
+		return new ItemList.Locked(item.kind(), why + (why.isEmpty() ? "" : "<br>") + cost, !known && tooExpensive);
 	}
 
 	/** One of each item that does the same under the same name, such as poisoned darts: the cheapest to get, then to use. Copies of what's in use only if they're cheaper. */
@@ -1587,7 +1639,5 @@ final class OtherStylePanel extends JPanel
 			}
 		}
 		itemList.show(rows, List.of(), query -> List.of(), "Prayer bonus makes prayer last longer; it adds no XP.");
-		revalidate();
-		repaint();
 	}
 }
