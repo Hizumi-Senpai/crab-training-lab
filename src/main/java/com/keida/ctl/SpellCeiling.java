@@ -5,6 +5,7 @@ import java.util.*;
 import com.bestdps.data.*;
 import com.bestdps.calc.*;
 import static com.keida.ctl.OtherStyleOptimizer.*;
+import static com.keida.ctl.GearTraits.*;
 import static com.keida.ctl.StyleScoring.*;
 
 /**
@@ -14,9 +15,10 @@ import static com.keida.ctl.StyleScoring.*;
  */
 final class SpellCeiling {
     private final Spell spell;
-    private final int base,bonus,ticks,tome,effective;
+    private final int base,bonus,ticks,effective;
     private static final long DEFENCE=DpsCalculator.DEFENCE_ROLL;
-    private final String amulet;
+    /** The amulet and tome that strengthen this spell. */
+    private final long amulet,tome;
     private final boolean bolt,smoke,defensive;
     private final double uptime;
 
@@ -53,15 +55,10 @@ final class SpellCeiling {
         bonus=(int)Math.round(prayers.getMagicDamagePercent()*10)+(smoke?100:0);
         // Twinflame's secondary hit is intentionally absent from XP_ENGINE.
         ticks=name.contains("twinflame staff")?6:!stats.getElement().isEmpty()&&name.contains("harmonised nightmare staff")?4:5;
-        amulet="amulet of "+stats.getElement();
+        amulet=GearTraits.amulet("amulet of "+stats.getElement());
         bolt=stats.getName().endsWith("Bolt");
-        switch(stats.getElement()){
-            case "fire":tome=554;break;
-            case "water":tome=555;break;
-            case "earth":tome=557;break;
-            case "":case "air":tome=-1;break;
-            default:throw new IllegalArgumentException("Unknown element");
-        }
+        String element=stats.getElement();
+        tome=element.equals("fire")?GearTraits.TOME_FIRE:element.equals("water")?GearTraits.TOME_WATER:element.equals("earth")?GearTraits.TOME_EARTH:0;
     }
     // Scratch belongs to a single worker. No gear references escape the inner loop.
     static final class Roll {
@@ -69,41 +66,26 @@ final class SpellCeiling {
         double accuracy,expected,xp;
     }
     double upper(State state){return evaluate(state,null);}
-    private static int id(State s,GearSlot slot){
-        var item=s.kit.get(slot);
-        if(item==null)return 0;
-        int id=item.id;switch(id){case 26463:return 8839;case 26465:return 8840;case 26467:return 8842;case 26469:return 13072;case 26471:return 13073;case 26473:return 11663;case 30437:return 26241;case 30439:return 26243;case 30441:return 26245;default:return id;}
-    }
     // A finite result with scratch is the ordinary direct-hit XP. Full scoring
     // remains authoritative for winners, ties, repairs and special effects.
     double evaluate(State state,Roll scratch){
-        var kit=state.kit;
-        var neck=kit.get(GearSlot.NECK);
-        var hands=kit.get(GearSlot.HANDS);
-        if(neck!=null&&damned(kit)&&barrowsSet(kit,"ahrim's"))return Double.POSITIVE_INFINITY;
+        long traits=state.traits;
+        if(has(traits,AHRIM)&&state.kit.get(GearSlot.WEAPON).plainName.startsWith("ahrim's "))return Double.POSITIVE_INFINITY;
+        boolean mageVoid=has(traits,VOID_BODY|VOID_MAGE_HELM),matchingTome=(traits&tome)!=0;
         int hit=base;
-        if(bolt&&hands!=null&&hands.id==777)hit+=3;
-        if(neck!=null&&!spell.stats.getElement().isEmpty()&&(neck.plainName.equals(amulet)||neck.id==34428))hit+=2;
-        boolean gloves=id(state,GearSlot.HANDS)==8842;
-        boolean mageVoid=gloves&&id(state,GearSlot.HEAD)==11663&&
-            (id(state,GearSlot.BODY)==8839||id(state,GearSlot.BODY)==13072)&&
-            (id(state,GearSlot.LEGS)==8840||id(state,GearSlot.LEGS)==13073);
-        boolean elite=mageVoid&&id(state,GearSlot.BODY)==13072&&id(state,GearSlot.LEGS)==13073;
-        int damage=state.damage+bonus+(elite?50:0);
-        if(spell.ancient()){
-            if(id(state,GearSlot.HEAD)==26241)damage+=30;
-            if(id(state,GearSlot.BODY)==26243)damage+=30;
-            if(id(state,GearSlot.LEGS)==26245)damage+=30;
-        }
+        if(bolt&&has(traits,CHAOS_GAUNTLETS))hit+=3;
+        if((traits&amulet)!=0)hit+=2;
+        int damage=state.damage+bonus+(mageVoid&&has(traits,ELITE)?50:0);
+        if(spell.ancient())damage+=30*(int)(traits&ALL_VIRTUS);
         hit+=Math.floorDiv(hit*damage,1000);
-        if(tomeRune(kit.get(GearSlot.SHIELD))==tome)hit=hit*11/10;
+        if(matchingTome)hit=hit*11/10;
         if(scratch==null)return targetRate(RollMath.expectedHit(1,0,hit,1)/(ticks*.6));
         long attack=RollMath.attackRoll(mageVoid?effective*29/20:effective,state.accuracy);
         if(smoke)attack=Math.floorDiv(attack*11,10);
-        if(tome==555&&tomeRune(kit.get(GearSlot.SHIELD))==555)attack=Math.floorDiv(attack*11,10);
-        boolean confliction=id(state,GearSlot.HANDS)==31106&&!kit.get(GearSlot.WEAPON).gear.isTwoHanded();
+        if(matchingTome&&tome==TOME_WATER)attack=Math.floorDiv(attack*11,10);
+        boolean confliction=has(traits,CONFLICTION)&&!state.kit.get(GearSlot.WEAPON).gear.isTwoHanded();
         double accuracy=chance(attack,DEFENCE,confliction);
-        if(id(state,GearSlot.RING)==22975)accuracy=accuracy*.75+chance(attack,DEFENCE*9/10,confliction)*.25;
+        if(has(traits,BRIMSTONE))accuracy=accuracy*.75+chance(attack,DEFENCE*9/10,confliction)*.25;
         scratch.hit=hit;scratch.ticks=ticks;scratch.accuracy=accuracy;
         scratch.expected=RollMath.expectedHit(accuracy,0,hit,1);
         scratch.xp=targetRate(scratch.expected/(ticks*.6));

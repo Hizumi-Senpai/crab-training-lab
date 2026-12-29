@@ -20,6 +20,8 @@ final class OtherStyleOptimizer {
     static final Set<Integer> OWNED_QUEST_PROJECTILES=Tables.ids("quest-projectiles");
     static final class Item {
         final String mode;final GearItem gear;final int id;final GearSlot slot;final String plainName;final int r,m,d,a,h;final Map<String,Integer> extra;final String policy;
+        /** Special effects, see {@link GearTraits}. */
+        final long traits;
         Item(String[] v){
             mode=v[0];r=Integer.parseInt(v[8]);m=Integer.parseInt(v[9]);d=Integer.parseInt(v[10]);a=Integer.parseInt(v[11]);h=Integer.parseInt(v[12]);
             id=Integer.parseInt(v[1]);slot=GearSlot.valueOf(v[3].toUpperCase(Locale.ROOT));
@@ -28,7 +30,7 @@ final class OtherStyleOptimizer {
             gear=new GearItem(id,v[2],v[7],slot,v[4],Integer.parseInt(v[5]),v[6].equals("1"),
                 new StatBlock(0,0,0,Integer.parseInt(v[15]),Integer.parseInt(v[13]),0,0,0,0),StatBlock.ZERO,
                 new StatBlock(0,0,0,0,0,v.length>19?Integer.parseInt(v[19]):0,Integer.parseInt(v[14]),Integer.parseInt(v[16]),v.length>20?Integer.parseInt(v[20]):0));
-            plainName=gear.getNormalizedName();
+            plainName=gear.getNormalizedName();traits=GearTraits.of(this);
         }
         boolean matches(boolean range){return mode.equals("B")||mode.equals(range?"R":"M")||range&&mode.equals("A")||mode.equals("AM");}
         // Items are shared by concurrent workers. Both caches are safe under
@@ -207,10 +209,11 @@ final class OtherStyleOptimizer {
         return lv.with(extra);
     }
     static final class State {
-        final Map<GearSlot,Item> kit;final int accuracy,damage,repair;final long cost;
+        final Map<GearSlot,Item> kit;final int accuracy,damage,repair;final long cost,traits;
         State(Map<GearSlot,Item> k,int a,int d,long c){this(k,a,d,c,0);}
-        State(Map<GearSlot,Item> k,int a,int d,long c,int repair){
-            kit=k;accuracy=a;damage=d;cost=c;this.repair=repair;
+        State(Map<GearSlot,Item> k,int a,int d,long c,int repair){this(k,a,d,c,repair,k.values().stream().mapToLong(i->i.traits).sum());}
+        private State(Map<GearSlot,Item> k,int a,int d,long c,int repair,long traits){
+            kit=k;accuracy=a;damage=d;cost=c;this.repair=repair;this.traits=traits;
         }
         // Lower three bits count Moon pieces. Above them, one bit per
         // Barrows slot and one for unknown degradation. A subset cannot cost
@@ -227,10 +230,12 @@ final class OtherStyleOptimizer {
         }
         State add(Item i,long price,boolean range){
             var k=new EnumMap<GearSlot,Item>(GearSlot.class);k.putAll(kit);k.put(i.slot,i);
-            return new State(k,accuracy+(range?i.gear.getOffensive().getRanged():i.gear.getOffensive().getMagic()),damage+(range?(k.get(GearSlot.WEAPON).atlatl()?i.gear.getBonuses().getStrength():i.gear.getBonuses().getRangedStrength()):i.gear.getBonuses().getMagicDamage()),cost+price,repair+repair(i));
+            return new State(k,accuracy+(range?i.gear.getOffensive().getRanged():i.gear.getOffensive().getMagic()),damage+(range?(k.get(GearSlot.WEAPON).atlatl()?i.gear.getBonuses().getStrength():i.gear.getBonuses().getRangedStrength()):i.gear.getBonuses().getMagicDamage()),cost+price,repair+repair(i),traits+i.traits);
         }
     }
-    static List<State> prune(List<State> states,boolean materialAware,Set<Integer> owned,boolean setsClosed){
+    /** Drops every kit that a cheaper or equally cheap one matches or beats. Kits are only compared if their
+     * relevant traits are the same. */
+    static List<State> prune(List<State> states,long relevant,boolean materialAware,Set<Integer> owned,boolean setsClosed){
         states.sort(Comparator.comparingLong((State s)->s.cost)
             .thenComparing(Comparator.comparingInt((State s)->s.accuracy).reversed())
             .thenComparing(Comparator.comparingInt((State s)->s.damage).reversed()));
@@ -242,41 +247,41 @@ final class OtherStyleOptimizer {
         int width=high-low+1;
         for(var s:states){
             checkCancelled();
-            var group=groups.computeIfAbsent(frontierKey(s,materialAware,owned,setsClosed),k->new Dominance(width));
+            var group=groups.computeIfAbsent(frontierKey(s,relevant,materialAware,owned,setsClosed),k->new Dominance(width));
             if(group.keep(s,high-s.accuracy+1))kept.add(s);
         }
         return kept;
     }
-    // Descending integer accuracy ranks are dense and small in this catalog.
-    // A cheaper prefix wins regardless of upkeep. Equal cost needs no worse
-    // repair/degradation terms because rounded max hits can tie.
+    /** The kits kept so far with the same relevant traits. Kits arrive by price, then by falling accuracy. */
     private static final class Dominance {
+        /** Best damage of all cheaper kits, by accuracy rank (a Fenwick tree of maximums). */
         final int[] cheaper;
-        final List<State> tied=new ArrayList<>();
+        /** Kits at the current price. Running costs decide between those, so they're compared like for like. */
+        final Map<Long,List<State>> samePrice=new HashMap<>();
         long cost=-1;
         Dominance(int width){cheaper=new int[width+1];Arrays.fill(cheaper,Integer.MIN_VALUE);}
         boolean keep(State s,int pos){
             if(cost!=s.cost){
-                for(var prior:tied){
+                for(var kits:samePrice.values())for(var prior:kits){
                     int rank=pos+s.accuracy-prior.accuracy;
                     for(int i=rank;i<cheaper.length;i+=i&-i)cheaper[i]=Math.max(cheaper[i],prior.damage);
                 }
-                tied.clear();cost=s.cost;
+                samePrice.clear();cost=s.cost;
             }
             for(int i=pos;i>0;i-=i&-i)if(cheaper[i]>=s.damage)return false;
-            for(var prior:tied)if(prior.accuracy>=s.accuracy&&prior.damage>=s.damage&&prior.noMoreRepairsThan(s))return false;
-            tied.add(s);return true;
+            var alike=samePrice.computeIfAbsent(s.traits&GearTraits.RUNNING_COST,k->new ArrayList<>());
+            for(var prior:alike)if(prior.damage>=s.damage&&prior.noMoreRepairsThan(s))return false;
+            alike.add(s);return true;
         }
     }
-    private static long frontierKey(State s,boolean materialAware,Set<Integer> owned,boolean setsClosed){
-        long key=Integer.toUnsignedLong(effectKey(s,setsClosed));
-        if(godStaff(s.kit.get(GearSlot.WEAPON)))key|=(long)godCape(s.kit.get(GearSlot.CAPE))<<36;
+    private static long frontierKey(State s,long relevant,boolean materialAware,Set<Integer> owned,boolean setsClosed){
+        // Crafted crystal armour and Confliction gauntlets share materials with other pieces, whatever the weapon.
+        long key=s.traits&(materialAware?relevant|GearTraits.CRYSTAL|GearTraits.CONFLICTION:relevant);
+        if(setsClosed)key=GearTraits.withoutUnfinishedSets(key);
         if(!materialAware)return key;
         var feet=s.kit.get(GearSlot.FEET);
-        // Crystal set mask and Confliction flag already distinguish their material demands.
-        int mask=feet==null?0:Math.max(0,treadsMask(feet.id));
-        key|=(long)mask<<32;
-        int shift=40;
+        key|=(long)(feet==null?0:Math.max(0,treadsMask(feet.id)))<<40;
+        int shift=48;
         for(var slot:List.of(GearSlot.HEAD,GearSlot.BODY,GearSlot.LEGS)){
             var piece=s.kit.get(slot);
             if(piece!=null&&crystalComponent(piece.id)&&!owns(owned,piece.id))
@@ -284,47 +289,6 @@ final class OtherStyleOptimizer {
             shift+=2;
         }
         return key;
-    }
-    private static int effectKey(State s,boolean setsClosed){
-        var cape=s.kit.get(GearSlot.CAPE);
-        int key=cape==null?0:cape.id==28955||cape.id==28902?7:cape.id==28951?5:cape.id==28947?6:recovery(cape)==.20?4:recovery(cape)==.28?3:recovery(cape)==.40?2:1;
-        int virtus=0;for(var i:s.kit.values())if(i.plainName.startsWith("virtus "))virtus++;
-        int set=0;
-        for(var i:s.kit.values())switch(i.id){
-            case 26473:case 26475:case 11663:case 11664:set|=1;break;
-            case 26463:case 8839:set|=2;break;case 26469:case 13072:set|=2|16;break;
-            case 26465:case 8840:set|=4;break;case 26471:case 13073:set|=4|32;break;
-            case 26467:case 8842:set|=8;break;
-            case 23971:set|=64;break;case 23975:set|=128;break;case 23979:set|=256;break;
-            default:break;
-        }
-        for(var i:s.kit.values()){
-            String n=i.plainName;
-            if(n.startsWith("crystal helm"))set|=64;
-            if(n.startsWith("crystal body"))set|=128;
-            if(n.startsWith("crystal legs"))set|=256;
-        }
-        var weapon=s.kit.get(GearSlot.WEAPON);
-        String family=weapon==null?"":weapon.plainName.startsWith("ahrim's ")?"ahrim's":weapon.plainName.startsWith("karil's ")?"karil's":"";
-        if(!family.isEmpty())for(var e:s.kit.entrySet())if(e.getValue().plainName.startsWith(family+" ")){
-            if(e.getKey()==GearSlot.HEAD)set|=512;if(e.getKey()==GearSlot.BODY)set|=1024;if(e.getKey()==GearSlot.LEGS)set|=2048;
-        }
-        if(!family.isEmpty()&&damned(s.kit))set|=4096;
-        // After HEAD, NECK, BODY, LEGS and HANDS no later slot can complete
-        // a missing Void or Barrows piece. Repairs remain separate in State.
-        if(setsClosed){
-            if((set&15)!=15)set&=~63;
-            else if((set&48)!=48)set&=~48;
-            if((set&7680)!=7680)set&=~7680;
-        }
-        // Keep spell-dependent flat damage equipment even if ordinary stats are dominated.
-        var neck=s.kit.get(GearSlot.NECK);
-        int elemental=neck==null?0:List.of(34407,34413,34419,34425,34428).indexOf(neck.id)+1;
-        var hands=s.kit.get(GearSlot.HANDS);
-        int chaos=hands!=null&&hands.id==777?1:0;
-        return 256*set+key+8*virtus+(s.kit.values().stream().anyMatch(i->i.id==31106)?64:0)+(s.kit.values().stream().anyMatch(i->i.id==22975)?128:0)
-            +(elemental<<22)+(chaos<<25)+(tomeKey(s.kit.get(GearSlot.SHIELD))<<26)
-            +(hopper(s.kit)?1<<28:0)+(skillCapeRecovery(cape)?1<<29:0);
     }
     static boolean hopper(Map<GearSlot,Item> kit){
         var shield=kit.get(GearSlot.SHIELD);return shield!=null&&shield.id==32879;
@@ -420,7 +384,6 @@ final class OtherStyleOptimizer {
     }
     static int tomeRune(int id){return id==20714?554:id==25574?555:id==30064?557:0;}
     static int tomeRune(Item i){return i==null?0:tomeRune(i.id);}
-    static int tomeKey(Item i){int r=tomeRune(i);return r==554?1:r==555?2:r==557?3:0;}
     static int tomePage(int id){return id==20714?20718:id==25574?25578:id==30064?30068:0;}
     static double price(Map<Integer,Long> prices,int id){long p=prices.getOrDefault(id,0L);return p>0?p:Double.NaN;}
     static StyleFrontier frontier(boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share,XpSearchGuard guard){
@@ -450,7 +413,7 @@ final class OtherStyleOptimizer {
             boolean reserved=!share||context.recipeWeapon!=0;
             var states=fronts.get(context);
             if(states==null){
-                states=accessories(w,wc,reserved,range,lv,owned,prices,budget,ledger,by,unitCosts,stats,guard);
+                states=accessories(w,context.relevant,wc,reserved,range,lv,owned,prices,budget,ledger,by,unitCosts,stats,guard);
                 checkCancelled();
                 if(guard!=null&&share)guard.retain(states.size());
                 if(share)fronts.put(context,states);
@@ -503,7 +466,7 @@ final class OtherStyleOptimizer {
     static void checkCancelled(){
         if(Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();
     }
-    private static List<State> accessories(Item w,long wc,boolean reserved,boolean range,Levels lv,
+    private static List<State> accessories(Item w,long relevant,long wc,boolean reserved,boolean range,Levels lv,
             Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean ledger,
             Map<GearSlot,List<Item>> by,Map<Item,Long> unitCosts,SearchStats stats,XpSearchGuard guard){
         if(stats!=null)stats.builds++;
@@ -522,7 +485,7 @@ final class OtherStyleOptimizer {
             var seed=new State(Map.of(GearSlot.WEAPON,w),0,0,0);
             for(var i:options)if(supportsWeapon(i,w,range))
                 local.add(seed.add(i,unitCosts.get(i),range));
-            var choices=prune(local,ledger,owned,false);
+            var choices=prune(local,relevant,ledger,owned,false);
             for(var st:states)for(var choice:choices){
                 checkCancelled();
                 if(guard!=null)guard.expansion();
@@ -533,7 +496,7 @@ final class OtherStyleOptimizer {
                     var priced=new EnumMap<GearSlot,Item>(candidate.kit);
                     if(!reserved)priced.remove(GearSlot.WEAPON);
                     long total=kitCost(priced,owned,prices,lv);
-                    if(total!=Long.MAX_VALUE&&total<=budget)next.add(new State(candidate.kit,candidate.accuracy,candidate.damage,total,candidate.repair));
+                    if(total!=Long.MAX_VALUE&&total<=budget)next.add(new State(candidate.kit,candidate.accuracy,candidate.damage,total,candidate.repair,candidate.traits));
                 }else if(c!=Long.MAX_VALUE&&c<=budget-st.cost)next.add(st.add(i,c,range));
                 if(guard!=null)guard.batch(next.size());
             }
@@ -545,7 +508,7 @@ final class OtherStyleOptimizer {
             // and non-capital supplies remain. Totals already include the
             // complete ledger, so its internal allocation no longer matters.
             boolean settled=slot==GearSlot.FEET||slot==GearSlot.RING;
-            states=prune(next,ledger&&!settled,owned,slot==GearSlot.HANDS||settled);
+            states=prune(next,relevant,ledger&&!settled,owned,slot==GearSlot.HANDS||settled);
             if(stats!=null){stats.pruneNs+=System.nanoTime()-start;stats.retained+=states.size();}
             if(Thread.currentThread().isInterrupted())return List.of();
         }

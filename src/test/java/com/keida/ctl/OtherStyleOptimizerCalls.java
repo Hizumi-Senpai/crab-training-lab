@@ -17,7 +17,7 @@ final class OtherStyleOptimizerCalls {
     static List<Plan> slotAlternatives(Plan base,GearSlot slot,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime){return OtherStyleOptimizer.slotAlternatives(base,slot,range,lv,owned,prices,budget,potion,prayers,uptime,false);}
     static List<Plan> rewardCapeAlternatives(Plan base,boolean range,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime){return OtherStyleOptimizer.rewardCapeAlternatives(base,range,lv,owned,prices,budget,potion,prayers,uptime,false);}
     static List<State> prune(List<State> states){
-        return OtherStyleOptimizer.prune(states,false,Set.of(),false);
+        return OtherStyleOptimizer.prune(states,-1L,false,Set.of(),false);
     }
     static double crystalArmourUpkeep(Map<GearSlot,Item> kit,GearCatalog.Levels lv,Map<Integer,Long> prices,double uptime){
         long pieces=crystalArmourPieces(kit);
