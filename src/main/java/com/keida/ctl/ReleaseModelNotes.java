@@ -6,7 +6,6 @@ import java.util.*;
 /** Shown next to results that aren't confirmed in game. */
 final class ReleaseModelNotes
 {
-
 	private ReleaseModelNotes() {}
 
 	static String style(StyleScoring.Plan p)

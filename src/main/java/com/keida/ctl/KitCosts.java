@@ -9,7 +9,6 @@ import javax.swing.*;
 /** The "Compare kits" button with its options, and up to four winners. W is a winner. */
 final class KitCosts<W>
 {
-
 	private static final String TITLE = "Compare kits by cost";
 	final JButton button = new JButton("+ " + TITLE);
 	final JPanel results = new JPanel();
@@ -56,24 +55,6 @@ final class KitCosts<W>
 		return results.getComponentCount() > 0;
 	}
 
-	void show(boolean possible)
-	{
-		button.setVisible(possible);
-		for (var option : options)
-		{
-			option.setVisible(possible);
-		}
-	}
-
-	private void enable(boolean on)
-	{
-		button.setEnabled(on);
-		for (var option : options)
-		{
-			option.setEnabled(on);
-		}
-	}
-
 	void clear()
 	{
 		worker.cancel();
@@ -87,6 +68,24 @@ final class KitCosts<W>
 	{
 		results.revalidate();
 		results.repaint();
+	}
+
+	private void enable(boolean on)
+	{
+		button.setEnabled(on);
+		for (var option : options)
+		{
+			option.setEnabled(on);
+		}
+	}
+
+	void show(boolean possible)
+	{
+		button.setVisible(possible);
+		for (var option : options)
+		{
+			option.setVisible(possible);
+		}
 	}
 
 	void compare(Callable<WholeKitWinners<W>> search, String advice, boolean prayer, BiConsumer<String, W> add)

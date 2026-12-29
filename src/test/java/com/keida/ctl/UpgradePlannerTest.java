@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class UpgradePlannerTest
 {
-
 	static final Levels MAX = new Levels(99, 99, 99, 99, 99, 99);
 	static final CrabOptimizer.Boost NONE = CrabOptimizer.Boost.NONE;
 

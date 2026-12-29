@@ -12,7 +12,6 @@ import java.util.*;
  */
 final class MagicWinnerSearch extends StyleWinnerSearch
 {
-
 	// ELEMENT: matching elemental amulet; CHAOS: chaos gauntlets on a bolt.
 	static final int ELEMENT = 1,
 		CHAOS = 2,
@@ -23,101 +22,6 @@ final class MagicWinnerSearch extends StyleWinnerSearch
 	MagicWinnerSearch(Query q, long limit, int liveKits)
 	{
 		super(q, limit, liveKits);
-	}
-
-	/** A legal weapon/spell with fixed set bonus, tome and Charge state. */
-	final class Cast extends StyleAttack
-	{
-
-		final Item tome;
-		final boolean charged;
-		private final List<EnumMap<GearSlot, Item>> effectKits = new ArrayList<>(Collections.nCopies(EFFECTS + 1, null));
-
-		private Cast(Item weapon, Item ammo, Spell spell, SetBonus set, Item tome, Item cape, Map<GearSlot, Item> pieces)
-		{
-			super(candidates.costs.get(weapon), weapon, ammo, spell, RangedStance.AUTO, set, pieces, cape, tome);
-			this.tome = tome;
-			charged = cape != null;
-		}
-
-		private String element()
-		{
-			return spell == null ? "" : spell.stats.getElement();
-		}
-
-		private boolean bolt()
-		{
-			return spell != null && spell.stats.getName().endsWith("Bolt");
-		}
-
-		private boolean ancient()
-		{
-			return spell != null && spell.ancient();
-		}
-
-		@Override
-		double xp(int flags, int extraAccuracy, int extraDamage, int guard)
-		{
-			flags &= EFFECTS;
-			return scored(effects(flags), flags, accuracy + extraAccuracy, damage + extraDamage);
-		}
-
-		private EnumMap<GearSlot, Item> effects(int flags)
-		{
-			var kit = effectKits.get(flags);
-			if (kit == null)
-			{
-				kit = new EnumMap<>(fixed);
-				for (var slot : List.of(GearSlot.NECK, GearSlot.HANDS, GearSlot.RING))
-				{
-					for (var i : available(slot))
-					{
-						int f = MagicWinnerSearch.this.flags(i, this) & EFFECTS;
-						if (f != 0 && (flags & f) == f)
-						{
-							kit.put(slot, i);
-							break;
-						}
-					}
-				}
-				effectKits.set(flags, kit);
-			}
-			return kit;
-		}
-
-		@Override
-		List<Object> slotKey()
-		{
-			return Arrays.asList(
-				twoHanded,
-				set,
-				tomeRune(tome),
-				spell == null ? 0 : spell.god(),
-				charged,
-				element(),
-				bolt(),
-				ancient(),
-				q.ledger && weapon.id == 31113
-			);
-		}
-
-		@Override
-		List<List<Choice<Item>>> choices()
-		{
-			return MagicWinnerSearch.this.choices(this);
-		}
-	}
-
-	@Override
-	int accuracy(Item i)
-	{
-		return i.gear.getOffensive().getMagic();
-	}
-
-	@Override
-	int damage(Item i, StyleAttack attack)
-	{
-		return i.gear.getBonuses().getMagicDamage();
 	}
 
 	@Override
@@ -211,81 +115,6 @@ final class MagicWinnerSearch extends StyleWinnerSearch
 		return spell != null && spell.charge(q.lv, Map.of(GearSlot.CAPE, cape));
 	}
 
-	private int flags(Item i, Cast attack)
-	{
-		int id = i.id,
-			f = PrayerSupply.equippedBoost(id) ? RESTORE : 0;
-		String element = attack.element();
-		if (!element.isEmpty() && i.slot == GearSlot.NECK && (id == 34428 || i.plainName.equals("amulet of " + element)))
-		{
-			f |= ELEMENT;
-		}
-		if (id == 777 && attack.bolt())
-		{
-			f |= CHAOS;
-		}
-		if (id == 31106 && !attack.twoHanded)
-		{
-			f |= CONFLICTION;
-		}
-		if (id == 22975)
-		{
-			f |= BRIMSTONE;
-		}
-		return f;
-	}
-
-	private Choice<Item> choice(Item first, Item second, long cost, Cast attack)
-	{
-		int a = 0,
-			d = 0,
-			p = 0,
-			f = 0;
-		long r = 0;
-		for (var i : pair(first, second))
-		{
-			if (i != null)
-			{
-				a += accuracy(i);
-				d += damage(i, attack);
-				p += i.gear.getBonuses().getPrayer();
-				r += repair(i);
-				f |= flags(i, attack);
-				// Virtus adds its Ancient bonus per piece, so it is additive too.
-				if (attack.ancient() && virtus(i))
-				{
-					d += 30;
-				}
-			}
-		}
-		return new Choice<>(first, second, cost, a, d, 0, p, r, f);
-	}
-
-	private static boolean virtus(Item i)
-	{
-		String n = i.plainName;
-		return n.contains("virtus mask") || n.contains("virtus robe top") || n.contains("virtus robe bottom");
-	}
-
-	private boolean fits(Item i, GearSlot slot, Cast attack)
-	{
-		if (!inSet(i, attack.set, false))
-		{
-			return false;
-		}
-		if (slot == GearSlot.SHIELD)
-		{
-			return !attack.twoHanded && tomeRune(i) == tomeRune(attack.tome);
-		}
-		// Real capes must agree with the attack on Charge XP and rune cost.
-		return slot != GearSlot.CAPE || charges(attack.spell, i) == attack.charged;
-	}
-
-	private boolean mayBeEmpty(GearSlot slot, Cast attack)
-	{
-		return !SET_SLOTS.get(attack.set).contains(slot) && !(slot == GearSlot.SHIELD && attack.tome != null) && !(slot == GearSlot.CAPE && attack.charged);
-	}
-
 	private List<List<Choice<Item>>> choices(Cast attack)
 	{
 		var out = new ArrayList<List<Choice<Item>>>();
@@ -363,5 +192,174 @@ final class MagicWinnerSearch extends StyleWinnerSearch
 		}
 		out.add(row);
 		return out;
+	}
+
+	private boolean mayBeEmpty(GearSlot slot, Cast attack)
+	{
+		return !SET_SLOTS.get(attack.set).contains(slot) && !(slot == GearSlot.SHIELD && attack.tome != null) && !(slot == GearSlot.CAPE && attack.charged);
+	}
+
+	private boolean fits(Item i, GearSlot slot, Cast attack)
+	{
+		if (!inSet(i, attack.set, false))
+		{
+			return false;
+		}
+		if (slot == GearSlot.SHIELD)
+		{
+			return !attack.twoHanded && tomeRune(i) == tomeRune(attack.tome);
+		}
+		// Real capes must agree with the attack on Charge XP and rune cost.
+		return slot != GearSlot.CAPE || charges(attack.spell, i) == attack.charged;
+	}
+
+	private Choice<Item> choice(Item first, Item second, long cost, Cast attack)
+	{
+		int a = 0,
+			d = 0,
+			p = 0,
+			f = 0;
+		long r = 0;
+		for (var i : pair(first, second))
+		{
+			if (i != null)
+			{
+				a += accuracy(i);
+				d += damage(i, attack);
+				p += i.gear.getBonuses().getPrayer();
+				r += repair(i);
+				f |= flags(i, attack);
+				// Virtus adds its Ancient bonus per piece, so it is additive too.
+				if (attack.ancient() && virtus(i))
+				{
+					d += 30;
+				}
+			}
+		}
+		return new Choice<>(first, second, cost, a, d, 0, p, r, f);
+	}
+
+	/** A legal weapon/spell with fixed set bonus, tome and Charge state. */
+	final class Cast extends StyleAttack
+	{
+		final Item tome;
+		final boolean charged;
+		private final List<EnumMap<GearSlot, Item>> effectKits = new ArrayList<>(Collections.nCopies(EFFECTS + 1, null));
+
+		private Cast(Item weapon, Item ammo, Spell spell, SetBonus set, Item tome, Item cape, Map<GearSlot, Item> pieces)
+		{
+			super(candidates.costs.get(weapon), weapon, ammo, spell, RangedStance.AUTO, set, pieces, cape, tome);
+			this.tome = tome;
+			charged = cape != null;
+		}
+
+		private String element()
+		{
+			return spell == null ? "" : spell.stats.getElement();
+		}
+
+		private boolean bolt()
+		{
+			return spell != null && spell.stats.getName().endsWith("Bolt");
+		}
+
+		private boolean ancient()
+		{
+			return spell != null && spell.ancient();
+		}
+
+		@Override
+		double xp(int flags, int extraAccuracy, int extraDamage, int guard)
+		{
+			flags &= EFFECTS;
+			return scored(effects(flags), flags, accuracy + extraAccuracy, damage + extraDamage);
+		}
+
+		private EnumMap<GearSlot, Item> effects(int flags)
+		{
+			var kit = effectKits.get(flags);
+			if (kit == null)
+			{
+				kit = new EnumMap<>(fixed);
+				for (var slot : List.of(GearSlot.NECK, GearSlot.HANDS, GearSlot.RING))
+				{
+					for (var i : available(slot))
+					{
+						int f = MagicWinnerSearch.this.flags(i, this) & EFFECTS;
+						if (f != 0 && (flags & f) == f)
+						{
+							kit.put(slot, i);
+							break;
+						}
+					}
+				}
+				effectKits.set(flags, kit);
+			}
+			return kit;
+		}
+
+		@Override
+		List<Object> slotKey()
+		{
+			return Arrays.asList(
+				twoHanded,
+				set,
+				tomeRune(tome),
+				spell == null ? 0 : spell.god(),
+				charged,
+				element(),
+				bolt(),
+				ancient(),
+				q.ledger && weapon.id == 31113
+			);
+		}
+
+		@Override
+		List<List<Choice<Item>>> choices()
+		{
+			return MagicWinnerSearch.this.choices(this);
+		}
+	}
+
+	@Override
+	int accuracy(Item i)
+	{
+		return i.gear.getOffensive().getMagic();
+	}
+
+	@Override
+	int damage(Item i, StyleAttack attack)
+	{
+		return i.gear.getBonuses().getMagicDamage();
+	}
+
+	private int flags(Item i, Cast attack)
+	{
+		int id = i.id,
+			f = PrayerSupply.equippedBoost(id) ? RESTORE : 0;
+		String element = attack.element();
+		if (!element.isEmpty() && i.slot == GearSlot.NECK && (id == 34428 || i.plainName.equals("amulet of " + element)))
+		{
+			f |= ELEMENT;
+		}
+		if (id == 777 && attack.bolt())
+		{
+			f |= CHAOS;
+		}
+		if (id == 31106 && !attack.twoHanded)
+		{
+			f |= CONFLICTION;
+		}
+		if (id == 22975)
+		{
+			f |= BRIMSTONE;
+		}
+		return f;
+	}
+
+	private static boolean virtus(Item i)
+	{
+		String n = i.plainName;
+		return n.contains("virtus mask") || n.contains("virtus robe top") || n.contains("virtus robe bottom");
 	}
 }

@@ -11,7 +11,6 @@ import org.junit.Test;
 
 public class ResultCacheTest
 {
-
 	private static StyleQuery key(int change)
 	{
 		var lv = new GearCatalog.Levels(

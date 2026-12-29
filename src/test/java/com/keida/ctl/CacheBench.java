@@ -7,7 +7,6 @@ import java.util.concurrent.*;
 /** No Swing or live inputs. Include full per-weapon reconstruction and key lookup. */
 final class CacheBench
 {
-
 	static void run() throws Exception
 	{
 		var cache = new ResultCache();

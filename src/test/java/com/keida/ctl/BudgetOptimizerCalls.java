@@ -12,7 +12,6 @@ import java.util.concurrent.CancellationException;
 /** Shorter forms of BudgetOptimizer calls, used only by tests. */
 final class BudgetOptimizerCalls
 {
-
 	private BudgetOptimizerCalls() {}
 
 	static List<Plan> optimize(

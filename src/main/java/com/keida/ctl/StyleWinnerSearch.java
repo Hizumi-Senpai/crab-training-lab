@@ -11,11 +11,9 @@ import java.util.*;
 /** What Ranged and Magic share in {@link WinnerSearch}. */
 abstract class StyleWinnerSearch extends WinnerSearch<Item, WholeKitWinners.StyleKit>
 {
-
 	/** Everything the player and sidebar fix before a search. */
 	static final class Query
 	{
-
 		final boolean range, potion, allowLevels, autoPrayer, inventoryRestore, ledger;
 		final GearCatalog.Levels lv;
 		final Set<Integer> owned;
@@ -90,11 +88,6 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item, WholeKitWinners.Styl
 		candidates = StyleCandidates.eligibleCandidates(q.range, q.lv, q.owned, q.prices, budget, q.allowLevels);
 	}
 
-	final List<Item> available(GearSlot slot)
-	{
-		return candidates.by.getOrDefault(slot, List.of());
-	}
-
 	final boolean forced(GearSlot slot)
 	{
 		return StyleCandidates.forced(candidates.by, slot, q.lv);
@@ -106,10 +99,209 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item, WholeKitWinners.Styl
 		return (q.weapon == 0 || id == q.weapon) && candidates.costs.get(weapon) <= budget && !(defenceTraining(q.lv) && weapon.salamander());
 	}
 
+	/** The stats this style adds up. */
+	abstract int accuracy(Item i);
+
+	abstract int damage(Item i, StyleAttack attack);
+
+	abstract Item statsOnly(int accuracy, int damage);
+
+	static Item synthetic(String mode, String name, String slot, int... stats)
+	{
+		return new Item(
+			(
+				mode +
+				"\t999999\t" +
+				name +
+				"\t" +
+				slot +
+				"\t\t0\t0\t\t0\t0\t0\t0\t0\t" +
+				stats[0] +
+				"\t" +
+				stats[1] +
+				"\t" +
+				stats[2] +
+				"\t" +
+				stats[3] +
+				"\t-\tbuy\t" +
+				stats[4] +
+				"\t0"
+			).split("\t", -1)
+		);
+	}
+
+	/** Sets the player can complete, with real wearable pieces for each. */
+	final Map<SetBonus, Map<GearSlot, Item>> sets()
+	{
+		var out = new EnumMap<SetBonus, Map<GearSlot, Item>>(SetBonus.class);
+		sets: for (var set : SetBonus.values())
+		{
+			var pieces = new EnumMap<GearSlot, Item>(GearSlot.class);
+			for (var slot : SET_SLOTS.get(set))
+			{
+				Item found = null;
+				// Ordinary Void must not use two elite pieces: that is elite Void.
+				for (var i : available(slot))
+				{
+					if (inSet(i, set, q.range) && (found == null || (set == SetBonus.VOID && elite(found) && !elite(i))))
+					{
+						found = i;
+					}
+				}
+				if (found == null)
+				{
+					continue sets;
+				}
+				pieces.put(slot, found);
+			}
+			if (set != SetBonus.VOID || !elite(pieces.get(GearSlot.BODY)) || !elite(pieces.get(GearSlot.LEGS)))
+			{
+				out.put(set, pieces);
+			}
+		}
+		return out;
+	}
+
+	final List<Item> available(GearSlot slot)
+	{
+		return candidates.by.getOrDefault(slot, List.of());
+	}
+
+	// ---- Set bonuses ---------------------------------------------------
+
+	private static final Set<GearSlot> VOID_SLOTS = Set.of(GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS, GearSlot.HANDS);
+	static final Map<SetBonus, Set<GearSlot>> SET_SLOTS = Map.of(
+		SetBonus.NONE,
+		Set.of(),
+		SetBonus.VOID,
+		VOID_SLOTS,
+		SetBonus.ELITE_VOID,
+		VOID_SLOTS,
+		SetBonus.AHRIM,
+		Set.of(GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS, GearSlot.NECK)
+	);
+
+	/** NONE never counts a set bonus. A kit that has one is found under that set. */
+	static boolean inSet(Item i, SetBonus set, boolean range)
+	{
+		var slot = i.slot;
+		if (!SET_SLOTS.get(set).contains(slot))
+		{
+			return true;
+		}
+		String n = i.plainName;
+		if (set == SetBonus.AHRIM)
+		{
+			return slot == GearSlot.NECK ? damnedAmulet(i) : n.startsWith("ahrim's ");
+		}
+		switch (slot)
+		{
+			case HEAD:
+				return n.contains(range ? "void ranger helm" : "void mage helm");
+			case HANDS:
+				return n.contains("void knight gloves");
+			case BODY:
+				return n.contains("elite void top") || (set == SetBonus.VOID && n.contains("void knight top"));
+			default:
+				return n.contains("elite void robe") || (set == SetBonus.VOID && n.contains("void knight robe"));
+		}
+	}
+
+	private static boolean damnedAmulet(Item i)
+	{
+		return i.id == 12851 || i.id == 12853;
+	}
+
+	private boolean elite(Item i)
+	{
+		return inSet(i, SetBonus.ELITE_VOID, q.range);
+	}
+
+	// ---- Slot choices --------------------------------------------------
+
+	/** Upkeep that depends only on wearing the item. */
+	long repair(Item i)
+	{
+		String n = i.plainName;
+		var slot = i.slot;
+		if (n.startsWith(q.range ? "eclipse moon " : "blue moon ") && slot != GearSlot.WEAPON)
+		{
+			return 1_500_000 * UNIT;
+		}
+		if (n.startsWith("ahrim's ") || n.startsWith("karil's "))
+		{
+			switch (slot)
+			{
+				case HEAD:
+					return 180_000 * UNIT;
+				case BODY:
+					return 270_000 * UNIT;
+				case LEGS:
+					return 240_000 * UNIT;
+				default:
+					return 0;
+			}
+		}
+		return damnedAmulet(i) ? UNPRICED : 0;
+	}
+
+	final long capital(Collection<Item> items)
+	{
+		var kit = new EnumMap<GearSlot, Item>(GearSlot.class);
+		for (var i : items)
+		{
+			if (i != null)
+			{
+				kit.put(i.slot, i);
+			}
+		}
+		return kitCost(kit, q.owned, q.prices, q.lv);
+	}
+
+	static List<Item> pair(Item a, Item b)
+	{
+		return Arrays.asList(a, b);
+	}
+
+	@Override
+	final WholeKitWinners.StyleKit confirm(Goal goal, Best<Item> best)
+	{
+		var attack = (StyleAttack) best.attack;
+		var kit = new EnumMap<GearSlot, Item>(GearSlot.class);
+		kit.put(GearSlot.WEAPON, attack.weapon);
+		if (attack.ammo != null)
+		{
+			kit.put(GearSlot.AMMO, attack.ammo);
+		}
+		for (var i : best.accessories)
+		{
+			kit.put(i.slot, i);
+		}
+		long cost = kitCost(kit, q.owned, q.prices, q.lv);
+		if (cost == Long.MAX_VALUE || cost > budget)
+		{
+			return null;
+		}
+		var plan = plan(kit, attack, cost);
+		if (plan == null)
+		{
+			return null;
+		}
+		int prayer = freeAmmoSlot(plan, q.range) ? blessing : 0;
+		boolean restore = q.inventoryRestore;
+		for (var i : kit.values())
+		{
+			prayer += i.gear.getBonuses().getPrayer();
+			restore |= PrayerSupply.equippedBoost(i.id);
+		}
+		double upkeep = plan.upkeep + (q.autoPrayer ? PrayerSupply.gpPerHour(q.prices.getOrDefault(2434, 0L), q.prayerPoints, q.drain, prayer, restore) : 0);
+		double minutes = PrayerSustain.minutes(q.prayerPoints, q.drain, prayer);
+		return confirms(goal, best, plan.xp, cost, upkeep, minutes) ? new WholeKitWinners.StyleKit(plan, minutes, upkeep) : null;
+	}
+
 	/** A legal attack; fixed holds every item that has more than additive effects. */
 	abstract class StyleAttack extends Attack
 	{
-
 		final Item weapon, ammo;
 		final Spell spell;
 		final RangedStance stance;
@@ -227,200 +419,5 @@ abstract class StyleWinnerSearch extends WinnerSearch<Item, WholeKitWinners.Styl
 	private Plan plan(Map<GearSlot, Item> kit, StyleAttack a, long cost)
 	{
 		return score(kit, q.range, q.lv, q.potion, q.prayers, q.uptime, a.spell, cost, q.prices, q.allowLevels, a.stance);
-	}
-
-	/** The stats this style adds up. */
-	abstract int accuracy(Item i);
-
-	abstract int damage(Item i, StyleAttack attack);
-
-	abstract Item statsOnly(int accuracy, int damage);
-
-	static Item synthetic(String mode, String name, String slot, int... stats)
-	{
-		return new Item(
-			(
-				mode +
-				"\t999999\t" +
-				name +
-				"\t" +
-				slot +
-				"\t\t0\t0\t\t0\t0\t0\t0\t0\t" +
-				stats[0] +
-				"\t" +
-				stats[1] +
-				"\t" +
-				stats[2] +
-				"\t" +
-				stats[3] +
-				"\t-\tbuy\t" +
-				stats[4] +
-				"\t0"
-			).split("\t", -1)
-		);
-	}
-
-	// ---- Set bonuses ---------------------------------------------------
-
-	private static final Set<GearSlot> VOID_SLOTS = Set.of(GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS, GearSlot.HANDS);
-	static final Map<SetBonus, Set<GearSlot>> SET_SLOTS = Map.of(
-		SetBonus.NONE,
-		Set.of(),
-		SetBonus.VOID,
-		VOID_SLOTS,
-		SetBonus.ELITE_VOID,
-		VOID_SLOTS,
-		SetBonus.AHRIM,
-		Set.of(GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS, GearSlot.NECK)
-	);
-
-	/** NONE never counts a set bonus. A kit that has one is found under that set. */
-	static boolean inSet(Item i, SetBonus set, boolean range)
-	{
-		var slot = i.slot;
-		if (!SET_SLOTS.get(set).contains(slot))
-		{
-			return true;
-		}
-		String n = i.plainName;
-		if (set == SetBonus.AHRIM)
-		{
-			return slot == GearSlot.NECK ? damnedAmulet(i) : n.startsWith("ahrim's ");
-		}
-		switch (slot)
-		{
-			case HEAD:
-				return n.contains(range ? "void ranger helm" : "void mage helm");
-			case HANDS:
-				return n.contains("void knight gloves");
-			case BODY:
-				return n.contains("elite void top") || (set == SetBonus.VOID && n.contains("void knight top"));
-			default:
-				return n.contains("elite void robe") || (set == SetBonus.VOID && n.contains("void knight robe"));
-		}
-	}
-
-	private static boolean damnedAmulet(Item i)
-	{
-		return i.id == 12851 || i.id == 12853;
-	}
-
-	/** Sets the player can complete, with real wearable pieces for each. */
-	final Map<SetBonus, Map<GearSlot, Item>> sets()
-	{
-		var out = new EnumMap<SetBonus, Map<GearSlot, Item>>(SetBonus.class);
-		sets: for (var set : SetBonus.values())
-		{
-			var pieces = new EnumMap<GearSlot, Item>(GearSlot.class);
-			for (var slot : SET_SLOTS.get(set))
-			{
-				Item found = null;
-				// Ordinary Void must not use two elite pieces: that is elite Void.
-				for (var i : available(slot))
-				{
-					if (inSet(i, set, q.range) && (found == null || (set == SetBonus.VOID && elite(found) && !elite(i))))
-					{
-						found = i;
-					}
-				}
-				if (found == null)
-				{
-					continue sets;
-				}
-				pieces.put(slot, found);
-			}
-			if (set != SetBonus.VOID || !elite(pieces.get(GearSlot.BODY)) || !elite(pieces.get(GearSlot.LEGS)))
-			{
-				out.put(set, pieces);
-			}
-		}
-		return out;
-	}
-
-	private boolean elite(Item i)
-	{
-		return inSet(i, SetBonus.ELITE_VOID, q.range);
-	}
-
-	// ---- Slot choices --------------------------------------------------
-
-	/** Upkeep that depends only on wearing the item. */
-	long repair(Item i)
-	{
-		String n = i.plainName;
-		var slot = i.slot;
-		if (n.startsWith(q.range ? "eclipse moon " : "blue moon ") && slot != GearSlot.WEAPON)
-		{
-			return 1_500_000 * UNIT;
-		}
-		if (n.startsWith("ahrim's ") || n.startsWith("karil's "))
-		{
-			switch (slot)
-			{
-				case HEAD:
-					return 180_000 * UNIT;
-				case BODY:
-					return 270_000 * UNIT;
-				case LEGS:
-					return 240_000 * UNIT;
-				default:
-					return 0;
-			}
-		}
-		return damnedAmulet(i) ? UNPRICED : 0;
-	}
-
-	final long capital(Collection<Item> items)
-	{
-		var kit = new EnumMap<GearSlot, Item>(GearSlot.class);
-		for (var i : items)
-		{
-			if (i != null)
-			{
-				kit.put(i.slot, i);
-			}
-		}
-		return kitCost(kit, q.owned, q.prices, q.lv);
-	}
-
-	static List<Item> pair(Item a, Item b)
-	{
-		return Arrays.asList(a, b);
-	}
-
-	@Override
-	final WholeKitWinners.StyleKit confirm(Goal goal, Best<Item> best)
-	{
-		var attack = (StyleAttack) best.attack;
-		var kit = new EnumMap<GearSlot, Item>(GearSlot.class);
-		kit.put(GearSlot.WEAPON, attack.weapon);
-		if (attack.ammo != null)
-		{
-			kit.put(GearSlot.AMMO, attack.ammo);
-		}
-		for (var i : best.accessories)
-		{
-			kit.put(i.slot, i);
-		}
-		long cost = kitCost(kit, q.owned, q.prices, q.lv);
-		if (cost == Long.MAX_VALUE || cost > budget)
-		{
-			return null;
-		}
-		var plan = plan(kit, attack, cost);
-		if (plan == null)
-		{
-			return null;
-		}
-		int prayer = freeAmmoSlot(plan, q.range) ? blessing : 0;
-		boolean restore = q.inventoryRestore;
-		for (var i : kit.values())
-		{
-			prayer += i.gear.getBonuses().getPrayer();
-			restore |= PrayerSupply.equippedBoost(i.id);
-		}
-		double upkeep = plan.upkeep + (q.autoPrayer ? PrayerSupply.gpPerHour(q.prices.getOrDefault(2434, 0L), q.prayerPoints, q.drain, prayer, restore) : 0);
-		double minutes = PrayerSustain.minutes(q.prayerPoints, q.drain, prayer);
-		return confirms(goal, best, plan.xp, cost, upkeep, minutes) ? new WholeKitWinners.StyleKit(plan, minutes, upkeep) : null;
 	}
 }

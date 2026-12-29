@@ -5,16 +5,26 @@ import java.util.*;
 /** What one attack or cast uses up, for weapons with a fixed recipe. */
 enum ChargeRecipes
 {
-	SEAS(10, 560, 1, 562, 1, 554, 5),
-	SWAMP(0, 560, 1, 562, 1, 554, 5, 12934, 1),
-	SANG(0, 565, 2),
-	SHADOW(0, 566, 2, 562, 5),
-	WARPED(0, 562, 2, 557, 5),
-	ZORYA(0, 9075, 3, 561, 2),
-	ETHER(0, 21820, 1),
-	SUNFIRE(0, 28924, 1),
-	PIPE_SCALE(0, 12934, 1),
-	WEB(0, 27616, 1);
+	SEAS(10, 560, 1, 562, 1, 554, 5)
+,
+	SWAMP(0, 560, 1, 562, 1, 554, 5, 12934, 1)
+,
+	SANG(0, 565, 2)
+,
+	SHADOW(0, 566, 2, 562, 5)
+,
+	WARPED(0, 562, 2, 557, 5)
+,
+	ZORYA(0, 9075, 3, 561, 2)
+,
+	ETHER(0, 21820, 1)
+,
+	SUNFIRE(0, 28924, 1)
+,
+	PIPE_SCALE(0, 12934, 1)
+,
+	WEB(0, 27616, 1)
+;
 
 	final int gp;
 	final Map<Integer, Integer> units;
@@ -34,6 +44,34 @@ enum ChargeRecipes
 		}
 		units = Map.copyOf(ints);
 		quantities = Map.copyOf(doubles);
+	}
+
+	static ChargeRecipes fixed(int id)
+	{
+		var staff = powered(id);
+		if (staff != null)
+		{
+			return staff;
+		}
+		switch (id)
+		{
+			case 22550:
+			case 27655:
+			case 22545:
+			case 27660:
+			case 27788:
+			case 27679:
+				return ETHER;
+			case 27610:
+			case 30434:
+				return WEB;
+			case 28922:
+				return SUNFIRE;
+			case 12926:
+				return PIPE_SCALE;
+			default:
+				return null;
+		}
 	}
 
 	// Fewer weapons than prepaid charges support.
@@ -65,34 +103,6 @@ enum ChargeRecipes
 			case 22555:
 			case 27665:
 				return ETHER;
-			default:
-				return null;
-		}
-	}
-
-	static ChargeRecipes fixed(int id)
-	{
-		var staff = powered(id);
-		if (staff != null)
-		{
-			return staff;
-		}
-		switch (id)
-		{
-			case 22550:
-			case 27655:
-			case 22545:
-			case 27660:
-			case 27788:
-			case 27679:
-				return ETHER;
-			case 27610:
-			case 30434:
-				return WEB;
-			case 28922:
-				return SUNFIRE;
-			case 12926:
-				return PIPE_SCALE;
 			default:
 				return null;
 		}

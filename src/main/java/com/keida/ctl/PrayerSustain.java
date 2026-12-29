@@ -3,7 +3,6 @@ package com.keida.ctl;
 /** Offensive prayers only, always on. */
 final class PrayerSustain
 {
-
 	private PrayerSustain() {}
 
 	static int meleeDrain(CrabOptimizer.Boost boost)
@@ -24,15 +23,6 @@ final class PrayerSustain
 		return multiplier >= 1.15 ? 12 : multiplier >= 1.10 ? 6 : multiplier >= 1.05 ? 1 : 0;
 	}
 
-	static double pointsPerHour(int drain, int bonus)
-	{
-		if (drain < 0 || 60 + 2L * bonus <= 0)
-		{
-			return Double.NaN;
-		}
-		return (6000.0 * drain) / (60 + 2.0 * bonus);
-	}
-
 	static double minutes(int points, int drain, int bonus)
 	{
 		if (points < 0)
@@ -41,5 +31,14 @@ final class PrayerSustain
 		}
 		double rate = pointsPerHour(drain, bonus);
 		return rate == 0 ? Double.POSITIVE_INFINITY : (60 * points) / rate;
+	}
+
+	static double pointsPerHour(int drain, int bonus)
+	{
+		if (drain < 0 || 60 + 2L * bonus <= 0)
+		{
+			return Double.NaN;
+		}
+		return (6000.0 * drain) / (60 + 2.0 * bonus);
 	}
 }

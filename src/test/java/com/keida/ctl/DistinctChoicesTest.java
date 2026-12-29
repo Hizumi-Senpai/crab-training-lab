@@ -12,7 +12,6 @@ import org.junit.Test;
 /** Poisoned ammunition does the same as the plain kind, so it's one line in the list. */
 public class DistinctChoicesTest
 {
-
 	private static final int DRAGON = 11230,
 		DRAGON_P = 11231,
 		RUNE = 811,

@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class MagicContextClosingTest
 {
-
 	@Test
 	public void closeOnlyImpossibleVoidSetsAndRetainRawTokens()
 	{

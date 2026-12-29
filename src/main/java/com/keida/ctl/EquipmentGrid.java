@@ -10,7 +10,6 @@ import net.runelite.client.game.ItemManager;
 /** The gear picture of every style. Buttons only look at other items, they never equip anything. */
 final class EquipmentGrid extends JPanel
 {
-
 	static final Color OWNED = new Color(0x70b978),
 		PURCHASE = new Color(0xd5a64b),
 		UNKNOWN = new Color(0x969696),

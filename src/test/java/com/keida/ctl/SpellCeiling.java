@@ -16,7 +16,6 @@ import java.util.*;
  */
 final class SpellCeiling
 {
-
 	private final Spell spell;
 	private final int base, bonus, ticks, effective;
 	private static final long DEFENCE = DpsCalculator.DEFENCE_ROLL;
@@ -162,7 +161,6 @@ final class SpellCeiling
 	// Scratch belongs to a single worker. No gear references escape the inner loop.
 	static final class Roll
 	{
-
 		int hit, ticks;
 		double accuracy, expected, xp;
 	}

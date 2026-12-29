@@ -5,10 +5,8 @@ import java.util.*;
 /** Running costs in GP per hour. A missing price is NaN, never free. */
 final class TrainingUpkeep
 {
-
 	static final class Prices
 	{
-
 		final long superCombat, divine, prayer, blood, vial, whip, ascension, nature, death, ether;
 		final Map<Integer, Long> tar;
 		private final Map<Integer, Long> weaponPrices;
@@ -88,6 +86,21 @@ final class TrainingUpkeep
 		return ticks > 0 ? (6000 / ticks) * uptime : Double.NaN;
 	}
 
+	/** The weapon's charges or fuel, and repairs. */
+	static double melee(CrabOptimizer.Result kit, Prices p, double uptime)
+	{
+		int moon = (int) kit.gear
+			.stream()
+			.filter(g -> g.entry.moon && g.entry.slot != GearCatalog.Slot.WEAPON)
+			.count();
+		return TrainingResources.meleeWeaponCost(kit, uptime, p) + moonArmour(moon, uptime) + barrows(kit.gear, uptime);
+	}
+
+	static double moonArmour(int pieces, double uptime)
+	{
+		return ((pieces * 1500000.0) / 45) * uptime;
+	}
+
 	static double barrows(List<CrabOptimizer.Gear> gear, double uptime)
 	{
 		int cost = 0;
@@ -115,20 +128,5 @@ final class TrainingUpkeep
 			}
 		}
 		return (cost / 15.0) * uptime;
-	}
-
-	/** The weapon's charges or fuel, and repairs. */
-	static double melee(CrabOptimizer.Result kit, Prices p, double uptime)
-	{
-		int moon = (int) kit.gear
-			.stream()
-			.filter(g -> g.entry.moon && g.entry.slot != GearCatalog.Slot.WEAPON)
-			.count();
-		return TrainingResources.meleeWeaponCost(kit, uptime, p) + moonArmour(moon, uptime) + barrows(kit.gear, uptime);
-	}
-
-	static double moonArmour(int pieces, double uptime)
-	{
-		return ((pieces * 1500000.0) / 45) * uptime;
 	}
 }

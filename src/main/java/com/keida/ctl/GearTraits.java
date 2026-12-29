@@ -10,7 +10,6 @@ import java.util.Set;
  */
 final class GearTraits
 {
-
 	private GearTraits() {}
 
 	/** Virtus pieces, counted: 0 to 3. */

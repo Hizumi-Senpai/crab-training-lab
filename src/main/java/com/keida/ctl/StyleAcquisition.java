@@ -13,12 +13,16 @@ import java.util.*;
  */
 final class StyleAcquisition
 {
-
 	private StyleAcquisition() {}
 
-	static boolean knownZero(int id)
+	static long acquisition(Item item, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
 	{
-		return nightmareOrb(id) > 0 || StarterCharges.weapon(id) || tomeRune(id) != 0 || StaffRecipes.supported(id);
+		return kitCost(Map.of(item.slot, item), owned, prices, lv);
+	}
+
+	static long kitCost(Map<GearSlot, Item> kit, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
+	{
+		return CraftingLedger.active(lv) ? CraftingLedger.cost(kit, owned, prices, lv) : kitCost(kit, owned, prices);
 	}
 
 	static long kitCost(Map<GearSlot, Item> kit, Set<Integer> owned, Map<Integer, Long> prices)
@@ -41,104 +45,35 @@ final class StyleAcquisition
 		return total;
 	}
 
-	static long kitCost(Map<GearSlot, Item> kit, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
+	static boolean owns(Set<Integer> owned, int id)
 	{
-		return CraftingLedger.active(lv) ? CraftingLedger.cost(kit, owned, prices, lv) : kitCost(kit, owned, prices);
+		return (
+			owned.contains(id) ||
+			(etherSceptre(id) && owned.contains(swapSceptre(id))) ||
+			(tomeRune(id) == 0 && !etherSceptre(id) && !StarterCharges.weapon(id) && owned.contains(purchaseId(id)))
+		);
 	}
 
-	static long acquisition(Item item, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
+	static boolean etherSceptre(int id)
 	{
-		return kitCost(Map.of(item.slot, item), owned, prices, lv);
+		return id == 22555 || id == 27665 || id == 27788 || id == 27679;
 	}
 
-	static int inactiveCrystal(int id)
+	static int swapSceptre(int id)
 	{
 		switch (id)
 		{
-			case 25865:
-				return 25862;
-			case 23971:
-				return 23973;
-			case 23975:
-				return 23977;
-			case 23979:
-				return 23981;
-			case 23983:
-				return 23985;
+			case 22555:
+				return 27788;
+			case 27788:
+				return 22555;
+			case 27665:
+				return 27679;
+			case 27679:
+				return 27665;
 			default:
-				// Seven sets of recoloured active pieces, with paired inactive IDs two higher.
-				return id >= 27697 && id <= 27777 && (id - 27697) % 4 == 0 ? id + 2 : 0;
+				return id;
 		}
-	}
-
-	static boolean crystalComponent(int id)
-	{
-		return inactiveCrystal(id) > 0;
-	}
-
-	static long crystalAcquisition(int id, Map<Integer, Long> prices, Levels lv)
-	{
-		return crystalAcquisition(id, prices, lv, Set.of());
-	}
-
-	static long crystalAcquisition(int id, Map<Integer, Long> prices, Levels lv, Set<Integer> owned)
-	{
-		var recipe = CraftingFacts.Crystal.of(id);
-		if (recipe == null)
-		{
-			return 0;
-		}
-		int seeds = recipe.seeds,
-			shards = recipe.shards(lv);
-		long seed = prices.getOrDefault(recipe.seed, 0L),
-			teleport = prices.getOrDefault(23959, 0L);
-		if (id == 25865 && owned.contains(25859))
-		{
-			seed = 0;
-		}
-		else if (seed <= 0)
-		{
-			return 0;
-		}
-		if (teleport <= 0)
-		{
-			return 0;
-		}
-		try
-		{
-			return Math.addExact(Math.multiplyExact(seed, seeds), Math.addExact(Math.multiplyExact(teleport, shards), 149) / 150);
-		}
-		catch (ArithmeticException ex)
-		{
-			return 0;
-		}
-	}
-
-	static int nightmareOrb(int id)
-	{
-		return id == 24423 ? 24511 : id == 24424 ? 24514 : id == 24425 ? 24517 : 0;
-	}
-
-	static long nightmareAcquisition(int id, Map<Integer, Long> prices)
-	{
-		return Math.max(0, nightmareAcquisition(id, prices, Set.of()));
-	}
-
-	// Missing quote is -1; zero means both non-stackable parts are already owned.
-	static long nightmareAcquisition(int id, Map<Integer, Long> prices, Set<Integer> owned)
-	{
-		int orb = nightmareOrb(id);
-		if (orb == 0)
-		{
-			return -1;
-		}
-		long a = owned.contains(24422) ? 0 : prices.getOrDefault(24422, -1L);
-		long b = owned.contains(orb) ? 0 : prices.getOrDefault(orb, -1L);
-		if (a < 0 || b < 0 || (!owned.contains(24422) && a == 0) || (!owned.contains(orb) && b == 0) || a > Long.MAX_VALUE - b)
-		{
-			return -1;
-		}
-		return a + b;
 	}
 
 	static int purchaseId(int id)
@@ -188,45 +123,104 @@ final class StyleAcquisition
 		}
 	}
 
-	static boolean etherSceptre(int id)
+	static boolean knownZero(int id)
 	{
-		return id == 22555 || id == 27665 || id == 27788 || id == 27679;
+		return nightmareOrb(id) > 0 || StarterCharges.weapon(id) || tomeRune(id) != 0 || StaffRecipes.supported(id);
 	}
 
-	static int swapSceptre(int id)
+	static int nightmareOrb(int id)
+	{
+		return id == 24423 ? 24511 : id == 24424 ? 24514 : id == 24425 ? 24517 : 0;
+	}
+
+	static boolean crystalComponent(int id)
+	{
+		return inactiveCrystal(id) > 0;
+	}
+
+	static int inactiveCrystal(int id)
 	{
 		switch (id)
 		{
-			case 22555:
-				return 27788;
-			case 27788:
-				return 22555;
-			case 27665:
-				return 27679;
-			case 27679:
-				return 27665;
+			case 25865:
+				return 25862;
+			case 23971:
+				return 23973;
+			case 23975:
+				return 23977;
+			case 23979:
+				return 23981;
+			case 23983:
+				return 23985;
 			default:
-				return id;
+				// Seven sets of recoloured active pieces, with paired inactive IDs two higher.
+				return id >= 27697 && id <= 27777 && (id - 27697) % 4 == 0 ? id + 2 : 0;
 		}
 	}
 
-	static boolean owns(Set<Integer> owned, int id)
+	static long crystalAcquisition(int id, Map<Integer, Long> prices, Levels lv)
 	{
-		return (
-			owned.contains(id) ||
-			(etherSceptre(id) && owned.contains(swapSceptre(id))) ||
-			(tomeRune(id) == 0 && !etherSceptre(id) && !StarterCharges.weapon(id) && owned.contains(purchaseId(id)))
-		);
+		return crystalAcquisition(id, prices, lv, Set.of());
+	}
+
+	static long crystalAcquisition(int id, Map<Integer, Long> prices, Levels lv, Set<Integer> owned)
+	{
+		var recipe = CraftingFacts.Crystal.of(id);
+		if (recipe == null)
+		{
+			return 0;
+		}
+		int seeds = recipe.seeds,
+			shards = recipe.shards(lv);
+		long seed = prices.getOrDefault(recipe.seed, 0L),
+			teleport = prices.getOrDefault(23959, 0L);
+		if (id == 25865 && owned.contains(25859))
+		{
+			seed = 0;
+		}
+		else if (seed <= 0)
+		{
+			return 0;
+		}
+		if (teleport <= 0)
+		{
+			return 0;
+		}
+		try
+		{
+			return Math.addExact(Math.multiplyExact(seed, seeds), Math.addExact(Math.multiplyExact(teleport, shards), 149) / 150);
+		}
+		catch (ArithmeticException ex)
+		{
+			return 0;
+		}
+	}
+
+	static long nightmareAcquisition(int id, Map<Integer, Long> prices)
+	{
+		return Math.max(0, nightmareAcquisition(id, prices, Set.of()));
+	}
+
+	// Missing quote is -1; zero means both non-stackable parts are already owned.
+	static long nightmareAcquisition(int id, Map<Integer, Long> prices, Set<Integer> owned)
+	{
+		int orb = nightmareOrb(id);
+		if (orb == 0)
+		{
+			return -1;
+		}
+		long a = owned.contains(24422) ? 0 : prices.getOrDefault(24422, -1L);
+		long b = owned.contains(orb) ? 0 : prices.getOrDefault(orb, -1L);
+		if (a < 0 || b < 0 || (!owned.contains(24422) && a == 0) || (!owned.contains(orb) && b == 0) || a > Long.MAX_VALUE - b)
+		{
+			return -1;
+		}
+		return a + b;
 	}
 
 	static boolean chargeable(int id)
 	{
 		return purchaseId(id) != id;
-	}
-
-	static int treadsMask(int id)
-	{
-		return CraftingFacts.treadsMask(id);
 	}
 
 	static long treadsAcquisition(int id, Map<Integer, Long> prices, Levels lv)
@@ -287,6 +281,11 @@ final class StyleAcquisition
 			}
 		}
 		return best == Long.MAX_VALUE ? 0 : best;
+	}
+
+	static int treadsMask(int id)
+	{
+		return CraftingFacts.treadsMask(id);
 	}
 
 	static Map<Integer, Long> scenarioPrices(Map<Integer, Long> prices, Set<Integer> owned, Spell spell, Levels lv)

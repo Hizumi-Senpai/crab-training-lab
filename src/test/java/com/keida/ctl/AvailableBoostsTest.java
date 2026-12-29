@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class AvailableBoostsTest
 {
-
 	@Test
 	public void basicPrayerThresholds()
 	{

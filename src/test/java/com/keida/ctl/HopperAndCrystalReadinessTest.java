@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class HopperAndCrystalReadinessTest
 {
-
 	static final GearCatalog.Levels MAX = new GearCatalog.Levels(99, 99, 99, 99, 99, 99, Map.of("elves", 1, "roving", 1, "agility", 99, "prayer", 99));
 
 	static Map<GearSlot, Item> kit(int... ids)

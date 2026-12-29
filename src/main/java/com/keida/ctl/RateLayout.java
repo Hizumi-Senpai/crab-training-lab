@@ -7,7 +7,6 @@ import javax.swing.*;
 /** Small display rules shared by every combat skill. */
 final class RateLayout
 {
-
 	private RateLayout() {}
 
 	static JPanel centeredGrid(JPanel grid)

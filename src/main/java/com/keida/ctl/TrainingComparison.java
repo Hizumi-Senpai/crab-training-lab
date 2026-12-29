@@ -6,7 +6,6 @@ import java.util.*;
 /** Gross cost of the complete selected preview, including retained paid gear. */
 final class TrainingComparison
 {
-
 	static List<Quote> swapPurchases(SlotAlternatives.Option option, List<Quote> previous)
 	{
 		Map<Integer, Quote> costs = new LinkedHashMap<>();

@@ -11,7 +11,6 @@ import java.util.*;
  */
 final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, WholeKitWinners.MeleeKit>
 {
-
 	// Inquisitor's pieces help crush only; the necklace obsidian weapons only.
 	static final int INQUISITOR_HELM = 1,
 		INQUISITOR_BODY = 2,
@@ -106,12 +105,16 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, Whole
 		drain = PrayerSustain.meleeDrain(boost);
 	}
 
+	private static Gear named(Slot slot, String name)
+	{
+		return new CrabOptimizer.Gear(entry(slot, name), 0, 0, 0, 0);
+	}
+
 	// ---- Attacks -------------------------------------------------------
 
 	/** One weapon and style with a fixed set bonus. */
 	final class Swing extends Attack
 	{
-
 		final BudgetOptimizer.Choice weapon;
 		final Style style;
 		final SetBonus set;
@@ -258,16 +261,6 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, Whole
 		return new Entry(999_999, name, slot, 0, 0, 0, 0, 0, 0, 0, false, false, Mechanic.NORMAL, List.of());
 	}
 
-	private static Gear named(Slot slot, String name)
-	{
-		return new CrabOptimizer.Gear(entry(slot, name), 0, 0, 0, 0);
-	}
-
-	private List<BudgetOptimizer.Choice> available(Slot slot)
-	{
-		return by.getOrDefault(slot, List.of());
-	}
-
 	@Override
 	List<Swing> attacks()
 	{
@@ -323,6 +316,11 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, Whole
 		return new ArrayList<>(out.values());
 	}
 
+	private List<BudgetOptimizer.Choice> available(Slot slot)
+	{
+		return by.getOrDefault(slot, List.of());
+	}
+
 	private boolean applies(SetBonus set, Entry weapon)
 	{
 		switch (set)
@@ -340,6 +338,51 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, Whole
 		}
 	}
 
+	private List<List<Choice<BudgetOptimizer.Choice>>> choices(Swing swing)
+	{
+		var out = new ArrayList<List<Choice<BudgetOptimizer.Choice>>>();
+		for (var slot : Slot.values())
+		{
+			if (slot == Slot.WEAPON || (slot == Slot.SHIELD && swing.weapon.gear.entry.twoHanded))
+			{
+				continue;
+			}
+			var row = new ArrayList<Choice<BudgetOptimizer.Choice>>();
+			if (mayBeEmpty(slot, swing) && !BudgetOptimizer.forced(by, slot, levels))
+			{
+				row.add(new Choice<>(null, null, 0, 0, 0, 0, 0, 0, 0));
+			}
+			for (var c : available(slot))
+			{
+				if (fits(c.gear.entry, swing))
+				{
+					var g = c.gear;
+					row.add(
+						new Choice<>(
+							c,
+							null,
+							c.price,
+							g.attack(swing.style.damage),
+							g.str,
+							swing.bulwark ? g.defence : 0,
+							g.prayer,
+							repair(g.entry),
+							flags(g.entry, swing)
+						)
+					);
+				}
+			}
+			out.add(row);
+		}
+		return out;
+	}
+
+	private static boolean mayBeEmpty(Slot slot, Swing swing)
+	{
+		int at = VOID_ORDER.indexOf(slot) + 1;
+		return !swing.set.pieces.containsKey(slot) && (at == 0 || at >= swing.voidGap);
+	}
+
 	// ---- Slot choices --------------------------------------------------
 
 	/** NONE never counts a set bonus. A kit that has one is found under that set. */
@@ -355,12 +398,6 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, Whole
 			return true;
 		}
 		return SetBonus.VOID.has(e) == at < swing.voidGap;
-	}
-
-	private static boolean mayBeEmpty(Slot slot, Swing swing)
-	{
-		int at = VOID_ORDER.indexOf(slot) + 1;
-		return !swing.set.pieces.containsKey(slot) && (at == 0 || at >= swing.voidGap);
 	}
 
 	private static long repair(Entry e)
@@ -410,45 +447,6 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice, Whole
 			f |= BERSERKER;
 		}
 		return f;
-	}
-
-	private List<List<Choice<BudgetOptimizer.Choice>>> choices(Swing swing)
-	{
-		var out = new ArrayList<List<Choice<BudgetOptimizer.Choice>>>();
-		for (var slot : Slot.values())
-		{
-			if (slot == Slot.WEAPON || (slot == Slot.SHIELD && swing.weapon.gear.entry.twoHanded))
-			{
-				continue;
-			}
-			var row = new ArrayList<Choice<BudgetOptimizer.Choice>>();
-			if (mayBeEmpty(slot, swing) && !BudgetOptimizer.forced(by, slot, levels))
-			{
-				row.add(new Choice<>(null, null, 0, 0, 0, 0, 0, 0, 0));
-			}
-			for (var c : available(slot))
-			{
-				if (fits(c.gear.entry, swing))
-				{
-					var g = c.gear;
-					row.add(
-						new Choice<>(
-							c,
-							null,
-							c.price,
-							g.attack(swing.style.damage),
-							g.str,
-							swing.bulwark ? g.defence : 0,
-							g.prayer,
-							repair(g.entry),
-							flags(g.entry, swing)
-						)
-					);
-				}
-			}
-			out.add(row);
-		}
-		return out;
 	}
 
 	/** Full scoring and settlement of the winner, or null on disagreement. */

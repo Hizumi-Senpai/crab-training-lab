@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class ItemListTest
 {
-
 	private final List<String> done = new ArrayList<>();
 
 	private ItemList.Row row(int id, String name, double gain)

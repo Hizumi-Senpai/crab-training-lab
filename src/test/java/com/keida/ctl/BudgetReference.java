@@ -14,14 +14,12 @@ import java.util.concurrent.CancellationException;
  * budget at a time and must agree with BudgetOptimizer. */
 final class BudgetReference
 {
-
 	// Fail explicitly rather than silently truncate the search on pathological inputs.
 	private static final int MAX_EXPANSION = 4_000_000;
 	private static final long MAX_SCORES = 20_000_000;
 
 	static final class Plan
 	{
-
 		final CrabOptimizer.Result result;
 		final long cost;
 		final List<Quote> purchases;
@@ -41,7 +39,6 @@ final class BudgetReference
 
 	static final class Choice
 	{
-
 		final Gear gear;
 		final long price;
 		final boolean assembly;
@@ -61,7 +58,6 @@ final class BudgetReference
 
 	private static final class State
 	{
-
 		final int attack, strength, moon, inq, obsidian, voidMask;
 		final long cost;
 		final List<Choice> kit;
@@ -250,7 +246,6 @@ final class BudgetReference
 
 	static final class SearchResult
 	{
-
 		final List<Plan> frontier, weapons;
 
 		SearchResult(List<Plan> frontier, List<Plan> weapons)

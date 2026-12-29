@@ -11,7 +11,6 @@ import org.junit.Test;
 /** Every winner is compared with EconomicSearch, compression disabled. */
 public class MagicWinnerSearchTest
 {
-
 	private static final Spell[] GOD = { Spell.SARADOMIN_STRIKE, Spell.CLAWS_OF_GUTHIX, Spell.FLAMES_OF_ZAMORAK };
 
 	private static StyleWinnerSearch search(

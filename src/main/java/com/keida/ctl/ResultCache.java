@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 /** EDT-confined LRU of finished budget searches, shared by every style. */
 final class ResultCache
 {
-
 	/** Everything that decides a search except the budget. Equal queries give equal results. */
 	interface Query<T extends Entry>
 	{
@@ -54,14 +53,6 @@ final class ResultCache
 		return points;
 	}
 
-	/** Safe: remember() only stores a query with its own kind of result. */
-	@SuppressWarnings("unchecked")
-	<T extends Entry> T lookup(Query<T> query, long budget)
-	{
-		var found = entries.get(query);
-		return found != null && budget >= 0 && query.purchases() == budget > 0 && found.envelope() >= budget ? (T) found : null;
-	}
-
 	<T extends Entry> void remember(Query<T> query, T result)
 	{
 		if (query.purchases() != result.envelope() > 0)
@@ -78,5 +69,13 @@ final class ResultCache
 		{
 			points -= oldest.next().points();
 		}
+	}
+
+	/** Safe: remember() only stores a query with its own kind of result. */
+	@SuppressWarnings("unchecked")
+	<T extends Entry> T lookup(Query<T> query, long budget)
+	{
+		var found = entries.get(query);
+		return found != null && budget >= 0 && query.purchases() == budget > 0 && found.envelope() >= budget ? (T) found : null;
 	}
 }

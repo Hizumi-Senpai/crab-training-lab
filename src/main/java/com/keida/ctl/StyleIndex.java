@@ -8,7 +8,6 @@ import java.util.*;
 /** The Ranged and Magic tables by slot and weapon. A thrown weapon and ammunition can share an ID. */
 final class StyleIndex
 {
-
 	static final StyleIndex RANGED = new StyleIndex(true);
 	static final StyleIndex MAGIC = new StyleIndex(false);
 

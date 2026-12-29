@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class WinnerCheckTest
 {
-
 	private static final double INF = Double.POSITIVE_INFINITY;
 
 	/** Infinity means "no price", so it must never pass for a real number. */

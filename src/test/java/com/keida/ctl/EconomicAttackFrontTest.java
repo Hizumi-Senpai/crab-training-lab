@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class EconomicAttackFrontTest
 {
-
 	private static final GearCatalog.Levels MAX = XpBenchmark.MAX;
 
 	@Test

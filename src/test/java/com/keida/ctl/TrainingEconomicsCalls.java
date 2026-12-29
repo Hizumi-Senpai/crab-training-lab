@@ -9,7 +9,6 @@ import java.util.function.ToLongFunction;
 /** Shorter forms of TrainingEconomics calls, used only by tests. */
 final class TrainingEconomicsCalls
 {
-
 	private TrainingEconomicsCalls() {}
 
 	/** Dominance for evaluated alternatives. No pruning of unknown cost or

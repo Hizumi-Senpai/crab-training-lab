@@ -10,7 +10,6 @@ import org.junit.Test;
 /** One unlimited melee search must answer every budget exactly like a search for that budget. */
 public class BudgetStepsTest
 {
-
 	private static List<String> text(double[] xp, long[] cost, List<CrabOptimizer.Result> results, List<List<UpgradePlanner.Quote>> buys)
 	{
 		var out = new ArrayList<String>();

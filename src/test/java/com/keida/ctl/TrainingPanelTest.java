@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class TrainingPanelTest
 {
-
 	private static String cards(TrainingPanel p)
 	{
 		var out = new StringBuilder();

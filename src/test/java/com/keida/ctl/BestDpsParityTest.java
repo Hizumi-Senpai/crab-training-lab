@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class BestDpsParityTest
 {
-
 	private static final MonsterStats CRAB = new MonsterStats(
 		net.runelite.api.gameval.NpcID.GEMSTONE_CRAB,
 		"Gemstone Crab",

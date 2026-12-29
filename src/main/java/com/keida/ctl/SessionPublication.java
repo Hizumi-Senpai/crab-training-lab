@@ -5,13 +5,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /** A queued UI update belongs to exactly one account/session generation. */
 final class SessionPublication
 {
-
 	private final AtomicLong generation = new AtomicLong();
-
-	long current()
-	{
-		return generation.get();
-	}
 
 	void invalidate()
 	{
@@ -28,5 +22,10 @@ final class SessionPublication
 				update.run();
 			}
 		};
+	}
+
+	long current()
+	{
+		return generation.get();
 	}
 }

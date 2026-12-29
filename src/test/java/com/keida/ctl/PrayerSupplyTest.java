@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class PrayerSupplyTest
 {
-
 	@Test
 	public void dosesAndRestoreBonuses()
 	{

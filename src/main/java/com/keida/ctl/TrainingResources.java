@@ -13,7 +13,6 @@ import java.util.*;
 /** What each weapon, spell and boost uses up. The scorer only adds up the cost; the detailed list uses the same recipes. */
 final class TrainingResources
 {
-
 	private TrainingResources() {}
 
 	interface Sink
@@ -35,7 +34,6 @@ final class TrainingResources
 
 	static final class Cost implements Sink
 	{
-
 		private final Map<Integer, Long> prices;
 		double total;
 

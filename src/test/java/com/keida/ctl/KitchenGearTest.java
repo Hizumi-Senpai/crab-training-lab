@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class KitchenGearTest
 {
-
 	static GearCatalog.Levels lv(int attack, int magic, int stage)
 	{
 		return new GearCatalog.Levels(attack, 99, 99, 99, magic, 99, Map.of("rfd_equip_stage", stage));

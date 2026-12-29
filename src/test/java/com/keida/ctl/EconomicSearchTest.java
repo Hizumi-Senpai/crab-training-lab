@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class EconomicSearchTest
 {
-
 	@Test
 	public void cheapAmmoAndPrayerGearSurviveFullKitSearch()
 	{

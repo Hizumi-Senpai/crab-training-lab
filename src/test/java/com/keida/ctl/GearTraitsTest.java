@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class GearTraitsTest
 {
-
 	/** Same slot and stats, but no special effect and nothing to recognise it by. */
 	private static Item plain(Item i)
 	{

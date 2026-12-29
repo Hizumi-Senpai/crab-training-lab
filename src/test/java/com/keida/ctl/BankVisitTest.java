@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class BankVisitTest
 {
-
 	@Test
 	public void firstVisitAndReopenDoNotRequireContainerEvent()
 	{

@@ -11,7 +11,6 @@ import java.util.*;
  * identities matter to those objectives. */
 final class EconomicAttackFront
 {
-
 	private EconomicAttackFront() {}
 
 	private static final Set<Integer> ARROWS = Set.of(
@@ -125,7 +124,6 @@ final class EconomicAttackFront
 
 	static final class Cast
 	{
-
 		final Item weapon;
 		final Spell spell;
 		final long capital;

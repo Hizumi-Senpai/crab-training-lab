@@ -10,7 +10,6 @@ import javax.swing.*;
  */
 final class Pins extends JPanel
 {
-
 	private static final String KEY = "ctl_pin_";
 	private final Map<String, Map<String, Integer>> styles = new TreeMap<>();
 	private Set<Integer> owned = Set.of();
@@ -28,26 +27,6 @@ final class Pins extends JPanel
 		setName("Pinned gear");
 	}
 
-	private Map<String, Integer> of(String style)
-	{
-		return styles.computeIfAbsent(style, k -> new TreeMap<>());
-	}
-
-	private static OtherStyleOptimizer.Item item(int id)
-	{
-		return OtherStyleOptimizer.ITEMS.get(id);
-	}
-
-	private static boolean twoHanded(Integer id)
-	{
-		return id != null && ((GearCatalog.ITEMS.containsKey(id) && GearCatalog.ITEMS.get(id).twoHanded) || (item(id) != null && item(id).gear.isTwoHanded()));
-	}
-
-	private static String name(int id)
-	{
-		return item(id) != null ? item(id).label() : GearCatalog.ITEMS.containsKey(id) ? GearCatalog.ITEMS.get(id).name : "Item " + id;
-	}
-
 	void pin(Object slot, int id)
 	{
 		var pins = of(style);
@@ -63,11 +42,28 @@ final class Pins extends JPanel
 		edited();
 	}
 
+	private static boolean twoHanded(Integer id)
+	{
+		return id != null && ((GearCatalog.ITEMS.containsKey(id) && GearCatalog.ITEMS.get(id).twoHanded) || (item(id) != null && item(id).gear.isTwoHanded()));
+	}
+
+	private static OtherStyleOptimizer.Item item(int id)
+	{
+		return OtherStyleOptimizer.ITEMS.get(id);
+	}
+
 	private void edited()
 	{
 		refresh();
 		save.accept(encode());
 		changed.run();
+	}
+
+	private String encode()
+	{
+		var out = new ArrayList<String>();
+		styles.forEach((style, pins) -> pins.forEach((slot, id) -> out.add(style + "," + slot + "," + id)));
+		return String.join(";", out);
 	}
 
 	boolean isEmpty()
@@ -89,52 +85,6 @@ final class Pins extends JPanel
 			owned = Set.copyOf(ids);
 		}
 		refresh();
-	}
-
-	private void refresh()
-	{
-		var next = new ArrayList<String>();
-		of(style).forEach((slot, id) ->
-			next.add("<html>Pinned: <font color=#e2b85e>" + name(id) + "</font> ×" + (owns(id) ? "" : "<br>Not owned" + missing.apply(style, id)) + "</html>")
-		);
-		if (next.equals(rows))
-		{
-			return;
-		}
-		rows = next;
-		removeAll();
-		var slots = List.copyOf(of(style).keySet());
-		for (int i = 0; i < slots.size(); i++)
-		{
-			String slot = slots.get(i);
-			var row = new JButton(rows.get(i));
-			row.setName("Unpin " + slot);
-			row.setToolTipText(Text.of("pinned"));
-			row.setHorizontalAlignment(JButton.LEFT);
-			row.setMargin(new java.awt.Insets(2, 4, 2, 4));
-			Ui.height(row, owns(of(style).get(slot)) ? 24 : 38);
-			row.addActionListener(e ->
-			{
-				of(style).remove(slot);
-				edited();
-			});
-			add(row);
-		}
-		Ui.alignLeft(this);
-		revalidate();
-		repaint();
-	}
-
-	private boolean owns(int pin)
-	{
-		return StyleAcquisition.owns(owned, pin) || owned.stream().anyMatch(id -> GearCatalog.equivalentId(id) == GearCatalog.equivalentId(pin));
-	}
-
-	private String encode()
-	{
-		var out = new ArrayList<String>();
-		styles.forEach((style, pins) -> pins.forEach((slot, id) -> out.add(style + "," + slot + "," + id)));
-		return String.join(";", out);
 	}
 
 	/** Replace all pins with a saved form. Anything unreadable or unknown is left out. */
@@ -187,5 +137,54 @@ final class Pins extends JPanel
 	static int at(GearCatalog.Levels lv, Object slot)
 	{
 		return lv == null ? 0 : lv.get(KEY + slot);
+	}
+
+	private static String name(int id)
+	{
+		return item(id) != null ? item(id).label() : GearCatalog.ITEMS.containsKey(id) ? GearCatalog.ITEMS.get(id).name : "Item " + id;
+	}
+
+	private boolean owns(int pin)
+	{
+		return StyleAcquisition.owns(owned, pin) || owned.stream().anyMatch(id -> GearCatalog.equivalentId(id) == GearCatalog.equivalentId(pin));
+	}
+
+	private Map<String, Integer> of(String style)
+	{
+		return styles.computeIfAbsent(style, k -> new TreeMap<>());
+	}
+
+	private void refresh()
+	{
+		var next = new ArrayList<String>();
+		of(style).forEach((slot, id) ->
+			next.add("<html>Pinned: <font color=#e2b85e>" + name(id) + "</font> ×" + (owns(id) ? "" : "<br>Not owned" + missing.apply(style, id)) + "</html>")
+		);
+		if (next.equals(rows))
+		{
+			return;
+		}
+		rows = next;
+		removeAll();
+		var slots = List.copyOf(of(style).keySet());
+		for (int i = 0; i < slots.size(); i++)
+		{
+			String slot = slots.get(i);
+			var row = new JButton(rows.get(i));
+			row.setName("Unpin " + slot);
+			row.setToolTipText(Text.of("pinned"));
+			row.setHorizontalAlignment(JButton.LEFT);
+			row.setMargin(new java.awt.Insets(2, 4, 2, 4));
+			Ui.height(row, owns(of(style).get(slot)) ? 24 : 38);
+			row.addActionListener(e ->
+			{
+				of(style).remove(slot);
+				edited();
+			});
+			add(row);
+		}
+		Ui.alignLeft(this);
+		revalidate();
+		repaint();
 	}
 }

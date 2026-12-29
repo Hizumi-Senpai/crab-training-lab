@@ -5,7 +5,6 @@ import static com.keida.ctl.CrabOptimizer.Boost;
 /** Standard spellbook melee prayer eligibility, separate from equipment gates. */
 final class AvailableBoosts
 {
-
 	static Boost prayer(int prayer, int defence, int attack, int strength, boolean waves, boolean zeal, boolean members)
 	{
 		if (members && waves)

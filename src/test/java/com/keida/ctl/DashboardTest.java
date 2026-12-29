@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class DashboardTest
 {
-
 	private static ResultCache.Entry range(long envelope, double[]... steps)
 	{
 		return new ResultCache.Entry()

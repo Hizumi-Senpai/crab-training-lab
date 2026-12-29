@@ -8,7 +8,6 @@ import java.util.*;
 /** Weapons and spells in the same context share one list of accessory kits. Only valid within one search. */
 final class AccessoryContext
 {
-
 	/** Ranged weapons that hit with Strength instead. */
 	private final boolean strength;
 	private final boolean twoHanded;

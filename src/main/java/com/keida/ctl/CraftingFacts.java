@@ -6,7 +6,6 @@ import java.util.List;
 /** Physical crafting inputs only; caller owns quote, credit and settlement policy. */
 final class CraftingFacts
 {
-
 	private CraftingFacts() {}
 
 	static final int BASE_TREADS = 31088,

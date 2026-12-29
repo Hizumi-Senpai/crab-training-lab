@@ -3,7 +3,6 @@ package com.keida.ctl;
 /** Selected-skill XP only. Read-only, monotonic wall-clock, no inferred NPC attribution. */
 final class RecentXpRate
 {
-
 	static final double HALF_LIFE_SECONDS = 60.0;
 	static final double WARMUP_SECONDS = 30.0;
 	private static final double K = Math.log(2) / HALF_LIFE_SECONDS;
@@ -11,13 +10,6 @@ final class RecentXpRate
 	private long start, lastGain;
 	private long total;
 	private double weighted;
-
-	void clear()
-	{
-		lastXp = -1;
-		start = lastGain = total = 0;
-		weighted = 0;
-	}
 
 	void sample(int xp, long now)
 	{
@@ -46,24 +38,21 @@ final class RecentXpRate
 		total += delta;
 	}
 
-	boolean started()
+	void clear()
 	{
-		return total > 0;
-	}
-
-	long gained()
-	{
-		return total;
-	}
-
-	double seconds(long now)
-	{
-		return started() ? Math.max(0, (now - start) / 1e9) : 0;
+		lastXp = -1;
+		start = lastGain = total = 0;
+		weighted = 0;
 	}
 
 	private static double decay(long now, long then)
 	{
 		return Math.exp(-K * Math.max(0, (now - then) / 1e9));
+	}
+
+	long gained()
+	{
+		return total;
 	}
 
 	double recent(long now)
@@ -74,6 +63,16 @@ final class RecentXpRate
 			return Double.NaN;
 		}
 		return (weighted * decay(now, lastGain) * K * 3600) / -Math.expm1(-K * elapsed);
+	}
+
+	double seconds(long now)
+	{
+		return started() ? Math.max(0, (now - start) / 1e9) : 0;
+	}
+
+	boolean started()
+	{
+		return total > 0;
 	}
 
 	double average(long now)

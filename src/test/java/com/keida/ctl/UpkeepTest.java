@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class UpkeepTest
 {
-
 	private static final Map<Integer, Long> PRICES = Map.of(23685, 12_000L, 892, 100L, 2434, 8_000L);
 
 	private static Upkeep upkeep(int drain)

@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class CraftingLedgerTest
 {
-
 	static GearCatalog.Levels levels(int tears, int shards, int seeds)
 	{
 		return new GearCatalog.Levels(

@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class MaxCapeMechanicsTest
 {
-
 	static GearCatalog.Levels maxed(Map<String, Integer> overrides)
 	{
 		var ex = new HashMap<String, Integer>();

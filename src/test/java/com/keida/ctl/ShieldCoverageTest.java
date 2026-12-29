@@ -11,7 +11,6 @@ import org.junit.Test;
 
 public class ShieldCoverageTest
 {
-
 	@Test
 	public void allBroodooStatesKeepRealIdsAndBothGates()
 	{

@@ -7,7 +7,6 @@ import java.util.*;
 /** Supported melee gear. RuneLite supplies the bonuses. */
 final class GearCatalog
 {
-
 	enum Slot
 	{
 		WEAPON,
@@ -39,7 +38,6 @@ final class GearCatalog
 
 	static final class Style
 	{
-
 		final String name;
 		final Damage damage;
 		final Stance stance;
@@ -59,7 +57,6 @@ final class GearCatalog
 
 	static final class Levels
 	{
-
 		final int attack, strength, defence, ranged, magic, hp;
 		final Map<String, Integer> extra;
 
@@ -114,7 +111,6 @@ final class GearCatalog
 
 	static final class Entry
 	{
-
 		final int id;
 		final String name;
 		final Slot slot;
@@ -226,6 +222,8 @@ final class GearCatalog
 		ITEMS = Collections.unmodifiableMap(m);
 	}
 
+	private GearCatalog() {}
+
 	private static Map<String, List<Style>> loadStyles()
 	{
 		Map<String, List<Style>> result = new HashMap<>();
@@ -245,16 +243,6 @@ final class GearCatalog
 		return result;
 	}
 
-	static List<Style> categoryStyles(String category)
-	{
-		var styles = STYLES.get(category);
-		if (styles == null)
-		{
-			throw new IllegalArgumentException("Unsupported category " + category);
-		}
-		return styles;
-	}
-
 	private static Map<Integer, Integer> loadAliases()
 	{
 		Map<Integer, Integer> result = new TreeMap<>();
@@ -265,23 +253,9 @@ final class GearCatalog
 		return Collections.unmodifiableMap(result);
 	}
 
-	static int dharokPiece(Entry e)
-	{
-		if (!e.name.startsWith("Dharok's ") && !e.name.startsWith("Verac's "))
-		{
-			return 0;
-		}
-		return e.slot == Slot.HEAD ? 16 : e.slot == Slot.BODY ? 32 : e.slot == Slot.LEGS ? 64 : 0;
-	}
-
 	static boolean barrows(Entry e)
 	{
 		return e.name.startsWith("Dharok's ") || e.name.startsWith("Guthan's ") || e.name.startsWith("Torag's ") || e.name.startsWith("Verac's ");
-	}
-
-	static boolean verac(Entry e)
-	{
-		return e.name.startsWith("Verac's ");
 	}
 
 	static int relevantBarrowsPiece(Entry e, int family)
@@ -292,6 +266,20 @@ final class GearCatalog
 	static boolean dharok(Entry e)
 	{
 		return e.name.startsWith("Dharok's ");
+	}
+
+	static boolean verac(Entry e)
+	{
+		return e.name.startsWith("Verac's ");
+	}
+
+	static int dharokPiece(Entry e)
+	{
+		if (!e.name.startsWith("Dharok's ") && !e.name.startsWith("Verac's "))
+		{
+			return 0;
+		}
+		return e.slot == Slot.HEAD ? 16 : e.slot == Slot.BODY ? 32 : e.slot == Slot.LEGS ? 64 : 0;
 	}
 
 	static int dharokHp(Levels l)
@@ -408,14 +396,14 @@ final class GearCatalog
 		return e.id == 34715 || e.id == 34717;
 	}
 
-	static boolean chargedObligator(Entry e)
-	{
-		return e.id == 34715;
-	}
-
 	static int purchaseId(Entry e)
 	{
 		return e.id == 25736 ? 25738 : e.id == 25739 ? 25741 : e.id == 22325 ? 22486 : chargedObligator(e) ? 34717 : e.id == 22981 ? 22983 : e.id;
+	}
+
+	static boolean chargedObligator(Entry e)
+	{
+		return e.id == 34715;
 	}
 
 	static int equivalentId(int id)
@@ -492,6 +480,16 @@ final class GearCatalog
 		}
 	}
 
+	static List<Style> categoryStyles(String category)
+	{
+		var styles = STYLES.get(category);
+		if (styles == null)
+		{
+			throw new IllegalArgumentException("Unsupported category " + category);
+		}
+		return styles;
+	}
+
 	/** Half-percentage units of crush damage/accuracy from Inquisitor armour. */
 	static int inquisitorUnits(Entry e)
 	{
@@ -514,6 +512,4 @@ final class GearCatalog
 		String n = e.name.toLowerCase(Locale.ROOT);
 		return n.equals("obsidian helmet") || n.equals("obsidian platebody") || n.equals("obsidian platelegs") ? 1 : 0;
 	}
-
-	private GearCatalog() {}
 }

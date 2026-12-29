@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class DamageChargeTest
 {
-
 	static final GearCatalog.Levels LV = new GearCatalog.Levels(99, 99, 99, 99, 99, 99, Map.of("prayer", 99));
 	static final TrainingUpkeep.Prices PRICES = new TrainingUpkeep.Prices(0, 0, 8000, 300, 5000, 0);
 

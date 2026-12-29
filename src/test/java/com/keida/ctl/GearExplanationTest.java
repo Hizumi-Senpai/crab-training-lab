@@ -8,7 +8,6 @@ import org.junit.Test;
 
 public class GearExplanationTest
 {
-
 	@Test
 	public void sourceDistinguishesOwnedPurchasedAndUnknown()
 	{

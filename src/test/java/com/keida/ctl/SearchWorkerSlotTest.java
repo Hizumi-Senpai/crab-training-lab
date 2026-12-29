@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class SearchWorkerSlotTest
 {
-
 	private final SearchWorkerSlot<Integer> slot = new SearchWorkerSlot<>();
 	private final AtomicInteger shown = new AtomicInteger();
 	private final CountDownLatch finished = new CountDownLatch(1);

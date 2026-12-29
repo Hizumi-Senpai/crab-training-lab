@@ -8,7 +8,6 @@ import java.util.*;
 /** Everything one search depends on. */
 final class StyleQuery implements ResultCache.Query<StyleFrontier>
 {
-
 	/** Owned items that can affect a search. Drinking a potion must not repeat one. */
 	private static final Set<Integer> COUNTED = new HashSet<>(Set.of(CraftingLedger.ENHANCED_SEED, 31109, 31115));
 
@@ -20,13 +19,6 @@ final class StyleQuery implements ResultCache.Query<StyleFrontier>
 		}
 		COUNTED.addAll(THROWN.keySet());
 		COUNTED.addAll(BLESSINGS.keySet());
-	}
-
-	static Set<Integer> counted(Set<Integer> owned)
-	{
-		var ids = new HashSet<>(owned);
-		ids.retainAll(COUNTED);
-		return ids;
 	}
 
 	private final boolean range, potion, preview;
@@ -84,6 +76,13 @@ final class StyleQuery implements ResultCache.Query<StyleFrontier>
 			preview
 		);
 		hash = key.hashCode();
+	}
+
+	static Set<Integer> counted(Set<Integer> owned)
+	{
+		var ids = new HashSet<>(owned);
+		ids.retainAll(COUNTED);
+		return ids;
 	}
 
 	@Override

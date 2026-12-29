@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 /** Everything a melee budget search depends on except the budget itself. */
 final class MeleeQuery implements ResultCache.Query<BudgetOptimizer.SearchResult>
 {
-
 	private final List<Gear> owned;
 	private final Set<Integer> ids;
 	private final List<Quote> quotes;

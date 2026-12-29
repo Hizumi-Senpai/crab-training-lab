@@ -3,7 +3,6 @@ package com.keida.ctl;
 /** Live count snapshot; no rank inferred from bank ownership. */
 final class CollectionRank
 {
-
 	private CollectionRank() {}
 
 	private static final int[] FIXED = { 100, 300, 500, 700, 900, 1000, 1100, 1200 };

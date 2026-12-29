@@ -9,7 +9,6 @@ import java.util.function.*;
 /** Reductions used only by the reference searches in the test sources. */
 final class ReferenceCompression
 {
-
 	private ReferenceCompression() {}
 
 	/** Model-specific accessory projection. Nonzero token preserves an
@@ -18,7 +17,6 @@ final class ReferenceCompression
 	 * No shared recipe or hypothetical level may use this projection. */
 	static final class Projection
 	{
-
 		final int[] stats;
 		final int token;
 
@@ -250,10 +248,8 @@ final class ReferenceCompression
 	 * componentwise higher stats preserve the current four objectives. */
 	static final class PrefixFront
 	{
-
 		private static final class Point
 		{
-
 			final int[] stats;
 			final long cost;
 

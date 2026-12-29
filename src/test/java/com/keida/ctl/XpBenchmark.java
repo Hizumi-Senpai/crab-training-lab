@@ -13,7 +13,6 @@ import java.util.*;
 /** Deterministic developer fixtures. No live account, network, or stored bank inputs. */
 public final class XpBenchmark
 {
-
 	static final GearCatalog.Levels MAX = new GearCatalog.Levels(99, 99, 99, 99, 99, 99, Map.of("leviathan", 1, "duke", 1, "prayer", 99));
 
 	static Map<Integer, Long> quotes()

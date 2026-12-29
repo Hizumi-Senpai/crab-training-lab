@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class ChinSalamanderTest
 {
-
 	static final GearCatalog.Levels MAX = new GearCatalog.Levels(99, 99, 99, 99, 99, 99);
 
 	static OtherStyleOptimizer.Item item(int id)

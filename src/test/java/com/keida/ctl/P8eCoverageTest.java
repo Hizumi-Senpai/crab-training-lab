@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class P8eCoverageTest
 {
-
 	@Test
 	public void fastWeaponsAndColossalAreFunctional()
 	{

@@ -13,7 +13,6 @@ import org.junit.Test;
 
 public class AccessoryContextTest
 {
-
 	private AccessoryContext context(int id, boolean range)
 	{
 		return new AccessoryContext(ITEMS.get(id), null, range, true, Set.of());

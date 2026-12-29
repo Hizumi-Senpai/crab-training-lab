@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class WornEvaluatorTest
 {
-
 	private WornEvaluator evaluate(boolean range, int ammo, Spell spell, Integer... ids)
 	{
 		// A fully populated bank cannot affect the equipped score.

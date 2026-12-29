@@ -5,7 +5,6 @@ import java.util.*;
 /** A kit has one weapon, so two staffs never compete for the same parts. */
 final class StaffRecipes
 {
-
 	static boolean supported(int id)
 	{
 		return id == 12902 || id == 22296;

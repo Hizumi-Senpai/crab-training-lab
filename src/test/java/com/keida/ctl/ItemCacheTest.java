@@ -8,7 +8,6 @@ import org.junit.Test;
 /** Shared Item caches must never leak an answer between scenarios. */
 public class ItemCacheTest
 {
-
 	@Test
 	public void eligibilityFollowsEachLevelsInstance()
 	{

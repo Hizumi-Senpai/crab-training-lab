@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class TrainingEconomicsTest
 {
-
 	@Test
 	public void consumptionIsNotAcquisitionAndUnknownIsNotFree()
 	{
@@ -22,7 +21,6 @@ public class TrainingEconomicsTest
 
 	static final class P
 	{
-
 		final double xp, upkeep, sustain;
 		final long cost;
 

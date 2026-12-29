@@ -11,7 +11,6 @@ import org.junit.Test;
 
 public class WikiCalculatorParityTest
 {
-
 	@Test
 	public void pinnedIndependentWikiVectors() throws Exception
 	{

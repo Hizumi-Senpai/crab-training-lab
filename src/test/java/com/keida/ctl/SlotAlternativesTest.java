@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class SlotAlternativesTest
 {
-
 	@Test
 	public void fixedSlotCostAndLegalStance()
 	{

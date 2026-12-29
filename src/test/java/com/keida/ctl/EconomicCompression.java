@@ -9,7 +9,6 @@ import java.util.regex.Pattern;
 /** Used by the slow reference searches. Treats plain armour with the same stats as one item. Charged pieces and anything with an effect stay apart. */
 final class EconomicCompression
 {
-
 	private static final Pattern PLAIN = Pattern.compile(
 		"(?:(?:bronze|iron|steel|black|mithril|adamant|rune) (?:full helm|med helm|platebody|platelegs|plateskirt|chainbody)|(?:green|blue|red|black) d'hide (?:body|chaps|vambraces))(?: \\([gt]\\))?"
 	);

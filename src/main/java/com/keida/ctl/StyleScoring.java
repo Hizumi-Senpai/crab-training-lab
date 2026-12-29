@@ -11,50 +11,7 @@ import java.util.*;
 /** XP and running cost of one Ranged or Magic kit. Damage that gives no XP is left out of XP. */
 final class StyleScoring
 {
-
 	private StyleScoring() {}
-
-	static final DpsCalculator ENGINE = new DpsCalculator(),
-		XP_ENGINE = new DpsCalculator(false);
-
-	static final class Plan
-	{
-
-		final Map<GearSlot, Item> kit;
-		final DpsResult result;
-		final Spell spell;
-		final double xp, upkeep;
-		final long cost;
-
-		Plan(Map<GearSlot, Item> kit, DpsResult r, Spell spell, double xp, double upkeep, long cost)
-		{
-			this.kit = Map.copyOf(kit);
-			result = r;
-			this.spell = spell;
-			this.xp = xp;
-			this.upkeep = upkeep;
-			this.cost = cost;
-		}
-
-		String attack()
-		{
-			return result.getAttackType().startsWith("defensive autocast")
-				? result.getAttackType()
-				: spell != null
-					? spell.displayName()
-					: result.getAttackType();
-		}
-	}
-
-	static double defenceRate(boolean range, double xpDps, double uptime)
-	{
-		return xpDps * (range ? 2 : 1) * .875 * 3600 * uptime;
-	}
-
-	static double rate(boolean range, double dps, int ticks, double castXp, double uptime)
-	{
-		return (dps * (range ? 4 : 2) * .875 + (castXp == 0 ? 0 : castXp / (ticks * .6))) * 3600 * uptime;
-	}
 
 	static Plan score(
 		Map<GearSlot, Item> kit,
@@ -175,6 +132,24 @@ final class StyleScoring
 		);
 	}
 
+	static SpellStats effectiveSpell(Spell spell, Levels lv, Map<GearSlot, Item> kit)
+	{
+		if (spell.charge(lv, kit))
+		{
+			return new SpellStats(spell.stats.getName(), 30, spell.stats.getMagicLevel(), "standard", "");
+		}
+		return effectiveSpell(spell, lv);
+	}
+
+	static SpellStats effectiveSpell(Spell spell, Levels lv)
+	{
+		var s = spell.stats;
+		int bonus = !s.getElement().isEmpty() && lv.has("fragment_" + s.getElement()) ? 2 : 0;
+		return bonus == 0 && !spell.manualSupply()
+			? s
+			: new SpellStats(s.getName(), s.getMaxHit(), s.getMagicLevel(), s.getSpellbook(), s.getElement(), bonus, spell.manualSupply());
+	}
+
 	static Loadout loadout(Map<GearSlot, Item> kit)
 	{
 		Map<GearSlot, GearItem> gear = new EnumMap<>(GearSlot.class);
@@ -195,21 +170,44 @@ final class StyleScoring
 		return range ? engine.ranged(req, loadout) : engine.magic(req, loadout);
 	}
 
-	static SpellStats effectiveSpell(Spell spell, Levels lv)
+	static final DpsCalculator ENGINE = new DpsCalculator(),
+		XP_ENGINE = new DpsCalculator(false);
+
+	static final class Plan
 	{
-		var s = spell.stats;
-		int bonus = !s.getElement().isEmpty() && lv.has("fragment_" + s.getElement()) ? 2 : 0;
-		return bonus == 0 && !spell.manualSupply()
-			? s
-			: new SpellStats(s.getName(), s.getMaxHit(), s.getMagicLevel(), s.getSpellbook(), s.getElement(), bonus, spell.manualSupply());
+		final Map<GearSlot, Item> kit;
+		final DpsResult result;
+		final Spell spell;
+		final double xp, upkeep;
+		final long cost;
+
+		Plan(Map<GearSlot, Item> kit, DpsResult r, Spell spell, double xp, double upkeep, long cost)
+		{
+			this.kit = Map.copyOf(kit);
+			result = r;
+			this.spell = spell;
+			this.xp = xp;
+			this.upkeep = upkeep;
+			this.cost = cost;
+		}
+
+		String attack()
+		{
+			return result.getAttackType().startsWith("defensive autocast")
+				? result.getAttackType()
+				: spell != null
+					? spell.displayName()
+					: result.getAttackType();
+		}
 	}
 
-	static SpellStats effectiveSpell(Spell spell, Levels lv, Map<GearSlot, Item> kit)
+	static double defenceRate(boolean range, double xpDps, double uptime)
 	{
-		if (spell.charge(lv, kit))
-		{
-			return new SpellStats(spell.stats.getName(), 30, spell.stats.getMagicLevel(), "standard", "");
-		}
-		return effectiveSpell(spell, lv);
+		return xpDps * (range ? 2 : 1) * .875 * 3600 * uptime;
+	}
+
+	static double rate(boolean range, double dps, int ticks, double castXp, double uptime)
+	{
+		return (dps * (range ? 4 : 2) * .875 + (castXp == 0 ? 0 : castXp / (ticks * .6))) * 3600 * uptime;
 	}
 }

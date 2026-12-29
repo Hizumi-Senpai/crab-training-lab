@@ -8,10 +8,8 @@ import java.util.function.*;
  * Not thread-safe: covered() reorders entries. Unknown upkeep never dominates known. */
 final class EconomicFrontier<T>
 {
-
 	private static final class Band
 	{
-
 		final long key;
 		long[] cap = new long[16];
 		double[] xp = new double[16],
@@ -99,7 +97,6 @@ final class EconomicFrontier<T>
 
 	private static final class Index
 	{
-
 		Band[] bands = new Band[16];
 		int n;
 
@@ -158,7 +155,6 @@ final class EconomicFrontier<T>
 	// Insertion order is the published tie order.
 	private static final class Entry<T>
 	{
-
 		final T value;
 		final long seq;
 

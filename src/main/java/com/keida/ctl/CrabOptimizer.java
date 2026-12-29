@@ -10,12 +10,10 @@ import java.util.*;
 /** Exact XP-score frontier search over supported owned candidates for Gemstone Crab. */
 final class CrabOptimizer
 {
-
 	private static final DpsCalculator ENGINE = new DpsCalculator();
 
 	static final class Gear
 	{
-
 		final Entry entry;
 		final int stab, slash, crush, str, defence, prayer;
 		final GearItem engineItem;
@@ -61,7 +59,6 @@ final class CrabOptimizer
 
 	static final class Result
 	{
-
 		final List<Gear> gear;
 		final Style style;
 		final double dps, xp, accuracy, ticks;
@@ -135,6 +132,29 @@ final class CrabOptimizer
 		}
 	}
 
+	/** How likely a Scythe attack is to use a charge: one of its three hits has to do damage. */
+	static double scytheChargeProbability(double accuracy, int totalMax)
+	{
+		int hits = totalMax >= 7 ? 3 : totalMax >= 3 ? 2 : totalMax >= 1 ? 1 : 0;
+		return hits == 0 ? 0 : accuracy >= 1 ? 1 : -Math.expm1(hits * Math.log1p(-Math.max(0, accuracy)));
+	}
+
+	/** Best owned kit for each weapon, fastest first. */
+	static List<Result> rank(List<Gear> owned, Levels levels, Skill skill, boolean shared, double uptime, Boost boost)
+	{
+		return rank(ownedQuery(owned, levels, skill, shared, boost).calculate(0), levels, skill, uptime, boost);
+	}
+
+	static List<Result> rank(BudgetOptimizer.SearchResult found, Levels levels, Skill skill, double uptime, Boost boost)
+	{
+		var out = new ArrayList<Result>();
+		for (var plan : found.weapons)
+		{
+			out.add(score(plan.result.gear, plan.result.style, levels, skill, uptime, boost));
+		}
+		return out;
+	}
+
 	static Result score(List<Gear> gear, Style style, Levels levels, Skill skill, double uptime, Boost boost)
 	{
 		return scoreEffective(gear, style, levels, skill, uptime, boost.level(levels.attack), boost.level(levels.strength), boost.accuracy, boost.strength);
@@ -196,13 +216,6 @@ final class CrabOptimizer
 		);
 	}
 
-	/** How likely a Scythe attack is to use a charge: one of its three hits has to do damage. */
-	static double scytheChargeProbability(double accuracy, int totalMax)
-	{
-		int hits = totalMax >= 7 ? 3 : totalMax >= 3 ? 2 : totalMax >= 1 ? 1 : 0;
-		return hits == 0 ? 0 : accuracy >= 1 ? 1 : -Math.expm1(hits * Math.log1p(-Math.max(0, accuracy)));
-	}
-
 	/** The average of the better of two hits from 0 to max, where a 0 still counts as 1. */
 	static double bestOfTwo(int max)
 	{
@@ -210,25 +223,9 @@ final class CrabOptimizer
 		return max <= 0 ? 0 : ((max * (4.0 * max + 5)) / 6 + 1 / rolls) / rolls;
 	}
 
-	/** Best owned kit for each weapon, fastest first. */
-	static List<Result> rank(List<Gear> owned, Levels levels, Skill skill, boolean shared, double uptime, Boost boost)
-	{
-		return rank(ownedQuery(owned, levels, skill, shared, boost).calculate(0), levels, skill, uptime, boost);
-	}
-
 	/** Searched at full uptime, so that an uptime of zero still has an order. */
 	static MeleeQuery ownedQuery(List<Gear> owned, Levels levels, Skill skill, boolean shared, Boost boost)
 	{
 		return new MeleeQuery(owned, Set.of(), List.of(), levels, skill, shared, 1, boost, false);
-	}
-
-	static List<Result> rank(BudgetOptimizer.SearchResult found, Levels levels, Skill skill, double uptime, Boost boost)
-	{
-		var out = new ArrayList<Result>();
-		for (var plan : found.weapons)
-		{
-			out.add(score(plan.result.gear, plan.result.style, levels, skill, uptime, boost));
-		}
-		return out;
 	}
 }

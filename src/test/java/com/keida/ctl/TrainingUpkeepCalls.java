@@ -5,7 +5,6 @@ import static com.keida.ctl.TrainingUpkeep.*;
 /** Shorter forms of TrainingUpkeep calls, used only by tests. */
 final class TrainingUpkeepCalls
 {
-
 	private TrainingUpkeepCalls() {}
 
 	static double consumable(long price, double ticks, double uptime)

@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class CompetitiveGearTest
 {
-
 	@Test
 	public void paintedBowMatchesOrdinaryShortbowAcrossLegalArrowsAndLevels()
 	{

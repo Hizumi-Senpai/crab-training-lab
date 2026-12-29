@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class PinsTest
 {
-
 	private static GearCatalog.Levels pinned(GearCatalog.Levels lv, Object... slotsAndIds)
 	{
 		var pins = new Pins();

@@ -11,7 +11,6 @@ import org.junit.Test;
 
 public class P8dCoverageTest
 {
-
 	@Test
 	public void whiteGearRequiresWantedAndCorrectCombatSkill()
 	{

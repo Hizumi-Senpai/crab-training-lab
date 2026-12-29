@@ -40,7 +40,6 @@ import net.runelite.client.util.ImageUtil;
 )
 public class CombatTrainingLabPlugin extends Plugin
 {
-
 	private static final Map<String, Quest> QUESTS = Map.ofEntries(
 		Map.entry("final_dawn", Quest.THE_FINAL_DAWN),
 		Map.entry("elves", Quest.SONG_OF_THE_ELVES),

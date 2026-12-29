@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class AdditionalMagicTest
 {
-
 	static final GearCatalog.Levels MAX = new GearCatalog.Levels(99, 99, 99, 99, 99, 99, Map.of("ancient", 1, "underground_pass", 1, "slayer", 99));
 
 	static OtherStyleOptimizer.Item item(int id)

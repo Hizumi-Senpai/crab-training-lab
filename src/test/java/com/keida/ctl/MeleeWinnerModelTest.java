@@ -12,7 +12,6 @@ import org.junit.Test;
  * item with an unrepresented effect fails here. */
 public class MeleeWinnerModelTest
 {
-
 	private static boolean near(double a, double b)
 	{
 		return (Double.isNaN(a) && Double.isNaN(b)) || WinnerSearch.near(a, b);
@@ -20,7 +19,6 @@ public class MeleeWinnerModelTest
 
 	private static final class Kit
 	{
-
 		final List<BudgetOptimizer.Choice> items = new ArrayList<>();
 		long cost, repair;
 		int accuracy, damage, guard, prayer, flags;

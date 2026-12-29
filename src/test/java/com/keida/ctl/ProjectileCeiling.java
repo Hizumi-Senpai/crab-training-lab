@@ -10,7 +10,6 @@ import com.bestdps.data.GearSlot;
  * Omit nonlinear weapons and bolt procs. Never use rounded XP for pruning. */
 final class ProjectileCeiling
 {
-
 	private final int rapid, accurate, speed, pipe;
 	private final double uptime;
 	private final boolean defensive;

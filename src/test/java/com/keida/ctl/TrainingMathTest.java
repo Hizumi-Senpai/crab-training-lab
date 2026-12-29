@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class TrainingMathTest
 {
-
 	@Test
 	public void knownLevelThresholds()
 	{

@@ -20,7 +20,6 @@ import net.runelite.client.game.ItemManager;
 /** The gear part of the sidebar for Ranged and Magic. */
 final class OtherStylePanel extends JPanel
 {
-
 	private final Dashboard dash;
 	/** Shown in the sidebar's Settings and Costs sections. */
 	final JPanel options = new JPanel(),

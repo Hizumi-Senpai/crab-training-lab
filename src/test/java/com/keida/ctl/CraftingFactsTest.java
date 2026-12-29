@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class CraftingFactsTest
 {
-
 	@Test
 	public void crystalCreationFactsAgreeAcrossQuoteAndPhysicalStock()
 	{

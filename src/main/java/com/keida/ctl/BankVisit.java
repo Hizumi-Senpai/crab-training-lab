@@ -3,7 +3,6 @@ package com.keida.ctl;
 /** Reads the bank only while it's open, one tick after it appears. After "forget", nothing is saved until the next visit. */
 final class BankVisit
 {
-
 	enum Action
 	{
 		NONE,

@@ -8,7 +8,6 @@ import java.util.*;
  * RuneLite supplies real bonuses at runtime; these are not game values. */
 final class MeleeFixture
 {
-
 	final List<CrabOptimizer.Gear> owned = new ArrayList<>();
 	final Set<Integer> ids = new HashSet<>();
 	final List<UpgradePlanner.Quote> quotes = new ArrayList<>();

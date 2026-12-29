@@ -5,8 +5,23 @@ import java.util.*;
 /** Level and unlock rules. Previews ignore levels, not quests. */
 final class EquipmentRequirements
 {
-
 	private EquipmentRequirements() {}
+
+	static boolean permits(GearCatalog.Levels l, int a, int s, int d, int r, int m, int h, Map<String, Integer> extra, boolean preview)
+	{
+		if (!preview && (l.attack < a || l.strength < s || l.defence < d || l.ranged < r || l.magic < m || l.hp < h))
+		{
+			return false;
+		}
+		for (var e : extra.entrySet())
+		{
+			if (!(preview && SKILLS.contains(e.getKey())) && actual(l, e.getKey()) < e.getValue())
+			{
+				return false;
+			}
+		}
+		return true;
+	}
 
 	private static final Set<String> SKILLS = Set.of(
 		"attack",
@@ -54,21 +69,5 @@ final class EquipmentRequirements
 			default:
 				return l.get(key);
 		}
-	}
-
-	static boolean permits(GearCatalog.Levels l, int a, int s, int d, int r, int m, int h, Map<String, Integer> extra, boolean preview)
-	{
-		if (!preview && (l.attack < a || l.strength < s || l.defence < d || l.ranged < r || l.magic < m || l.hp < h))
-		{
-			return false;
-		}
-		for (var e : extra.entrySet())
-		{
-			if (!(preview && SKILLS.contains(e.getKey())) && actual(l, e.getKey()) < e.getValue())
-			{
-				return false;
-			}
-		}
-		return true;
 	}
 }

@@ -6,7 +6,6 @@ import java.util.function.*;
 /** Compares finished results by cost. An unknown price never counts as cheap. */
 final class TrainingEconomics
 {
-
 	enum Order
 	{
 		XP("Sort: most XP"),
@@ -29,11 +28,6 @@ final class TrainingEconomics
 
 	private TrainingEconomics() {}
 
-	static double costPerMillion(double xp, double upkeep)
-	{
-		return Double.isFinite(xp) && xp > 0 && Double.isFinite(upkeep) && upkeep >= 0 ? (upkeep / xp) * 1_000_000 : Double.NaN;
-	}
-
 	static double consumption(long remaining, double xp, double upkeep)
 	{
 		if (remaining < 0)
@@ -49,11 +43,6 @@ final class TrainingEconomics
 			return Double.NaN;
 		}
 		return (remaining / xp) * upkeep;
-	}
-
-	private static double finiteOrLast(double value)
-	{
-		return Double.isFinite(value) && value >= 0 ? value : Double.POSITIVE_INFINITY;
 	}
 
 	static <T> List<T> order(Collection<T> values, Order order, ToDoubleFunction<T> xp, ToLongFunction<T> capital, ToDoubleFunction<T> upkeep)
@@ -73,5 +62,15 @@ final class TrainingEconomics
 			result.sort(speed);
 		}
 		return List.copyOf(result);
+	}
+
+	private static double finiteOrLast(double value)
+	{
+		return Double.isFinite(value) && value >= 0 ? value : Double.POSITIVE_INFINITY;
+	}
+
+	static double costPerMillion(double xp, double upkeep)
+	{
+		return Double.isFinite(xp) && xp > 0 && Double.isFinite(upkeep) && upkeep >= 0 ? (upkeep / xp) * 1_000_000 : Double.NaN;
 	}
 }

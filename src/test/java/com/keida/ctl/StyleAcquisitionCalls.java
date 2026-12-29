@@ -11,7 +11,6 @@ import java.util.*;
 /** Shorter forms of StyleAcquisition calls, used only by tests. */
 final class StyleAcquisitionCalls
 {
-
 	private StyleAcquisitionCalls() {}
 
 	// A recipe is an alternative to a GE purchase only with verified owned untradeable cloth.

@@ -5,13 +5,11 @@ import java.util.*;
 /** What the shown kit uses up, for any training style. Unknown costs stay NaN, never free. */
 final class Upkeep
 {
-
 	static final int PRAYER_POTION = 2434;
 
 	/** One thing to have ready. id is 0 for charges that go inside an item. */
 	static final class Need
 	{
-
 		final int id;
 		final String name;
 		final double count;
@@ -45,21 +43,6 @@ final class Upkeep
 		this.drain = drain;
 		this.bonus = bonus;
 		this.boost = boost;
-	}
-
-	double doses()
-	{
-		return PrayerSupply.dosesPerHour(points, drain, bonus, boost);
-	}
-
-	double prayer()
-	{
-		return TrainingUpkeep.doses(prices.getOrDefault(PRAYER_POTION, 0L), doses());
-	}
-
-	double total()
-	{
-		return gear + prayer();
 	}
 
 	/** What to have for this long, starting with full prayer points. */
@@ -136,6 +119,31 @@ final class Upkeep
 		return b.append("</body></html>").toString();
 	}
 
+	static String perHour(double gp)
+	{
+		return Double.isFinite(gp) ? number(gp) + " GP/hr" : "Price missing";
+	}
+
+	private static String number(double n)
+	{
+		return String.format(Locale.US, "%,.0f", n);
+	}
+
+	double total()
+	{
+		return gear + prayer();
+	}
+
+	double prayer()
+	{
+		return TrainingUpkeep.doses(prices.getOrDefault(PRAYER_POTION, 0L), doses());
+	}
+
+	double doses()
+	{
+		return PrayerSupply.dosesPerHour(points, drain, bonus, boost);
+	}
+
 	private static String part(double cost)
 	{
 		return Double.isFinite(cost) ? number(cost) : "price missing";
@@ -169,15 +177,5 @@ final class Upkeep
 	static boolean cheaper(double before, double after)
 	{
 		return after < before - .5;
-	}
-
-	static String perHour(double gp)
-	{
-		return Double.isFinite(gp) ? number(gp) + " GP/hr" : "Price missing";
-	}
-
-	private static String number(double n)
-	{
-		return String.format(Locale.US, "%,.0f", n);
 	}
 }

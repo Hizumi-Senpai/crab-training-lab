@@ -8,22 +8,11 @@ import javax.swing.SwingWorker;
 /** One background task at a time. Starting or cancelling lets go of the old one, so it can't show anything afterwards. */
 final class SearchWorkerSlot<T>
 {
-
 	private SwingWorker<?, Void> current;
 
 	boolean active()
 	{
 		return current != null;
-	}
-
-	void cancel()
-	{
-		var old = current;
-		current = null;
-		if (old != null)
-		{
-			old.cancel(true);
-		}
 	}
 
 	/** Works in the background. Then, back on the Swing thread, runs after and either show or failed. */
@@ -61,5 +50,15 @@ final class SearchWorkerSlot<T>
 			}
 		};
 		current.execute();
+	}
+
+	void cancel()
+	{
+		var old = current;
+		current = null;
+		if (old != null)
+		{
+			old.cancel(true);
+		}
 	}
 }

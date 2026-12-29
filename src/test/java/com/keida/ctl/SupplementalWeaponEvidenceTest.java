@@ -15,7 +15,6 @@ import org.junit.Test;
  * calculator vectors or live in-game verification. */
 public class SupplementalWeaponEvidenceTest
 {
-
 	private static double chance(int roll)
 	{
 		return 1 - 642.0 / (2 * (roll + 1));

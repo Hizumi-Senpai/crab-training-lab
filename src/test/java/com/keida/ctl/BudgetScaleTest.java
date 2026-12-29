@@ -8,7 +8,6 @@ import org.junit.Test;
 
 public class BudgetScaleTest
 {
-
 	@Test
 	public void budgetEndpointsAreDistinctAndUnlimited()
 	{

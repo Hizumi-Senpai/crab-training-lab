@@ -15,7 +15,6 @@ import net.runelite.api.gameval.ItemID;
 /** Shorter forms of OtherStyleOptimizer calls, used only by tests. */
 final class OtherStyleOptimizerCalls
 {
-
 	private OtherStyleOptimizerCalls() {}
 
 	static List<Plan> slotAlternatives(

@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class EconomicCompressionTest
 {
-
 	@Test
 	public void ordinaryVariantsCompressWithoutLosingObjectives()
 	{

@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class RangeUpkeepTest
 {
-
 	static final GearCatalog.Levels MAX = MaxCapeMechanicsTest.maxed(Map.of("elves", 1, "roving", 1));
 
 	static OtherStyleOptimizer.Item item(int id)

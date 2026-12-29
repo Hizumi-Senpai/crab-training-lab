@@ -11,25 +11,11 @@ import net.runelite.client.ui.ColorScheme;
 /** Shared sidebar component setup. */
 final class Ui
 {
-
 	private Ui() {}
 
 	static void column(JComponent c)
 	{
 		c.setLayout(new BoxLayout(c, BoxLayout.Y_AXIS));
-	}
-
-	/** Full width, limited height. */
-	static void height(JComponent c, int most)
-	{
-		c.setMaximumSize(new Dimension(Integer.MAX_VALUE, most));
-	}
-
-	static JLabel label(String text, java.awt.Color color)
-	{
-		var l = new JLabel(text);
-		l.setForeground(color);
-		return l;
 	}
 
 	/** For large amounts. A plain long would get arrows that reject whole numbers. */
@@ -47,6 +33,12 @@ final class Ui
 		row.add(field, BorderLayout.EAST);
 		height(row, row.getPreferredSize().height + 2);
 		return row;
+	}
+
+	/** Full width, limited height. */
+	static void height(JComponent c, int most)
+	{
+		c.setMaximumSize(new Dimension(Integer.MAX_VALUE, most));
 	}
 
 	/** A folded part of the sidebar. The title says whether it opens or closes. */
@@ -116,6 +108,13 @@ final class Ui
 		text.add(new JLabel("<html><body width=160>" + details + "</body></html>"), BorderLayout.SOUTH);
 		height(card, card.getPreferredSize().height);
 		return card;
+	}
+
+	static JLabel label(String text, java.awt.Color color)
+	{
+		var l = new JLabel(text);
+		l.setForeground(color);
+		return l;
 	}
 
 	/** XP gained, time saved and cost next to each other. */

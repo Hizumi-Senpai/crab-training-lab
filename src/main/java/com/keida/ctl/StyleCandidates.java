@@ -10,13 +10,11 @@ import java.util.*;
 /** The items a search may choose from, with their prices. */
 final class StyleCandidates
 {
-
 	private StyleCandidates() {}
 
 	/** Shared eligibility, price and ownership policy. Prices must be scenario-adjusted. */
 	static final class Candidates
 	{
-
 		final Map<GearSlot, List<Item>> by;
 		final Map<Item, Long> costs;
 

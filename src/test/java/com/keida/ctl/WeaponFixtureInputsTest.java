@@ -14,7 +14,6 @@ import org.junit.Test;
 /** Export only synthetic legal-profile inputs; external calculator computes the rolls. */
 public class WeaponFixtureInputsTest
 {
-
 	static GearCatalog.Levels max(Item... items)
 	{
 		var extra = new HashMap<String, Integer>();

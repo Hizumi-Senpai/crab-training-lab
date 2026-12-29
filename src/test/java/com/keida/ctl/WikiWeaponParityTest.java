@@ -13,7 +13,6 @@ import org.junit.Test;
 /** Compare a fixed attack to independently generated data, not an optimizer self-test. */
 public class WikiWeaponParityTest
 {
-
 	private static final double EPS = 1e-8;
 
 	private static double[] actual(String[] row)

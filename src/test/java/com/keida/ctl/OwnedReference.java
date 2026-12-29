@@ -8,7 +8,6 @@ import java.util.*;
 /** The earlier owned-gear search, kept to check the shared one against. */
 final class OwnedReference
 {
-
 	private OwnedReference() {}
 
 	static List<Result> rank(Collection<Gear> owned, Levels levels, TrainingMath.Skill skill, boolean shared, double uptime, Boost boost)
@@ -102,7 +101,6 @@ final class OwnedReference
 	// cannot prune an eventual complete set. No arbitrary top-N cutoff.
 	private static final class Frontier
 	{
-
 		final int attack, strength, moon, inq, obsidian, voidMask;
 		final List<Gear> kit;
 

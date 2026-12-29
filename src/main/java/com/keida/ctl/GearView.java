@@ -6,7 +6,6 @@ import javax.swing.*;
 /** The gear part of the sidebar: what is shown, the picture, how it compares, and what else fits a slot. */
 final class GearView extends JPanel
 {
-
 	final EquipmentGrid grid;
 	final ItemList items;
 	private final JButton back = new JButton("Back to best setup");

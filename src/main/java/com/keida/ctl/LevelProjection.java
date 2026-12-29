@@ -9,7 +9,6 @@ import java.util.*;
 /** Fixed-kit, fixed-stance projection with level breakpoints in the selected skill only. */
 final class LevelProjection
 {
-
 	private static final int[] THRESHOLDS = new int[100];
 
 	static
@@ -18,6 +17,59 @@ final class LevelProjection
 		{
 			THRESHOLDS[i] = xpForLevel(i);
 		}
+	}
+
+	static Projection melee(
+		CrabOptimizer.Result kit,
+		int xp,
+		int target,
+		Levels base,
+		Skill skill,
+		double uptime,
+		CrabOptimizer.Boost boost,
+		TrainingUpkeep.Prices prices,
+		double fixedUpkeep
+	)
+	{
+		return project(xp, target, base, skill, l ->
+		{
+			var lv = at(base, skill, l);
+			if (kit.gear.stream().anyMatch(g -> !lv.permits(g.entry)))
+			{
+				return null;
+			}
+			var r = CrabOptimizer.score(kit.gear, kit.style, lv, skill, uptime, boost);
+			return new Rate(r.xp, TrainingUpkeep.melee(r, prices, uptime) + fixedUpkeep);
+		});
+	}
+
+	/** Training time and supplies, level by level. Stops at a level where the kit can't be used, rather than skip it. */
+	static Projection project(int xp, int target, Levels base, Skill skill, java.util.function.IntFunction<Rate> calculate)
+	{
+		long left = remaining(xp, target);
+		if (left == 0)
+		{
+			return new Projection(true, 0, 0, 0);
+		}
+		int start = levelForXp(xp);
+		if (start != level(base, skill))
+		{
+			return new Projection(false, Double.NaN, Double.NaN, start);
+		}
+		double hours = 0,
+			cost = 0;
+		for (int l = start; l < target; l++)
+		{
+			var r = calculate.apply(l);
+			if (r == null || !Double.isFinite(r.xp) || r.xp <= 0)
+			{
+				return new Projection(false, Double.NaN, Double.NaN, l);
+			}
+			double segment = (THRESHOLDS[l + 1] - Math.max(xp, THRESHOLDS[l])) / r.xp;
+			hours += segment;
+			cost += Double.isFinite(r.upkeep) && r.upkeep >= 0 ? segment * r.upkeep : Double.NaN;
+		}
+		return new Projection(true, hours, cost, 0);
 	}
 
 	static int levelForXp(int xp)
@@ -34,24 +86,8 @@ final class LevelProjection
 		return i;
 	}
 
-	static Levels at(Levels base, Skill skill, int level)
-	{
-		Map<String, Integer> extra = new HashMap<>(base.extra);
-		extra.put(skill.name().toLowerCase(Locale.ROOT), level);
-		return new GearCatalog.Levels(
-			skill == Skill.ATTACK ? level : base.attack,
-			skill == Skill.STRENGTH ? level : base.strength,
-			skill == Skill.DEFENCE ? level : base.defence,
-			skill == Skill.RANGED ? level : base.ranged,
-			skill == Skill.MAGIC ? level : base.magic,
-			base.hp,
-			extra
-		);
-	}
-
 	static final class Rate
 	{
-
 		final double xp, upkeep;
 
 		Rate(double xp, double upkeep)
@@ -63,7 +99,6 @@ final class LevelProjection
 
 	static final class Projection
 	{
-
 		final boolean complete;
 		final double hours, consumption;
 		final int blockedLevel;
@@ -96,57 +131,19 @@ final class LevelProjection
 		}
 	}
 
-	/** Training time and supplies, level by level. Stops at a level where the kit can't be used, rather than skip it. */
-	static Projection project(int xp, int target, Levels base, Skill skill, java.util.function.IntFunction<Rate> calculate)
+	static Levels at(Levels base, Skill skill, int level)
 	{
-		long left = remaining(xp, target);
-		if (left == 0)
-		{
-			return new Projection(true, 0, 0, 0);
-		}
-		int start = levelForXp(xp);
-		if (start != level(base, skill))
-		{
-			return new Projection(false, Double.NaN, Double.NaN, start);
-		}
-		double hours = 0,
-			cost = 0;
-		for (int l = start; l < target; l++)
-		{
-			var r = calculate.apply(l);
-			if (r == null || !Double.isFinite(r.xp) || r.xp <= 0)
-			{
-				return new Projection(false, Double.NaN, Double.NaN, l);
-			}
-			double segment = (THRESHOLDS[l + 1] - Math.max(xp, THRESHOLDS[l])) / r.xp;
-			hours += segment;
-			cost += Double.isFinite(r.upkeep) && r.upkeep >= 0 ? segment * r.upkeep : Double.NaN;
-		}
-		return new Projection(true, hours, cost, 0);
-	}
-
-	static Projection melee(
-		CrabOptimizer.Result kit,
-		int xp,
-		int target,
-		Levels base,
-		Skill skill,
-		double uptime,
-		CrabOptimizer.Boost boost,
-		TrainingUpkeep.Prices prices,
-		double fixedUpkeep
-	)
-	{
-		return project(xp, target, base, skill, l ->
-		{
-			var lv = at(base, skill, l);
-			if (kit.gear.stream().anyMatch(g -> !lv.permits(g.entry)))
-			{
-				return null;
-			}
-			var r = CrabOptimizer.score(kit.gear, kit.style, lv, skill, uptime, boost);
-			return new Rate(r.xp, TrainingUpkeep.melee(r, prices, uptime) + fixedUpkeep);
-		});
+		Map<String, Integer> extra = new HashMap<>(base.extra);
+		extra.put(skill.name().toLowerCase(Locale.ROOT), level);
+		return new GearCatalog.Levels(
+			skill == Skill.ATTACK ? level : base.attack,
+			skill == Skill.STRENGTH ? level : base.strength,
+			skill == Skill.DEFENCE ? level : base.defence,
+			skill == Skill.RANGED ? level : base.ranged,
+			skill == Skill.MAGIC ? level : base.magic,
+			base.hp,
+			extra
+		);
 	}
 
 	static Projection style(

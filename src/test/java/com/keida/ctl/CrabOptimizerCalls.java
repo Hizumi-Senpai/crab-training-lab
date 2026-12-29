@@ -10,7 +10,6 @@ import java.util.*;
 /** Shorter forms of CrabOptimizer calls, used only by tests. */
 final class CrabOptimizerCalls
 {
-
 	private CrabOptimizerCalls() {}
 
 	static Result score(List<Gear> gear, Style style, Levels levels, TrainingMath.Skill skill, double uptime)

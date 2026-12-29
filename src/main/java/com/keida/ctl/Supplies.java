@@ -10,7 +10,6 @@ import net.runelite.client.ui.ColorScheme;
 /** "What to bring" for as long as the player wants to train, with the same layout for every style. */
 final class Supplies extends JPanel
 {
-
 	private static final double[] HOURS = { .5, 1, 2, 4 };
 	private static final int INVENTORY = 28;
 	private final JToggleButton[] times = new JToggleButton[HOURS.length];

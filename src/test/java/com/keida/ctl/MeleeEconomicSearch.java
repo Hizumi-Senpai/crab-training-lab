@@ -8,10 +8,8 @@ import java.util.*;
  * Every supported stance is scored; no XP-only weapon or accessory dominance. */
 final class MeleeEconomicSearch
 {
-
 	static final class Result
 	{
-
 		final boolean complete;
 		final long visited, scored;
 		final int sharedWeapons, peakPrefixes;
@@ -332,7 +330,6 @@ final class MeleeEconomicSearch
 
 	private static final class Prefix
 	{
-
 		final List<BudgetOptimizer.Choice> kit;
 		final int[] stats;
 		final List<Integer> effects;

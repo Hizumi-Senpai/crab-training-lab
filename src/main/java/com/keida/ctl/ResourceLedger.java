@@ -5,10 +5,8 @@ import java.util.*;
 /** What training uses up on average. Items and loaded charges are counted apart, and unknown stays unknown. */
 final class ResourceLedger implements TrainingResources.Sink
 {
-
 	static final class Line
 	{
-
 		final String key, label;
 		final int itemId;
 		final double rate;

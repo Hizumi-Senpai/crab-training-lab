@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class ReferenceReconciliationTest
 {
-
 	@Test
 	public void conditionalBarbedProxyMatchesRealItemArithmetic() throws Exception
 	{

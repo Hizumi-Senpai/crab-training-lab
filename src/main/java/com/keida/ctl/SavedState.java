@@ -8,7 +8,6 @@ import net.runelite.client.config.ConfigManager;
 /** Uses RuneLite's configuration storage, including its existing sync policy. */
 final class SavedState
 {
-
 	static final String GROUP = "combattraininglab",
 		BANK = "bankV1",
 		PREFS = "preferencesV1",
@@ -19,7 +18,6 @@ final class SavedState
 
 	static final class Bank
 	{
-
 		final long timestamp;
 		final Set<Integer> ids;
 
@@ -33,6 +31,21 @@ final class SavedState
 		{
 			return "1|" + timestamp + "|" + ids.stream().sorted().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
 		}
+	}
+
+	static boolean matchesProfile(
+		List<net.runelite.client.config.RuneScapeProfile> profiles,
+		String key,
+		long hash,
+		net.runelite.client.config.RuneScapeProfileType type
+	)
+	{
+		return key != null && profiles.stream().anyMatch(p -> key.equals(p.getKey()) && p.getAccountHash() == hash && p.getType() == type);
+	}
+
+	static Bank loadBank(ConfigManager config, String profile)
+	{
+		return profile == null ? null : readBank(config.getConfiguration(GROUP, profile, BANK));
 	}
 
 	static Bank readBank(String text)
@@ -79,21 +92,6 @@ final class SavedState
 		}
 	}
 
-	static boolean matchesProfile(
-		List<net.runelite.client.config.RuneScapeProfile> profiles,
-		String key,
-		long hash,
-		net.runelite.client.config.RuneScapeProfileType type
-	)
-	{
-		return key != null && profiles.stream().anyMatch(p -> key.equals(p.getKey()) && p.getAccountHash() == hash && p.getType() == type);
-	}
-
-	static Bank loadBank(ConfigManager config, String profile)
-	{
-		return profile == null ? null : readBank(config.getConfiguration(GROUP, profile, BANK));
-	}
-
 	static void saveBank(ConfigManager config, String profile, Bank bank)
 	{
 		if (profile != null && bank.ids.size() <= MAX_IDS)
@@ -104,7 +102,6 @@ final class SavedState
 
 	static final class Preferences
 	{
-
 		final Skill skill;
 		final int target, uptime;
 		final boolean fullKit, questGear;

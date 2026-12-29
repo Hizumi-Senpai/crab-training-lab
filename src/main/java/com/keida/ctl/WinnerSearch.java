@@ -10,7 +10,6 @@ import java.util.*;
  */
 abstract class WinnerSearch<I, W>
 {
-
 	static final long DEFAULT_LIMIT = 1_000_000,
 		EXTENDED_LIMIT = 10_000_000;
 	static final int DEFAULT_LIVE_KITS = 65_536;
@@ -25,7 +24,6 @@ abstract class WinnerSearch<I, W>
 
 	static final class Result<W>
 	{
-
 		final boolean complete, verified;
 		final String limitReason;
 		final long work;
@@ -93,7 +91,6 @@ abstract class WinnerSearch<I, W>
 	/** Accessory totals. guard is any extra stat an attack turns into damage. */
 	static class Sum
 	{
-
 		final long cost, repair;
 		final int accuracy, damage, guard, prayer, flags;
 
@@ -112,7 +109,6 @@ abstract class WinnerSearch<I, W>
 	/** One slot choice; second is set only for slots that are priced together. */
 	static final class Choice<I> extends Sum
 	{
-
 		final I first, second;
 
 		Choice(I first, I second, long cost, int accuracy, int damage, int guard, int prayer, long repair, int flags)
@@ -125,7 +121,6 @@ abstract class WinnerSearch<I, W>
 
 	static final class Partial<I> extends Sum
 	{
-
 		private final Partial<I> previous;
 		private final Choice<I> choice;
 		private double[] bound;
@@ -176,7 +171,6 @@ abstract class WinnerSearch<I, W>
 	/** Remaining slots, and what the slots from each depth onward can add. */
 	private static final class Slots<I>
 	{
-
 		List<List<Choice<I>>> choices;
 		Partial<I>[][] offence; // best offensive completions, ignoring budget
 		Prayer[] prayer, restoring; // any completion; only those with a restore boost
@@ -187,7 +181,6 @@ abstract class WinnerSearch<I, W>
 	/** Most prayer bonus obtainable for at most a given capital. */
 	private static final class Prayer
 	{
-
 		final long[] cost;
 		final int[] most;
 
@@ -237,7 +230,6 @@ abstract class WinnerSearch<I, W>
 	/** A fixed way to attack. Everything here except accessories is decided. */
 	abstract class Attack
 	{
-
 		final long cost;
 		/** True when running cost rises with accuracy or damage. */
 		final boolean offenceCosts;
@@ -273,7 +265,6 @@ abstract class WinnerSearch<I, W>
 
 	static final class Best<I>
 	{
-
 		double[] key;
 		WinnerSearch<I, ?>.Attack attack;
 		/** Accessories only; the attack holds its own weapon and ammunition. */
@@ -297,22 +288,8 @@ abstract class WinnerSearch<I, W>
 		}
 	}
 
-	private static int compare(double[] a, double[] b)
-	{
-		for (int i = 0; i < a.length; i++)
-		{
-			int c = Double.compare(a[i] + 0.0, b[i] + 0.0);
-			if (c != 0)
-			{
-				return c;
-			}
-		}
-		return 0;
-	}
-
 	private static final class Stopped extends RuntimeException
 	{
-
 		Stopped(String reason)
 		{
 			super(reason, null, false, false);
@@ -335,11 +312,6 @@ abstract class WinnerSearch<I, W>
 		this.limit = limit;
 		this.liveKits = liveKits;
 	}
-
-	abstract List<? extends Attack> attacks();
-
-	/** Full scoring and settlement; null when it disagrees with best.key. */
-	abstract W confirm(Goal goal, Best<I> best);
 
 	final Result<W> run()
 	{
@@ -370,14 +342,60 @@ abstract class WinnerSearch<I, W>
 		}
 	}
 
-	final void work(long units)
+	abstract List<? extends Attack> attacks();
+
+	private Best<I> solve(List<? extends Attack> attacks, Goal goal)
 	{
-		OtherStyleOptimizer.checkCancelled();
-		work += units;
-		if (work > limit)
+		var best = new Best<I>();
+		pass(attacks, goal, totals(goal), false, best);
+		// Breaks ties by running cost.
+		if (best.key != null && totals(goal) != Totals.ALL)
 		{
-			work = limit;
-			throw new Stopped("work limit");
+			pass(attacks, goal, Totals.ALL, true, best);
+		}
+		return best;
+	}
+
+	private void pass(List<? extends Attack> attacks, Goal goal, Totals totals, boolean ties, Best<I> best)
+	{
+		var open = new ArrayList<Attack>();
+		for (var attack : attacks)
+		{
+			Attack a = attack;
+			a.slots = slots(a, totals);
+			if (a.slots == null)
+			{
+				continue;
+			}
+			a.bound = bound(a, Partial.empty(), 0, goal, ties, best, true);
+			if (a.bound != null)
+			{
+				open.add(a);
+			}
+		}
+		open.sort((a, b) -> compare(a.bound, b.bound));
+		if (!ties)
+		{
+			// A quick narrow look first: with a good winner in hand, most attacks can be skipped. It never decides.
+			int tried = 0;
+			for (var attack : open)
+			{
+				if (best.improvedBy(attack.bound))
+				{
+					extend(attack, goal, false, best, 40);
+					if (++tried == 12)
+					{
+						break;
+					}
+				}
+			}
+		}
+		for (var attack : open)
+		{
+			if (best.improvedBy(attack.bound) && bound(attack, Partial.empty(), 0, goal, ties, best, false) != null)
+			{
+				extend(attack, goal, ties, best, 0);
+			}
 		}
 	}
 
@@ -483,16 +501,15 @@ abstract class WinnerSearch<I, W>
 		return s;
 	}
 
-	@SuppressWarnings("unchecked")
-	private static <I> Partial<I>[][] array(int n)
+	final void work(long units)
 	{
-		return (Partial<I>[][]) new Partial<?>[n][];
-	}
-
-	@SuppressWarnings("unchecked")
-	private static <I> Partial<I>[] row(List<Partial<I>> kits)
-	{
-		return (Partial<I>[]) kits.toArray(new Partial<?>[0]);
+		OtherStyleOptimizer.checkCancelled();
+		work += units;
+		if (work > limit)
+		{
+			work = limit;
+			throw new Stopped("work limit");
+		}
 	}
 
 	private static final Comparator<Sum> CHEAPEST = Comparator.comparingLong((Sum s) -> s.cost)
@@ -519,108 +536,16 @@ abstract class WinnerSearch<I, W>
 		return kept;
 	}
 
-	/** Smaller is better, first difference decides. Every goal ends with running cost. */
-	static double[] key(Goal goal, double xp, double cost, double upkeep, double minutes)
+	@SuppressWarnings("unchecked")
+	private static <I> Partial<I>[][] array(int n)
 	{
-		xp = steady(xp);
-		upkeep = steady(upkeep);
-		minutes = steady(minutes);
-		switch (goal)
-		{
-			case XP:
-				return new double[] { -xp, cost, upkeep };
-			case UPKEEP:
-				return new double[] { upkeep, -xp, cost };
-			case GP_PER_XP:
-				return new double[] { steady(TrainingEconomics.costPerMillion(xp, upkeep)), -xp, cost };
-			default:
-				return new double[] { -minutes, -xp, cost, upkeep };
-		}
+		return (Partial<I>[][]) new Partial<?>[n][];
 	}
 
-	/** Rounds, so that kits that are really equal count as equal. */
-	private static double steady(double v)
+	@SuppressWarnings("unchecked")
+	private static <I> Partial<I>[] row(List<Partial<I>> kits)
 	{
-		return Double.isInfinite(v) ? v : Math.rint(v * 1e6) / 1e6;
-	}
-
-	static boolean near(double a, double b)
-	{
-		return a == b || (Double.isFinite(a) && Double.isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.max(Math.abs(a), Math.abs(b))));
-	}
-
-	/** Compare a fully scored kit with the projected winner. */
-	static boolean confirms(Goal goal, Best<?> best, double xp, long cost, double upkeep, double minutes)
-	{
-		var actual = key(goal, xp, cost, Double.isFinite(upkeep) ? upkeep : Double.POSITIVE_INFINITY, minutes);
-		for (int i = 0; i < actual.length; i++)
-		{
-			if (!near(actual[i], best.key[i]) && !(Math.abs(actual[i] - best.key[i]) <= 2.5e-6))
-			{
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private static Totals totals(Goal goal)
-	{
-		return goal == Goal.XP ? Totals.XP : goal == Goal.PRAYER ? Totals.PRAYER : Totals.ALL;
-	}
-
-	private Best<I> solve(List<? extends Attack> attacks, Goal goal)
-	{
-		var best = new Best<I>();
-		pass(attacks, goal, totals(goal), false, best);
-		// Breaks ties by running cost.
-		if (best.key != null && totals(goal) != Totals.ALL)
-		{
-			pass(attacks, goal, Totals.ALL, true, best);
-		}
-		return best;
-	}
-
-	private void pass(List<? extends Attack> attacks, Goal goal, Totals totals, boolean ties, Best<I> best)
-	{
-		var open = new ArrayList<Attack>();
-		for (var attack : attacks)
-		{
-			Attack a = attack;
-			a.slots = slots(a, totals);
-			if (a.slots == null)
-			{
-				continue;
-			}
-			a.bound = bound(a, Partial.empty(), 0, goal, ties, best, true);
-			if (a.bound != null)
-			{
-				open.add(a);
-			}
-		}
-		open.sort((a, b) -> compare(a.bound, b.bound));
-		if (!ties)
-		{
-			// A quick narrow look first: with a good winner in hand, most attacks can be skipped. It never decides.
-			int tried = 0;
-			for (var attack : open)
-			{
-				if (best.improvedBy(attack.bound))
-				{
-					extend(attack, goal, false, best, 40);
-					if (++tried == 12)
-					{
-						break;
-					}
-				}
-			}
-		}
-		for (var attack : open)
-		{
-			if (best.improvedBy(attack.bound) && bound(attack, Partial.empty(), 0, goal, ties, best, false) != null)
-			{
-				extend(attack, goal, ties, best, 0);
-			}
-		}
+		return (Partial<I>[]) kits.toArray(new Partial<?>[0]);
 	}
 
 	/** The best this partial kit could become, or null if it can't win. quick accepts a rougher answer. */
@@ -716,6 +641,49 @@ abstract class WinnerSearch<I, W>
 		return best.improvedBy(k) ? k : null;
 	}
 
+	/** Rounds, so that kits that are really equal count as equal. */
+	private static double steady(double v)
+	{
+		return Double.isInfinite(v) ? v : Math.rint(v * 1e6) / 1e6;
+	}
+
+	private static Totals totals(Goal goal)
+	{
+		return goal == Goal.XP ? Totals.XP : goal == Goal.PRAYER ? Totals.PRAYER : Totals.ALL;
+	}
+
+	/** Smaller is better, first difference decides. Every goal ends with running cost. */
+	static double[] key(Goal goal, double xp, double cost, double upkeep, double minutes)
+	{
+		xp = steady(xp);
+		upkeep = steady(upkeep);
+		minutes = steady(minutes);
+		switch (goal)
+		{
+			case XP:
+				return new double[] { -xp, cost, upkeep };
+			case UPKEEP:
+				return new double[] { upkeep, -xp, cost };
+			case GP_PER_XP:
+				return new double[] { steady(TrainingEconomics.costPerMillion(xp, upkeep)), -xp, cost };
+			default:
+				return new double[] { -minutes, -xp, cost, upkeep };
+		}
+	}
+
+	private static int compare(double[] a, double[] b)
+	{
+		for (int i = 0; i < a.length; i++)
+		{
+			int c = Double.compare(a[i] + 0.0, b[i] + 0.0);
+			if (c != 0)
+			{
+				return c;
+			}
+		}
+		return 0;
+	}
+
 	private void extend(Attack attack, Goal goal, boolean ties, Best<I> best, int width)
 	{
 		var totals = ties ? Totals.ALL : totals(goal);
@@ -769,5 +737,27 @@ abstract class WinnerSearch<I, W>
 				best.set(kit.bound, attack, kit, null);
 			}
 		}
+	}
+
+	/** Full scoring and settlement; null when it disagrees with best.key. */
+	abstract W confirm(Goal goal, Best<I> best);
+
+	/** Compare a fully scored kit with the projected winner. */
+	static boolean confirms(Goal goal, Best<?> best, double xp, long cost, double upkeep, double minutes)
+	{
+		var actual = key(goal, xp, cost, Double.isFinite(upkeep) ? upkeep : Double.POSITIVE_INFINITY, minutes);
+		for (int i = 0; i < actual.length; i++)
+		{
+			if (!near(actual[i], best.key[i]) && !(Math.abs(actual[i] - best.key[i]) <= 2.5e-6))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	static boolean near(double a, double b)
+	{
+		return a == b || (Double.isFinite(a) && Double.isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.max(Math.abs(a), Math.abs(b))));
 	}
 }

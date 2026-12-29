@@ -3,7 +3,6 @@ package com.keida.ctl;
 /** Stops a search that would take too long or too much memory. A stopped search shows no result, never half of one. */
 final class XpSearchGuard
 {
-
 	private long work, kits;
 
 	XpSearchGuard()
@@ -19,7 +18,6 @@ final class XpSearchGuard
 
 	static final class Limit extends RuntimeException
 	{
-
 		Limit(String reason)
 		{
 			super(reason);

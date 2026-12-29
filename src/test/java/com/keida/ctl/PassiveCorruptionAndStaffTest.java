@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class PassiveCorruptionAndStaffTest
 {
-
 	static final int SHARDS = 23962;
 	static final GearCatalog.Levels LV = new GearCatalog.Levels(
 		99,

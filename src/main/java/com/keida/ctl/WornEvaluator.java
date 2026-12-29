@@ -10,7 +10,6 @@ import java.util.*;
 /** Pure one-kit path. No bank, price-based equipment selection or global optimizer. */
 final class WornEvaluator
 {
-
 	enum Status
 	{
 		MODELED,
@@ -21,14 +20,7 @@ final class WornEvaluator
 	// Items that only count when they're worn; no search ever suggests them.
 	private static final class Raw
 	{
-
 		static final Map<Integer, Item> ACCESSORIES = load("worn-accessory-stats.tsv");
-	}
-
-	private static Item observedAccessory(int id, GearSlot slot)
-	{
-		var item = Raw.ACCESSORIES.get(id);
-		return item != null && (slot == null || item.slot == slot) ? item : null;
 	}
 
 	final Status status;
@@ -40,11 +32,6 @@ final class WornEvaluator
 		this.plan = plan;
 		status = plan == null ? Status.NO_LEGAL_SETUP : omitted.isEmpty() ? Status.MODELED : Status.PARTIAL;
 		description = detail + (omitted.isEmpty() ? "" : "<br>Not fully counted: " + String.join(", ", omitted));
-	}
-
-	private static String name(int id)
-	{
-		return ITEMS.containsKey(id) ? ITEMS.get(id).label() : GearCatalog.ITEMS.containsKey(id) ? GearCatalog.ITEMS.get(id).name : "item " + id;
 	}
 
 	static WornEvaluator evaluate(
@@ -213,5 +200,16 @@ final class WornEvaluator
 				? "No legal worn setup for selection"
 				: "Worn · modeled estimate" + supply + (potion || prayers != PrayerBonuses.NONE || lv.has("ctl_atlatl_boost") ? "<br>Assumed boosts" : "")
 		);
+	}
+
+	private static Item observedAccessory(int id, GearSlot slot)
+	{
+		var item = Raw.ACCESSORIES.get(id);
+		return item != null && (slot == null || item.slot == slot) ? item : null;
+	}
+
+	private static String name(int id)
+	{
+		return ITEMS.containsKey(id) ? ITEMS.get(id).label() : GearCatalog.ITEMS.containsKey(id) ? GearCatalog.ITEMS.get(id).name : "item " + id;
 	}
 }

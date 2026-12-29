@@ -3,23 +3,10 @@ package com.keida.ctl;
 /** Slider stops. Close together where most players shop, wider further up. */
 final class BudgetScale
 {
-
 	static final long UNLIMITED = Long.MAX_VALUE;
 	private static final int[] MILLIONS = { 0, 1, 2, 3, 5, 10, 15, 20, 35, 50, 75, 100, 150, 200, 300, 400, 500, 700, 1000 };
 
-	static int last()
-	{
-		return MILLIONS.length;
-	}
-
-	static long at(int index)
-	{
-		if (index < 0 || index > last())
-		{
-			throw new IllegalArgumentException("budget slider index");
-		}
-		return index == last() ? UNLIMITED : MILLIONS[index] * 1_000_000L;
-	}
+	private BudgetScale() {}
 
 	// A small custom budget must not look like "Owned / Free" on the slider.
 	static int position(long gp)
@@ -34,6 +21,20 @@ final class BudgetScale
 			i++;
 		}
 		return i;
+	}
+
+	static int last()
+	{
+		return MILLIONS.length;
+	}
+
+	static long at(int index)
+	{
+		if (index < 0 || index > last())
+		{
+			throw new IllegalArgumentException("budget slider index");
+		}
+		return index == last() ? UNLIMITED : MILLIONS[index] * 1_000_000L;
 	}
 
 	static String label(long gp)
@@ -66,6 +67,4 @@ final class BudgetScale
 		}
 		return String.format(java.util.Locale.US, "%.0f", gp);
 	}
-
-	private BudgetScale() {}
 }

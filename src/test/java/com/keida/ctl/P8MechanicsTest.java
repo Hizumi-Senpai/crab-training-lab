@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class P8MechanicsTest
 {
-
 	private static CrabOptimizer.Gear gear(int id, int crush, int str, int def)
 	{
 		return new CrabOptimizer.Gear(ITEMS.get(id), 0, crush, crush, str, def, def, def, def, 0);

@@ -20,7 +20,6 @@ import org.junit.Test;
  * every weapon in the catalogs with varied kits, levels, prayers and settings. */
 public class CrabCalculatorParityTest
 {
-
 	static final MonsterStats CRAB = new MonsterStats(14779, "Gemstone Crab", "", 160, 50000, 5, 1, 1, 0, MonsterDefences.ZERO, List.of(), false, "", 0);
 	static final List<String> FAMILIES = List.of(
 		"void ",
@@ -131,7 +130,6 @@ public class CrabCalculatorParityTest
 
 	private final class State
 	{
-
 		final int atk = level(),
 			str = level(),
 			rng = level(),

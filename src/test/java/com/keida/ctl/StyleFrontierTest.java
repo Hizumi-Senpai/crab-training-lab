@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class StyleFrontierTest
 {
-
 	@Test
 	public void equalPriceDoesNotDiscardLowerUpkeep()
 	{

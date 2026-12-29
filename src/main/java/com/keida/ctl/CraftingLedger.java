@@ -9,7 +9,6 @@ import java.util.*;
 /** Read-only material quantities, shared by every proposed item in a single kit. */
 final class CraftingLedger
 {
-
 	static final int TEARS = 31111,
 		SHARDS = 23962,
 		ARMOUR_SEED = 23956,
@@ -43,19 +42,9 @@ final class CraftingLedger
 	);
 	static final String ACTIVE = "ctl_material_ledger";
 
-	static String key(int id)
-	{
-		return "ctl_material_" + id;
-	}
-
 	static boolean active(Levels lv)
 	{
 		return lv.has(ACTIVE);
-	}
-
-	static int count(Levels lv, int id)
-	{
-		return Math.max(0, lv.get(key(id)));
 	}
 
 	/** Only what a recipe could use. Otherwise every rune spent would restart the searches. */
@@ -69,120 +58,6 @@ final class CraftingLedger
 	static boolean recipe(int id)
 	{
 		return treadsMask(id) > 0 || id == 31106 || crystalComponent(id) || id == 31113;
-	}
-
-	static long add(long a, long b)
-	{
-		return a < 0 || b < 0 || a == Long.MAX_VALUE || b == Long.MAX_VALUE || a > Long.MAX_VALUE - b ? Long.MAX_VALUE : a + b;
-	}
-
-	static long buy(Map<Integer, Long> prices, int id, int qty)
-	{
-		if (qty <= 0)
-		{
-			return 0;
-		}
-		long p = prices.getOrDefault(id, 0L);
-		if (p <= 0 || p > Long.MAX_VALUE / qty)
-		{
-			return Long.MAX_VALUE;
-		}
-		return p * qty;
-	}
-
-	static long treads(int id, Set<Integer> owned, Map<Integer, Long> prices, Levels lv, int tears)
-	{
-		if (id == 0)
-		{
-			return 0;
-		}
-		int mask = treadsMask(id);
-		if (mask <= 0 || !CraftingFacts.canUpgradeTreads(lv))
-		{
-			return Long.MAX_VALUE;
-		}
-		long best = Long.MAX_VALUE;
-		for (int base : CraftingFacts.TREAD_STATES)
-		{
-			int installed = treadsMask(base);
-			if ((installed & mask) != installed || (base != 31088 && !owned.contains(base)))
-			{
-				continue;
-			}
-			int missing = mask & ~installed;
-			long cost = owned.contains(base) ? 0 : buy(prices, 31088, 1);
-			for (int j = 0; j < 3; j++)
-			{
-				if ((missing & (1 << j)) != 0)
-				{
-					int boot = CraftingFacts.componentBoot(j);
-					cost = add(cost, owned.contains(boot) ? 0 : buy(prices, boot, 1));
-				}
-			}
-			cost = add(cost, buy(prices, TEARS, Math.max(0, CraftingFacts.tears(missing) - tears)));
-			best = Math.min(best, cost);
-		}
-		return best;
-	}
-
-	static long bootsAndGloves(int boots, boolean gloves, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
-	{
-		return bootsAndGloves(boots, gloves, owned, prices, lv, 0);
-	}
-
-	static long bootsAndGloves(int boots, boolean gloves, Set<Integer> owned, Map<Integer, Long> prices, Levels lv, int reservedTears)
-	{
-		int tears = Math.max(0, count(lv, TEARS) - reservedTears);
-		long direct = add(treads(boots, owned, prices, lv, tears), gloves ? buy(prices, 31106, 1) : 0);
-		if (!gloves || !owned.contains(31109) || !CraftingFacts.canCraftGloves(lv))
-		{
-			return direct;
-		}
-		// All tears cost the same, so it doesn't matter which item gets them first.
-		long craft = owned.contains(19544) ? 0 : buy(prices, 19544, 1);
-		craft = add(craft, buy(prices, TEARS, Math.max(0, CraftingFacts.GLOVE_TEARS - tears)));
-		craft = add(craft, treads(boots, owned, prices, lv, Math.max(0, tears - CraftingFacts.GLOVE_TEARS)));
-		return Math.min(direct, craft);
-	}
-
-	static long crystals(Collection<Integer> ids, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
-	{
-		int seeds = 0,
-			enhanced = 0,
-			shards = 0;
-		for (int id : ids)
-		{
-			// A depleted item needs one shard, not a second set of seeds or creation fees.
-			if (inactiveCrystal(id) > 0 && owned.contains(inactiveCrystal(id)))
-			{
-				shards++;
-				continue;
-			}
-			var recipe = CraftingFacts.Crystal.of(id);
-			if (recipe == null)
-			{
-				return Long.MAX_VALUE;
-			}
-			if (recipe.seed == ENHANCED_SEED)
-			{
-				enhanced += recipe.seeds;
-			}
-			else
-			{
-				seeds += recipe.seeds;
-			}
-			shards += recipe.shards(lv);
-		}
-		long cost = buy(prices, ARMOUR_SEED, Math.max(0, seeds - count(lv, ARMOUR_SEED)));
-		cost = add(cost, buy(prices, ENHANCED_SEED, Math.max(0, enhanced - Math.max(count(lv, ENHANCED_SEED), owned.contains(ENHANCED_SEED) ? 1 : 0))));
-		int deficit = Math.max(0, shards - count(lv, SHARDS));
-		if (deficit > 0)
-		{
-			// Same documented prorated enhanced teleport seed exchange valuation as before.
-			long raw = buy(prices, 23959, deficit);
-			cost = add(cost, raw == Long.MAX_VALUE ? raw : raw / 150 + (raw % 150 == 0 ? 0 : 1));
-		}
-		return cost;
 	}
 
 	static long cost(Map<GearSlot, OtherStyleOptimizer.Item> kit, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
@@ -242,13 +117,136 @@ final class CraftingLedger
 		return add(add(total, shared), crystals(crystal, owned, prices, lv));
 	}
 
+	static long bootsAndGloves(int boots, boolean gloves, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
+	{
+		return bootsAndGloves(boots, gloves, owned, prices, lv, 0);
+	}
+
+	static long bootsAndGloves(int boots, boolean gloves, Set<Integer> owned, Map<Integer, Long> prices, Levels lv, int reservedTears)
+	{
+		int tears = Math.max(0, count(lv, TEARS) - reservedTears);
+		long direct = add(treads(boots, owned, prices, lv, tears), gloves ? buy(prices, 31106, 1) : 0);
+		if (!gloves || !owned.contains(31109) || !CraftingFacts.canCraftGloves(lv))
+		{
+			return direct;
+		}
+		// All tears cost the same, so it doesn't matter which item gets them first.
+		long craft = owned.contains(19544) ? 0 : buy(prices, 19544, 1);
+		craft = add(craft, buy(prices, TEARS, Math.max(0, CraftingFacts.GLOVE_TEARS - tears)));
+		craft = add(craft, treads(boots, owned, prices, lv, Math.max(0, tears - CraftingFacts.GLOVE_TEARS)));
+		return Math.min(direct, craft);
+	}
+
+	static int count(Levels lv, int id)
+	{
+		return Math.max(0, lv.get(key(id)));
+	}
+
+	static String key(int id)
+	{
+		return "ctl_material_" + id;
+	}
+
+	static long treads(int id, Set<Integer> owned, Map<Integer, Long> prices, Levels lv, int tears)
+	{
+		if (id == 0)
+		{
+			return 0;
+		}
+		int mask = treadsMask(id);
+		if (mask <= 0 || !CraftingFacts.canUpgradeTreads(lv))
+		{
+			return Long.MAX_VALUE;
+		}
+		long best = Long.MAX_VALUE;
+		for (int base : CraftingFacts.TREAD_STATES)
+		{
+			int installed = treadsMask(base);
+			if ((installed & mask) != installed || (base != 31088 && !owned.contains(base)))
+			{
+				continue;
+			}
+			int missing = mask & ~installed;
+			long cost = owned.contains(base) ? 0 : buy(prices, 31088, 1);
+			for (int j = 0; j < 3; j++)
+			{
+				if ((missing & (1 << j)) != 0)
+				{
+					int boot = CraftingFacts.componentBoot(j);
+					cost = add(cost, owned.contains(boot) ? 0 : buy(prices, boot, 1));
+				}
+			}
+			cost = add(cost, buy(prices, TEARS, Math.max(0, CraftingFacts.tears(missing) - tears)));
+			best = Math.min(best, cost);
+		}
+		return best;
+	}
+
+	static long crystals(Collection<Integer> ids, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
+	{
+		int seeds = 0,
+			enhanced = 0,
+			shards = 0;
+		for (int id : ids)
+		{
+			// A depleted item needs one shard, not a second set of seeds or creation fees.
+			if (inactiveCrystal(id) > 0 && owned.contains(inactiveCrystal(id)))
+			{
+				shards++;
+				continue;
+			}
+			var recipe = CraftingFacts.Crystal.of(id);
+			if (recipe == null)
+			{
+				return Long.MAX_VALUE;
+			}
+			if (recipe.seed == ENHANCED_SEED)
+			{
+				enhanced += recipe.seeds;
+			}
+			else
+			{
+				seeds += recipe.seeds;
+			}
+			shards += recipe.shards(lv);
+		}
+		long cost = buy(prices, ARMOUR_SEED, Math.max(0, seeds - count(lv, ARMOUR_SEED)));
+		cost = add(cost, buy(prices, ENHANCED_SEED, Math.max(0, enhanced - Math.max(count(lv, ENHANCED_SEED), owned.contains(ENHANCED_SEED) ? 1 : 0))));
+		int deficit = Math.max(0, shards - count(lv, SHARDS));
+		if (deficit > 0)
+		{
+			// Same documented prorated enhanced teleport seed exchange valuation as before.
+			long raw = buy(prices, 23959, deficit);
+			cost = add(cost, raw == Long.MAX_VALUE ? raw : raw / 150 + (raw % 150 == 0 ? 0 : 1));
+		}
+		return cost;
+	}
+
+	static long add(long a, long b)
+	{
+		return a < 0 || b < 0 || a == Long.MAX_VALUE || b == Long.MAX_VALUE || a > Long.MAX_VALUE - b ? Long.MAX_VALUE : a + b;
+	}
+
+	static long buy(Map<Integer, Long> prices, int id, int qty)
+	{
+		if (qty <= 0)
+		{
+			return 0;
+		}
+		long p = prices.getOrDefault(id, 0L);
+		if (p <= 0 || p > Long.MAX_VALUE / qty)
+		{
+			return Long.MAX_VALUE;
+		}
+		return p * qty;
+	}
+
 	/**
 	 * Material counts, never saved. Outside the bank, what leaves the inventory is subtracted and withdrawals aren't
 	 * counted twice.
 	 */
 	static final class Snapshot
 	{
-
 		private Map<Integer, Integer> combined = Map.of(),
 			previousInventory = Map.of();
 		private boolean scanned;

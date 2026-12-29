@@ -10,10 +10,8 @@ import java.util.*;
 /** Fixed-kit single-slot comparisons, unlike the full-loadout optimizer. */
 final class SlotAlternatives
 {
-
 	static final class Option
 	{
-
 		final Gear item;
 		final long cost;
 		final Result result;
@@ -63,12 +61,19 @@ final class SlotAlternatives
 		return fromWeaponPlans(base, BudgetOptimizer.detailed(owned, ownedIds, quotes, levels, skill, shared, uptime, boost, budget, futureLevels).weapons);
 	}
 
-	/** Untradeable capes that are earned; null for anything else. */
-	static Gear reward(int id)
+	static List<Option> fromWeaponPlans(Result base, List<BudgetOptimizer.Plan> plans)
 	{
-		var entry = id == 6570 || id == 21295 ? ITEMS.get(id) : null;
-		int bonus = id == 21295 ? 4 : 1;
-		return entry == null ? null : new Gear(entry, bonus, bonus, bonus, id == 21295 ? 8 : 4);
+		var out = new ArrayList<Option>();
+		for (var plan : plans)
+		{
+			var weapon = plan.result.gear.get(0);
+			if (equivalentId(weapon.entry.id) == equivalentId(base.gear.get(0).entry.id))
+			{
+				continue;
+			}
+			out.add(new Option(weapon, plan.cost, plan.result, true, plan.purchases));
+		}
+		return List.copyOf(out);
 	}
 
 	static List<Option> capeRewards(Result base, Set<Integer> owned, Levels levels, Skill skill, boolean shared, double uptime, Boost boost)
@@ -104,19 +109,12 @@ final class SlotAlternatives
 		return out;
 	}
 
-	static List<Option> fromWeaponPlans(Result base, List<BudgetOptimizer.Plan> plans)
+	/** Untradeable capes that are earned; null for anything else. */
+	static Gear reward(int id)
 	{
-		var out = new ArrayList<Option>();
-		for (var plan : plans)
-		{
-			var weapon = plan.result.gear.get(0);
-			if (equivalentId(weapon.entry.id) == equivalentId(base.gear.get(0).entry.id))
-			{
-				continue;
-			}
-			out.add(new Option(weapon, plan.cost, plan.result, true, plan.purchases));
-		}
-		return List.copyOf(out);
+		var entry = id == 6570 || id == 21295 ? ITEMS.get(id) : null;
+		int bonus = id == 21295 ? 4 : 1;
+		return entry == null ? null : new Gear(entry, bonus, bonus, bonus, id == 21295 ? 8 : 4);
 	}
 
 	static List<Option> compare(

@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class ReleaseLifecycleTest
 {
-
 	@Test
 	public void queuedOldAccountPublicationIsDiscarded()
 	{

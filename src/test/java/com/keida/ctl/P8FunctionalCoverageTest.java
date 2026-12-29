@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class P8FunctionalCoverageTest
 {
-
 	@Test
 	public void ordinaryCrossbowsDoNotFireGemTippedBolts()
 	{

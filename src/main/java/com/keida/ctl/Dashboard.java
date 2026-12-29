@@ -9,7 +9,6 @@ import net.runelite.client.ui.ColorScheme;
 /** Shared by every training style: estimated and real rate, gear view and budget. */
 final class Dashboard extends JPanel
 {
-
 	enum View
 	{
 		WORN,
@@ -131,7 +130,6 @@ final class Dashboard extends JPanel
 	/** Under each slider stop: a small dot, or a gold bar where the gear improves. */
 	private static final class Mark extends JLabel
 	{
-
 		private boolean upgrade;
 
 		Mark()

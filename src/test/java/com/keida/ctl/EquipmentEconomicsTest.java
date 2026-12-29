@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class EquipmentEconomicsTest
 {
-
 	static final GearCatalog.Levels MAX = new GearCatalog.Levels(
 		99,
 		99,

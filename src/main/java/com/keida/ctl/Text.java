@@ -6,7 +6,6 @@ import java.util.*;
 /** Longer sidebar explanations and unlock conditions, kept in text.tsv and unlocks.tsv. */
 final class Text
 {
-
 	private static final Map<String, String> ENTRIES = new HashMap<>();
 	private static final Map<String, String> UNLOCKS = new HashMap<>();
 

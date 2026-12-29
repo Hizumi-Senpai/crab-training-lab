@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class RateLayoutTest
 {
-
 	@Test
 	public void actualTimeFollowsRateAndTarget()
 	{

@@ -8,7 +8,6 @@ import java.util.*;
 /** Shorter forms of SlotAlternatives calls, used only by tests. */
 final class SlotAlternativesCalls
 {
-
 	private SlotAlternativesCalls() {}
 
 	static List<Option> optimizedWeapons(

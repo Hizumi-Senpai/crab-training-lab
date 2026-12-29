@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class TrainingResourcesTest
 {
-
 	private static double rate(ResourceLedger ledger, String key)
 	{
 		return ledger

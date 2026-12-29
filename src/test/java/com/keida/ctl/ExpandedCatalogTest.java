@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class ExpandedCatalogTest
 {
-
 	private static final Levels MAX = new Levels(99, 99, 99, 99, 99, 99);
 
 	static Entry get(int id)

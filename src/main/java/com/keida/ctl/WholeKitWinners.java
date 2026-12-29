@@ -7,13 +7,11 @@ import java.util.*;
 /** The sidebar's kit comparison: up to four winners, or why there are none. */
 final class WholeKitWinners<W>
 {
-
 	/** The melee panel has no extended option, so it gets more headroom. */
 	static final long MELEE_LIMIT = 3_000_000;
 
 	static final class StyleKit
 	{
-
 		final StyleScoring.Plan plan;
 		final double prayerMinutes, upkeep;
 
@@ -27,7 +25,6 @@ final class WholeKitWinners<W>
 
 	static final class MeleeKit
 	{
-
 		final BudgetOptimizer.Plan plan;
 		final double upkeep, prayerMinutes;
 

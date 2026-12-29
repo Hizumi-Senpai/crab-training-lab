@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class CrabOptimizerTest
 {
-
 	private static final Levels L = new Levels(80, 80, 80, 80, 80, 80);
 
 	private static CrabOptimizer.Gear gear(int id, int stab, int slash, int crush, int str)

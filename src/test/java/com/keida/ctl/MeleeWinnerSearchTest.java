@@ -10,7 +10,6 @@ import org.junit.Test;
 /** Every winner is compared with MeleeEconomicSearch, compression disabled. */
 public class MeleeWinnerSearchTest
 {
-
 	private static MeleeWinnerSearch search(
 		MeleeFixture f,
 		Levels lv,

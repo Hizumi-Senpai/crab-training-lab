@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class WikiStyleParityTest
 {
-
 	@Test
 	public void pinnedDirectAttacks() throws Exception
 	{

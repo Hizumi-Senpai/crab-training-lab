@@ -3,7 +3,6 @@ package com.keida.ctl;
 /** Pure training calculations. DPS means damage which actually awards melee XP. */
 public final class TrainingMath
 {
-
 	public enum Skill
 	{
 		ATTACK,
@@ -46,6 +45,15 @@ public final class TrainingMath
 
 	private TrainingMath() {}
 
+	public static long remaining(int currentXp, int level)
+	{
+		if (currentXp < 0 || currentXp > 200_000_000)
+		{
+			throw new IllegalArgumentException("invalid XP");
+		}
+		return Math.max(0L, (long) xpForLevel(level) - currentXp);
+	}
+
 	public static int xpForLevel(int level)
 	{
 		if (level < 1 || level > 99)
@@ -58,15 +66,6 @@ public final class TrainingMath
 			points += (int) Math.floor(i + 300 * Math.pow(2, i / 7.0));
 		}
 		return points / 4;
-	}
-
-	public static long remaining(int currentXp, int level)
-	{
-		if (currentXp < 0 || currentXp > 200_000_000)
-		{
-			throw new IllegalArgumentException("invalid XP");
-		}
-		return Math.max(0L, (long) xpForLevel(level) - currentXp);
 	}
 
 	public static double xpPerHour(Skill skill, Stance stance, double dps, double multiplier, double uptime)
@@ -88,15 +87,6 @@ public final class TrainingMath
 		return dps * 3600 * 4 * multiplier * uptime * stance.share(skill);
 	}
 
-	public static double hours(long remaining, double rate)
-	{
-		if (remaining < 0 || !Double.isFinite(rate) || rate < 0)
-		{
-			throw new IllegalArgumentException("invalid rate");
-		}
-		return remaining == 0 ? 0 : rate == 0 ? Double.POSITIVE_INFINITY : remaining / rate;
-	}
-
 	public static double hoursSaved(long remaining, double baseline, double alternative)
 	{
 		if (baseline <= 0 || alternative <= 0)
@@ -104,6 +94,15 @@ public final class TrainingMath
 			return Double.NaN;
 		}
 		return hours(remaining, baseline) - hours(remaining, alternative);
+	}
+
+	public static double hours(long remaining, double rate)
+	{
+		if (remaining < 0 || !Double.isFinite(rate) || rate < 0)
+		{
+			throw new IllegalArgumentException("invalid rate");
+		}
+		return remaining == 0 ? 0 : rate == 0 ? Double.POSITIVE_INFINITY : remaining / rate;
 	}
 
 	public static double gpPerHourSaved(long netGp, double hoursSaved)

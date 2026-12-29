@@ -26,7 +26,6 @@ import net.runelite.client.util.LinkBrowser;
 
 class TrainingPanel extends PluginPanel
 {
-
 	private final Dashboard dash = new Dashboard();
 	private final JSpinner target = dash.level;
 	private String shownMode = "Strength/0";

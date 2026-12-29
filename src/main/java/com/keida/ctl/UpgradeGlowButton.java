@@ -8,7 +8,6 @@ import net.runelite.client.ui.ColorScheme;
 /** A gear slot. Rays behind the item invite a click; a short flash shows that it changed. */
 final class UpgradeGlowButton extends JButton
 {
-
 	private static final int RAYS = 12;
 	private int item, flash;
 	private final Timer fade = new Timer(60, e ->

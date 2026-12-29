@@ -11,7 +11,6 @@ import org.junit.Test;
 
 public class BudgetOptimizerTest
 {
-
 	private static List<BudgetOptimizer.Plan> run(List<CrabOptimizer.Gear> owned, List<UpgradePlanner.Quote> quotes, long budget)
 	{
 		var ids = new HashSet<Integer>();

@@ -6,7 +6,6 @@ import java.util.*;
 /** Live containers plus optional remembered bank snapshot; no account names. */
 final class EquipmentSnapshot
 {
-
 	final Set<Integer> bank, worn, inventory;
 	final boolean bankScanned;
 	final long bankTimestamp;

@@ -14,7 +14,6 @@ import java.util.*;
  */
 final class RangedWinnerSearch extends StyleWinnerSearch
 {
-
 	private static final List<GearSlot> ARMOUR = List.of(GearSlot.HEAD, GearSlot.LEGS, GearSlot.BODY);
 	private static final int HOPPER = 32879;
 	private static final Item[] CRYSTAL = {
@@ -49,173 +48,10 @@ final class RangedWinnerSearch extends StyleWinnerSearch
 		return q.ledger && crystalComponent(i.id) && !owns(q.owned, i.id);
 	}
 
-	final class Shot extends StyleAttack
-	{
-
-		final Object cape;
-		final Map<Item, Object> capes;
-		final boolean hopper, mayHop, crystal;
-		final int craft;
-
-		private Shot(
-			long cost,
-			Item weapon,
-			Item ammo,
-			RangedStance stance,
-			SetBonus set,
-			Map<GearSlot, Item> pieces,
-			Item cape,
-			Map<Item, Object> capes,
-			Item hopper,
-			int craft
-		)
-		{
-			super(cost, weapon, ammo, null, stance, set, pieces, cape, hopper);
-			this.capes = capes;
-			this.cape = capes.get(cape);
-			this.hopper = hopper != null;
-			mayHop = mayHop(weapon);
-			this.craft = craft;
-			String n = weapon.plainName;
-			crystal = n.contains("crystal bow") || n.contains("bow of faerdhinen");
-		}
-
-		/** guard: 1 helm, 2 legs, 3 body, as the crystal bow bonus counts them. */
-		@Override
-		double xp(int flags, int extraAccuracy, int extraDamage, int guard)
-		{
-			var kit = fixed;
-			if (guard > 0)
-			{
-				kit = new EnumMap<>(fixed);
-				if (guard == 1 || guard == 4 || guard == 6)
-				{
-					kit.put(GearSlot.HEAD, CRYSTAL[0]);
-				}
-				if (guard == 2 || guard >= 5)
-				{
-					kit.put(GearSlot.LEGS, CRYSTAL[1]);
-				}
-				if (guard >= 3)
-				{
-					kit.put(GearSlot.BODY, CRYSTAL[2]);
-				}
-			}
-			return scored(kit, guard, accuracy + extraAccuracy, damage + extraDamage);
-		}
-
-		@Override
-		boolean flagsCombine()
-		{
-			return true;
-		}
-
-		@Override
-		List<Object> slotKey()
-		{
-			return Arrays.asList(twoHanded, set, cape, capes, weapon.atlatl(), hopper, mayHop, crystal, craft);
-		}
-
-		@Override
-		List<List<Choice<Item>>> choices()
-		{
-			return RangedWinnerSearch.this.choices(this);
-		}
-	}
-
-	@Override
-	int accuracy(Item i)
-	{
-		return i.gear.getOffensive().getRanged();
-	}
-
-	/** Atlatls use melee Strength. */
-	@Override
-	int damage(Item i, StyleAttack a)
-	{
-		return a.weapon.atlatl() ? i.gear.getBonuses().getStrength() : i.gear.getBonuses().getRangedStrength();
-	}
-
 	@Override
 	Item statsOnly(int accuracy, int damage)
 	{
 		return synthetic("R", "stats only", "feet", accuracy, damage, 0, 0, damage);
-	}
-
-	@Override
-	long repair(Item i)
-	{
-		String n = i.plainName;
-		if (!n.startsWith("crystal helm") && !n.startsWith("crystal body") && !n.startsWith("crystal legs"))
-		{
-			return super.repair(i);
-		}
-		int hits = q.lv.extra.getOrDefault("ctl_crystal_hits", -1);
-		long seed = q.prices.getOrDefault(23959, 0L);
-		// One seed is worth 15,000 charges; one is used per hit taken.
-		return hits == 0 ? 0 : hits < 0 || seed <= 0 || seed > UNPRICED / 3 / hits ? UNPRICED : 3 * hits * seed;
-	}
-
-	private static boolean mayHop(Item weapon)
-	{
-		return !weapon.gear.isTwoHanded() && weapon.gear.getCategory().equalsIgnoreCase("Crossbow");
-	}
-
-	/** What a cape does besides stats: how much ammo it saves, the quiver's bonus, and whether that uses splinters. */
-	private Object behaviour(Item cape, Item weapon, Item ammo)
-	{
-		boolean saves = ammo == null ? weapon.thrown() && !weapon.chin() : ammo.id != 4740 && !weapon.salamander();
-		var kit = new EnumMap<GearSlot, Item>(GearSlot.class);
-		kit.put(GearSlot.WEAPON, weapon);
-		if (ammo != null)
-		{
-			kit.put(GearSlot.AMMO, ammo);
-		}
-		if (cape != null)
-		{
-			kit.put(GearSlot.CAPE, cape);
-		}
-		boolean quiver = DpsCalculator.quiverApplies(loadout(kit));
-		return List.of(saves ? recovery(cape, q.lv) : 1.0, quiver, quiver && cape.id == 28951 && !weapon.venator());
-	}
-
-	/** Ordinary projectiles differ only in stats and price; drop worse ones. */
-	private List<Item> projectiles(Item weapon)
-	{
-		var rows = new ArrayList<>(StyleIndex.of(true).projectiles(weapon));
-		rows.removeIf(a -> !candidates.costs.containsKey(a) || (q.ammo != 0 && a.id != q.ammo));
-		var out = new ArrayList<Item>();
-		next: for (var a : rows)
-		{
-			for (var b : rows)
-			{
-				if (a != b && family(a).equals(family(b)) && covers(b, a) && (!covers(a, b) || b.id < a.id))
-				{
-					continue next;
-				}
-			}
-			out.add(a);
-		}
-		return out;
-	}
-
-	private static Object family(Item a)
-	{
-		String n = a.plainName;
-		return n.endsWith("(e)") || a.id == 4740 ? a.id : List.of(n.startsWith("seeking "), n.contains("arrow") || n.contains("bolt"));
-	}
-
-	private boolean covers(Item a, Item b)
-	{
-		double p = price(q.prices, a.id),
-			r = price(q.prices, b.id);
-		return (
-			(p <= r || Double.isNaN(r)) &&
-			accuracy(a) >= accuracy(b) &&
-			a.gear.getBonuses().getRangedStrength() >= b.gear.getBonuses().getRangedStrength() &&
-			a.gear.getBonuses().getStrength() >= b.gear.getBonuses().getStrength() &&
-			a.gear.getBonuses().getPrayer() >= b.gear.getBonuses().getPrayer()
-		);
 	}
 
 	@Override
@@ -295,6 +131,142 @@ final class RangedWinnerSearch extends StyleWinnerSearch
 		return out;
 	}
 
+	/** Ordinary projectiles differ only in stats and price; drop worse ones. */
+	private List<Item> projectiles(Item weapon)
+	{
+		var rows = new ArrayList<>(StyleIndex.of(true).projectiles(weapon));
+		rows.removeIf(a -> !candidates.costs.containsKey(a) || (q.ammo != 0 && a.id != q.ammo));
+		var out = new ArrayList<Item>();
+		next: for (var a : rows)
+		{
+			for (var b : rows)
+			{
+				if (a != b && family(a).equals(family(b)) && covers(b, a) && (!covers(a, b) || b.id < a.id))
+				{
+					continue next;
+				}
+			}
+			out.add(a);
+		}
+		return out;
+	}
+
+	private static Object family(Item a)
+	{
+		String n = a.plainName;
+		return n.endsWith("(e)") || a.id == 4740 ? a.id : List.of(n.startsWith("seeking "), n.contains("arrow") || n.contains("bolt"));
+	}
+
+	private boolean covers(Item a, Item b)
+	{
+		double p = price(q.prices, a.id),
+			r = price(q.prices, b.id);
+		return (
+			(p <= r || Double.isNaN(r)) &&
+			accuracy(a) >= accuracy(b) &&
+			a.gear.getBonuses().getRangedStrength() >= b.gear.getBonuses().getRangedStrength() &&
+			a.gear.getBonuses().getStrength() >= b.gear.getBonuses().getStrength() &&
+			a.gear.getBonuses().getPrayer() >= b.gear.getBonuses().getPrayer()
+		);
+	}
+
+	final class Shot extends StyleAttack
+	{
+		final Object cape;
+		final Map<Item, Object> capes;
+		final boolean hopper, mayHop, crystal;
+		final int craft;
+
+		private Shot(
+			long cost,
+			Item weapon,
+			Item ammo,
+			RangedStance stance,
+			SetBonus set,
+			Map<GearSlot, Item> pieces,
+			Item cape,
+			Map<Item, Object> capes,
+			Item hopper,
+			int craft
+		)
+		{
+			super(cost, weapon, ammo, null, stance, set, pieces, cape, hopper);
+			this.capes = capes;
+			this.cape = capes.get(cape);
+			this.hopper = hopper != null;
+			mayHop = mayHop(weapon);
+			this.craft = craft;
+			String n = weapon.plainName;
+			crystal = n.contains("crystal bow") || n.contains("bow of faerdhinen");
+		}
+
+		/** guard: 1 helm, 2 legs, 3 body, as the crystal bow bonus counts them. */
+		@Override
+		double xp(int flags, int extraAccuracy, int extraDamage, int guard)
+		{
+			var kit = fixed;
+			if (guard > 0)
+			{
+				kit = new EnumMap<>(fixed);
+				if (guard == 1 || guard == 4 || guard == 6)
+				{
+					kit.put(GearSlot.HEAD, CRYSTAL[0]);
+				}
+				if (guard == 2 || guard >= 5)
+				{
+					kit.put(GearSlot.LEGS, CRYSTAL[1]);
+				}
+				if (guard >= 3)
+				{
+					kit.put(GearSlot.BODY, CRYSTAL[2]);
+				}
+			}
+			return scored(kit, guard, accuracy + extraAccuracy, damage + extraDamage);
+		}
+
+		@Override
+		boolean flagsCombine()
+		{
+			return true;
+		}
+
+		@Override
+		List<Object> slotKey()
+		{
+			return Arrays.asList(twoHanded, set, cape, capes, weapon.atlatl(), hopper, mayHop, crystal, craft);
+		}
+
+		@Override
+		List<List<Choice<Item>>> choices()
+		{
+			return RangedWinnerSearch.this.choices(this);
+		}
+	}
+
+	@Override
+	int accuracy(Item i)
+	{
+		return i.gear.getOffensive().getRanged();
+	}
+
+	/** What a cape does besides stats: how much ammo it saves, the quiver's bonus, and whether that uses splinters. */
+	private Object behaviour(Item cape, Item weapon, Item ammo)
+	{
+		boolean saves = ammo == null ? weapon.thrown() && !weapon.chin() : ammo.id != 4740 && !weapon.salamander();
+		var kit = new EnumMap<GearSlot, Item>(GearSlot.class);
+		kit.put(GearSlot.WEAPON, weapon);
+		if (ammo != null)
+		{
+			kit.put(GearSlot.AMMO, ammo);
+		}
+		if (cape != null)
+		{
+			kit.put(GearSlot.CAPE, cape);
+		}
+		boolean quiver = DpsCalculator.quiverApplies(loadout(kit));
+		return List.of(saves ? recovery(cape, q.lv) : 1.0, quiver, quiver && cape.id == 28951 && !weapon.venator());
+	}
+
 	/** The weapon plus the crystal pieces in this bit mask, or -1 if impossible. */
 	private long cost(Item weapon, int craft, SetBonus set)
 	{
@@ -315,25 +287,9 @@ final class RangedWinnerSearch extends StyleWinnerSearch
 		return cost == Long.MAX_VALUE ? -1 : cost;
 	}
 
-	private Choice<Item> choice(Item i, long cost, Shot shot)
+	private static boolean mayHop(Item weapon)
 	{
-		if (i == null)
-		{
-			return new Choice<>(null, null, 0, 0, 0, 0, 0, 0, 0);
-		}
-		int at = ARMOUR.indexOf(i.slot) + 1;
-		boolean crystal = shot.crystal && at > 0 && i.plainName.contains(CRYSTAL[at - 1].gear.getName());
-		return new Choice<>(
-			i,
-			null,
-			cost,
-			accuracy(i),
-			damage(i, shot),
-			crystal ? at : 0,
-			i.gear.getBonuses().getPrayer(),
-			repair(i),
-			PrayerSupply.equippedBoost(i.id) ? RESTORE : 0
-		);
+		return !weapon.gear.isTwoHanded() && weapon.gear.getCategory().equalsIgnoreCase("Crossbow");
 	}
 
 	private List<List<Choice<Item>>> choices(Shot shot)
@@ -383,5 +339,47 @@ final class RangedWinnerSearch extends StyleWinnerSearch
 			}
 		}
 		return out;
+	}
+
+	private Choice<Item> choice(Item i, long cost, Shot shot)
+	{
+		if (i == null)
+		{
+			return new Choice<>(null, null, 0, 0, 0, 0, 0, 0, 0);
+		}
+		int at = ARMOUR.indexOf(i.slot) + 1;
+		boolean crystal = shot.crystal && at > 0 && i.plainName.contains(CRYSTAL[at - 1].gear.getName());
+		return new Choice<>(
+			i,
+			null,
+			cost,
+			accuracy(i),
+			damage(i, shot),
+			crystal ? at : 0,
+			i.gear.getBonuses().getPrayer(),
+			repair(i),
+			PrayerSupply.equippedBoost(i.id) ? RESTORE : 0
+		);
+	}
+
+	/** Atlatls use melee Strength. */
+	@Override
+	int damage(Item i, StyleAttack a)
+	{
+		return a.weapon.atlatl() ? i.gear.getBonuses().getStrength() : i.gear.getBonuses().getRangedStrength();
+	}
+
+	@Override
+	long repair(Item i)
+	{
+		String n = i.plainName;
+		if (!n.startsWith("crystal helm") && !n.startsWith("crystal body") && !n.startsWith("crystal legs"))
+		{
+			return super.repair(i);
+		}
+		int hits = q.lv.extra.getOrDefault("ctl_crystal_hits", -1);
+		long seed = q.prices.getOrDefault(23959, 0L);
+		// One seed is worth 15,000 charges; one is used per hit taken.
+		return hits == 0 ? 0 : hits < 0 || seed <= 0 || seed > UNPRICED / 3 / hits ? UNPRICED : 3 * hits * seed;
 	}
 }

@@ -12,7 +12,6 @@ import org.junit.Test;
 /** The melee budget search scores few kits and works out the rest. These are the facts it relies on. */
 public class MeleeSearchTest
 {
-
 	private final Random random = new Random(3);
 	private final Map<Slot, List<Gear>> all = new EnumMap<>(Slot.class),
 		sets = new EnumMap<>(Slot.class);

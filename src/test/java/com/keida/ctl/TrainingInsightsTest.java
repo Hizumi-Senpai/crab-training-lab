@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class TrainingInsightsTest
 {
-
 	@Test
 	public void recentXpDecaysDuringIdleAndSessionIncludesBreaks()
 	{

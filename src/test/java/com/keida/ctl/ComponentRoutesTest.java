@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class ComponentRoutesTest
 {
-
 	static OtherStyleOptimizer.Item item(int id)
 	{
 		return OtherStyleOptimizer.ITEMS.get(id);

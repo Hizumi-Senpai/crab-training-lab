@@ -13,7 +13,6 @@ import org.junit.Test;
 
 public class EconomicScalingTest
 {
-
 	static Set<Integer> ordinaryBank(boolean range)
 	{
 		var ids = new HashSet<Integer>();

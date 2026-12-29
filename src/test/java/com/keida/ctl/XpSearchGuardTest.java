@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class XpSearchGuardTest
 {
-
 	@Test
 	public void limitsFailClosedAndDoNotPopulateCache()
 	{

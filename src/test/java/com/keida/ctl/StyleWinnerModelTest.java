@@ -17,7 +17,6 @@ import org.junit.Test;
  * the full scorer. A new item with an unrepresented effect fails here. */
 public class StyleWinnerModelTest
 {
-
 	private static boolean near(double a, double b)
 	{
 		return (Double.isNaN(a) && Double.isNaN(b)) || WinnerSearch.near(a, b);
@@ -25,7 +24,6 @@ public class StyleWinnerModelTest
 
 	private static final class Kit
 	{
-
 		final EnumMap<GearSlot, Item> items = new EnumMap<>(GearSlot.class);
 		long cost, repair;
 		int accuracy, damage, guard, prayer, flags;

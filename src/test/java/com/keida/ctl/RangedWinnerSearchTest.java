@@ -11,7 +11,6 @@ import org.junit.Test;
 /** Every winner is compared with EconomicSearch, compression disabled. */
 public class RangedWinnerSearchTest
 {
-
 	private static final int[] WEAPONS = {
 		861, 859, 9185, 11785, 21902, 26374, 11235, 20997, 25865, 25867, 12926, 31583, 11959, 10034, 810, 868, 28919, 28922, 29000, 29305, 22550, 27610, 10146,
 		4212, 4734, 19478, 28869, 25862, 4827, 34681,

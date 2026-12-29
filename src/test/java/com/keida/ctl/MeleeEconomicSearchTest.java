@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class MeleeEconomicSearchTest
 {
-
 	private static CrabOptimizer.Gear gear(int id, int slash, int strength, int prayer)
 	{
 		return new CrabOptimizer.Gear(ITEMS.get(id), 0, slash, 0, strength, 0, 0, 0, 0, prayer);

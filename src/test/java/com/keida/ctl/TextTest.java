@@ -11,7 +11,6 @@ import org.junit.Test;
 /** Every key used in the plugin exists, and no stored text is unused. */
 public class TextTest
 {
-
 	private static void check(String call, Set<String> stored) throws Exception
 	{
 		var used = new TreeSet<String>();

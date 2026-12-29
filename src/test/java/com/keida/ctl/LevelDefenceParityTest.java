@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class LevelDefenceParityTest
 {
-
 	@Test
 	public void lowerLevelsAndExplicitDefensiveAttacksMatchReference() throws Exception
 	{

@@ -10,7 +10,6 @@ import org.junit.Test;
 
 public class MagicPartitionEconomicsTest
 {
-
 	private static boolean covers(WholeKitWinners.StyleKit a, WholeKitWinners.StyleKit b)
 	{
 		return (

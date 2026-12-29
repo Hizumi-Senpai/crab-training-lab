@@ -6,22 +6,24 @@ import java.util.*;
 /** The first charges a new weapon needs, apart from its running cost. */
 final class StarterCharges
 {
-
 	private static final Set<Integer> WEAPONS = Set.of(12926, 11905, 12899, 22323, 27275, 34725, 31113, 28585, 22555, 27665, 22550, 27655, 28922);
 
-	static boolean weapon(int id)
+	static long quote(int id, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
 	{
-		return WEAPONS.contains(id);
-	}
-
-	static long materials(Map<Integer, Integer> requirements, Map<Integer, Long> prices, Levels lv)
-	{
-		long result = 0;
-		for (var e : requirements.entrySet())
+		int base = StyleAcquisition.purchaseId(id);
+		long purchase = owned.contains(base) ? 0 : CraftingLedger.buy(prices, id, 1);
+		if (id == 12899 && lv.get("crafting") >= 59)
 		{
-			result = CraftingLedger.add(result, CraftingLedger.buy(prices, e.getKey(), Math.max(0, e.getValue() - CraftingLedger.count(lv, e.getKey()))));
+			long trident = owned.contains(11908) || owned.contains(11905) ? 0 : CraftingLedger.buy(prices, 11908, 1);
+			long fang = owned.contains(12932) ? 0 : CraftingLedger.buy(prices, 12932, 1);
+			purchase = Math.min(purchase, CraftingLedger.add(trident, fang));
 		}
-		return result;
+		long charge = weaponCost(id, prices, lv);
+		if (id == 31113 && CraftingLedger.count(lv, CraftingLedger.TEARS) > 0)
+		{
+			charge = 0;
+		}
+		return CraftingLedger.add(purchase, charge);
 	}
 
 	static long weaponCost(int id, Map<Integer, Long> prices, Levels lv)
@@ -48,21 +50,18 @@ final class StarterCharges
 		return CraftingLedger.add(recipe.gp, materials(recipe.units, prices, lv));
 	}
 
-	static long quote(int id, Set<Integer> owned, Map<Integer, Long> prices, Levels lv)
+	static boolean weapon(int id)
 	{
-		int base = StyleAcquisition.purchaseId(id);
-		long purchase = owned.contains(base) ? 0 : CraftingLedger.buy(prices, id, 1);
-		if (id == 12899 && lv.get("crafting") >= 59)
+		return WEAPONS.contains(id);
+	}
+
+	static long materials(Map<Integer, Integer> requirements, Map<Integer, Long> prices, Levels lv)
+	{
+		long result = 0;
+		for (var e : requirements.entrySet())
 		{
-			long trident = owned.contains(11908) || owned.contains(11905) ? 0 : CraftingLedger.buy(prices, 11908, 1);
-			long fang = owned.contains(12932) ? 0 : CraftingLedger.buy(prices, 12932, 1);
-			purchase = Math.min(purchase, CraftingLedger.add(trident, fang));
+			result = CraftingLedger.add(result, CraftingLedger.buy(prices, e.getKey(), Math.max(0, e.getValue() - CraftingLedger.count(lv, e.getKey()))));
 		}
-		long charge = weaponCost(id, prices, lv);
-		if (id == 31113 && CraftingLedger.count(lv, CraftingLedger.TEARS) > 0)
-		{
-			charge = 0;
-		}
-		return CraftingLedger.add(purchase, charge);
+		return result;
 	}
 }

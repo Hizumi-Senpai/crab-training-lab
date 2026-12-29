@@ -12,7 +12,6 @@ import org.junit.Test;
 
 public class FamilyAndBladeChargeTest
 {
-
 	private static final GearCatalog.Levels LV = new GearCatalog.Levels(99, 98, 99, 99, 99, 99, Map.of("elves", 1));
 
 	private static CrabOptimizer.Gear blade(int id)

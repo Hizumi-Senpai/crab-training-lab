@@ -13,7 +13,6 @@ import org.junit.Test;
 /** Reference for one isolated accessory at a time. No claim about set completion or ownership. */
 public class WikiAccessoryParityTest
 {
-
 	private static int[] numbers(String field)
 	{
 		return Arrays.stream(field.split(",")).mapToInt(Integer::parseInt).toArray();

@@ -9,7 +9,6 @@ import org.junit.Test;
 
 public class OtherStyleOptimizerTest
 {
-
 	static final GearCatalog.Levels MAX = new GearCatalog.Levels(99, 99, 99, 99, 99, 99);
 
 	@Test

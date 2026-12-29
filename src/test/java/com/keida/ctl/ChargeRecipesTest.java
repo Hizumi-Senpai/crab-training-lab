@@ -7,7 +7,6 @@ import org.junit.Test;
 
 public class ChargeRecipesTest
 {
-
 	@Test
 	public void fixedFactsImmutableAndResourceOrderPreserved()
 	{

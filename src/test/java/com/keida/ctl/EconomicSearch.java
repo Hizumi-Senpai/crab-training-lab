@@ -18,7 +18,6 @@ import java.util.*;
  */
 final class EconomicSearch
 {
-
 	static final long DEFAULT_LIMIT = 100_000,
 		EXTENDED_LIMIT = 1_000_000;
 	static final int DEFAULT_LIVE_PREFIXES = 4096;
@@ -26,7 +25,6 @@ final class EconomicSearch
 
 	static final class Result
 	{
-
 		final boolean complete;
 		final long visited, scored, compactRejected, branchRejected;
 		final int peakPrefixes, frontierBuilds, sharedWeapons;
@@ -417,7 +415,6 @@ final class EconomicSearch
 
 	private static final class WeaponCase
 	{
-
 		final Item weapon;
 		final List<Item> ammo;
 		final List<Spell> spells;
@@ -436,7 +433,6 @@ final class EconomicSearch
 
 	private static final class Choice
 	{
-
 		final Item item;
 		final int token;
 		final int[] stats;
@@ -471,7 +467,6 @@ final class EconomicSearch
 	// avoiding a separate impossible prefix proposal for every expensive item.
 	static final class AffordableChoices
 	{
-
 		private final NavigableMap<Long, BitSet> masks = new TreeMap<>();
 		private final BitSet empty = new BitSet();
 		private final long maximum;
@@ -509,7 +504,6 @@ final class EconomicSearch
 
 	private static final class ChoiceRow
 	{
-
 		final List<Choice> choices;
 		final AffordableChoices affordable;
 		final long minimum;
@@ -557,7 +551,6 @@ final class EconomicSearch
 
 	private static final class Group
 	{
-
 		final List<List<Choice>> choices;
 		final List<WeaponCase> weapons = new ArrayList<>();
 		final Map<List<Integer>, Map<Item, List<Spell>>> castFronts = new HashMap<>();
@@ -826,7 +819,6 @@ final class EconomicSearch
 
 	private static final class Prefix
 	{
-
 		final EnumMap<GearSlot, Item> kit;
 		final int[] stats;
 		final List<Integer> effects;
@@ -950,7 +942,6 @@ final class EconomicSearch
 	 * Preserve a representative kit and independently optimistic coordinates. */
 	private static final class LeafBlock
 	{
-
 		final Prefix representative;
 		int count,
 			maxAccuracy = Integer.MIN_VALUE,

@@ -14,7 +14,6 @@ import org.junit.Test;
 
 public class CollectionAndManualMagicTest
 {
-
 	static GearCatalog.Levels lv(int rank, int magic)
 	{
 		return new GearCatalog.Levels(99, 99, 99, 99, magic, 99, Map.of("collection_rank", rank, "ancient", 1, "kingdom", 1));

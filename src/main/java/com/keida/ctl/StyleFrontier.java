@@ -7,7 +7,6 @@ import java.util.*;
 /** Immutable, cost-ordered breakpoints. Zero-budget ownership is a separate policy. */
 final class StyleFrontier implements ResultCache.Entry
 {
-
 	final long envelope;
 	final List<Plan> global;
 	final List<List<Plan>> weapons;
@@ -38,6 +37,19 @@ final class StyleFrontier implements ResultCache.Entry
 		global = List.copyOf(changes);
 	}
 
+	static void append(List<Plan> changes, Plan p)
+	{
+		int n = changes.size();
+		if (n > 0 && changes.get(n - 1).cost == p.cost)
+		{
+			changes.set(n - 1, p);
+		}
+		else
+		{
+			changes.add(p);
+		}
+	}
+
 	@Override
 	public long envelope()
 	{
@@ -59,16 +71,17 @@ final class StyleFrontier implements ResultCache.Entry
 			.toArray(double[][]::new);
 	}
 
-	static void append(List<Plan> changes, Plan p)
+	Plan best(long limit)
 	{
-		int n = changes.size();
-		if (n > 0 && changes.get(n - 1).cost == p.cost)
+		check(limit);
+		return floor(global, limit);
+	}
+
+	void check(long limit)
+	{
+		if (limit < 0 || limit > envelope || (limit == 0) != (envelope == 0))
 		{
-			changes.set(n - 1, p);
-		}
-		else
-		{
-			changes.add(p);
+			throw new IllegalArgumentException("Outside budget policy");
 		}
 	}
 
@@ -89,20 +102,6 @@ final class StyleFrontier implements ResultCache.Entry
 			}
 		}
 		return lo == 0 ? null : changes.get(lo - 1);
-	}
-
-	void check(long limit)
-	{
-		if (limit < 0 || limit > envelope || (limit == 0) != (envelope == 0))
-		{
-			throw new IllegalArgumentException("Outside budget policy");
-		}
-	}
-
-	Plan best(long limit)
-	{
-		check(limit);
-		return floor(global, limit);
 	}
 
 	List<Plan> at(long limit)

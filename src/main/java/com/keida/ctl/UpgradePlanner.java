@@ -8,10 +8,8 @@ import java.util.*;
 /** Compares what's worn and single purchases with the best owned kit. */
 final class UpgradePlanner
 {
-
 	static final class Quote
 	{
-
 		final Gear gear;
 		final long price;
 		final boolean assembly;

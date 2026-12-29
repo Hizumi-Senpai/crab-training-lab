@@ -7,10 +7,8 @@ import org.junit.Test;
 
 public class EconomicIndexedFrontierTest
 {
-
 	static final class P
 	{
-
 		double x, u, s;
 		long c;
 

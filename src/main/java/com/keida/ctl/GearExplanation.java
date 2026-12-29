@@ -9,37 +9,29 @@ import net.runelite.api.Quest;
 /** Explain actual model inputs and ownership; never invent a reason for a tie. */
 final class GearExplanation
 {
-
 	private GearExplanation() {}
 
-	private static boolean contains(Set<Integer> ids, int id)
+	static String tooltip(Entry e, EquipmentSnapshot snapshot, List<Quote> purchases, Levels lv, Map<Integer, String> locks)
 	{
-		int canonical = equivalentId(id);
-		return ids.stream().anyMatch(i -> equivalentId(i) == canonical);
-	}
-
-	static String source(int id, EquipmentSnapshot snapshot, List<Quote> purchases)
-	{
-		for (var q : purchases)
-		{
-			if (q.gear.entry.id == id)
-			{
-				return (q.assembly ? "Assemble from owned materials: " : "Purchase / charge: ") + String.format(Locale.US, "%,d GP", q.price);
-			}
-		}
-		if (contains(snapshot.worn, id))
-		{
-			return "Equipped / equivalent owned";
-		}
-		if (contains(snapshot.inventory, id))
-		{
-			return "Inventory / equivalent owned";
-		}
-		if (contains(snapshot.bank, id))
-		{
-			return snapshot.rememberedBank ? "Saved bank (may be stale)" : "Scanned bank";
-		}
-		return "Unknown ownership";
+		String missing = lv == null ? "" : String.join(", ", missingLevels(e, lv));
+		String lock = locks.get(e.id);
+		return (
+			"<html><b>" +
+			e.name +
+			"</b><br>" +
+			source(e.id, snapshot, purchases) +
+			"<br>Requires: " +
+			requirements(e) +
+			(fuel(e) != 0 ? Text.of("compatible-tar-required") : "") +
+			(chargedChainmace(e) ? Text.of("one-revenant-ether-per") : "") +
+			(chargedObligator(e) ? "<br>Acquisition: uncharged weapon + 30 initial charges" : "") +
+			(e.id == 22981 ? "<br>Acquisition: Hydra leather at Lithkren Vault" : "") +
+			(lv != null && e.slot == Slot.WEAPON ? "<br>Your Attack " + lv.attack + " / Strength " + lv.strength : "") +
+			(missing.isEmpty() ? "" : "<br>Missing: " + missing) +
+			(lock == null ? "" : "<br>Unlock needed: " + lock) +
+			(scopeNote(e.id).isEmpty() ? "" : "<br>" + scopeNote(e.id)) +
+			"<br>Click to inspect alternatives</html>"
+		);
 	}
 
 	static List<String> missingLevels(Entry e, Levels lv)
@@ -74,6 +66,41 @@ final class GearExplanation
 		}
 	}
 
+	private static String kitchenRequirement(int stage)
+	{
+		return stage >= 9 ? "Complete Recipe for Disaster final battle" : "Recipe for Disaster: " + stage + " confirmed eligible subquests";
+	}
+
+	static String source(int id, EquipmentSnapshot snapshot, List<Quote> purchases)
+	{
+		for (var q : purchases)
+		{
+			if (q.gear.entry.id == id)
+			{
+				return (q.assembly ? "Assemble from owned materials: " : "Purchase / charge: ") + String.format(Locale.US, "%,d GP", q.price);
+			}
+		}
+		if (contains(snapshot.worn, id))
+		{
+			return "Equipped / equivalent owned";
+		}
+		if (contains(snapshot.inventory, id))
+		{
+			return "Inventory / equivalent owned";
+		}
+		if (contains(snapshot.bank, id))
+		{
+			return snapshot.rememberedBank ? "Saved bank (may be stale)" : "Scanned bank";
+		}
+		return "Unknown ownership";
+	}
+
+	private static boolean contains(Set<Integer> ids, int id)
+	{
+		int canonical = equivalentId(id);
+		return ids.stream().anyMatch(i -> equivalentId(i) == canonical);
+	}
+
 	static String requirements(Entry e)
 	{
 		List<String> req = new ArrayList<>();
@@ -104,6 +131,22 @@ final class GearExplanation
 			req.add(q.getName());
 		}
 		return req.isEmpty() ? "No modeled equip requirements" : String.join(", ", req);
+	}
+
+	private static void addReq(List<String> out, String name, int value)
+	{
+		if (value > 0)
+		{
+			out.add(
+				name.equals("collection_rank")
+					? CollectionRank.requirement(value)
+					: name.equals("western_hard")
+						? "Hard Western Provinces Diary"
+						: name.equals("rfd_equip_stage")
+							? kitchenRequirement(value)
+							: value + " " + name
+			);
+		}
 	}
 
 	static Set<Quest> requiredQuests(Entry e)
@@ -149,27 +192,6 @@ final class GearExplanation
 		return quests;
 	}
 
-	private static String kitchenRequirement(int stage)
-	{
-		return stage >= 9 ? "Complete Recipe for Disaster final battle" : "Recipe for Disaster: " + stage + " confirmed eligible subquests";
-	}
-
-	private static void addReq(List<String> out, String name, int value)
-	{
-		if (value > 0)
-		{
-			out.add(
-				name.equals("collection_rank")
-					? CollectionRank.requirement(value)
-					: name.equals("western_hard")
-						? "Hard Western Provinces Diary"
-						: name.equals("rfd_equip_stage")
-							? kitchenRequirement(value)
-							: value + " " + name
-			);
-		}
-	}
-
 	static String scopeNote(int id)
 	{
 		if (id == 33722)
@@ -185,29 +207,6 @@ final class GearExplanation
 			return Text.of("assumes-recoil-disabled");
 		}
 		return "";
-	}
-
-	static String tooltip(Entry e, EquipmentSnapshot snapshot, List<Quote> purchases, Levels lv, Map<Integer, String> locks)
-	{
-		String missing = lv == null ? "" : String.join(", ", missingLevels(e, lv));
-		String lock = locks.get(e.id);
-		return (
-			"<html><b>" +
-			e.name +
-			"</b><br>" +
-			source(e.id, snapshot, purchases) +
-			"<br>Requires: " +
-			requirements(e) +
-			(fuel(e) != 0 ? Text.of("compatible-tar-required") : "") +
-			(chargedChainmace(e) ? Text.of("one-revenant-ether-per") : "") +
-			(chargedObligator(e) ? "<br>Acquisition: uncharged weapon + 30 initial charges" : "") +
-			(e.id == 22981 ? "<br>Acquisition: Hydra leather at Lithkren Vault" : "") +
-			(lv != null && e.slot == Slot.WEAPON ? "<br>Your Attack " + lv.attack + " / Strength " + lv.strength : "") +
-			(missing.isEmpty() ? "" : "<br>Missing: " + missing) +
-			(lock == null ? "" : "<br>Unlock needed: " + lock) +
-			(scopeNote(e.id).isEmpty() ? "" : "<br>" + scopeNote(e.id)) +
-			"<br>Click to inspect alternatives</html>"
-		);
 	}
 
 	static String selected(CrabOptimizer.Result result, Slot slot, EquipmentSnapshot snapshot, List<Quote> purchases)

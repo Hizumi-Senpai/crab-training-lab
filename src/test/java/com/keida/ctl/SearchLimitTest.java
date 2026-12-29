@@ -11,7 +11,6 @@ import org.junit.Test;
 /** The Ranged and Magic search skips kits on three assumptions. Each is checked here against the scorer, for every weapon and attack. */
 public class SearchLimitTest
 {
-
 	private static final GearCatalog.Levels LEVELS = levels();
 	private static final int SHOPS = Integer.getInteger("shops", 16);
 	private static final Set<String> SEEN = new TreeSet<>();

@@ -10,7 +10,6 @@ import java.util.*;
 /** Compare every slot over the same profiles after 100 paired warmups. */
 final class IndexBench
 {
-
 	static int lookup(boolean indexed)
 	{
 		int count = 0;

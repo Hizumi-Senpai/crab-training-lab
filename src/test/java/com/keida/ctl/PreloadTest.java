@@ -10,10 +10,8 @@ import org.junit.Test;
 
 public class PreloadTest
 {
-
 	private static final class Range implements ResultCache.Entry
 	{
-
 		public double[][] steps()
 		{
 			return new double[0][];
@@ -42,7 +40,6 @@ public class PreloadTest
 	/** A search that records its start and may wait or fail. */
 	private static final class Fake implements ResultCache.Query<Range>
 	{
-
 		final String name;
 		final List<String> log;
 		final CountDownLatch gate;

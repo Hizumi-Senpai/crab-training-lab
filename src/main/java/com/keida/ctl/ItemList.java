@@ -10,14 +10,12 @@ import net.runelite.client.game.ItemManager;
 /** What else could go in the clicked slot. The same for every style. */
 final class ItemList extends JPanel
 {
-
 	private static final int PAGE = 8,
 		LOCKED_ROWS = 4;
 
 	/** An item to try. use picks it, look only shows it. */
 	static final class Row
 	{
-
 		final int id;
 		final String name, details, tip;
 		final double gain;
@@ -40,7 +38,6 @@ final class ItemList extends JPanel
 	/** An item the player can't use yet, and why. Some are only listed when searched for. */
 	static final class Locked
 	{
-
 		final String name, why;
 		final boolean searchedOnly;
 
