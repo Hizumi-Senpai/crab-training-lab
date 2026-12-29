@@ -179,10 +179,9 @@ public class CombatTrainingLabPlugin extends Plugin
 		var ownedBefore = equipment.owned();
 		var materialsBefore = materials;
 		readCarried(stored);
-		String message = "";
 		if (changes.forget)
 		{
-			message = forgetBank();
+			forgetBank();
 		}
 		else if (changes.isBankRead())
 		{
@@ -192,12 +191,12 @@ public class CombatTrainingLabPlugin extends Plugin
 		levels = withMaterials(levels);
 
 		boolean ownsOther = !ownedBefore.equals(equipment.owned()) || !materialsBefore.equals(materials);
-		if (changes.prices || (prices.isRead() && (changes.levels || ownsOther)))
+		boolean readPrices = changes.prices || (prices.isRead() && (changes.levels || ownsOther));
+		if (readPrices)
 		{
 			prices.readMelee(levels, equipment.owned());
-			message += "Cached price snapshot read. ";
 		}
-		show(levels, message, changes.prices);
+		show(levels, readPrices, changes.prices);
 	}
 
 	/**
@@ -338,15 +337,13 @@ public class CombatTrainingLabPlugin extends Plugin
 		return bonus != null && bonus.getAstab() == 0 && bonus.getAslash() == 0 && bonus.getAcrush() == 0 && bonus.getStr() == 0;
 	}
 
-	/** @return what to tell the player */
-	private String forgetBank()
+	private void forgetBank()
 	{
 		if (bankProfile != null)
 		{
 			configManager.unsetConfiguration(SavedState.GROUP, bankProfile, SavedState.BANK);
 		}
 		equipment = equipment.forgetBank();
-		return isBankOpen() ? "Saved bank cleared. Close and reopen your bank to scan again. " : "Saved bank cleared. ";
 	}
 
 	/** Keeps the gear that's in the bank, and nothing else. */
@@ -361,7 +358,7 @@ public class CombatTrainingLabPlugin extends Plugin
 		}
 	}
 
-	private static boolean isGear(int id)
+	static boolean isGear(int id)
 	{
 		return (
 			GearCatalog.ITEMS.containsKey(id) ||
@@ -389,7 +386,7 @@ public class CombatTrainingLabPlugin extends Plugin
 	}
 
 	/** Sends everything to the sidebar, which works out what's best. */
-	private void show(Levels levels, String message, boolean freshPrices)
+	private void show(Levels levels, boolean readPrices, boolean askedForPrices)
 	{
 		var usable = new ArrayList<CrabOptimizer.Gear>();
 		var locked = new ArrayList<CrabOptimizer.Gear>();
@@ -408,7 +405,7 @@ public class CombatTrainingLabPlugin extends Plugin
 		var quotes = prices.quotes();
 		var reasons = prices.reasons();
 		var supplies = prices.supplies();
-		var styles = prices.styles(levels, equipment.owned(), freshPrices);
+		var styles = prices.styles(levels, equipment.owned(), askedForPrices);
 		int prayer = unlocks.level(Skill.PRAYER);
 		update(p ->
 		{
@@ -416,7 +413,7 @@ public class CombatTrainingLabPlugin extends Plugin
 			p.updateWornNames(names);
 			p.updateEligibility(reasons);
 			p.updateFutureGear(locks, List.copyOf(locked));
-			p.updateEquipment(List.copyOf(usable), levels, message, snapshot, quotes);
+			p.updateEquipment(List.copyOf(usable), levels, readPrices, snapshot, quotes);
 			p.updateOtherStyles(
 				levels,
 				snapshot,

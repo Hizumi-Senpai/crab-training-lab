@@ -109,14 +109,14 @@ public class TrainingPanelTest
 			TrainingPanel p = new TrainingPanel();
 			holder[0] = p;
 			var w = GearCatalog.ITEMS.get(net.runelite.api.gameval.ItemID.DUAL_MACUAHUITL);
-			p.updateEquipment(java.util.List.of(new CrabOptimizer.Gear(w, 115, -4, 121, 81)), new GearCatalog.Levels(80, 80, 80, 80, 80, 80), "");
+			p.updateEquipment(java.util.List.of(new CrabOptimizer.Gear(w, 115, -4, 121, 81)), new GearCatalog.Levels(80, 80, 80, 80, 80, 80));
 		});
 		until(holder[0], "optimizer did not return", shows("WEAPON", "Dual macuahuitl"));
 		SwingUtilities.invokeAndWait(() ->
 		{
 			TrainingPanel p = holder[0];
 			assertTrue(label(p, "Gear status").contains("Pummel"));
-			p.updateEquipment(java.util.List.of(), null, "");
+			p.updateEquipment(java.util.List.of(), null);
 			assertFalse(field(p, "Gear slot WEAPON", JButton.class).isEnabled());
 			assertEquals("—", label(p, "Gear summary"));
 		});
@@ -188,7 +188,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(scim),
 				UpgradePlannerTest.MAX,
-				"",
+				false,
 				snap,
 				java.util.List.of(new UpgradePlanner.Quote(ring, 3_000_000), new UpgradePlanner.Quote(neck, 4_000_000))
 			);
@@ -239,7 +239,7 @@ public class TrainingPanelTest
 			assertTrue(inUse(p, "Upkeep potion type"));
 			assertFalse(inUse(p, "Soulreaper stacks"));
 			var axe = GearCatalog.ITEMS.get(28338);
-			p.updateEquipment(java.util.List.of(new CrabOptimizer.Gear(axe, 0, 134, 66, 121)), UpgradePlannerTest.MAX, "");
+			p.updateEquipment(java.util.List.of(new CrabOptimizer.Gear(axe, 0, 134, 66, 121)), UpgradePlannerTest.MAX);
 		});
 		until(holder[0], "axe", shows("WEAPON", "Soulreaper axe"));
 		SwingUtilities.invokeAndWait(() ->
@@ -248,7 +248,7 @@ public class TrainingPanelTest
 			assertTrue(inUse(p, "Soulreaper stacks"));
 			assertFalse(inUse(p, "Dharok's: Hitpoints (0 = full)"));
 			field(p, "Soulreaper stacks", JSpinner.class).setValue(2);
-			p.updateEquipment(java.util.List.of(UpgradePlannerTest.SCIM), UpgradePlannerTest.MAX, "");
+			p.updateEquipment(java.util.List.of(UpgradePlannerTest.SCIM), UpgradePlannerTest.MAX);
 		});
 		until(holder[0], "scimitar", shows("WEAPON", "Dragon scimitar"));
 		SwingUtilities.invokeAndWait(() ->
@@ -326,7 +326,7 @@ public class TrainingPanelTest
 			holder[0] = p;
 			var scim = UpgradePlannerTest.SCIM;
 			var snap = EquipmentSnapshot.empty().bank(java.util.Set.of(scim.entry.id)).containers(java.util.Set.of(scim.entry.id), java.util.Set.of());
-			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, "Test bank", snap, java.util.List.of());
+			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, false, snap, java.util.List.of());
 			field(p, "Super combat toggle", JCheckBox.class).doClick();
 			p.updateAvailablePrayer(CrabOptimizer.Boost.PIETY);
 			field(p, "Best prayer toggle", JCheckBox.class).doClick();
@@ -342,7 +342,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(scim),
 				UpgradePlannerTest.MAX,
-				"Price snapshot",
+				false,
 				snap,
 				java.util.List.of(new UpgradePlanner.Quote(UpgradePlannerTest.AXE, 2_000_000))
 			);
@@ -393,7 +393,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(scim, cape),
 				UpgradePlannerTest.MAX,
-				"Test bank",
+				false,
 				snapshot,
 				java.util.List.of(new UpgradePlanner.Quote(UpgradePlannerTest.AXE, 2_000_000))
 			);
@@ -458,7 +458,7 @@ public class TrainingPanelTest
 			var scim = UpgradePlannerTest.SCIM;
 			var slots = java.util.Map.of(GearCatalog.Slot.WEAPON, scim.entry.id, GearCatalog.Slot.HEAD, 123456);
 			var snap = EquipmentSnapshot.empty().containers(java.util.Set.of(scim.entry.id, 123456, 987654), java.util.Set.of(), slots, 987654, true);
-			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, "Test worn", snap, java.util.List.of());
+			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, false, snap, java.util.List.of());
 			field(p, "Gear view WORN", JToggleButton.class).doClick();
 			assertTrue(field(p, "Gear slot HEAD", JButton.class).getToolTipText().contains("123456"));
 			assertTrue(field(p, "Gear slot WEAPON", JButton.class).getToolTipText().contains(Integer.toString(scim.entry.id)));
@@ -474,13 +474,85 @@ public class TrainingPanelTest
 				987654,
 				true
 			);
-			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, "Test neutral ammo", safe, java.util.List.of());
+			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, false, safe, java.util.List.of());
 			assertTrue(label(p, "Gear summary").matches("[0-9,]+"));
 			assertTrue(label(p, "Gear status").contains("ammo excluded"));
 			assertFalse(field(p, "Unsupported worn warning", JLabel.class).isVisible());
 			p.resetSession();
 			assertFalse(field(p, "Gear slot AMMO", JButton.class).isVisible());
 		});
+	}
+
+	/** Someone without any melee gear is the one who most needs to know what to buy. */
+	@Test
+	public void budgetWorksWithoutAnOwnedWeapon() throws Exception
+	{
+		var scim = UpgradePlannerTest.SCIM;
+		var bank = EquipmentSnapshot.empty().bank(java.util.Set.of());
+		var quotes = java.util.List.of(new UpgradePlanner.Quote(scim, 60_000));
+		var holder = new TrainingPanel[1];
+		SwingUtilities.invokeAndWait(() ->
+		{
+			holder[0] = new TrainingPanel();
+			holder[0].updateEquipment(java.util.List.of(), UpgradePlannerTest.MAX, true, bank, quotes);
+		});
+		until(holder[0], "a reason", p -> label(p, "Gear status").contains("You have no weapon"));
+		SwingUtilities.invokeAndWait(() -> field(holder[0], "Purchase budget GP", JSpinner.class).setValue(100_000L));
+		until(holder[0], "a kit to buy", shows("WEAPON", "Dragon scimitar"));
+		SwingUtilities.invokeAndWait(() ->
+		{
+			assertTrue(label(holder[0], "Gear status").contains("Best within budget"));
+			field(holder[0], "Purchase budget GP", JSpinner.class).setValue(50_000L);
+		});
+		until(holder[0], "too little", p -> label(p, "Gear status").contains("No setup fits this budget"));
+		SwingUtilities.invokeAndWait(() -> field(holder[0], "Gear view OWNED", JToggleButton.class).doClick());
+		until(holder[0], "a reason again", p -> label(p, "Gear status").contains("You have no weapon"));
+	}
+
+	/** Packing at the bank gives no XP, and gear and prices stay the same. The amounts still have to follow. */
+	@Test
+	public void whatToBringFollowsTheInventory() throws Exception
+	{
+		for (var style : new TrainingMath.Skill[] { TrainingMath.Skill.STRENGTH, TrainingMath.Skill.RANGED })
+		{
+			boolean melee = style == TrainingMath.Skill.STRENGTH;
+			var scim = UpgradePlannerTest.SCIM;
+			var bank = EquipmentSnapshot.empty().bank(java.util.Set.of(scim.entry.id, 861));
+			var prices = java.util.Map.of(892, 100L, 2434, 9_000L);
+			var holder = new TrainingPanel[1];
+			SwingUtilities.invokeAndWait(() ->
+			{
+				var p = (holder[0] = new TrainingPanel());
+				field(p, "Skill", JComboBox.class).setSelectedItem(style);
+				p.updateSupplyPrices(new TrainingUpkeep.Prices(12_000, 15_000, 9_000, 330, 60_000, 1_500_000));
+				p.updateAvailablePrayer(CrabOptimizer.Boost.PIETY);
+				field(p, melee ? "Best prayer toggle" : "Style prayer", JCheckBox.class).doClick();
+			});
+			for (long carried : new long[] { 0, 100, 0 })
+			{
+				var snap = bank.containers(java.util.Set.of(), java.util.Set.of()).withCarriedSupplies(java.util.Map.of(2434, carried), true);
+				SwingUtilities.invokeAndWait(() ->
+				{
+					holder[0].updateEquipment(java.util.List.of(scim), XpBenchmark.MAX, false, snap, java.util.List.of());
+					holder[0].updateOtherStyles(XpBenchmark.MAX, snap, prices, 99, true, true, false, false);
+				});
+				if (melee)
+				{
+					until(holder[0], "owned gear", shows("WEAPON", "Dragon scimitar"));
+				}
+				else
+				{
+					until(holder[0], "a bow", p -> find(p, "Bring 2434") != null);
+				}
+				SwingUtilities.invokeAndWait(() ->
+					assertEquals(
+						style + " carrying " + carried,
+						carried == 0 ? java.awt.Color.WHITE : EquipmentGrid.OWNED,
+						field(holder[0], "Bring 2434", JLabel.class).getForeground()
+					)
+				);
+			}
+		}
 	}
 
 	@Test
@@ -494,13 +566,13 @@ public class TrainingPanelTest
 		{
 			var p = new TrainingPanel(requested::countDown, null);
 			holder[0] = p;
-			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, "No bank", snap, java.util.List.of());
+			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, false, snap, java.util.List.of());
 		});
 		until(holder[0], "owned gear", shows("WEAPON", "Dragon scimitar"));
 		SwingUtilities.invokeAndWait(() ->
 		{
 			var p = holder[0];
-			assertTrue(label(p, "Equipment status").contains("Open your bank to scan automatically"));
+			assertTrue(label(p, "Equipment status").contains("Open your bank to scan it"));
 			field(p, "Purchase budget GP", JSpinner.class).setValue(2_000_000L);
 		});
 		assertTrue(requested.await(10, java.util.concurrent.TimeUnit.SECONDS));
@@ -510,7 +582,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(scim),
 				UpgradePlannerTest.MAX,
-				"Cached price snapshot read.",
+				true,
 				snap,
 				java.util.List.of(new UpgradePlanner.Quote(UpgradePlannerTest.AXE, 2_000_000))
 			);
@@ -541,7 +613,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(scim),
 				UpgradePlannerTest.MAX,
-				"Test bank",
+				false,
 				snap,
 				java.util.List.of(new UpgradePlanner.Quote(UpgradePlannerTest.AXE, 2_000_000))
 			);
@@ -620,7 +692,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(scim),
 				lv,
-				"Test bank",
+				false,
 				snap,
 				java.util.List.of(new UpgradePlanner.Quote(ring, 50_000_000), new UpgradePlanner.Quote(scythe, 500_000_000))
 			);
@@ -670,7 +742,7 @@ public class TrainingPanelTest
 			assertTrue(field(p, "Budget selection", JLabel.class).isVisible());
 			var scim = UpgradePlannerTest.SCIM;
 			var snap = EquipmentSnapshot.empty().bank(java.util.Set.of(scim.entry.id, 123456)).containers(java.util.Set.of(scim.entry.id), java.util.Set.of());
-			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, "Test bank", snap, java.util.List.of());
+			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, false, snap, java.util.List.of());
 			assertEquals("Bank updated", label(p, "Equipment status"));
 			assertFalse(field(p, "Unsupported worn warning", JLabel.class).isVisible());
 			p.resetSession();
@@ -692,7 +764,7 @@ public class TrainingPanelTest
 			p.updateEquipment(
 				java.util.List.of(g),
 				new GearCatalog.Levels(80, 80, 80, 80, 80, 80),
-				"",
+				false,
 				EquipmentSnapshot.empty().bank(java.util.Set.of(g.entry.id)).containers(java.util.Set.of(g.entry.id), java.util.Set.of()),
 				java.util.List.of()
 			);
@@ -836,7 +908,7 @@ public class TrainingPanelTest
 				}
 			);
 			p.updateSupplyPrices(new TrainingUpkeep.Prices(10000, 20000, 8000, 300, 5000, 2000000));
-			p.updateEquipment(java.util.List.of(whip, tentacle), lv, "Test bank", snap, java.util.List.of());
+			p.updateEquipment(java.util.List.of(whip, tentacle), lv, false, snap, java.util.List.of());
 		});
 		// The component is headless; also poll the displayed result on EDT.
 		for (int i = 0; i < 100 && ready.getCount() != 0; i++)
@@ -1180,7 +1252,7 @@ public class TrainingPanelTest
 			holder[0] = p;
 			var scim = UpgradePlannerTest.SCIM;
 			var snap = EquipmentSnapshot.empty().bank(java.util.Set.of(scim.entry.id)).containers(java.util.Set.of(scim.entry.id), java.util.Set.of());
-			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, "Test bank", snap, java.util.List.of());
+			p.updateEquipment(java.util.List.of(scim), UpgradePlannerTest.MAX, false, snap, java.util.List.of());
 		});
 		until(holder[0], "owned gear", shows("WEAPON", "Dragon scimitar"));
 		var alternatives = new java.util.concurrent.CountDownLatch(1);
@@ -1236,7 +1308,7 @@ public class TrainingPanelTest
 			};
 			ref[0] = p;
 			p.updateFutureGear(java.util.Map.of(quotes.get(0).gear.entry.id, "A quest"), java.util.List.of());
-			p.updateEquipment(fixture.owned, lv, "Ready", snap, java.util.List.of());
+			p.updateEquipment(fixture.owned, lv, false, snap, java.util.List.of());
 			p.updateOtherStyles(lv, snap, prices, 70, true, true, false, false);
 		});
 		for (int i = 0; i < 500 && asked[0] == 0; i++)
@@ -1244,7 +1316,7 @@ public class TrainingPanelTest
 			Thread.sleep(10);
 		}
 		assertEquals("prices requested once", 1, asked[0]);
-		SwingUtilities.invokeAndWait(() -> ref[0].updateEquipment(fixture.owned, lv, "Cached price snapshot read.", snap, quotes));
+		SwingUtilities.invokeAndWait(() -> ref[0].updateEquipment(fixture.owned, lv, true, snap, quotes));
 		int[] state = { 0, 1 };
 		for (int i = 0; i < 2000 && (state[0] < 19 || state[1] != 0); i++)
 		{
@@ -1388,9 +1460,9 @@ public class TrainingPanelTest
 			field(p, "Skill", JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
 			var forget = field(p, "Forget saved bank", JButton.class);
 			var lv = new GearCatalog.Levels(99, 99, 99, 99, 99, 99);
-			p.updateEquipment(java.util.List.of(), lv, "Ready", EquipmentSnapshot.empty(), java.util.List.of());
+			p.updateEquipment(java.util.List.of(), lv, false, EquipmentSnapshot.empty(), java.util.List.of());
 			assertFalse(forget.isVisible());
-			p.updateEquipment(java.util.List.of(), lv, "Ready", EquipmentSnapshot.empty().bank(java.util.Set.of(861)), java.util.List.of());
+			p.updateEquipment(java.util.List.of(), lv, false, EquipmentSnapshot.empty().bank(java.util.Set.of(861)), java.util.List.of());
 			assertTrue(forget.isVisible());
 			p.resetSession();
 			assertFalse(forget.isVisible());

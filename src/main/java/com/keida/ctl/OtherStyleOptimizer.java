@@ -153,17 +153,9 @@ final class OtherStyleOptimizer
 				.sorted(Map.Entry.comparingByKey())
 				.forEach(e ->
 				{
-					if (actual(l, e.getKey()) >= e.getValue())
+					if (actual(l, e.getKey()) < e.getValue())
 					{
-						return;
-					}
-					if (Text.unlock(e.getKey()) != null)
-					{
-						out.add(Text.unlock(e.getKey()));
-					}
-					else
-					{
-						missing(out, e.getKey(), e.getValue(), actual(l, e.getKey()));
+						out.add(EquipmentRequirements.missing(e.getKey(), e.getValue(), l));
 					}
 				});
 			return String.join(", ", out);
@@ -192,7 +184,7 @@ final class OtherStyleOptimizer
 			{
 				out.add(h + " Hitpoints");
 			}
-			new TreeMap<>(extra).forEach((key, value) -> out.add(Text.unlock(key) != null ? Text.unlock(key) : value + " " + key));
+			new TreeMap<>(extra).forEach((key, value) -> out.add(EquipmentRequirements.describe(key, value)));
 			return out.isEmpty() ? "No modeled level requirement" : String.join(", ", out);
 		}
 

@@ -54,4 +54,20 @@ public class SavedStateTest
 		assertFalse(SavedState.matchesProfile(profiles, "key-a", 111L, RuneScapeProfileType.BETA));
 		assertFalse(SavedState.matchesProfile(profiles, null, 111L, RuneScapeProfileType.STANDARD));
 	}
+
+	/** Parts that lower the price of gear are kept from the bank, and other things aren't. */
+	@Test
+	public void bankKeepsGearAndItsParts()
+	{
+		// A Magic fang, Saradomin's light, an orb, an uncharged Scythe, tome, blowpipe and crystal bow, and a whip.
+		for (int id : new int[] { 12932, 13256, 24511, 22486, 20716, 12924, 25862, 4151 })
+		{
+			assertTrue("" + id, CombatTrainingLabPlugin.isGear(id));
+		}
+		// Coins, a shark and a prayer potion.
+		for (int id : new int[] { 995, 385, 2434 })
+		{
+			assertFalse("" + id, CombatTrainingLabPlugin.isGear(id));
+		}
+	}
 }

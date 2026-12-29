@@ -81,6 +81,8 @@ class TrainingPanel extends PluginPanel
 	private boolean pricesAsked;
 	private final SearchWorkerSlot<SearchResult> search = new SearchWorkerSlot<>();
 	private Result best;
+	/** Whether the owned gear has been searched. Without a weapon there's still no best kit, but there is a budget. */
+	private boolean ownedKnown;
 	private Slot budgetRestoreSlot;
 	private Result displayed, affordable;
 	private long affordableCost;
@@ -557,12 +559,12 @@ class TrainingPanel extends PluginPanel
 		futureOwned = List.copyOf(gear);
 	}
 
-	void updateEquipment(List<Gear> gear, Levels lv, String message)
+	void updateEquipment(List<Gear> gear, Levels lv)
 	{
-		updateEquipment(gear, lv, message, EquipmentSnapshot.empty(), List.of());
+		updateEquipment(gear, lv, false, EquipmentSnapshot.empty(), List.of());
 	}
 
-	void updateEquipment(List<Gear> gear, Levels lv, String message, EquipmentSnapshot snap, List<Quote> prices)
+	void updateEquipment(List<Gear> gear, Levels lv, boolean pricesRead, EquipmentSnapshot snap, List<Quote> prices)
 	{
 		lv = GearCatalog.withSoulreaperStacks(GearCatalog.withDharokHp(lv, Ui.integer(dharokHp)), Ui.integer(soulStacks));
 		lv = dash.pins.apply(lv, "melee");
@@ -595,14 +597,15 @@ class TrainingPanel extends PluginPanel
 		forgetBank.setVisible(snap.bankScanned);
 		if (otherMode())
 		{
+			pricesPending &= !pricesRead;
 			return;
 		}
 		if (restoreChanged)
 		{
 			meleeCosts.clear();
-			refreshUpkeep();
 		}
-		updateSourceNotice(lv, snap, message, bankUpdated, ownershipChanged, priceChanged);
+		refreshUpkeep();
+		updateSourceNotice(lv, snap, pricesRead, bankUpdated, ownershipChanged, priceChanged);
 		updateWornWarning();
 		if (!same)
 		{
@@ -630,7 +633,7 @@ class TrainingPanel extends PluginPanel
 				previewSwap(selectedSwap, selectedSwapBase);
 			}
 		}
-		boolean priceResponse = message.contains("Cached price snapshot read.") || (pricesPending && !allQuotes.isEmpty());
+		boolean priceResponse = pricesRead || (pricesPending && !allQuotes.isEmpty());
 		if (priceResponse)
 		{
 			pricesPending = false;
@@ -662,13 +665,22 @@ class TrainingPanel extends PluginPanel
 		return ids;
 	}
 
-	private void updateSourceNotice(Levels lv, EquipmentSnapshot snap, String message, boolean bankUpdated, boolean ownershipChanged, boolean priceChanged)
+	private void updateSourceNotice(
+		Levels lv,
+		EquipmentSnapshot snap,
+		boolean pricesRead,
+		boolean bankUpdated,
+		boolean ownershipChanged,
+		boolean priceChanged
+	)
 	{
 		equipmentStatus.setToolTipText(snap.bankLabel());
 		if (lv == null || !snap.bankScanned)
 		{
 			sourceNoticeTimer.stop();
-			equipmentStatus.setText(lv == null ? "Log in to scan equipment." : "Open your bank to scan automatically.");
+			equipmentStatus.setText(
+				lv == null ? "Log in to scan equipment." : "<html>Open your bank to scan it.<br>If it's already open, open it again.</html>"
+			);
 			equipmentStatus.setVisible(true);
 			return;
 		}
@@ -678,7 +690,7 @@ class TrainingPanel extends PluginPanel
 				: "Bank updated"
 			: ownershipChanged
 				? "Equipment updated"
-				: priceChanged && message.contains("Cached price snapshot read.")
+				: priceChanged && pricesRead
 					? "GE prices updated"
 					: null;
 		if (notice != null)
@@ -873,7 +885,7 @@ class TrainingPanel extends PluginPanel
 	private void scheduleOwned()
 	{
 		preload.refresh();
-		if (otherMode() || levels == null || candidates.isEmpty())
+		if (otherMode() || levels == null)
 		{
 			return;
 		}
@@ -897,6 +909,7 @@ class TrainingPanel extends PluginPanel
 			return;
 		}
 		cancelSearch();
+		ownedKnown = false;
 		best = null;
 		displayed = null;
 		showGear(null, List.of(), false);
@@ -921,6 +934,7 @@ class TrainingPanel extends PluginPanel
 			return;
 		}
 		cancelSearch();
+		ownedKnown = false;
 		best = null;
 		clearUpgrades();
 		if (wornView())
@@ -933,7 +947,7 @@ class TrainingPanel extends PluginPanel
 			showGear(null, List.of(), false);
 			dash.estimate(null, "Calculating…");
 		}
-		if (levels == null || candidates.isEmpty())
+		if (levels == null)
 		{
 			return;
 		}
@@ -970,11 +984,7 @@ class TrainingPanel extends PluginPanel
 	{
 		var ranked = CrabOptimizer.rank(found, levels, goal(), uptime(), scenario());
 		best = ranked.isEmpty() ? null : ranked.get(0);
-		if (best == null)
-		{
-			problem("No weapon here trains this skill at your levels.");
-			return;
-		}
+		ownedKnown = true;
 		forgetUpgrades();
 		renderView();
 		showUpgrades();
@@ -1029,7 +1039,7 @@ class TrainingPanel extends PluginPanel
 				otherStyle.searches(goal == Skill.RANGED || (goal == Skill.DEFENCE && defenceMethod.getSelectedIndex() == 1), goal == Skill.DEFENCE, quest)
 			);
 		}
-		else if (!candidates.isEmpty())
+		else
 		{
 			out.add(ownedQuery(goal));
 			if (!allQuotes.isEmpty())
@@ -1152,7 +1162,7 @@ class TrainingPanel extends PluginPanel
 	/** At once when the answer is known; otherwise wait until the slider rests. */
 	private void refreshBudgetSoon()
 	{
-		if (best != null && (dash.budget == 0 || (!quotes.isEmpty() && results.lookup(budgetQuery(goal(), questGear.isSelected()), dash.budget) != null)))
+		if (ownedKnown && (dash.budget == 0 || (!quotes.isEmpty() && results.lookup(budgetQuery(goal(), questGear.isSelected()), dash.budget) != null)))
 		{
 			budgetRefresh.stop();
 			refreshBudgetPreview();
@@ -1173,7 +1183,7 @@ class TrainingPanel extends PluginPanel
 		{
 			return;
 		}
-		if (best == null || !budgetWanted)
+		if (!ownedKnown || !budgetWanted)
 		{
 			return;
 		}
@@ -1206,7 +1216,7 @@ class TrainingPanel extends PluginPanel
 
 	private void runSets()
 	{
-		if (best == null)
+		if (!ownedKnown)
 		{
 			return;
 		}
@@ -1305,6 +1315,8 @@ class TrainingPanel extends PluginPanel
 	{
 		Result next = null;
 		String message = "";
+		boolean freeOnly = ownedView() || dash.budget == 0;
+		String reason = ownedKnown && best == null && freeOnly ? "You have no weapon that trains this skill yet." : problem;
 		if (wornView())
 		{
 			if (levels != null && snapshot.missingMeleeFuel() == 0)
@@ -1326,13 +1338,12 @@ class TrainingPanel extends PluginPanel
 		else if (ownedView())
 		{
 			next = best;
-			message = next == null && !problem.isEmpty() ? problem : snapshot.bankScanned ? "Best owned" : "Owned · worn/inventory only";
+			message = next == null && !reason.isEmpty() ? reason : snapshot.bankScanned ? "Best owned" : "Owned · worn/inventory only";
 		}
 		else
 		{
 			next = dash.budget == 0 ? best : affordable;
-			message =
-				next != null ? "Best within budget" : !problem.isEmpty() ? problem : quotes.isEmpty() ? "Reading GE prices…" : "Calculating budget setup…";
+			message = next != null ? "Best within budget" : !reason.isEmpty() ? reason : quotes.isEmpty() ? "Reading GE prices…" : "Calculating budget setup…";
 			if (!snapshot.bankScanned)
 			{
 				message += " · bank not scanned";
@@ -1756,7 +1767,11 @@ class TrainingPanel extends PluginPanel
 	{
 		String levelsMissing = String.join(", ", GearExplanation.missingLevels(e, levels)),
 			quest = questLocks.getOrDefault(e.id, "");
-		return levelsMissing + (levelsMissing.isEmpty() || quest.isEmpty() ? "" : "; ") + quest;
+		if (levelsMissing.contains(quest))
+		{
+			return levelsMissing;
+		}
+		return levelsMissing + (levelsMissing.isEmpty() ? "" : "; ") + quest;
 	}
 
 	/** Why items that match a search aren't in the list. */
@@ -2090,6 +2105,7 @@ class TrainingPanel extends PluginPanel
 		cancelSearch();
 		levels = null;
 		candidates = List.of();
+		ownedKnown = false;
 		best = null;
 		displayed = null;
 		clearUpgrades();
@@ -2110,7 +2126,7 @@ class TrainingPanel extends PluginPanel
 		wornNames = Map.of();
 		updateAvailablePrayer(Boost.NONE);
 		updateXp(null);
-		updateEquipment(List.of(), null, "Log in to scan equipment.");
+		updateEquipment(List.of(), null);
 	}
 
 	void dispose()

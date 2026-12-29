@@ -35,6 +35,15 @@
   and the text guide.
 - Removed the experimental tools: Progression, AFK gear, AFK profiles and
   Manual casting. Their code is kept on the branch research/experimental-tools.
+- Fixed: Budget works when you own no weapon for a melee style yet. It used to
+  say "Calculating budget setup" forever.
+- Fixed: "What to bring" turns green as soon as you withdraw enough. It used to
+  wait for your next XP drop.
+- Fixed: a Magic fang or Saradomin's light in your bank counts as owned when a
+  staff is priced by its parts.
+- Quests and other unlocks are written in words everywhere, such as "Complete The
+  Final Dawn".
+- After "Forget saved bank", the sidebar tells you to open your bank again.
 - Fixed: the runes under "What to bring", and the skills that locked gear needs,
   were listed in a different order each time RuneLite started.
 

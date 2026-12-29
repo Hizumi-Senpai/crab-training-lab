@@ -28,7 +28,7 @@ final class GearExplanation
 			(e.id == 22981 ? "<br>Acquisition: Hydra leather at Lithkren Vault" : "") +
 			(lv != null && e.slot == Slot.WEAPON ? "<br>Your Attack " + lv.attack + " / Strength " + lv.strength : "") +
 			(missing.isEmpty() ? "" : "<br>Missing: " + missing) +
-			(lock == null ? "" : "<br>Unlock needed: " + lock) +
+			(lock == null || missing.contains(lock) ? "" : "<br>Unlock needed: " + lock) +
 			(scopeNote(e.id).isEmpty() ? "" : "<br>" + scopeNote(e.id)) +
 			"<br>Click to inspect alternatives</html>"
 		);
@@ -45,7 +45,10 @@ final class GearExplanation
 		add(missing, "Hitpoints", e.h, lv.hp);
 		for (var req : new TreeMap<>(e.extra).entrySet())
 		{
-			add(missing, req.getKey(), req.getValue(), EquipmentRequirements.actual(lv, req.getKey()));
+			if (EquipmentRequirements.actual(lv, req.getKey()) < req.getValue())
+			{
+				missing.add(EquipmentRequirements.missing(req.getKey(), req.getValue(), lv));
+			}
 		}
 		return List.copyOf(missing);
 	}
@@ -54,21 +57,8 @@ final class GearExplanation
 	{
 		if (required > actual)
 		{
-			out.add(
-				skill.equals("collection_rank")
-					? CollectionRank.requirement(required)
-					: skill.equals("western_hard")
-						? "Complete Hard Western Provinces Diary"
-						: skill.equals("rfd_equip_stage")
-							? kitchenRequirement(required)
-							: skill + " " + required + " (you: " + actual + ")"
-			);
+			out.add(skill + " " + required + " (you: " + actual + ")");
 		}
-	}
-
-	private static String kitchenRequirement(int stage)
-	{
-		return stage >= 9 ? "Complete Recipe for Disaster final battle" : "Recipe for Disaster: " + stage + " confirmed eligible subquests";
 	}
 
 	static String source(int id, EquipmentSnapshot snapshot, List<Quote> purchases)
@@ -112,7 +102,7 @@ final class GearExplanation
 		addReq(req, "Hitpoints", e.h);
 		for (var r : new TreeMap<>(e.extra).entrySet())
 		{
-			addReq(req, r.getKey(), r.getValue());
+			req.add(EquipmentRequirements.describe(r.getKey(), r.getValue()));
 		}
 		if (e.name.equals("Ultor ring"))
 		{
@@ -128,7 +118,10 @@ final class GearExplanation
 		}
 		for (var q : requiredQuests(e))
 		{
-			req.add(q.getName());
+			if (req.stream().noneMatch(r -> r.contains(q.getName())))
+			{
+				req.add(q.getName());
+			}
 		}
 		return req.isEmpty() ? "No modeled equip requirements" : String.join(", ", req);
 	}
@@ -137,15 +130,7 @@ final class GearExplanation
 	{
 		if (value > 0)
 		{
-			out.add(
-				name.equals("collection_rank")
-					? CollectionRank.requirement(value)
-					: name.equals("western_hard")
-						? "Hard Western Provinces Diary"
-						: name.equals("rfd_equip_stage")
-							? kitchenRequirement(value)
-							: value + " " + name
-			);
+			out.add(value + " " + name);
 		}
 	}
 

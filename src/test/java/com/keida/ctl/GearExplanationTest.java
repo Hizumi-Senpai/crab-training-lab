@@ -116,4 +116,34 @@ public class GearExplanationTest
 		assertEquals(3, echo.gear.getBonuses().getStrength());
 		assertTrue(GearExplanation.scopeNote(28945).contains("recoil disabled"));
 	}
+
+	/** Players never see the tables' own names, such as "final_dawn 1". */
+	@Test
+	public void requirementsAreWrittenInWords()
+	{
+		var lv = new GearCatalog.Levels(1, 1, 1, 1, 1, 10);
+		var texts = new TreeSet<String>();
+		for (var e : GearCatalog.ITEMS.values())
+		{
+			texts.add(GearExplanation.requirements(e));
+			texts.addAll(GearExplanation.missingLevels(e, lv));
+		}
+		for (var i : OtherStyleOptimizer.ITEMS.values())
+		{
+			texts.add(i.requirements());
+			texts.add(i.missingRequirements(lv));
+		}
+		for (String text : texts)
+		{
+			assertFalse(text, text.contains("_"));
+			assertFalse(text, text.matches(".*(^|, )\\d+ [a-z].*"));
+		}
+		assertEquals("60 Attack, Complete The Final Dawn", GearExplanation.requirements(named("Arkan blade")));
+		assertEquals(List.of("Attack 60 (you: 1)", "Complete The Final Dawn"), GearExplanation.missingLevels(named("Arkan blade"), lv));
+	}
+
+	private static GearCatalog.Entry named(String name)
+	{
+		return GearCatalog.ITEMS.values().stream().filter(e -> e.name.equals(name)).findFirst().orElseThrow();
+	}
 }

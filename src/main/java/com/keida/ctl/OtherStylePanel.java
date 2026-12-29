@@ -459,6 +459,11 @@ final class OtherStylePanel extends JPanel
 				renderSelection();
 			}
 		}
+		else
+		{
+			// What's carried may have changed, which "What to bring" counts.
+			renderText();
+		}
 	}
 
 	private void clearEconomics()

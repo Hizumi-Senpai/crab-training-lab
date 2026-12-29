@@ -490,10 +490,10 @@ public class PinsTest
 		{
 			var p = (ref[0] = new TrainingPanel());
 			((Pins) TrainingPanelTest.find(p, "Pinned gear")).pin(Slot.CAPE, 21295);
-			p.updateEquipment(List.of(SCIM), MAX, "Ready", snap, List.of());
+			p.updateEquipment(List.of(SCIM), MAX, false, snap, List.of());
 			p.resetSession();
 			assertFalse(XpBenchmark.field(p, "Gear slot CAPE", JButton.class).isEnabled());
-			p.updateEquipment(List.of(SCIM), MAX, "Ready", snap, List.of());
+			p.updateEquipment(List.of(SCIM), MAX, false, snap, List.of());
 		});
 		var cape = XpBenchmark.field(ref[0], "Gear slot CAPE", JButton.class);
 		until(() -> cape.isEnabled() && cape.getToolTipText().contains("Infernal cape"));
@@ -505,7 +505,7 @@ public class PinsTest
 			ref[0].updateEquipment(
 				List.of(SCIM, SlotAlternatives.reward(21295)),
 				MAX,
-				"Ready",
+				false,
 				EquipmentSnapshot.empty().containers(Set.of(4587), ids).bank(ids),
 				List.of()
 			);
@@ -524,7 +524,7 @@ public class PinsTest
 		{
 			var p = (ref[0] = new TrainingPanel());
 			assertEquals(TrainingMath.Skill.STRENGTH, XpBenchmark.field(p, "Skill", JComboBox.class).getSelectedItem());
-			p.updateEquipment(List.of(whip), MAX, "Ready", EquipmentSnapshot.empty().containers(Set.of(4151), Set.of(4151)).bank(Set.of(4151)), List.of());
+			p.updateEquipment(List.of(whip), MAX, false, EquipmentSnapshot.empty().containers(Set.of(4151), Set.of(4151)).bank(Set.of(4151)), List.of());
 		});
 		var status = XpBenchmark.field(ref[0], "Gear status", JLabel.class);
 		var weapon = XpBenchmark.field(ref[0], "Gear slot WEAPON", JButton.class);
@@ -533,7 +533,7 @@ public class PinsTest
 			ref[0].updateEquipment(
 				List.of(whip, SCIM),
 				MAX,
-				"Ready",
+				false,
 				EquipmentSnapshot.empty().containers(Set.of(4151), Set.of(4151, 4587)).bank(Set.of(4151, 4587)),
 				List.of()
 			)
@@ -625,7 +625,7 @@ public class PinsTest
 			var gear = new CrabOptimizer.Gear(two, 50, 50, 50, 50);
 			var shield = new CrabOptimizer.Gear(GearCatalog.ITEMS.get(22322), 20, 20, 20, 5);
 			var ids = Set.of(two.id, 22322);
-			p.updateEquipment(List.of(gear, shield), MAX, "Ready", EquipmentSnapshot.empty().containers(Set.of(two.id), ids).bank(ids), List.of());
+			p.updateEquipment(List.of(gear, shield), MAX, false, EquipmentSnapshot.empty().containers(Set.of(two.id), ids).bank(ids), List.of());
 		});
 		var status = XpBenchmark.field(ref[0], "Gear status", JLabel.class);
 		until(() -> XpBenchmark.field(ref[0], "Gear summary", JLabel.class).getText().matches("[0-9,]+"));
@@ -674,7 +674,7 @@ public class PinsTest
 			});
 			var quotes = new ArrayList<>(fx.quotes);
 			quotes.removeIf(q -> GearCatalog.equivalentId(q.gear.entry.id) == 21295 || q.gear.entry.slot == Slot.CAPE);
-			p.updateEquipment(fx.owned, lv, "Ready", snap, quotes);
+			p.updateEquipment(fx.owned, lv, false, snap, quotes);
 			p.updateOtherStyles(lv, snap, prices, 70, true, false, false, false);
 			XpBenchmark.field(p, "Gear view AFFORDABLE", JToggleButton.class).doClick();
 		});
