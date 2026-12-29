@@ -101,11 +101,11 @@ public class StyleFrontierTest {
             for(int id:new int[]{845,853,1391,1393,21000,777,34425,12002,22975,892,882,19547,27226,27229})
                 prices.put(id,1L+random.nextInt(7));
             int ammo=range?892:0;
-            var f=frontier(range,lv,owned,prices,18,false,PrayerBonuses.NONE,.9,ammo,null,false,null,true);
+            var f=frontier(range,lv,owned,prices,18,false,PrayerBonuses.NONE,.9,ammo,null,false);
             assertThrows(IllegalArgumentException.class,()->f.at(0));
             assertThrows(IllegalArgumentException.class,()->f.at(19));
             for(int b=1;b<=18;b++){
-                var cold=search(range,lv,owned,prices,b,false,PrayerBonuses.NONE,.9,ammo,null,false,null,false);
+                var cold=reference(range,lv,owned,prices,b,false,PrayerBonuses.NONE,.9,ammo,null,false).at(b);
                 var warm=f.at(b);
                 assertEquals(cold.size(),warm.size());
                 assertEquals(XpBenchmark.witness(cold.get(0)),XpBenchmark.witness(f.best(b)));

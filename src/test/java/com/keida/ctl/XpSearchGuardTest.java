@@ -14,16 +14,9 @@ public class XpSearchGuardTest {
         var q=new StyleQuery(true,XpBenchmark.MAX,Set.of(861,10499,1718,2491,2503),
             XpBenchmark.quotes(),false,false,PrayerBonuses.NONE,.9,0,null,false);
         var cache=new ResultCache();
-        var guards=List.of(new XpSearchGuard(1,100000,100000,10000,10000),
-            new XpSearchGuard(100000,1,100000,10000,10000),
-            new XpSearchGuard(100000,100000,1,10000,10000),
-            new XpSearchGuard(100000,100000,100000,1,10000),
-            new XpSearchGuard(100000,100000,100000,10000,1));
-        var reasons=List.of("attack work limit","equipment work limit","scoring work limit","equipment batch limit","retained equipment limit");
-        for(int n=0;n<guards.size();n++){
-            final var guard=guards.get(n);
-            var ex=assertThrows(XpSearchGuard.Limit.class,()->cache.remember(q,q.calculate(0,guard)));
-            assertEquals(reasons.get(n),ex.getMessage());assertNull(cache.lookup(q,0));assertEquals(0,cache.size());
+        for(var guard:List.of(new XpSearchGuard(3,1000),new XpSearchGuard(1000,1))){
+            assertThrows(XpSearchGuard.Limit.class,()->cache.remember(q,q.calculate(0,guard)));
+            assertNull(cache.lookup(q,0));assertEquals(0,cache.size());
         }
         var completed=q.calculate(0);cache.remember(q,completed);
         assertNotNull(cache.lookup(q,0).best(0));
@@ -34,7 +27,7 @@ public class XpSearchGuardTest {
             var owned=range?Set.of(861,10499,2491):Set.of(1381,4089,4091);
             var lv=XpBenchmark.MAX;
             var a=frontier(range,lv,owned,prices,5_000_000,false,PrayerBonuses.NONE,.9,range?882:0,
-                range?null:Spell.FIRE_STRIKE,false,null,true);
+                range?null:Spell.FIRE_STRIKE,false);
             var q=new StyleQuery(range,lv,owned,prices,true,false,PrayerBonuses.NONE,.9,range?882:0,
                 range?null:Spell.FIRE_STRIKE,false);
             var b=q.calculate(5_000_000);

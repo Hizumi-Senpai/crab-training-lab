@@ -5,21 +5,21 @@ import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleAcquisition.*;
 
 /**
- * Weapons in the same context share one list of accessory kits. Valid only inside one query,
- * which fixes prices, eligibility, budget and model. Projectiles and spells are scored later, with the actual weapon.
+ * Weapons and spells in the same context share one list of accessory kits. Valid only inside one query,
+ * which fixes prices, eligibility, budget and model.
  */
 final class AccessoryContext {
     /** Ranged weapons that hit with Strength instead. */
     private final boolean strength;
     private final boolean twoHanded;
-    /** Effects that can change XP with these weapons. */
+    /** Effects that can change XP with these attacks. */
     final long relevant;
     final int recipeWeapon;
 
-    AccessoryContext(Item w,boolean range,boolean ledger,Set<Integer> owned){
+    AccessoryContext(Item w,Spell spell,boolean range,boolean ledger,Set<Integer> owned){
         strength=range&&w.atlatl();
         twoHanded=w.gear.isTwoHanded();
-        relevant=GearTraits.relevant(w,range);
+        relevant=GearTraits.relevant(w,spell,range);
         int id=w.id;
         recipeWeapon=ledger&&CraftingLedger.recipe(id)&&!owns(owned,id)?id:0;
     }

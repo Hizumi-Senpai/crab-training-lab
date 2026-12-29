@@ -44,7 +44,7 @@ final class StyleQuery implements ResultCache.Query<StyleFrontier> {
     }
     StyleFrontier calculate(long cap,XpSearchGuard guard){
         if(cap<0||purchases!=(cap>0))throw new IllegalArgumentException("Wrong budget policy");
-        return frontier(range,lv,owned,prices,cap,potion,prayers,uptime,ammo,spell,preview,null,true,guard);
+        return frontier(range,lv,owned,prices,cap,potion,prayers,uptime,ammo,spell,preview,guard);
     }
     @Override public int hashCode(){return hash;}
     @Override public boolean equals(Object o){return o instanceof StyleQuery&&key.equals(((StyleQuery)o).key);}

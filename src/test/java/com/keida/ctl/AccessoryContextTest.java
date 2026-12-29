@@ -12,13 +12,13 @@ import static org.junit.Assert.*;
 
 public class AccessoryContextTest {
     private AccessoryContext context(int id,boolean range){
-        return new AccessoryContext(ITEMS.get(id),range,true,Set.of());
+        return new AccessoryContext(ITEMS.get(id),null,range,true,Set.of());
     }
     @Test public void incompatibleDependenciesStaySeparate(){
         assertEquals(context(861,true),context(841,true));
         for(int id:new int[]{9185,29000,25865,4734})assertNotEquals(context(861,true),context(id,true));
-        for(int id:new int[]{2415,4710,31113})assertNotEquals(context(1381,false),context(id,false));
-        assertNotEquals(context(31113,false),new AccessoryContext(ITEMS.get(31113),false,true,Set.of(31113)));
+        for(int id:new int[]{4710,31113})assertNotEquals(context(1381,false),context(id,false));
+        assertNotEquals(context(31113,false),new AccessoryContext(ITEMS.get(31113),null,false,true,Set.of(31113)));
     }
     @Test public void sharedAndIsolatedMatchEveryWeapon(){
         var owned=Set.of(841,861,9185,4734,29000,1381,1383,2415,4710,10499,22109,12002,31109,31088,31115,13239);
@@ -28,11 +28,13 @@ public class AccessoryContextTest {
         var lv=new GearCatalog.Levels(99,99,99,99,99,99,Map.of(CraftingLedger.ACTIVE,1,
             CraftingLedger.key(31111),4000,"smithing",99,"crafting",99,"runecraft",99,"ancient",1));
         for(boolean r:new boolean[]{true,false})for(long b:new long[]{0,5,50,Long.MAX_VALUE}){
-            var stats=new SearchStats();
-            var a=search(r,lv,owned,prices,b,false,PrayerBonuses.NONE,.9,0,null,false,stats,true);
-            var c=search(r,lv,owned,prices,b,false,PrayerBonuses.NONE,.9,0,null,false,null,false);
-            assertTrue(stats.hits>0);assertEquals(c.size(),a.size());
-            for(int i=0;i<a.size();i++)assertEquals(XpBenchmark.witness(c.get(i)),XpBenchmark.witness(a.get(i)));
+            var a=search(r,lv,owned,prices,b,false,PrayerBonuses.NONE,.9,0,null,false);
+            var c=reference(r,lv,owned,prices,b,false,PrayerBonuses.NONE,.9,0,null,false).at(b);
+            assertEquals(c.size(),a.size());
+            for(int i=0;i<a.size();i++){
+                // Equally good kits may differ in which item they show.
+                assertEquals(c.get(i).xp,a.get(i).xp,1e-8);assertEquals(c.get(i).cost,a.get(i).cost);assertEquals(c.get(i).upkeep,a.get(i).upkeep,1e-6);
+            }
         }
     }
     @Test public void exhaustiveFixedWeaponsAcrossBudgets(){

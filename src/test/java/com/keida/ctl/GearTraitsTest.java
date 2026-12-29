@@ -46,11 +46,6 @@ public class GearTraitsTest {
                 if (!some.isEmpty()) special.put(slot, some);
             });
             for (var weapon : bySlot.get(GearSlot.WEAPON)) {
-                long relevant = GearTraits.relevant(weapon, range);
-                assertTrue(GearTraits.has(relevant, GearTraits.VOID_BODY | GearTraits.ELITE));
-                // A god staff is for its god spell; the cape only matters with that one.
-                var spells = new ArrayList<>(List.of(Spell.values()));
-                if (godStaff(weapon)) spells.removeIf(spell -> spell.god() == 0);
                 for (int n = 0; n < 60; n++) {
                     var kit = new EnumMap<GearSlot, Item>(Map.of(GearSlot.WEAPON, weapon));
                     for (var slot : bySlot.keySet()) {
@@ -67,7 +62,11 @@ public class GearTraitsTest {
                         if (fits.isEmpty()) continue;
                         kit.put(GearSlot.AMMO, fits.get(random.nextInt(fits.size())));
                     }
-                    var spell = range || weapon.powered() ? null : spells.get(random.nextInt(spells.size()));
+                    var spell = range || weapon.powered() ? null : Spell.values()[random.nextInt(Spell.values().length)];
+                    // Only a god staff casts its god's spell, and the cape only matters with that one.
+                    if (spell != null && godStaff(weapon) && n % 2 == 0) for (var s : Spell.values()) if (s.god() != 0 && s.allowed(weapon, levels, kit)) spell = s;
+                    long relevant = GearTraits.relevant(weapon, spell, range);
+                    assertTrue(GearTraits.has(relevant, GearTraits.VOID_BODY | GearTraits.ELITE));
                     var bare = new EnumMap<GearSlot, Item>(kit);
                     for (var slot : kit.keySet()) {
                         var item = kit.get(slot);

@@ -338,15 +338,14 @@ public final class XpBenchmark {
     static List<Plan> measure(int n,boolean r,GearCatalog.Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long limit,boolean preview,XpSearchGuard guard){
         var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();
         var pools=ManagementFactory.getMemoryPoolMXBeans();
-        var stats=new SearchStats();
         pools.forEach(b->b.resetPeakUsage());
         long gc=gc(),cpu=bean.getCurrentThreadCpuTime(),alloc=bean.getThreadAllocatedBytes(Thread.currentThread().getId()),start=System.nanoTime();
-        var plans=frontier(r,lv,owned,prices,limit,false,PrayerBonuses.NONE,.9,0,null,preview,stats,true,guard).at(limit);
+        var plans=frontier(r,lv,owned,prices,limit,false,PrayerBonuses.NONE,.9,0,null,preview,guard==null?new XpSearchGuard():guard).at(limit);
         long ns=System.nanoTime()-start,bytes=bean.getThreadAllocatedBytes(Thread.currentThread().getId())-alloc;
         cpu=bean.getCurrentThreadCpuTime()-cpu;
         long peak=pools.stream().filter(b->b.getType()==MemoryType.HEAP).mapToLong(b->b.getPeakUsage().getUsed()).sum();
-        System.out.printf("run=%d %s wall_ms=%.3f cpu_ms=%.3f alloc=%d pool_peak_sum=%d gc=%d plans=%d %s%n",
-            n,r?"R":"M",ns/1e6,cpu/1e6,bytes,peak,gc()-gc,plans.size(),stats);
+        System.out.printf("run=%d %s wall_ms=%.3f cpu_ms=%.3f alloc=%d pool_peak_sum=%d gc=%d plans=%d%n",
+            n,r?"R":"M",ns/1e6,cpu/1e6,bytes,peak,gc()-gc,plans.size());
         if(n==0)for(var p:plans)System.out.println("witness "+(r?"R":"M")+" "+witness(p));
         return plans;
     }

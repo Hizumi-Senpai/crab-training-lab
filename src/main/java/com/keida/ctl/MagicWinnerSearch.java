@@ -13,27 +13,23 @@ final class MagicWinnerSearch extends StyleWinnerSearch {
     // ELEMENT: matching elemental amulet; CHAOS: chaos gauntlets on a bolt.
     static final int ELEMENT=1,CHAOS=2,CONFLICTION=4,BRIMSTONE=8;
     private static final int EFFECTS=15;
-    private final SpellCeiling.Roll scratch=new SpellCeiling.Roll();
 
     MagicWinnerSearch(Query q,long limit,int liveKits){super(q,limit,liveKits);}
 
     /** A legal weapon/spell with fixed set bonus, tome and Charge state. */
     final class Cast extends StyleAttack {
         final Item tome;final boolean charged;
-        private final SpellCeiling direct;
         private final List<EnumMap<GearSlot,Item>> effectKits=new ArrayList<>(Collections.nCopies(EFFECTS+1,null));
         private Cast(Item weapon,Item ammo,Spell spell,SetBonus set,Item tome,Item cape,Map<GearSlot,Item> pieces){
             super(candidates.costs.get(weapon),weapon,ammo,spell,RangedStance.AUTO,set,pieces,cape,tome);
             this.tome=tome;charged=cape!=null;
-            direct=set!=SetBonus.AHRIM&&SpellCeiling.ordinary(weapon,spell,q.lv)?SpellCeiling.create(weapon,spell,q.lv,q.potion,q.prayers,q.uptime):null;
         }
         private String element(){return spell==null?"":spell.stats.getElement();}
         private boolean bolt(){return spell!=null&&spell.stats.getName().endsWith("Bolt");}
         private boolean ancient(){return spell!=null&&spell.ancient();}
 
         @Override double xp(int flags,int extraAccuracy,int extraDamage,int guard){
-            flags&=EFFECTS;int a=accuracy+extraAccuracy,d=damage+extraDamage;
-            return direct!=null?direct.evaluate(new State(effects(flags),a,d,0),scratch):scored(effects(flags),flags,a,d);
+            flags&=EFFECTS;return scored(effects(flags),flags,accuracy+extraAccuracy,damage+extraDamage);
         }
         private EnumMap<GearSlot,Item> effects(int flags){
             var kit=effectKits.get(flags);

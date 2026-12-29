@@ -33,7 +33,7 @@ final class GearTraits {
     static final long QUIVER = 1L << 30, GOD_CAPE = 1L << 32, SAVES_AMMO = 1L << 34, ANY_CAPE = 1L << 37;
     static final long ANY_QUIVER = 3 * QUIVER, ANY_GOD_CAPE = 3 * GOD_CAPE;
     /** Doesn't change XP by itself, but between two kits with the same XP and price it's what decides. */
-    static final long RUNNING_COST = 7 * SAVES_AMMO | ANY_CAPE | CRYSTAL;
+    static final long RUNNING_COST = 7 * SAVES_AMMO | ANY_CAPE | CRYSTAL | TOME_FIRE | TOME_WATER | TOME_EARTH;
 
     static long of(Item item) {
         String name = item.plainName;
@@ -56,7 +56,7 @@ final class GearTraits {
             case SHIELD:
                 return item.id == 20714 ? TOME_FIRE : item.id == 25574 ? TOME_WATER : item.id == 30064 ? TOME_EARTH : item.id == 32879 ? HOPPER : 0;
             case NECK:
-                return item.id == 34428 ? ANY_AMULET : name.startsWith("amulet of the damned") ? DAMNED : amulet(name);
+                return item.id == 34428 ? ANY_AMULET : name.startsWith("amulet of the damned") ? DAMNED : name.startsWith("amulet of ") ? element(name.substring(10)) & ANY_AMULET : 0;
             default:
                 return 0;
         }
@@ -65,17 +65,6 @@ final class GearTraits {
     private static long armour(String name, String crystal, long crystalPiece, long ahrim, long karil) {
         return name.startsWith("virtus ") ? VIRTUS : name.startsWith(crystal) ? crystalPiece
             : name.startsWith("ahrim's ") ? ahrim : name.startsWith("karil's ") ? karil : 0;
-    }
-
-    /** The amulet that strengthens one element's spells, or 0. */
-    static long amulet(String name) {
-        switch (name) {
-            case "amulet of air": return AMULET_AIR;
-            case "amulet of water": return AMULET_WATER;
-            case "amulet of earth": return AMULET_EARTH;
-            case "amulet of fire": return AMULET_FIRE;
-            default: return 0;
-        }
     }
 
     private static long cape(Item cape) {
@@ -90,8 +79,9 @@ final class GearTraits {
         return (traits & wanted) == wanted;
     }
 
-    /** The traits that can change XP with this weapon. Two kits that differ in anything else hit the same. */
-    static long relevant(Item weapon, boolean range) {
+    /** The traits that can change XP with this weapon and spell (null for Ranged and powered staves).
+     * Two kits that differ in anything else hit the same. */
+    static long relevant(Item weapon, Spell spell, boolean range) {
         String name = weapon.plainName;
         boolean oneHanded = !weapon.gear.isTwoHanded();
         long traits = VOID_BODY | ELITE;
@@ -105,10 +95,22 @@ final class GearTraits {
         traits |= VOID_MAGE_HELM | BRIMSTONE;
         if (oneHanded) traits |= CONFLICTION;
         if (name.startsWith("ahrim's ")) traits |= AHRIM;
-        if (OtherStyleOptimizer.godStaff(weapon)) traits |= ANY_GOD_CAPE;
-        // Powered staves have a spell of their own, so nothing that boosts a spellbook spell helps them.
-        if (!weapon.powered()) traits |= ALL_VIRTUS | CHAOS_GAUNTLETS | ANY_AMULET | TOME_FIRE | TOME_WATER | TOME_EARTH;
-        return traits;
+        if (spell == null) return traits;
+        if (spell.god() != 0) traits |= ANY_GOD_CAPE;
+        if (spell.ancient()) traits |= ALL_VIRTUS;
+        if (spell.stats.getName().endsWith("Bolt")) traits |= CHAOS_GAUNTLETS;
+        return traits | element(spell.stats.getElement());
+    }
+
+    /** The amulet and tome that strengthen an element's spells. */
+    private static long element(String element) {
+        switch (element) {
+            case "air": return AMULET_AIR;
+            case "water": return AMULET_WATER | TOME_WATER;
+            case "earth": return AMULET_EARTH | TOME_EARTH;
+            case "fire": return AMULET_FIRE | TOME_FIRE;
+            default: return 0;
+        }
     }
 
     /** Once head, neck, body, legs and hands are chosen, a set that isn't complete never will be. */

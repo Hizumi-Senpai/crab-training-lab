@@ -51,6 +51,7 @@ final class StyleIndex {
             if(spell.ancient()&&!weapon.ancientStaff()&&!weapon.plainName.startsWith("ahrim's "))continue;
             spells.add(spell);
         }
+        spells.sort(Comparator.comparingDouble(spell->-spell.stats.getMaxHit()-spell.baseXp));
         return List.copyOf(spells);
     }
 }

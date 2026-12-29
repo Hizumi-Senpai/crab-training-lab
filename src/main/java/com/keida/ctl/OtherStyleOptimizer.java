@@ -209,6 +209,8 @@ final class OtherStyleOptimizer {
         return lv.with(extra);
     }
     static final class State {
+        private static final int BLOCK=48;
+        private static final Map<List<Integer>,Item> BOOTS=new java.util.concurrent.ConcurrentHashMap<>();
         final Map<GearSlot,Item> kit;final int accuracy,damage,repair;final long cost,traits;
         State(Map<GearSlot,Item> k,int a,int d,long c){this(k,a,d,c,0);}
         State(Map<GearSlot,Item> k,int a,int d,long c,int repair){this(k,a,d,c,repair,k.values().stream().mapToLong(i->i.traits).sum());}
@@ -228,9 +230,31 @@ final class OtherStyleOptimizer {
             if(n.contains("amulet of the damned"))return 1<<16;
             return 0;
         }
+        /** Kits with the same relevant traits and nearly the same stats are in one block. */
+        long block(State attack,long relevant){
+            return GearTraits.withoutUnfinishedSets(traits&relevant)<<20^(long)(Math.floorDiv(accuracy+attack.accuracy,BLOCK)+512)<<10^Math.floorDiv(damage+attack.damage,BLOCK)+128;
+        }
+        /** These accessories with a weapon and its ammunition. */
+        State with(State attack){
+            var k=new EnumMap<GearSlot,Item>(kit);k.putAll(attack.kit);
+            return new State(k,accuracy+attack.accuracy,damage+attack.damage,cost+attack.cost,repair+attack.repair,traits);
+        }
+        /** This kit in boots that lift it to the best stats of its block. Boots have no special effects. */
+        Map<GearSlot,Item> topOfBlock(boolean range){
+            var top=new EnumMap<GearSlot,Item>(kit);top.remove(GearSlot.FEET);
+            int a=(Math.floorDiv(accuracy,BLOCK)+1)*BLOCK-1,d=(Math.floorDiv(damage,BLOCK)+1)*BLOCK-1;
+            for(var i:top.values()){a-=accuracy(i,range);d-=damage(i,kit,range);}
+            top.put(GearSlot.FEET,BOOTS.computeIfAbsent(List.of(a,d),k->StyleWinnerSearch.synthetic("B","stats only","feet",k.get(0),k.get(1),k.get(0),k.get(1),k.get(1))));
+            return top;
+        }
+        private static int accuracy(Item i,boolean range){var stats=i.gear.getOffensive();return range?stats.getRanged():stats.getMagic();}
+        private static int damage(Item i,Map<GearSlot,Item> kit,boolean range){
+            var stats=i.gear.getBonuses();
+            return !range?stats.getMagicDamage():kit.get(GearSlot.WEAPON).atlatl()?stats.getStrength():stats.getRangedStrength();
+        }
         State add(Item i,long price,boolean range){
             var k=new EnumMap<GearSlot,Item>(GearSlot.class);k.putAll(kit);k.put(i.slot,i);
-            return new State(k,accuracy+(range?i.gear.getOffensive().getRanged():i.gear.getOffensive().getMagic()),damage+(range?(k.get(GearSlot.WEAPON).atlatl()?i.gear.getBonuses().getStrength():i.gear.getBonuses().getRangedStrength()):i.gear.getBonuses().getMagicDamage()),cost+price,repair+repair(i),traits+i.traits);
+            return new State(k,accuracy+accuracy(i,range),damage+damage(i,k,range),cost+price,repair+repair(i),traits+i.traits);
         }
     }
     /** Drops every kit that a cheaper or equally cheap one matches or beats. Kits are only compared if their
@@ -386,131 +410,95 @@ final class OtherStyleOptimizer {
     static int tomeRune(Item i){return i==null?0:tomeRune(i.id);}
     static int tomePage(int id){return id==20714?20718:id==25574?25578:id==30064?30068:0;}
     static double price(Map<Integer,Long> prices,int id){long p=prices.getOrDefault(id,0L);return p>0?p:Double.NaN;}
-    static StyleFrontier frontier(boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,SearchStats stats,boolean share,XpSearchGuard guard){
-        long start=stats==null?0:System.nanoTime();
+    /** The best kit of every weapon at every price up to the budget. */
+    static StyleFrontier frontier(boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean potion,PrayerBonuses prayers,double uptime,int selectedAmmo,Spell selectedSpell,boolean allowLevels,XpSearchGuard guard){
         prices=scenarioPrices(prices,owned,selectedSpell,lv);
         var candidates=eligibleCandidates(range,lv,owned,prices,budget,allowLevels);
-        var by=candidates.by;
-        var unitCosts=candidates.costs;
-        var index=StyleIndex.of(range);
         boolean ledger=CraftingLedger.active(lv);
-        if(stats!=null)stats.candidatesNs=System.nanoTime()-start;
-        var out=new ArrayList<List<Plan>>();
         var fronts=new HashMap<AccessoryContext,List<State>>();
-        for(var w:by.getOrDefault(GearSlot.WEAPON,List.of())){
-            if(defenceTraining(lv)&&w.salamander())continue;
-            long wc=unitCosts.getOrDefault(w,Long.MAX_VALUE);
-            if(wc>budget)continue;
-            var ammoOptions=new ArrayList<Item>();
-            for(var ammo:index.projectiles(w)){
-                if(unitCosts.containsKey(ammo)&&(!range||selectedAmmo==0||ammo.id==selectedAmmo))ammoOptions.add(ammo);
+        var out=new ArrayList<List<Plan>>();
+        for(var w:candidates.by.getOrDefault(GearSlot.WEAPON,List.of())){
+            long wc=candidates.costs.getOrDefault(w,Long.MAX_VALUE);
+            if(wc>budget||defenceTraining(lv)&&w.salamander()||w.selfAmmo()&&selectedAmmo!=0||w.powered()&&selectedSpell!=null)continue;
+            var ammunition=Collections.<Item>singletonList(null);
+            if(range&&!w.selfAmmo()||w.salamander()){
+                ammunition=new ArrayList<>(StyleIndex.of(range).projectiles(w));
+                ammunition.removeIf(a->!candidates.costs.containsKey(a)||range&&selectedAmmo!=0&&a.id!=selectedAmmo);
+                ammunition.sort(Comparator.comparingInt(a->-a.gear.getBonuses().getRangedStrength()));
             }
-            var spells=range?List.<Spell>of():StyleIndex.casts(w,lv,selectedSpell);
-            if(range?(w.selfAmmo()?selectedAmmo!=0:ammoOptions.isEmpty()):
-                w.powered()?(selectedSpell!=null||w.salamander()&&ammoOptions.isEmpty()):spells.isEmpty())continue;
-            checkCancelled();
-            var context=new AccessoryContext(w,range,ledger,owned);
-            boolean reserved=!share||context.recipeWeapon!=0;
-            var states=fronts.get(context);
-            if(states==null){
-                states=accessories(w,context.relevant,wc,reserved,range,lv,owned,prices,budget,ledger,by,unitCosts,stats,guard);
-                checkCancelled();
-                if(guard!=null&&share)guard.retain(states.size());
-                if(share)fronts.put(context,states);
-            }else if(stats!=null)stats.hits++;
-            if(stats!=null)start=System.nanoTime();
-            var missile=range&&share?ProjectileCeiling.create(w,lv,potion,prayers,uptime):null;
-            var scratch=new SpellCeiling.Roll();
-            var limits=new SpellCeiling[spells.size()];
-            if(share)for(int j=0;j<limits.length;j++)
-                limits[j]=SpellCeiling.create(w,spells.get(j),lv,potion,prayers,uptime);
-            var changes=new ArrayList<Plan>();
-            Plan best=null;
-            for(var accessory:states){
-                checkCancelled();
-                // Sorted by cost. More expensive states cannot remove a prefix witness.
-                if(!reserved&&accessory.cost>budget-wc)break;
-                var st=accessory.add(w,reserved?0:wc,range);
-                boolean projectile=(range&&!w.selfAmmo())||w.salamander();
-                int count=projectile?ammoOptions.size():spells.isEmpty()?1:spells.size();
-                if(guard!=null)guard.attacks(count);
-                for(int j=0;j<count;j++){
-                    if((j&31)==0)checkCancelled();
-                    if(best!=null&&((missile!=null&&missile.upper(st,ammoOptions.get(j))<best.xp-1e-8)||
-                        (limits.length>0&&limits[j]!=null&&limits[j].upper(st)<best.xp-1e-8))){
-                        if(stats!=null)stats.bounded++;
-                        continue;
-                    }
-                    if(best!=null&&limits.length>0&&limits[j]!=null&&limits[j].evaluate(st,scratch)<best.xp-1e-8){
-                        if(stats!=null)stats.compact++;
-                        continue;
-                    }
-                    var spell=spells.isEmpty()?null:spells.get(j);
-                    if(spell!=null&&!spell.allowed(w,lv,st.kit))continue;
-                    var kit=projectile?st.add(ammoOptions.get(j),0,range).kit:st.kit;
-                    if(guard!=null)guard.score();
-                    var p=score(kit,range,lv,potion,prayers,uptime,spell,st.cost,prices,allowLevels);
-                    if(stats!=null){stats.attempts++;if(p!=null)stats.accepted++;}
-                    if(better(p,best)){
-                        best=p;
-                        StyleFrontier.append(changes,p);
+            var spells=range||w.powered()?Collections.<Spell>singletonList(null):StyleIndex.casts(w,lv,selectedSpell);
+            // Strongest first: once there's a good kit, most others can be skipped.
+            var best=new TreeMap<Long,Plan>();
+            for(var spell:spells){
+                var context=new AccessoryContext(w,spell,range,ledger,owned);
+                boolean priced=context.recipeWeapon!=0;
+                var states=fronts.get(context);
+                if(states==null){
+                    states=accessories(w,context.relevant,priced?wc:0,priced,range,lv,owned,prices,budget,ledger,candidates,guard);
+                    guard.keep(states.size());fronts.put(context,states);
+                }
+                for(var ammo:ammunition){
+                    var attack=new State(Map.of(),0,0,0).add(w,priced?0:wc,range);
+                    if(ammo!=null)attack=attack.add(ammo,0,range);
+                    // The most XP a block of similar kits can reach, by asking the scorer about the top of the block.
+                    var ceilings=new HashMap<Long,Double>();
+                    for(var accessories:states){
+                        checkCancelled();guard.work(1);
+                        if(accessories.cost+attack.cost>budget)break;
+                        var cheaper=best.floorEntry(accessories.cost+attack.cost);
+                        State kit=null;
+                        if(cheaper!=null){
+                            long block=accessories.block(attack,context.relevant);var ceiling=ceilings.get(block);
+                            if(ceiling==null){
+                                kit=accessories.with(attack);
+                                var top=score(kit.topOfBlock(range),range,lv,potion,prayers,uptime,spell,0,prices,allowLevels);
+                                ceilings.put(block,ceiling=top==null?Double.NEGATIVE_INFINITY:top.xp);
+                            }
+                            if(ceiling<cheaper.getValue().xp-1e-8)continue;
+                        }
+                        if(kit==null)kit=accessories.with(attack);
+                        var plan=score(kit.kit,range,lv,potion,prayers,uptime,spell,kit.cost,prices,allowLevels);
+                        if(plan==null||cheaper!=null&&!better(plan,cheaper.getValue()))continue;
+                        best.put(plan.cost,plan);
+                        best.tailMap(plan.cost,false).values().removeIf(dearer->!better(dearer,plan));
                     }
                 }
             }
-            if(stats!=null)stats.scoreNs+=System.nanoTime()-start;
-            if(best!=null)out.add(changes);
+            if(!best.isEmpty())out.add(List.copyOf(best.values()));
         }
-        checkCancelled();
         return new StyleFrontier(budget,out);
     }
     static void checkCancelled(){
         if(Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();
     }
-    private static List<State> accessories(Item w,long relevant,long wc,boolean reserved,boolean range,Levels lv,
-            Set<Integer> owned,Map<Integer,Long> prices,long budget,boolean ledger,
-            Map<GearSlot,List<Item>> by,Map<Item,Long> unitCosts,SearchStats stats,XpSearchGuard guard){
-        if(stats!=null)stats.builds++;
-        long start=0;
-        // The representative selects effect partitions only. Constant weapon
-        // bonuses do not affect dominance. Reserve recipe weapons in full.
-        List<State> states=List.of(new State(Map.of(GearSlot.WEAPON,w),0,0,reserved?wc:0));
+    /** Every combination of accessories worth its price with this kind of attack. The weapon only stands in for its context,
+     * unless it shares crafting materials with them: then its price is part of the total. */
+    static List<State> accessories(Item w,long relevant,long wc,boolean priced,boolean range,Levels lv,Set<Integer> owned,Map<Integer,Long> prices,long budget,
+            boolean ledger,StyleCandidates.Candidates candidates,XpSearchGuard guard){
+        var empty=new State(Map.of(GearSlot.WEAPON,w),0,0,0);
+        List<State> states=List.of(new State(empty.kit,0,0,wc));
         for(var slot:GearSlot.values()){
-            if(slot==GearSlot.WEAPON||slot==GearSlot.AMMO||slot==GearSlot.SHIELD&&w.gear.isTwoHanded())continue;
-            if(stats!=null)start=System.nanoTime();
-            if(guard!=null)guard.batch(states.size());
-            var next=StyleCandidates.forced(by,slot,lv)?new ArrayList<State>():new ArrayList<>(states);
-            var options=by.getOrDefault(slot,List.of());
-            if(options.isEmpty())continue;
+            var options=candidates.by.getOrDefault(slot,List.of());
+            if(options.isEmpty()||slot==GearSlot.WEAPON||slot==GearSlot.AMMO||slot==GearSlot.SHIELD&&w.gear.isTwoHanded())continue;
             var local=new ArrayList<State>();
-            var seed=new State(Map.of(GearSlot.WEAPON,w),0,0,0);
-            for(var i:options)if(supportsWeapon(i,w,range))
-                local.add(seed.add(i,unitCosts.get(i),range));
+            for(var i:options)if(supportsWeapon(i,w,range))local.add(empty.add(i,candidates.costs.get(i),range));
+            var next=new ArrayList<State>();
+            if(!StyleCandidates.forced(candidates.by,slot,lv))next.addAll(states);
             var choices=prune(local,relevant,ledger,owned,false);
             for(var st:states)for(var choice:choices){
-                checkCancelled();
-                if(guard!=null)guard.expansion();
+                checkCancelled();guard.work(1);
                 var i=choice.kit.get(slot);
-                long c=unitCosts.getOrDefault(i,Long.MAX_VALUE);
                 if(ledger&&CraftingLedger.recipe(i.id)&&!owns(owned,i.id)){
-                    var candidate=st.add(i,0,range);
-                    var priced=new EnumMap<GearSlot,Item>(candidate.kit);
-                    if(!reserved)priced.remove(GearSlot.WEAPON);
-                    long total=kitCost(priced,owned,prices,lv);
-                    if(total!=Long.MAX_VALUE&&total<=budget)next.add(new State(candidate.kit,candidate.accuracy,candidate.damage,total,candidate.repair,candidate.traits));
-                }else if(c!=Long.MAX_VALUE&&c<=budget-st.cost)next.add(st.add(i,c,range));
-                if(guard!=null)guard.batch(next.size());
+                    var made=st.add(i,0,range);
+                    var parts=new EnumMap<GearSlot,Item>(made.kit);if(!priced)parts.remove(GearSlot.WEAPON);
+                    long total=kitCost(parts,owned,prices,lv);
+                    if(total!=Long.MAX_VALUE&&total<=budget)next.add(new State(made.kit,made.accuracy,made.damage,total,made.repair,made.traits));
+                }else if(choice.cost!=Long.MAX_VALUE&&choice.cost<=budget-st.cost)next.add(st.add(i,choice.cost,range));
             }
-            if(stats!=null){
-                stats.expandNs+=System.nanoTime()-start;
-                stats.expanded+=next.size();stats.peak=Math.max(stats.peak,next.size());start=System.nanoTime();
-            }
-            // Boots are the last accessory with a shared recipe. Only a ring
-            // and non-capital supplies remain. Totals already include the
-            // complete ledger, so its internal allocation no longer matters.
+            guard.keep(next.size());
+            // Boots are the last thing that can share materials, and gloves the last piece of a set.
             boolean settled=slot==GearSlot.FEET||slot==GearSlot.RING;
             states=prune(next,relevant,ledger&&!settled,owned,slot==GearSlot.HANDS||settled);
-            if(stats!=null){stats.pruneNs+=System.nanoTime()-start;stats.retained+=states.size();}
-            if(Thread.currentThread().isInterrupted())return List.of();
         }
         return List.copyOf(states);
     }

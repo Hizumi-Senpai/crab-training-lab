@@ -84,7 +84,7 @@ public class PreloadTest {
             @Override public int size(){return owned.size();}
         };
         for(boolean range:new boolean[]{true,false})for(long budget:new long[]{0,Long.MAX_VALUE})
-            OtherStyleOptimizer.frontier(range,lv,watched,prices,budget,false,PrayerBonuses.NONE,.9,0,null,budget>0,null,true,new XpSearchGuard());
+            OtherStyleOptimizer.frontier(range,lv,watched,prices,budget,false,PrayerBonuses.NONE,.9,0,null,budget>0,new XpSearchGuard());
         assertTrue(read.size()>100);assertEquals(read,StyleQuery.counted(read));
         int prayerPotion=2434;assertTrue(StyleQuery.counted(Set.of(prayerPotion)).isEmpty());
     }
