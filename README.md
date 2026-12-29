@@ -5,7 +5,7 @@
 > [!NOTE]
 > **Not on the Plugin Hub yet.** Version 2.1.0 is [submitted and waiting for review](https://github.com/runelite/plugin-hub/pull/23031).
 
-<p align="center"><img src="docs/images/panel.png" width="290" alt="Screenshot of the sidebar: 108,433 estimated XP per hour for Strength, 3.7 hours to level 93, 58 max hit, the budget slider with gold upgrade marks, and the suggested gear with a glowing cape slot"><br><em>A real screenshot, taken in 2.0. Version 2.1 adds the costs and what to bring. Your numbers depend on your levels, gear and prices.</em></p>
+<p align="center"><img src="docs/images/panel.png" width="290" alt="Screenshot of the sidebar: 115,942 estimated XP per hour for Strength, 39.5 hours to level 99, 62 max hit, the running cost, the budget slider with gold upgrade marks, the suggested gear with gold and red borders, and what to bring"><br><em>A real screenshot. Your numbers depend on your levels, gear and prices.</em></p>
 
 ## See it at a glance
 
