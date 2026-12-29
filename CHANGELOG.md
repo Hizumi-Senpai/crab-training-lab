@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 — in development
+## 2.1.0 — release candidate (2026-12-29)
 
 - GP per hour and GP per XP next to XP per hour.
 - "What to bring" lists potions, ammunition, runes and charges for 30 minutes,
@@ -35,6 +35,17 @@
   and the text guide.
 - Removed the experimental tools: Progression, AFK gear, AFK profiles and
   Manual casting. Their code is kept on the branch research/experimental-tools.
+- Fixed: skills that locked Ranged and Magic gear needs were listed in a
+  different order each time RuneLite started.
+
+Behind the scenes:
+
+- About 30% less code to review than 2.0.0.
+- Every file reads from top to bottom: each method is followed by what it uses,
+  and the two sidebar files have chapters.
+- The plugin class only tells the story of a game tick. Unlocks, containers and
+  prices moved to their own classes.
+- One statement per line, and braces around every block.
 
 ## 2.0.0 — release candidate (2026-12-25)
 

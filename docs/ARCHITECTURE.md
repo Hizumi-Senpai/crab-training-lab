@@ -203,7 +203,7 @@ Dashboard holds the rate card, the view and the budget for all styles; TrainingP
 `Pins` keeps the user's choices per style (melee, ranged, magic) for the client session. `Pins.apply` writes them into the scenario values of `Levels` (`ctl_pin_<slot>`), so every query key changes with them, and pinned items are added to the owned pool, so they cost nothing. `BudgetOptimizer.eligibleChoices` and `StyleCandidates.eligibleCandidates` then reduce that slot to the pinned item; `forced` removes the empty slot from both the budget searches and the whole-kit comparisons. A pinned shield removes two-handed weapons. A pin that is not in the pool is ignored. The worn view never uses pins.
 
 ## 2.0.0 client thread
-`CombatTrainingLabPlugin.onGameTick` runs every 0.6 s for as long as the user plays. Three answers are kept: finished quests (each question runs a game script; unfinished ones are asked again every ten ticks), the last confirmed profile/account/mode combination, and Ranged/Magic market prices (read again after five minutes or on request). Everything that depends on owned items or levels is still recomputed on each inventory change.
+`CombatTrainingLabPlugin.onGameTick` runs every 0.6 s for as long as the user plays. Three answers are kept: finished quests (`Unlocks`; each question runs a game script, so unfinished ones are asked again every ten ticks), the last confirmed profile/account/mode combination, and Ranged/Magic market prices (`GearPrices`; read again after five minutes or on request). Everything that depends on owned items or levels is still recomputed on each inventory change.
 
 ## 2.1 experimental tools removed
 Progression, AFK gear, AFK profiles and Manual casting are gone from this version. Nothing else used them. Their last working code is on the branch `research/experimental-tools`.
@@ -222,3 +222,12 @@ Every login, world hop and logout resets the session: levels, gear, prices and s
 - `Upkeep`: costs and amounts from one `ResourceLedger`. `Supplies` shows it as "What to bring" and as the breakdown under Costs.
 
 In a ledger, `item` is used from the inventory, `refill` goes into a weapon before training, and `pool` counts the charges.
+
+## 2.1 where to start reading
+`CombatTrainingLabPlugin.onGameTick` is the whole plugin in one method: is this the right character, what are the levels, what changed, what is owned, what does it cost, show it. It reads the game through three classes that only read:
+
+- `Unlocks`: levels, quests, diaries, boss rewards and prayers, as one `Levels`
+- `Containers`: worn gear, inventory, bank, rune pouch and quiver
+- `GearPrices`: gear and supplies, from the prices RuneLite already has
+
+Most ticks end at `Changes.any()`. When something did change, `show` hands everything to the sidebar on the Swing thread. `TrainingPanel` and `OtherStylePanel` then follow the same chapters: news from the game, finding the best gear, showing the gear, clicking a slot, costs. Within a file, a method is followed by what it uses; helpers that many methods share come after the first one that needs them.

@@ -27,6 +27,13 @@ The setup with the highest DPS isn't always the fastest way to train the skill y
 
 It covers Attack, Strength, Defence, Ranged and Magic, with prayers, potions and spells. Click any gear slot to see alternatives and why they are better or worse.
 
+## New in 2.1
+
+- **What it costs:** GP per hour and GP per XP next to your XP per hour.
+- **What to bring:** potions, ammunition, runes and charges for the time you want to train.
+- **Much faster searches**, and a shorter, simpler settings list.
+- **Your choices stay**, also after a restart or a world hop.
+
 ## New in 2.0
 
 - **A completely new look**, shared by every combat style.
@@ -53,7 +60,7 @@ Once it's on the Plugin Hub:
 - Budget can include gear you can't use yet. It has a red border, and hovering shows what it needs.
 - Costs leave out resale value and trading fees. A few item effects are still unconfirmed and are marked where they matter.
 
-[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V2.0.0.md)
+[What was checked, and what wasn't](https://github.com/Hizumi-Senpai/crab-training-lab/blob/dev/v1.7-engine/docs/V2.1.0.md)
 
 ## Privacy and safety
 
