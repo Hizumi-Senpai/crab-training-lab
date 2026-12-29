@@ -205,7 +205,7 @@ final class MeleeEconomicSearch {
             var r=CrabOptimizer.score(gear,stance,levels,skill,uptime,boost);
             if(!Double.isFinite(r.xp)||r.xp<=0)continue;
             scored++;
-            double costPerHour=TrainingUpkeep.melee(r,prices,uptime).total()+fixedUpkeep+restore;
+            double costPerHour=TrainingUpkeep.melee(r,prices,uptime)+fixedUpkeep+restore;
             frontier.add(new WholeKitWinners.MeleeKit(new BudgetOptimizer.Plan(r,cost,buys),costPerHour,sustain));
             if(frontier.size()>EconomicSearch.DEFAULT_FRONTIER){exhausted=true;return;}
         }

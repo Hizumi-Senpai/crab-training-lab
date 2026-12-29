@@ -16,11 +16,10 @@ import com.bestdps.calc.PrayerBonuses;
 import com.bestdps.data.GearSlot;
 import net.runelite.client.game.ItemManager;
 
-/** Same visual structure as melee, isolated preview implementation until live validation. */
+/** The gear part of the sidebar for Ranged and Magic. */
 final class OtherStylePanel extends JPanel {
-    private final ItemManager images;
     private final Dashboard dash;
-    /** Shown in the sidebar's Settings and More tools sections. */
+    /** Shown in the sidebar's Settings and Costs sections. */
     final JPanel options=new JPanel(),tools=new JPanel();
     private boolean future;
     /** Shown while the rest of a newly pinned kit is worked out. */
@@ -54,9 +53,10 @@ final class OtherStylePanel extends JPanel {
     private final SearchWorkerSlot<Runnable> worker=new SearchWorkerSlot<>();
     private Levels levels;
     private EquipmentSnapshot snapshot=EquipmentSnapshot.empty();
-    private Map<Integer,Long> prices=Map.of(),directPrices=Map.of();
+    private Map<Integer,Long> prices=Map.of();
     private boolean range=true,defensive,rigour,augury,deadeye,vigour;
     private int prayerLevel,goal=99,xp=-1;
+    private String character;
     private double uptime=.9;
     private Plan displayed,ownedBest;
     private List<Plan> plans=List.of();
@@ -73,7 +73,7 @@ final class OtherStylePanel extends JPanel {
         add(dash,0);add(options);add(tools);dash.viewChanged=dash.budgetChanged=dash.pins.changed=this::schedule;dash.pins.missing=(style,id)->missing(id);dash.pins.style(style());
     }
     OtherStylePanel(ItemManager images,ResultCache cache,Runnable inputsChanged,Dashboard dash){
-        this.images=images;this.dash=dash;Ui.column(options);Ui.column(tools);this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
+        this.dash=dash;Ui.column(options);Ui.column(tools);this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
         potion.setName("Style potion");prayer.setName("Style prayer");options.add(potion);options.add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText(Text.of("hypothetical-strength-boost"));atlatlBoost.addActionListener(e->schedule());options.add(atlatlBoost);
         skillCapeVorkath.addActionListener(e->schedule());
         skillCapeVorkath.setName("Style skill cape recovery confirmation");skillCapeVorkath.setToolTipText(Text.of("account-wide-upgrade"));
@@ -160,7 +160,7 @@ final class OtherStylePanel extends JPanel {
         magicSpells.setVisible(!range);if(range)return;
         var labels=new ArrayList<String>();labels.add("Spell: Auto");
         for(var spell:Spell.values())labels.add((spell.bookLabel()+": ")+spell.displayName()+(levels!=null&&StyleScoring.effectiveSpell(spell,levels).getElementalUnlockBonus()>0?" +2 fragment":"")+(spellAvailable(spell)?"":" · Locked"));
-        if(selectedSpell!=null&&!spellAvailable(selectedSpell))selectedSpell=null;
+        if(levels!=null&&selectedSpell!=null&&!spellAvailable(selectedSpell))selectedSpell=null;
         int index=selectedSpell==null?0:selectedSpell.ordinal()+1;
         boolean changed=magicSpells.getItemCount()!=labels.size();
         if(!changed)for(int i=0;i<labels.size();i++)if(!labels.get(i).equals(magicSpells.getItemAt(i))){changed=true;break;}
@@ -175,25 +175,28 @@ final class OtherStylePanel extends JPanel {
             (augury&&prayerLevel>=77&&d>=70?"Augury":vigour&&prayerLevel>=63?"Mystic Vigour":prayerLevel>=45&&!vigour?"Mystic Might":prayerLevel>=27?"Mystic Lore":prayerLevel>=9?"Mystic Will":"No prayer unlocked");
         prayer.setText(name);
     }
-    void directPrices(Map<Integer,Long> quotes){directPrices=Map.copyOf(quotes);}
     void updateStored(Map<Integer,Long> stored){snapshot=snapshot.withStored(stored);}
     void snapshot(Levels lv,EquipmentSnapshot snap,Map<Integer,Long> quotes){
         boolean restoreChanged=PrayerSupply.inventoryBoost(snapshot.inventory)!=PrayerSupply.inventoryBoost(snap.inventory);
         boolean changed=!Levels.same(levels,lv)||!StyleQuery.counted(snapshot.owned()).equals(StyleQuery.counted(snap.owned()))||
             view()==0&&(!snapshot.worn.equals(snap.worn)||!snapshot.wornSlots.equals(snap.wornSlots)||snapshot.ammo!=snap.ammo)||!prices.equals(quotes)||snapshot.bankScanned!=snap.bankScanned;
         if(lv==null){
-            // The player confirmed these for one character, so they don't carry over to another.
-            levels=null;scenarios.clear();
-            godSara.setSelected(false);godGuthix.setSelected(false);godZam.setSelected(false);godCharge.setSelected(false);
-            skillCapeVorkath.setSelected(false);quiverRecovery.setSelectedIndex(0);crystalHits.setValue(-1);
-            atlatlBoost.setSelected(false);potion.setSelected(false);prayer.setSelected(false);
-            prayerLevel=0;rigour=augury=deadeye=vigour=false;
+            // Also on a world hop, so what the player chose stays until another character logs in.
+            levels=null;prayerLevel=0;rigour=augury=deadeye=vigour=false;
             manualBlessing=null;
         }
         levels=lv;snapshot=snap;prices=Map.copyOf(quotes);updatePrayerLabel();refreshMagicSpells();
-        if(lv==null){cache.clear();cancel();pinPreview=null;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedSlot=null;dartInspect=false;selectedAmmo=0;selectedSpell=null;refreshMagicSpells();render();}
+        if(lv==null){cache.clear();cancel();pinPreview=null;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedSlot=null;dartInspect=false;render();}
         else if(changed)schedule();
         else if(restoreChanged){clearEconomics();renderText();if(selectedSlot!=null)renderSelection();}
+    }
+    /** What the player confirmed or chose for one character doesn't carry over to another. */
+    void character(String key){
+        if(key.equals(character))return;
+        boolean first=character==null;character=key;if(first)return;
+        scenarios.clear();selectedAmmo=0;selectedSpell=null;
+        for(var check:List.of(godSara,godGuthix,godZam,godCharge,skillCapeVorkath,atlatlBoost,potion,prayer))check.setSelected(false);
+        quiverRecovery.setSelectedIndex(0);crystalHits.setValue(-1);refreshMagicSpells();schedule();
     }
     void goal(int target,int current,double active){boolean change=uptime!=active;goal=target;xp=current;uptime=active;if(change)schedule();else renderText();}
     private void clearEconomics(){costs.clear();costs.show(false);}
@@ -285,7 +288,6 @@ final class OtherStylePanel extends JPanel {
         return cost==Long.MAX_VALUE?"Acquisition price unavailable":num(cost)+" GP"+(CraftingLedger.recipe(item.id)?" (standalone; shared materials allocated across kit)":"");
     }
     private String num(double d){return String.format(Locale.US,"%,.0f",d);}
-    private String hours(double d){return Double.isFinite(d)?String.format(Locale.US,"%.1f",d):"—";}
     private int physicalAmmo(){
         if(!freeAmmoSlot(displayed,range))return 0;
         if(manualBlessing!=null)return manualBlessing;

@@ -78,7 +78,7 @@ public class MeleeWinnerModelTest {
         if(!near(xp,r.xp)){assertTrue("xp "+xp+" vs "+r.xp+" "+label,xp<r.xp&&setCaseCovers(s,k,swings,r.xp));assertFalse("cost "+label,s.offenceCosts);}
         int drain=PrayerSustain.meleeDrain(boost),points=lv.extra.get("prayer");
         assertTrue("prayer "+label,near(PrayerSustain.minutes(points,drain,prayer),s.minutes(k.prayer)));
-        double upkeep=TrainingUpkeep.melee(r,prices,.9).total()+fixed+PrayerSupply.gpPerHour(prices.prayer,points,drain,prayer,restore);
+        double upkeep=TrainingUpkeep.melee(r,prices,.9)+fixed+PrayerSupply.gpPerHour(prices.prayer,points,drain,prayer,restore);
         assertTrue("upkeep "+upkeep+" vs "+s.upkeep(k.repair,k.prayer,k.flags,k.accuracy,k.damage)+" "+label,
             near(Double.isFinite(upkeep)?upkeep:Double.POSITIVE_INFINITY,s.upkeep(k.repair,k.prayer,k.flags|(wrench?WinnerSearch.RESTORE:0),k.accuracy,k.damage)));
     }

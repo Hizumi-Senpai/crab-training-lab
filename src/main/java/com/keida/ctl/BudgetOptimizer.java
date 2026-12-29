@@ -20,7 +20,6 @@ final class BudgetOptimizer {
         Plan(CrabOptimizer.Result r,long cost,List<Quote> purchases){
             result=r;this.cost=cost;this.purchases=List.copyOf(purchases);
         }
-        double gain(double baseline){return result.xp-baseline;}
     }
     static final class Choice {
         final Gear gear;

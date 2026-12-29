@@ -57,8 +57,8 @@ public class DamageChargeTest {
             var l=TrainingResources.melee(r,.8,false,false,0);
             double attacks=TrainingUpkeep.attacks(r.ticks,.8),expected=attacks*(1-Math.pow(1-r.accuracy,3));
             assertEquals(expected,l.lines().stream().filter(x->x.key.equals("pool:weapon")).findFirst().orElseThrow().rate,1e-9);
-            assertEquals(expected*650,TrainingUpkeep.melee(r,PRICES,.8).weapon,1e-7);
-            assertEquals(TrainingUpkeep.melee(r,PRICES,.8).weapon,TrainingResourcesTest.cost(l,PRICES.weaponPrices()),1e-7);
+            assertEquals(expected*650,TrainingResources.meleeWeaponCost(r,.8,PRICES),1e-7);
+            assertEquals(TrainingResources.meleeWeaponCost(r,.8,PRICES),TrainingResourcesTest.cost(l,PRICES.weaponPrices()),1e-7);
         }
     }
 }

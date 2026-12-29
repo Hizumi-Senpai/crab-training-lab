@@ -15,7 +15,7 @@ public class ReleaseLifecycleTest {
         stale.run();current.run();assertEquals(1,count.get());
         session.invalidate();current.run();assertEquals(1,count.get());
     }
-    @Test public void accountConfirmationsNeverSurviveReset() throws Exception {
+    @Test public void accountConfirmationsStayWithTheirCharacter() throws Exception {
         SwingUtilities.invokeAndWait(()->{
             var p=new OtherStylePanel(null);
             p.snapshot(XpBenchmark.MAX,EquipmentSnapshot.empty(),Map.of());
@@ -24,7 +24,10 @@ public class ReleaseLifecycleTest {
             var names=List.of("Style skill cape recovery confirmation","Style Saradomin confirmation","Style Guthix confirmation","Style Zamorak confirmation","Style Charge assumption","Style prayer","Style potion");
             for(String name:names)XpBenchmark.field(p,name,JCheckBox.class).setSelected(true);
             quiver.setSelectedIndex(2);hits.setValue(80);
-            p.snapshot(null,EquipmentSnapshot.empty(),Map.of());
+            p.character("one");p.snapshot(null,EquipmentSnapshot.empty(),Map.of());p.character("one");
+            for(String name:names)assertTrue("only a world hop: "+name,XpBenchmark.field(p,name,JCheckBox.class).isSelected());
+            assertEquals(80,hits.getValue());
+            p.snapshot(null,EquipmentSnapshot.empty(),Map.of());p.character("two");
             for(String name:names)assertFalse(name,XpBenchmark.field(p,name,JCheckBox.class).isSelected());
             assertEquals(0,quiver.getSelectedIndex());assertEquals(-1,hits.getValue());
             assertFalse(XpBenchmark.field(p,"Gear summary",JLabel.class).getText().contains("XP/hr"));

@@ -42,35 +42,31 @@ final class SavedState {
     }
     static final class Preferences {
         final Skill skill;
-        final int target,uptime,manualXp;
-        final boolean live,shared,fullKit,advanced,details,questGear;
+        final int target,uptime;
+        final boolean fullKit,questGear;
         final Boost boost;
         final long budget;
         final String view;
         /** Which "What to bring" time: 0 for one hour, then 2, 4 and half an hour. */
         final int bring;
-        Preferences(Skill skill,int target,int uptime,int manualXp,boolean live,boolean shared,
-                Boost boost,long budget,String view,boolean fullKit,boolean advanced,boolean details,int bring){
-            this(skill,target,uptime,manualXp,live,shared,boost,budget,view,fullKit,advanced,details,bring,false);
+        Preferences(Skill skill,int target,int uptime,Boost boost,long budget,String view,boolean fullKit,int bring,boolean questGear){
+            this.skill=skill;this.target=target;this.uptime=uptime;this.boost=boost;this.budget=budget;this.view=view;this.fullKit=fullKit;this.bring=bring;this.questGear=questGear;
         }
-        Preferences(Skill skill,int target,int uptime,int manualXp,boolean live,boolean shared,Boost boost,long budget,String view,boolean fullKit,boolean advanced,boolean details,int bring,boolean questGear){
-            this.skill=skill;this.target=target;this.uptime=uptime;this.manualXp=manualXp;this.live=live;this.shared=shared;
-            this.boost=boost;this.budget=budget;this.view=view;this.fullKit=fullKit;this.advanced=advanced;this.details=details;this.bring=bring;this.questGear=questGear;
-        }
-        static Preferences defaults(){return new Preferences(Skill.STRENGTH,99,90,0,true,false,Boost.NONE,20_000_000,"OWNED",true,false,false,0);}
-        String encode(){return String.join("|","1",skill.name(),""+target,""+uptime,""+manualXp,""+live,""+shared,boost.name(),""+budget,view,""+fullKit,""+advanced,""+details,""+bring,""+questGear);}
+        static Preferences defaults(){return new Preferences(Skill.STRENGTH,99,90,Boost.NONE,20_000_000,"OWNED",true,0,false);}
+        /** Settings that are gone keep their place, so that older versions can read this too. */
+        String encode(){return String.join("|","1",skill.name(),""+target,""+uptime,"0|true|false",boost.name(),""+budget,view,""+fullKit,"false|false",""+bring,""+questGear);}
         static Preferences decode(String text){
             if(text==null||text.length()>512)return defaults();
             try{
                 String[] p=text.split("\\|",-1);if((p.length!=14&&p.length!=15)||!p[0].equals("1"))return defaults();
-                int target=Integer.parseInt(p[2]),uptime=Integer.parseInt(p[3]),xp=Integer.parseInt(p[4]),bring=Integer.parseInt(p[13]);
+                int target=Integer.parseInt(p[2]),uptime=Integer.parseInt(p[3]),bring=Integer.parseInt(p[13]);
                 long budget=Long.parseLong(p[8]);
-                if(target<1||target>99||uptime<0||uptime>100||xp<0||xp>200_000_000||bring<0||bring>3||
+                if(target<1||target>99||uptime<0||uptime>100||bring<0||bring>3||
                    budget<0||budget>100_000_000_000L&&budget!=BudgetScale.UNLIMITED||
                    !Set.of("WORN","OWNED","AFFORDABLE").contains(p[9]))return defaults();
-                for(int i:new int[]{5,6,10,11,12})if(!p[i].equals("true")&&!p[i].equals("false"))return defaults();
-                return new Preferences(Skill.valueOf(p[1]),target,uptime,xp,Boolean.parseBoolean(p[5]),Boolean.parseBoolean(p[6]),
-                    Boost.valueOf(p[7]),budget,p[9],Boolean.parseBoolean(p[10]),Boolean.parseBoolean(p[11]),Boolean.parseBoolean(p[12]),p.length==15?bring:0,p.length==15&&Boolean.parseBoolean(p[14]));
+                if(!p[10].equals("true")&&!p[10].equals("false"))return defaults();
+                boolean current=p.length==15;
+                return new Preferences(Skill.valueOf(p[1]),target,uptime,Boost.valueOf(p[7]),budget,p[9],Boolean.parseBoolean(p[10]),current?bring:0,current&&Boolean.parseBoolean(p[14]));
             }catch(IllegalArgumentException ex){return defaults();}
         }
     }

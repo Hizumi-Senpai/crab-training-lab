@@ -58,7 +58,7 @@ final class LevelProjection {
             var lv=at(base,skill,l);
             if(kit.gear.stream().anyMatch(g->!lv.permits(g.entry)))return null;
             var r=CrabOptimizer.score(kit.gear,kit.style,lv,skill,uptime,boost);
-            return new Rate(r.xp,TrainingUpkeep.melee(r,prices,uptime).total()+fixedUpkeep);
+            return new Rate(r.xp,TrainingUpkeep.melee(r,prices,uptime)+fixedUpkeep);
         });
     }
     static Projection style(StyleScoring.Plan kit,int xp,int target,Levels base,boolean range,boolean potion,

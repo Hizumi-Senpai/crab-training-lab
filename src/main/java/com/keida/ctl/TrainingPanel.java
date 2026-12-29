@@ -52,7 +52,6 @@ class TrainingPanel extends PluginPanel {
     private final JSpinner dharokHp=new JSpinner(new SpinnerNumberModel(0,0,99,1));
     private final JSpinner soulStacks=new JSpinner(new SpinnerNumberModel(5,0,5,1));
     private TrainingUpkeep.Prices supplyPrices;
-    private Map<Integer,Long> rawRecipePrices=Map.of();
     private final KitCosts<MeleeKit> meleeCosts=new KitCosts<>("Melee",Text.of("bounded-whole-kit"),this::compareMeleeEconomics);
     private JComponent stacksRow,dharokRow;
     private final JComboBox<String> potionType=new JComboBox<>(new String[]{"Divine super combat","Regular super combat"});
@@ -85,11 +84,9 @@ class TrainingPanel extends PluginPanel {
     private final Timer autoSearch=new Timer(250,e->runSearch());
     private final JCheckBox optimizeWeaponKit=new JCheckBox("Optimize full weapon setup",true);
 
-
     private Slot inspectedSlot;
     private Option selectedSwap;
     private Result selectedSwapBase;
-    private final ItemManager images;
     private final Runnable requestPrices;
     private final Timer budgetRefresh=new Timer(450,e->refreshBudgetPreview());
     private boolean budgetWanted,pricesPending;
@@ -100,9 +97,8 @@ class TrainingPanel extends PluginPanel {
     private final SearchWorkerSlot<List<Option>> slotSearch=new SearchWorkerSlot<>();
     TrainingPanel() {this(()->{},null);}
 
-
     TrainingPanel(Runnable priceScan,ItemManager images) {
-        this.images=images;this.requestPrices=priceScan;otherStyle=new OtherStylePanel(images,results,preload::refresh,dash);for(var part:new JComponent[]{otherStyle,otherStyle.options,otherStyle.tools})part.setVisible(false);autoSearch.setRepeats(false);budgetRefresh.setRepeats(false);
+        requestPrices=priceScan;otherStyle=new OtherStylePanel(images,results,preload::refresh,dash);for(var part:new JComponent[]{otherStyle,otherStyle.options,otherStyle.tools})part.setVisible(false);autoSearch.setRepeats(false);budgetRefresh.setRepeats(false);
         addHierarchyListener(e->{if((e.getChangeFlags()&HierarchyEvent.SHOWING_CHANGED)!=0)preload.refresh();});
         equipmentGrid=new EquipmentGrid("Gear slot ",images,slot->inspectSlot(Slot.valueOf(slot.name())));
         itemList=new ItemList("slot",images,this::wornView,optimizeWeaponKit);
@@ -191,8 +187,8 @@ class TrainingPanel extends PluginPanel {
     void setForgetBankAction(Runnable action){forgetBankAction=action;}
     void setPreferencesSink(Consumer<Preferences> sink){preferencesSink=sink;}
     Preferences preferences(){
-        return new SavedState.Preferences(goal(),Ui.integer(target),Ui.integer(uptime),0,true,false,(prayer.isSelected()?Boost.PIETY:Boost.NONE).withPotion(potion.isSelected()),dash.budget,dash.view.name(),
-            optimizeWeaponKit.isSelected(),false,false,dash.supplies.choice(),questGear.isSelected());
+        return new SavedState.Preferences(goal(),Ui.integer(target),Ui.integer(uptime),(prayer.isSelected()?Boost.PIETY:Boost.NONE).withPotion(potion.isSelected()),dash.budget,dash.view.name(),
+            optimizeWeaponKit.isSelected(),dash.supplies.choice(),questGear.isSelected());
     }
     private void savePreferences(){
         if(restoringPreferences)return;
@@ -278,9 +274,9 @@ class TrainingPanel extends PluginPanel {
         boolean bankRestoredFresh=snapshot.rememberedBank&&!snap.rememberedBank&&snap.bankScanned;
         boolean priceChanged=futureChanged||!MeleeQuery.prices(quotes).equals(MeleeQuery.prices(prices))||snapshot.bankScanned!=snap.bankScanned||!knownOwned(snapshot).equals(knownOwned(snap));
         candidates=List.copyOf(gear);levels=lv;snapshot=snap;quotes=List.copyOf(prices);futureChanged=false;
+        forgetBank.setVisible(snap.bankScanned);
         if(otherMode())return;
         if(restoreChanged){meleeCosts.clear();refreshUpkeep();}
-        forgetBank.setVisible(snap.bankScanned);
         updateSourceNotice(lv,snap,message,bankUpdated,ownershipChanged,priceChanged);
         updateWornWarning();
         if(!same){invalidateSearch();scheduleOwned();}
@@ -418,16 +414,13 @@ class TrainingPanel extends PluginPanel {
         cancelSearch();if(other){equipmentGrid.stopHints();otherStyle.setFuture(questGear.isSelected());otherStyle.mode(range,defence);}else{otherStyle.cancel();updateWornWarning();invalidateSearch();scheduleOwned();}
         preload.refresh();revalidate();
     }
+    void character(String key){otherStyle.character(key);}
     void updateStored(Map<Integer,Long> stored){
         snapshot=snapshot.withStored(stored);otherStyle.updateStored(stored);refreshGearTime();
     }
     void updateOtherStyles(Levels lv,EquipmentSnapshot snap,Map<Integer,Long> prices,int prayer,boolean rigour,boolean augury,boolean deadeye,boolean vigour){
-        updateOtherStyles(lv,snap,prices,Map.of(),prayer,rigour,augury,deadeye,vigour);
-    }
-    void updateOtherStyles(Levels lv,EquipmentSnapshot snap,Map<Integer,Long> prices,Map<Integer,Long> directPrices,int prayer,boolean rigour,boolean augury,boolean deadeye,boolean vigour){
-        rawRecipePrices=Map.copyOf(directPrices);
         preload.refresh();
-        otherStyle.prayerState(prayer,rigour,augury,deadeye,vigour);otherStyle.directPrices(directPrices);otherStyle.snapshot(lv,snap,prices);
+        otherStyle.prayerState(prayer,rigour,augury,deadeye,vigour);otherStyle.snapshot(lv,snap,prices);
     }
     private void scheduleOwned(){
         preload.refresh();
@@ -575,7 +568,6 @@ class TrainingPanel extends PluginPanel {
     private boolean xpKnown(){return liveXp!=null;}
     /** In the skill being trained, or -1. */
     private int xp(){return liveXp!=null&&liveXp.length>goal().ordinal()?liveXp[goal().ordinal()]:-1;}
-    private long capital(){return selectedSwap!=null?TrainingComparison.totalCost(previewPurchases(selectedSwap)):budgetView()?affordableCost:0;}
     /** One every five minutes. */
     private static final double COMBAT_DOSES=12;
     private boolean divine(){return potionType.getSelectedIndex()==0;}
@@ -585,7 +577,7 @@ class TrainingPanel extends PluginPanel {
     private Upkeep upkeep(Result kit){
         if(kit==null||supplyPrices==null)return null;
         double active=uptime();
-        return new Upkeep(TrainingResources.melee(kit,active,potion.isSelected(),divine(),COMBAT_DOSES),potionCost(supplyPrices)+TrainingUpkeep.melee(kit,supplyPrices,active).total(),
+        return new Upkeep(TrainingResources.melee(kit,active,potion.isSelected(),divine(),COMBAT_DOSES),potionCost(supplyPrices)+TrainingUpkeep.melee(kit,supplyPrices,active),
             supplyPrices.weaponPrices(),levels==null?0:levels.get("prayer"),PrayerSustain.meleeDrain(scenario()),
             kit.gear.stream().mapToInt(g->g.prayer).sum()+blessing(kit),restoreBoost(kit));
     }
@@ -612,7 +604,6 @@ class TrainingPanel extends PluginPanel {
     private void fetchPrices(){
         if(levels==null||pricesPending)return;
         pricesPending=true;requestPrices.run();
-        
     }
     private void budgetChanged(){
         if(inspectedSlot!=null)budgetRestoreSlot=inspectedSlot;
@@ -742,9 +733,9 @@ class TrainingPanel extends PluginPanel {
         pinPreview=null;scanned=List.of();
         cancelSearch();levels=null;candidates=List.of();best=null;displayed=null;
         clearUpgrades();showGear(null,List.of(),false);
-        otherStyle.directPrices(Map.of());otherStyle.snapshot(null,EquipmentSnapshot.empty(),Map.of());
+        otherStyle.snapshot(null,EquipmentSnapshot.empty(),Map.of());
         clearSample();supplyPrices=null;refreshUpkeep();
-        budgetWanted=budgetView();pricesPending=false;pendingSlot=null;budgetRestoreSlot=null;budgetRefresh.stop();eligibility=Map.of();questLocks=Map.of();futureOwned=List.of();allQuotes=List.of();rawRecipePrices=Map.of();wornNames=Map.of();
+        budgetWanted=budgetView();pricesPending=false;pendingSlot=null;budgetRestoreSlot=null;budgetRefresh.stop();eligibility=Map.of();questLocks=Map.of();futureOwned=List.of();allQuotes=List.of();wornNames=Map.of();
         updateAvailablePrayer(Boost.NONE);updateXp(null);updateEquipment(List.of(),null,"Log in to scan equipment.");
     }
     void updateXp(int[] xp) {

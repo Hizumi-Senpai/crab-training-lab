@@ -24,6 +24,10 @@
 - The hours to your target count the levels you gain on the way.
 - Runes in a rune pouch and ammunition in a quiver count as carried in "What to
   bring".
+- Changing worlds no longer resets your Ranged and Magic settings: potion, prayer,
+  chosen ammunition and spell, and unlocks you confirmed. They still don't carry
+  over to another character.
+- "Forget saved bank" also shows up when you start on Ranged or Magic.
 - Removed tools that repeated the rest of the sidebar: the training costs window,
   training insights, purchase analysis, gear details, the manual DPS calculator
   and the text guide.

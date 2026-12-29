@@ -211,6 +211,9 @@ Progression, AFK gear, AFK profiles and Manual casting are gone from this versio
 ## 2.1 settings and costs
 The costs window, training insights, single-item purchase analysis, gear details, the manual DPS calculator, the text guide and `TrainingMethods` are gone, so the older notes above that mention them are history. Their last working code is commit `ea790f2`. `refreshSettings` and `refreshOptions` show an option only when the kit on screen uses it or the user changed it. `EquipmentSnapshot.stored` counts a rune pouch and a quiver as carried.
 
+## 2.1 character changes
+Every login, world hop and logout resets the session: levels, gear, prices and searches. What the player chose for Ranged and Magic is only cleared by `OtherStylePanel.character`, when the profile key differs from the last one.
+
 ## 2.1 one sidebar
 `TrainingPanel` (melee) and `OtherStylePanel` (Ranged and Magic) decide what to show. The shared classes draw it:
 

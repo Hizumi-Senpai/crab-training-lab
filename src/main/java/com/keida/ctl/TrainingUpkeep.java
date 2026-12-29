@@ -31,16 +31,10 @@ final class TrainingUpkeep {
         }
         return cost/15.0*uptime;
     }
-    static final class MeleeCost {
-        final double weapon,moon,barrows;
-        MeleeCost(double w,double m,double b){weapon=w;moon=m;barrows=b;}
-        double total(){return weapon+moon+barrows;}
-    }
-    static MeleeCost melee(CrabOptimizer.Result kit,Prices p,double uptime){
-        var w=kit.gear.get(0).entry;
-        double weapon=TrainingResources.meleeWeaponCost(kit,uptime,p);
+    /** The weapon's charges or fuel, and repairs. */
+    static double melee(CrabOptimizer.Result kit,Prices p,double uptime){
         int moon=(int)kit.gear.stream().filter(g->g.entry.moon&&g.entry.slot!=GearCatalog.Slot.WEAPON).count();
-        return new MeleeCost(weapon,moonArmour(moon,uptime),barrows(kit.gear,uptime));
+        return TrainingResources.meleeWeaponCost(kit,uptime,p)+moonArmour(moon,uptime)+barrows(kit.gear,uptime);
     }
     static double moonArmour(int pieces,double uptime){return pieces*1500000.0/45*uptime;}
 }

@@ -789,8 +789,19 @@ public class TrainingPanelTest {
             skill.setSelectedItem(TrainingMath.Skill.STRENGTH);
             skill.setSelectedItem(TrainingMath.Skill.RANGED);assertTrue(potion.isSelected());assertFalse(prayer.isSelected());
             skill.setSelectedItem(TrainingMath.Skill.MAGIC);assertFalse(potion.isSelected());assertTrue(prayer.isSelected());
-            p.resetSession();skill.setSelectedItem(TrainingMath.Skill.RANGED);assertFalse("settings belong to one account",potion.isSelected());
+            p.character("one");p.resetSession();p.character("one");skill.setSelectedItem(TrainingMath.Skill.RANGED);assertTrue("a world hop changes nothing",potion.isSelected());
+            p.resetSession();p.character("two");assertFalse("settings belong to one account",potion.isSelected());
+            skill.setSelectedItem(TrainingMath.Skill.MAGIC);assertFalse(prayer.isSelected());
             p.dispose();
+        });
+    }
+    @Test public void theSavedBankCanBeForgottenInEveryStyle() throws Exception {
+        SwingUtilities.invokeAndWait(()->{
+            var p=new TrainingPanel();field(p,"Skill",JComboBox.class).setSelectedItem(TrainingMath.Skill.RANGED);
+            var forget=field(p,"Forget saved bank",JButton.class);var lv=new GearCatalog.Levels(99,99,99,99,99,99);
+            p.updateEquipment(java.util.List.of(),lv,"Ready",EquipmentSnapshot.empty(),java.util.List.of());assertFalse(forget.isVisible());
+            p.updateEquipment(java.util.List.of(),lv,"Ready",EquipmentSnapshot.empty().bank(java.util.Set.of(861)),java.util.List.of());assertTrue(forget.isVisible());
+            p.resetSession();assertFalse(forget.isVisible());p.dispose();
         });
     }
     private static void checkRows(Container column){

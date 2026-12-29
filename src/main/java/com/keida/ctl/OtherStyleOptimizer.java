@@ -1,7 +1,6 @@
 package com.keida.ctl;
 import com.keida.ctl.GearCatalog.Levels;
 import net.runelite.api.gameval.ItemID;
-import java.io.*;
 import java.util.*;
 import com.bestdps.calc.*;
 import com.bestdps.data.*;

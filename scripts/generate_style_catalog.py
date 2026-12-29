@@ -60,7 +60,7 @@ def main(best,wiki):
     req={x["id"]:x["skills"] for x in read(best/"equipment_requirements.json.gz",BEST_REQ_HASH,True)}
     data=read(wiki/"equipment.json",WIKI_HASH)
     rows={}
-    for line in (OUT/"ranged-magic-reviewed.tsv").read_text().splitlines():
+    for line in (Path(__file__).resolve().parent/"data/ranged-magic-reviewed.tsv").read_text().splitlines():
         if line.startswith("#"):continue
         v=line.split("\t");rows[int(v[1])]=v+["-","legacy"]
     for x in data:

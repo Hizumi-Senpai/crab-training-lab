@@ -208,7 +208,7 @@ final class MeleeWinnerSearch extends WinnerSearch<BudgetOptimizer.Choice,WholeK
         }
         if(cost==Long.MAX_VALUE||cost>budget)return null;
         var result=CrabOptimizer.score(gear,swing.style,levels,skill,uptime,boost);
-        double upkeep=TrainingUpkeep.melee(result,prices,uptime).total()+fixedUpkeep
+        double upkeep=TrainingUpkeep.melee(result,prices,uptime)+fixedUpkeep
             +(autoPrayer?PrayerSupply.gpPerHour(prices.prayer,points,drain,prayer,restore):0);
         double minutes=PrayerSustain.minutes(points,drain,prayer);
         if(!confirms(goal,best,result.xp,cost,upkeep,minutes))return null;

@@ -8,10 +8,9 @@ import static com.keida.ctl.GearCatalog.*;
 final class UpgradePlanner {
     static final class Quote {
         final Gear gear;
-        final long price,rawBasePrice;final boolean assembly;
+        final long price;final boolean assembly;
         Quote(Gear gear,long price){this(gear,price,false);}
-        Quote(Gear gear,long price,boolean assembly){this(gear,price,assembly,0);}
-        Quote(Gear gear,long price,boolean assembly,long rawBasePrice){this.gear=Objects.requireNonNull(gear);this.price=price;this.assembly=assembly;this.rawBasePrice=rawBasePrice;}
+        Quote(Gear gear,long price,boolean assembly){this.gear=Objects.requireNonNull(gear);this.price=price;this.assembly=assembly;}
         boolean actionable(){return price!=Long.MAX_VALUE&&(price>0||price==0&&assembly);}
     }
     static Optional<Result> worn(Collection<Gear> supported,Set<Integer> worn,

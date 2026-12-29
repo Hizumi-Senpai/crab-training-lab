@@ -25,7 +25,6 @@ final class KitCosts<W> {
         for(var option:options)option.addActionListener(e->{if(open())compare.run();});
         results.setName(style+" economic results");Ui.column(results);show(false);
     }
-    boolean active(){return worker.active();}
     private boolean open(){return results.getComponentCount()>0;}
     void show(boolean possible){button.setVisible(possible);for(var option:options)option.setVisible(possible);}
     private void enable(boolean on){button.setEnabled(on);for(var option:options)option.setEnabled(on);}

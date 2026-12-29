@@ -37,10 +37,10 @@ public class FamilyAndBladeChargeTest {
             var gear=blade(id);var r=CrabOptimizerCalls.score(List.of(gear),gear.entry.styles.get(1),LV,TrainingMath.Skill.STRENGTH,.8);
             var ledger=TrainingResources.melee(r,.8,false,false,0);
             if(id==23995){
-                assertEquals(120000,TrainingUpkeep.melee(r,prices,.8).weapon,1e-7);
+                assertEquals(120000,TrainingResources.meleeWeaponCost(r,.8,prices),1e-7);
                 assertEquals(120000,TrainingResourcesTest.cost(ledger,prices.weaponPrices()),1e-7);
-                assertTrue(Double.isNaN(TrainingUpkeep.melee(r,new TrainingUpkeep.Prices(0,0,0,0,0,0),.8).weapon));
-            }else{assertEquals(0,TrainingUpkeep.melee(r,prices,.8).weapon,0);}
+                assertTrue(Double.isNaN(TrainingResources.meleeWeaponCost(r,.8,new TrainingUpkeep.Prices(0,0,0,0,0,0))));
+            }else{assertEquals(0,TrainingResources.meleeWeaponCost(r,.8,prices),0);}
         }
     }
 }

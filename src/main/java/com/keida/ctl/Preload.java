@@ -2,7 +2,6 @@ package com.keida.ctl;
 
 import java.util.*;
 import java.util.function.*;
-import javax.swing.*;
 import javax.swing.Timer;
 
 /** Works out answers before they're asked for, one at a time and most useful first, while the panel is open. */

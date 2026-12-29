@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
 import java.util.*;
-import static com.keida.ctl.OtherStyleOptimizer.*;
 import static com.keida.ctl.StyleScoring.*;
 
 /** Immutable, cost-ordered breakpoints. Zero-budget ownership is a separate policy. */

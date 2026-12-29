@@ -78,7 +78,7 @@ public class CombatTrainingLabPlugin extends Plugin {
     private List<?> matched;
     private Map<Quest,Boolean> finished=new EnumMap<>(Quest.class);
     private static final long MARKET_AGE=300_000_000_000L; // five minutes
-    private Map<Integer,Long> marketPrices=Map.of(),directPrices=Map.of();
+    private Map<Integer,Long> marketPrices=Map.of();
     private long marketRead;
     private final AtomicBoolean containersDirty=new AtomicBoolean(true);
 
@@ -125,7 +125,7 @@ public class CombatTrainingLabPlugin extends Plugin {
         }
         if(!Objects.equals(profile,bankProfile)){
             if(bankProfile!=null)reset();
-            bankProfile=profile;
+            bankProfile=profile;update(p->p.character(profile));
             var saved=SavedState.loadBank(configManager,profile);
             if(saved!=null)equipment=equipment.restore(saved);
             containersDirty.set(true);
@@ -272,7 +272,7 @@ public class CombatTrainingLabPlugin extends Plugin {
                             var stats=itemManager.getItemStats(entry.id);
                             if(stats!=null&&stats.isEquipable()&&stats.getEquipment()!=null){
                                 var g=stats.getEquipment();
-                                collected.add(new UpgradePlanner.Quote(gear(entry,g),Long.MAX_VALUE,true,0));
+                                collected.add(new UpgradePlanner.Quote(gear(entry,g),Long.MAX_VALUE,true));
                             }
                         }
                         continue;
@@ -286,7 +286,6 @@ public class CombatTrainingLabPlugin extends Plugin {
                         reasons.put(entry.id,"No direct GE purchase for this state; acquire or unlock separately.");continue;
                     }
                     long price=itemManager.getItemPrice(purchaseId);
-                    long rawBasePrice=price;
                     if(treads){
                         price=CraftingLedger.treads(entry.id,equipment.owned(),prices(31088,31111,13239,13237,13235),lv,CraftingLedger.count(lv,CraftingLedger.TEARS));
                         if(price==Long.MAX_VALUE){reasons.put(entry.id,"Missing crafting material quote or requirement.");continue;}
@@ -303,7 +302,7 @@ public class CombatTrainingLabPlugin extends Plugin {
                     ItemStats stats=itemManager.getItemStats(entry.id);
                     if(stats==null || stats.getEquipment()==null || !stats.isEquipable()){reasons.put(entry.id,"Equipment stats unavailable.");continue;}
                     var g=stats.getEquipment();
-                    collected.add(new UpgradePlanner.Quote(gear(entry,g),price,(treads||charged)&&price==0,rawBasePrice));
+                    collected.add(new UpgradePlanner.Quote(gear(entry,g),price,(treads||charged)&&price==0));
                 }
                 quotes=List.copyOf(collected);priceReasons=Map.copyOf(reasons);
                 note+="Cached price snapshot read. ";
@@ -334,7 +333,6 @@ public class CombatTrainingLabPlugin extends Plugin {
             if(cost!=Long.MAX_VALUE)stylePrices.put(id,cost);else stylePrices.remove(id);
         }
         final var styleQuotes=Map.copyOf(stylePrices);
-        final var directStyleQuotes=directPrices;
         var supplyPrices=new TrainingUpkeep.Prices(itemManager.getItemPrice(12695),itemManager.getItemPrice(23685),itemManager.getItemPrice(2434),
             itemManager.getItemPrice(565),itemManager.getItemPrice(22446),itemManager.getItemPrice(4151),itemManager.getItemPrice(34669),itemManager.getItemPrice(561),itemManager.getItemPrice(560),itemManager.getItemPrice(21820),prices(23959,23956,4207,25859,10142,10143,10144,10145,28837));
         final String statusMessage=note;
@@ -351,24 +349,20 @@ public class CombatTrainingLabPlugin extends Plugin {
             if(composition!=null)equippedNames.put(id,composition.getName());
         }
         final var equippedNameSnapshot=Map.copyOf(equippedNames);
-        update(target->{target.updateSupplyPrices(supplyPrices);target.updateWornNames(equippedNameSnapshot);target.updateEligibility(reasonSnapshot);target.updateFutureGear(locks,future);target.updateEquipment(immutable,lv,statusMessage,snapshot,priced);target.updateOtherStyles(lv,snapshot,styleQuotes,directStyleQuotes,prayerLevel,rigour,augury,deadeye,vigour);});
+        update(target->{target.updateSupplyPrices(supplyPrices);target.updateWornNames(equippedNameSnapshot);target.updateEligibility(reasonSnapshot);target.updateFutureGear(locks,future);target.updateEquipment(immutable,lv,statusMessage,snapshot,priced);target.updateOtherStyles(lv,snapshot,styleQuotes,prayerLevel,rigour,augury,deadeye,vigour);});
     }
     /** Prices of all Ranged and Magic gear and supplies. They change far less often than the inventory. */
     private void readMarket(){
-        var market=new HashMap<Integer,Long>();var direct=new HashMap<Integer,Long>();marketRead=System.nanoTime();
+        var market=new HashMap<Integer,Long>();marketRead=System.nanoTime();
         var styleIds=new HashSet<>(OtherStyleOptimizer.ITEMS.keySet());styleIds.addAll(OtherStyleOptimizer.SUPPLIES);styleIds.addAll(OtherStyleOptimizer.THROWN.keySet());styleIds.addAll(Set.of(23997,25862,31088,31111,13239,13237,13235,23956,25859,20716,25576,30066));
         for(int id:styleIds){
             var comp=itemManager.getItemComposition(StyleAcquisition.purchaseId(id));
             if(comp!=null&&comp.isGeTradeable()){
                 long price=itemManager.getItemPrice(StyleAcquisition.purchaseId(id));
-                if(price>0){
-                    market.put(id,price);
-                    if(comp.getNote()==-1&&comp.getPlaceholderTemplateId()==-1)
-                        direct.put(StyleAcquisition.purchaseId(id),price);
-                }
+                if(price>0)market.put(id,price);
             }
         }
-        marketPrices=market;directPrices=Map.copyOf(direct);
+        marketPrices=market;
     }
     /**
      * The number of finished Recipe for Disaster parts, which unlock kitchen weapons. Awowogei isn't counted until the
