@@ -21,7 +21,6 @@ import net.runelite.api.gameval.VarbitID;
 /** The player's levels and what they've unlocked: quests, prayers, diaries and boss rewards. Only reads. */
 final class Unlocks
 {
-
 	/** The names that the gear tables use for quests. */
 	private static final Map<String, Quest> QUESTS = Map.ofEntries(
 		Map.entry("final_dawn", Quest.THE_FINAL_DAWN),

@@ -311,7 +311,7 @@ final class TrainingResources
 		int supplied = tomeRune(shield),
 			id = staff.id;
 		double consume = id == 21006 ? .85 : Set.of(11791, 12902, 12904, 22296, 24144).contains(id) ? .875 : 1;
-		for (var e : spell.runes().entrySet())
+		for (var e : new TreeMap<>(spell.runes()).entrySet())
 		{
 			int rune = e.getKey();
 			if (spell.fireSupply == 2 && rune == 554)

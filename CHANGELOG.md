@@ -35,8 +35,8 @@
   and the text guide.
 - Removed the experimental tools: Progression, AFK gear, AFK profiles and
   Manual casting. Their code is kept on the branch research/experimental-tools.
-- Fixed: skills that locked Ranged and Magic gear needs were listed in a
-  different order each time RuneLite started.
+- Fixed: the runes under "What to bring", and the skills that locked gear needs,
+  were listed in a different order each time RuneLite started.
 
 Behind the scenes:
 

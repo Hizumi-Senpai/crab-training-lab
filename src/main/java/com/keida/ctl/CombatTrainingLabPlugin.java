@@ -48,7 +48,6 @@ import net.runelite.client.util.ImageUtil;
 )
 public class CombatTrainingLabPlugin extends Plugin
 {
-
 	/** Ticks between looking for newly finished quests, since each one runs a game script. */
 	private static final int RECHECK_TICKS = 10;
 	/** Uncharged and broken gear, and parts. The bank is saved without anything else that isn't gear. */
@@ -272,7 +271,6 @@ public class CombatTrainingLabPlugin extends Plugin
 	/** What's different since the last tick. */
 	private static final class Changes
 	{
-
 		boolean levels, items, prices, forget, locks;
 		BankVisit.Action bank;
 

@@ -89,7 +89,7 @@ final class WornEvaluator
 		}
 		else
 		{
-			for (var entry : snap.wornSlots.entrySet())
+			for (var entry : new TreeMap<>(snap.wornSlots).entrySet())
 			{
 				var slot = GearSlot.valueOf(entry.getKey().name());
 				int id = entry.getValue();

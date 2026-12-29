@@ -20,7 +20,6 @@ import net.runelite.client.game.ItemManager;
 /** Counts what's in the inventory, bank and equipment, and in the rune pouch and quiver. Any of them can be missing. */
 final class Containers
 {
-
 	private static final Set<Integer> RUNE_POUCHES = Set.of(12791, 24416, 27281, 27509);
 	private static final int[] POUCH_TYPES = {
 		VarbitID.RUNE_POUCH_TYPE_1,

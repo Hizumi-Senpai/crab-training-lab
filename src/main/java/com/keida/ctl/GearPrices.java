@@ -15,7 +15,6 @@ import net.runelite.client.game.ItemManager;
 /** What gear and supplies cost, from the prices RuneLite already has. Gear that's charged or assembled is priced by its parts. */
 final class GearPrices
 {
-
 	private static final long MARKET_AGE = 300_000_000_000L; // five minutes
 	/** Crystal gear that's never sold. It's listed so that a pinned one keeps its stats. */
 	private static final Set<Integer> NEVER_SOLD = Set.of(23987, 23995, 24551);
