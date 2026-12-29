@@ -21,11 +21,11 @@ final class OtherStylePanel extends JPanel {
     private final Dashboard dash;
     /** Shown in the sidebar's Settings and More tools sections. */
     final JPanel options=new JPanel(),tools=new JPanel();
-    private final JLabel kitNote=new JLabel(),note=new JLabel(),comparison=new JLabel(),selection=new JLabel();
+    private final JLabel kitNote=new JLabel(),note=new JLabel(),comparison=new JLabel();
     private boolean future;
     /** Shown while the rest of a newly pinned kit is worked out. */
     private Plan pinPreview;
-    private final JPanel alternatives=new JPanel();
+    private final ItemList itemList;
     private final JCheckBox economicExtended=new JCheckBox("Extended economic comparison");
     private final JCheckBox economicWeaponOnly=new JCheckBox("Compare selected weapon only");
     private final JButton cashflowButton=new JButton("Training costs & supplies");
@@ -35,7 +35,6 @@ final class OtherStylePanel extends JPanel {
     private String failure;
     private Plan basePlan;
     private List<Plan> inspectionPlans=List.of();
-    private int shownAlternatives=8;
     private final JComboBox<Order> alternativeOrder=new JComboBox<>(Order.values());
     private final JComboBox<String> quiverRecovery=new JComboBox<>(new String[]{"Unconfirmed / none","Accumulator (72%)","Assembler (80%)"});
     private final JCheckBox skillCapeVorkath=new JCheckBox("Cape has a Vorkath head");
@@ -110,8 +109,8 @@ final class OtherStylePanel extends JPanel {
         });
         potion.addActionListener(e->schedule());prayer.addActionListener(e->schedule());
         note.setName("Style note");note.setBorder(BorderFactory.createEmptyBorder(6,0,6,0));RateLayout.setupHeading(note,"");add(note);
-        grid=new EquipmentGrid("Style gear ",images,slot->{dartInspect=false;selectedSlot=selectedSlot==slot?null:slot;shownAlternatives=8;renderSelection();});
-        grid.darts.addActionListener(e->{grid.seen(GearSlot.WEAPON);dartInspect=!dartInspect;selectedSlot=dartInspect?GearSlot.WEAPON:null;shownAlternatives=8;renderSelection();});
+        grid=new EquipmentGrid("Style gear ",images,slot->{dartInspect=false;selectedSlot=selectedSlot==slot?null:slot;renderSelection();});
+        grid.darts.addActionListener(e->{grid.seen(GearSlot.WEAPON);dartInspect=!dartInspect;selectedSlot=dartInspect?GearSlot.WEAPON:null;renderSelection();});
         add(RateLayout.centeredGrid(grid));
         kitNote.setName("Style kit note");comparison.setName("Style comparison");add(kitNote);add(comparison);
         economicWeaponOnly.setName("Style economic weapon scope");
@@ -120,11 +119,11 @@ final class OtherStylePanel extends JPanel {
         economicExtended.setToolTipText(Text.of("allow-larger-search"));tools.add(economicExtended);
         tools.add(costs.button);tool(cashflowButton,"Style cashflow scenario",this::openCashflow);
         tools.add(costs.results);
-        add(selection);
         exitPreview.setName("Style exit preview");exitPreview.setVisible(false);
         exitPreview.addActionListener(e->{displayed=basePlan;manualBlessing=null;render();});add(exitPreview);
-        alternatives.setName("Style slot alternatives");Ui.column(alternatives);alternatives.setVisible(false);
-        supplies.setName("Style supply choice");supplies.setVisible(false);add(supplies);alternativeOrder.setName("Style alternative sorting");alternativeOrder.setVisible(false);alternativeOrder.addActionListener(e->{shownAlternatives=8;renderSelection();});add(alternativeOrder);add(alternatives);
+        supplies.setName("Style supply choice");alternativeOrder.setName("Style alternative sorting");
+        alternativeOrder.setToolTipText(Text.of("sort-evaluated-single"));alternativeOrder.addActionListener(e->renderSelection());
+        itemList=new ItemList("Style",images,()->view()==0,supplies,alternativeOrder);add(itemList);
         supplies.addActionListener(e->{if(editingSupplies)return;int index=supplies.getSelectedIndex();if(index<0)return;
             selectedAmmo=ammoOptions.get(index);schedule();});
         var caveat=new JLabel(Text.of("supported-model-only"));caveat.setToolTipText(Text.of("supported-gear-spells"));add(caveat);
@@ -460,92 +459,72 @@ final class OtherStylePanel extends JPanel {
             supplies.setSelectedIndex(Math.max(0,ammoOptions.indexOf(selectedAmmo)));
         }
         editingSupplies=false;
-        alternativeOrder.setVisible(false);
-        alternatives.removeAll();alternatives.setVisible(selectedSlot!=null&&displayed!=null);
         exitPreview.setVisible(displayed!=null&&basePlan!=null&&(displayed!=basePlan||manualBlessing!=null));
-        if(selectedSlot==null||displayed==null||levels==null){selection.setText("");revalidate();return;}
-        if(selectedSlot==GearSlot.AMMO&&free){
-            int id=physicalAmmo();selection.setText(id==0?"Empty ammunition slot":"<html>"+physicalAmmoName(id)+Text.of("not-used-as"));
-            var heading=new JLabel("Owned blessings");alternatives.add(heading);
-            var list=new ArrayList<Integer>();for(int blessing:snapshot.owned())if(BLESSINGS.containsKey(blessing))list.add(blessing);
-            list.sort(Comparator.comparingInt((Integer b)->blessingPrayer(b)).reversed().thenComparingInt(Integer::intValue));
-            for(int blessing:list){if(blessing==id)continue;var b=new JButton(BLESSINGS.get(blessing)+" · +"+blessingPrayer(blessing)+" Prayer");b.setName("Style blessing "+blessing);b.addActionListener(e->{manualBlessing=blessing;render();});alternatives.add(b);}
-            if(id!=0){var empty=new JButton("Preview empty slot");empty.addActionListener(e->{manualBlessing=0;render();});alternatives.add(empty);}
-            if(list.isEmpty())alternatives.add(new JLabel("No owned ordinary blessings found."));
-            alternatives.add(new JLabel(Text.of("prayer-bonus-extends")));
-            revalidate();repaint();return;
+        alternativeOrder.setVisible(false);
+        if(levels==null||selectedSlot==null||displayed==null&&!choose){itemList.close();revalidate();return;}
+        if(displayed==null){itemList.open("AMMO alternatives","Choose ammunition, or Auto");itemList.message("No kit to compare yet.");revalidate();return;}
+        if(selectedSlot==GearSlot.AMMO&&free){renderBlessings();return;}
+        boolean darts=dartInspect&&internal;var slot=darts?GearSlot.AMMO:selectedSlot;
+        var lv=previewLevels();long limit=view()==1?0:dash.budget;var bonuses=boosts(levels);var current=displayed;
+        var worn=current.kit.get(slot);
+        itemList.open(darts?"Dart alternatives":slot.name()+" alternatives",(worn==null?"Empty slot":worn.gear.getName()+"<br>"+(slot==GearSlot.AMMO||worn.thrown()?"Modeled supply":owns(snapshot.owned(),worn.id)?"Owned":worn.rewardCape()?"Reward preview: "+worn.capeUnlock():"Purchase: "+acquisitionText(worn))+
+            (internal&&slot==GearSlot.WEAPON?"<br>Loaded darts (assumed): "+projectileName():"")+"<br>"+worn.requirements()+(!worn.eligible(levels,range)?"<br>Locked: "+worn.missingRequirements(levels):""))+
+            "<br>"+(slot==GearSlot.WEAPON?"Each weapon gets its own optimized kit.":"Compare one slot; other pieces stay fixed."));
+        var choices=slot==GearSlot.WEAPON?inspectionPlans:slotAlternatives(current,slot,range,lv,searchOwned(range),prices,limit,potion.isSelected(),bonuses,uptime,view()==2);
+        boolean cape=slot==GearSlot.CAPE;
+        if(cape){
+            choices=new ArrayList<>(choices);choices.addAll(rewardCapeAlternatives(current,range,lv,searchOwned(range),prices,limit,potion.isSelected(),bonuses,uptime,view()==2));
+            choices.sort(Comparator.comparingDouble((Plan q)->q.xp).reversed().thenComparing(q->manualCape(q,snapshot.owned())));
         }
-        GearSlot comparisonSlot=dartInspect&&internal?GearSlot.AMMO:selectedSlot;
-        var i=displayed.kit.get(comparisonSlot);
-        selection.setText(i==null?"Empty slot":"<html>"+i.gear.getName()+"<br>"+(comparisonSlot==GearSlot.AMMO||i.thrown()?"Modeled supply":owns(snapshot.owned(),i.id)?"Owned":i.rewardCape()?"Reward preview: "+i.capeUnlock():"Purchase: "+acquisitionText(i))+
-            (internal&&selectedSlot==GearSlot.WEAPON?"<br>Loaded darts (assumed): "+projectileName():"")+"<br>"+i.requirements()+(!i.eligible(levels,range)?"<br>Locked: "+i.missingRequirements(levels):"")+"</html>");
-        var heading=new JLabel(dartInspect&&internal?"Loaded dart alternatives":selectedSlot.name()+" alternatives");alternatives.add(heading);
-        var desc=new JLabel(comparisonSlot==GearSlot.WEAPON?Text.of("each-weapon-gets"):Text.of("compare-one-slot"));alternatives.add(desc);
-        var lv=previewLevels();long budgetLimit=view()==1?0:dash.budget;
-        var bonuses=boosts(levels);
-        var choices=comparisonSlot==GearSlot.WEAPON?inspectionPlans:slotAlternatives(displayed,comparisonSlot,range,lv,searchOwned(range),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view()==2);
-        var current=displayed;int count=0,total=0;
-        if(selectedSlot==GearSlot.CAPE){
-            var rewards=rewardCapeAlternatives(displayed,range,lv,searchOwned(range),prices,budgetLimit,potion.isSelected(),bonuses,uptime,view()==2);
-            var combined=new ArrayList<>(choices);combined.addAll(rewards);combined.sort(Comparator.comparingDouble((Plan q)->q.xp).reversed().thenComparing(q->manualCape(q,snapshot.owned())));
-            choices=combined;
-        }
-        if(comparisonSlot!=GearSlot.WEAPON){
-            alternativeOrder.setVisible(true);
-            alternativeOrder.setToolTipText(Text.of("sort-evaluated-single"));
-            var order=(Order)alternativeOrder.getSelectedItem();
-            if(order!=Order.XP)choices=TrainingEconomics.order(choices,order,q->q.xp,q->q.cost,q->modeledUpkeep(q,freeAmmoSlot(q,range)?bestBlessing(snapshot.owned(),0):0));
-        }
+        var order=slot==GearSlot.WEAPON?Order.XP:(Order)alternativeOrder.getSelectedItem();
+        alternativeOrder.setVisible(slot!=GearSlot.WEAPON);
+        if(order!=Order.XP)choices=TrainingEconomics.order(choices,order,q->q.xp,q->q.cost,q->modeledUpkeep(q,freeAmmoSlot(q,range)?bestBlessing(snapshot.owned(),0):0));
+        var rows=new ArrayList<ItemList.Row>();
         for(var candidate:choices){
-            var item=candidate.kit.get(comparisonSlot);
-            if(item==null||i!=null&&item.id==i.id)continue;
-            total++;if(count++>=shownAlternatives)continue;
+            var item=candidate.kit.get(slot);
+            if(item==null||worn!=null&&item.id==worn.id)continue;
             var about=new StringBuilder();double saved=current.upkeep-candidate.upkeep;
-            boolean cape=selectedSlot==GearSlot.CAPE,reward=manualCape(candidate,snapshot.owned());
-            if(reward)about.append("Not owned · ").append(candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0]);
-            else about.append(num(candidate.cost)).append(" GP total");
+            if(manualCape(candidate,snapshot.owned()))about.append("Not owned · ").append(candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0]);
+            else about.append(candidate.cost==0?"Owned":num(candidate.cost)+" GP total");
             if(cape&&Double.isFinite(saved)&&Math.round(saved)>0)about.append("<br>").append(num(saved)).append(" GP/hr upkeep saved");
             else if(cape&&capeImproves(current,candidate,range)&&Math.round(candidate.xp-current.xp)==0)about.append("<br>Improved ammo conservation");
             if(!ReleaseModelNotes.style(candidate).isEmpty())about.append("<br>Unverified effect / compatibility");
-            if(comparisonSlot!=GearSlot.WEAPON&&alternativeOrder.getSelectedItem()!=Order.XP){
-                double modeled=modeledUpkeep(candidate,freeAmmoSlot(candidate,range)?bestBlessing(snapshot.owned(),0):0);
-                double perMillion=TrainingEconomics.costPerMillion(candidate.xp,modeled);
+            if(order!=Order.XP){
+                double modeled=modeledUpkeep(candidate,freeAmmoSlot(candidate,range)?bestBlessing(snapshot.owned(),0):0),perMillion=TrainingEconomics.costPerMillion(candidate.xp,modeled);
                 about.append("<br>").append(Double.isFinite(modeled)&&Double.isFinite(perMillion)?num(modeled)+" GP/hr · "+num(perMillion)+" GP/1m XP":"Modeled supply cost unknown");
             }
             about.append("<br>").append(candidate.result.getMaxHit()).append(String.format(Locale.US," max · %.1f DPS",candidate.result.getDps()));
             if(candidate.kit.values().stream().anyMatch(x->!x.eligible(levels,range)))about.append("<br><font color=#d98585>Not usable yet</font>");
-            var card=Ui.card(images,item.id,item.label(),candidate.xp-current.xp,about.toString(),view()==0,()->use(candidate,item));
-            card.setToolTipText("<html>"+(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels))+"<br>"+ReleaseModelNotes.style(candidate)+"</html>");
-            alternatives.add(card);alternatives.add(Box.createVerticalStrut(2));
+            rows.add(new ItemList.Row(item.id,item.label(),candidate.xp-current.xp,about.toString(),
+                "<html>"+(item.eligible(levels,range)?item.requirements():"Locked: "+item.missingRequirements(levels))+"<br>"+ReleaseModelNotes.style(candidate)+"</html>",
+                ()->use(candidate,item),()->{displayed=candidate;manualBlessing=null;render();}));
         }
-        if(total==0)alternatives.add(new JLabel(Text.of("no-eligible-alternatives")));
-        if(total>shownAlternatives){var more=new JButton("Show more ("+shownAlternatives+"/"+total+")");more.addActionListener(e->{shownAlternatives+=8;renderSelection();});alternatives.add(more);}
-        // Show level/boss-gated examples even when the current account cannot use them.
-        if(view()!=1||selectedSlot==GearSlot.NECK||selectedSlot==GearSlot.WEAPON){
-            int shown=0;
-            var locked=new ArrayList<Item>();
-            for(var item:ITEMS.values())if(item.matches(range)&&item.slot==selectedSlot&&!item.previewEligible(lv,range,view()==2)&&(view()!=1&&prices.containsKey(item.id)&&prices.get(item.id)<=budgetLimit||notableLocked(item)))locked.add(item);
-            locked.sort(Comparator.comparingInt((Item q)->notableLocked(q)?0:1).thenComparing(Comparator.comparingLong((Item q)->prices.getOrDefault(q.id,0L)).reversed()));
-            if(!locked.isEmpty())alternatives.add(new JLabel("Future equipment"));
-            for(var item:locked){if(shown++>=8)break;var label=Ui.label("<html>"+item.gear.getName()+"<br>"+item.missingRequirements(levels)+"<br>"+(prices.containsKey(item.id)?num(prices.get(item.id))+" GP":"Acquisition price unavailable")+"</html>",EquipmentGrid.LOCKED);alternatives.add(label);}
+        // Gear behind a level or boss is listed too, best known first.
+        var later=new ArrayList<Item>();
+        for(var item:ITEMS.values())if(item.matches(range)&&item.slot==selectedSlot&&!owns(snapshot.owned(),item.id)&&
+            (!item.previewEligible(lv,range,view()==2)||notableLocked(item)&&!prices.containsKey(item.id)))later.add(item);
+        later.sort(Comparator.comparingInt((Item q)->notableLocked(q)?0:1).thenComparing(Comparator.comparingLong((Item q)->prices.getOrDefault(q.id,0L)).reversed()));
+        var locked=new ArrayList<ItemList.Locked>();
+        for(var item:later){
+            boolean priced=prices.containsKey(item.id),known=notableLocked(item)||item.rewardCape();
+            String why=item.rewardCape()?item.requirements():item.missingRequirements(levels);
+            locked.add(new ItemList.Locked(item.label(),why+(why.isEmpty()?"":"<br>")+(item.rewardCape()?"":priced?num(prices.get(item.id))+" GP":"Price unavailable"),!known&&(view()==1||!priced||prices.get(item.id)>limit)));
         }
-        if(selectedSlot==GearSlot.NECK||selectedSlot==GearSlot.WEAPON){
-            for(var item:ITEMS.values()){
-                if(!notableLocked(item)||!item.matches(range)||item.slot!=selectedSlot||!item.previewEligible(lv,range,view()==2)||owns(snapshot.owned(),item.id)||prices.containsKey(item.id))continue;
-                alternatives.add(new JLabel("<html>"+item.gear.getName()+"<br>Cached purchase price unavailable</html>"));
-            }
+        itemList.show(rows,locked,query->List.of(),cape?new String[]{"Unowned rewards are previews only."}:new String[0]);
+        revalidate();repaint();
+    }
+    /** The ammunition slot is free, so it can hold a blessing for its prayer bonus. */
+    private void renderBlessings(){
+        int id=physicalAmmo();
+        itemList.open("Blessings",id==0?"Empty ammunition slot":physicalAmmoName(id)+"<br>Not used as a projectile");
+        var rows=new ArrayList<ItemList.Row>();
+        var owned=new ArrayList<Integer>(snapshot.owned());owned.retainAll(BLESSINGS.keySet());if(id!=0)owned.add(0);
+        owned.sort(Comparator.comparingInt((Integer b)->blessingPrayer(b)).reversed().thenComparingInt(Integer::intValue));
+        for(int blessing:owned)if(blessing!=id){
+            Runnable pick=()->{manualBlessing=blessing;render();};
+            rows.add(new ItemList.Row(blessing,blessing==0?"Empty slot":BLESSINGS.get(blessing),0,"+"+blessingPrayer(blessing)+" Prayer",null,pick,pick));
         }
-        if(selectedSlot==GearSlot.CAPE){
-            for(int id:new int[]{9756,9762,10498,10499,22109,21791}){
-                var cape=ITEMS.get(id);
-                if(cape!=null&&!cape.previewEligible(lv,range,view()==2)){
-                    var lockedCape=Ui.label("<html>"+cape.gear.getName()+" · "+cape.requirements()+"</html>",EquipmentGrid.LOCKED);alternatives.add(lockedCape);
-                }
-            }
-            var locks=new JLabel(Text.of("unowned-rewards-are"));
-            alternatives.add(locks);
-        }
-        Ui.alignLeft(alternatives);
+        itemList.show(rows,List.of(),query->List.of(),"Prayer bonus makes prayer last longer; it adds no XP.");
         revalidate();repaint();
     }
 }

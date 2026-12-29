@@ -8,12 +8,12 @@ import static org.junit.Assert.*;
 
 public class TrainingPanelTest {
     private static String cards(TrainingPanel p){
-        var out=new StringBuilder();var todo=new java.util.ArrayDeque<Container>();todo.add(field(p,"Visual slot alternatives",JPanel.class));
+        var out=new StringBuilder();var todo=new java.util.ArrayDeque<Container>();todo.add(field(p,"slot alternatives",JPanel.class));
         while(!todo.isEmpty())for(var c:todo.pop().getComponents()){if(c instanceof JLabel)out.append(((JLabel)c).getText()).append("\n");if(c instanceof Container)todo.add((Container)c);}
         return out.toString();
     }
     private static void waitForCards(TrainingPanel p,java.util.concurrent.CountDownLatch ready,String text){
-        field(p,"Visual slot alternatives",JPanel.class).addContainerListener(new java.awt.event.ContainerAdapter(){
+        field(p,"slot alternatives",JPanel.class).addContainerListener(new java.awt.event.ContainerAdapter(){
             @Override public void componentAdded(java.awt.event.ContainerEvent e){if(cards(p).contains(text))ready.countDown();}
         });
     }
@@ -252,7 +252,7 @@ public class TrainingPanelTest {
         assertTrue(slots.await(10,java.util.concurrent.TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];assertTrue(cards(p).contains("2,000,000 GP"));
-            assertTrue(field(p,"Visual slot alternatives",JPanel.class).getComponentCount()>0);
+            assertTrue(field(p,"slot alternatives",JPanel.class).getComponentCount()>0);
             look(p,28810);
             assertTrue(label(p,"Gear view status").contains("2,000,000 GP total"));
             assertTrue(field(p,"Gear slot WEAPON",JButton.class).getToolTipText().contains("Zombie axe"));
@@ -629,9 +629,9 @@ public class TrainingPanelTest {
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];var hands=field(p,"Style gear HANDS",JButton.class);
             assertTrue(hands.getToolTipText().contains("Zaryte vambraces"));
-            assertFalse(field(p,"Style slot alternatives",JPanel.class).isVisible());
+            assertFalse(field(p,"Style list",JPanel.class).isVisible());
             hands.doClick();
-            assertTrue(field(p,"Style slot alternatives",JPanel.class).isVisible());
+            assertTrue(field(p,"Style list",JPanel.class).isVisible());
             var preview=field(p,"Use 2491",JButton.class);
             assertNotNull(preview);preview.doClick();
             assertTrue(hands.getToolTipText().toLowerCase(java.util.Locale.ROOT).contains("d'hide"));
@@ -797,7 +797,7 @@ public class TrainingPanelTest {
             ammo.doClick();
             assertFalse(field(p,"Style supply choice",JComboBox.class).isVisible());
             var before=label(p,"Gear summary");
-            field(p,"Style blessing 22947",JButton.class).doClick();
+            field(p,"Use 22947",JButton.class).doClick();
             assertTrue(ammo.getToolTipText().contains("Rada's blessing 4"));
             assertEquals(before,label(p,"Gear summary"));
             field(p,"Style exit preview",JButton.class).doClick();

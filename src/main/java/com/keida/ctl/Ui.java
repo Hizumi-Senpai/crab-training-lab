@@ -35,7 +35,7 @@ final class Ui {
     /** One alternative for a slot. In the worn view it can only be previewed. */
     static JPanel card(ItemManager images,int id,String name,double gain,String details,boolean worn,Runnable use){
         var card=new JPanel(new BorderLayout(4,0));card.setBackground(ColorScheme.DARKER_GRAY_COLOR);card.setBorder(BorderFactory.createEmptyBorder(3,3,3,3));
-        if(images!=null){var icon=new JLabel();images.getImage(id).addTo(icon);card.add(icon,BorderLayout.WEST);}
+        if(images!=null&&id>0){var icon=new JLabel();images.getImage(id).addTo(icon);card.add(icon,BorderLayout.WEST);}
         var button=new JButton(worn?"Try":"Use");button.setName("Use "+id);button.setMargin(new Insets(0,8,0,8));
         button.setToolTipText(Text.of("use-item"));button.addActionListener(e->use.run());
         var row=new JPanel(new BorderLayout());row.setOpaque(false);row.add(button,BorderLayout.EAST);

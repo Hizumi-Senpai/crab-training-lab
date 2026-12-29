@@ -132,17 +132,11 @@ class TrainingPanel extends PluginPanel {
     private List<Quote> allQuotes=List.of();
     private boolean futureChanged;
     private final JCheckBox questGear=new JCheckBox("Include quest-locked gear");
-    private final JLabel slotExplanation=new JLabel();
     private final Timer autoSearch=new Timer(250,e->runSearch());
-    private final JPanel slotCards=new JPanel();
-    private final JTextField slotFilter=new JTextField();
     private final JCheckBox optimizeWeaponKit=new JCheckBox("Optimize full weapon setup",true);
 
 
-    private List<Option> shownOptions=List.of();
-    private Result slotBase;
     private Slot inspectedSlot;
-    private int slotLimit=8;
     private Option selectedSwap;
     private Result selectedSwapBase;
     private final JLabel viewStatus=new JLabel(" ");
@@ -152,7 +146,7 @@ class TrainingPanel extends PluginPanel {
     private boolean budgetWanted,pricesPending;
     private Slot pendingSlot;
     private final EquipmentGrid equipmentGrid;
-    private final JLabel slotHeading=new JLabel("Select an equipment slot");
+    private final ItemList itemList;
     private final SearchWorkerSlot<List<Option>> slotSearch=new SearchWorkerSlot<>();
     TrainingPanel() {this(()->{},null);}
 
@@ -161,6 +155,7 @@ class TrainingPanel extends PluginPanel {
         this.images=images;this.requestPrices=priceScan;otherStyle=new OtherStylePanel(images,results,preload::refresh,dash);for(var part:new JComponent[]{otherStyle,otherStyle.options,otherStyle.tools})part.setVisible(false);autoSearch.setRepeats(false);budgetRefresh.setRepeats(false);
         addHierarchyListener(e->{if((e.getChangeFlags()&HierarchyEvent.SHOWING_CHANGED)!=0)preload.refresh();});
         equipmentGrid=new EquipmentGrid("Gear slot ",images,slot->inspectSlot(Slot.valueOf(slot.name())));
+        itemList=new ItemList("slot",images,this::wornView,optimizeWeaponKit);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         var header=new JPanel(new BorderLayout());
         header.add(Ui.label("Crab Training Lab",Dashboard.GOLD),BorderLayout.WEST);
@@ -212,16 +207,11 @@ class TrainingPanel extends PluginPanel {
         exitPreview.setName("Exit swap preview");exitPreview.setVisible(false);
         exitPreview.addActionListener(e->{selectedSwap=null;selectedSwapBase=null;exitPreview.setVisible(false);renderView();});
         comparison.setName("Automatic upgrade comparison");comparison.setVisible(false);
-        slotExplanation.setName("Selected equipment explanation");slotExplanation.setVisible(false);slotHeading.setVisible(false);
-        slotCards.setName("Visual slot alternatives");Ui.column(slotCards);
-        slotFilter.setName("Search slot alternatives");slotFilter.setToolTipText("Search all eligible slot alternatives");
-        Ui.height(slotFilter,26);slotFilter.setVisible(false);
-        Ui.onEdit(slotFilter,this::filterSlots);
         optimizeWeaponKit.setName("Optimize full weapon setup");optimizeWeaponKit.setVisible(false);
         optimizeWeaponKit.setToolTipText(Text.of("compare-each-weapon"));
         optimizeWeaponKit.addActionListener(e->inspectSlot(Slot.WEAPON,false));
         addAll(meleePanel,equipmentStatus,unsupportedWarning,reportIssue,viewStatus,exitPreview,RateLayout.centeredGrid(equipmentGrid),kitNote,
-            comparison,slotExplanation,slotHeading,optimizeWeaponKit,slotFilter,slotCards);
+            comparison,itemList);
     }
     private void buildSettings(){
         questGear.setName("Include quest-locked gear");
@@ -453,12 +443,8 @@ class TrainingPanel extends PluginPanel {
     private void clearSlot(){
         meleeCosts.clear();
         slotSearch.cancel();
-        shownOptions=List.of();slotBase=null;inspectedSlot=null;slotLimit=8;slotFilter.setVisible(false);slotFilter.setText("");
-        selectedSwap=null;selectedSwapBase=null;exitPreview.setVisible(false);
-        optimizeWeaponKit.setVisible(false);
-        slotExplanation.setVisible(false);slotExplanation.setText("");
-        slotHeading.setText("Select an equipment slot");slotHeading.setVisible(false);
-        slotCards.removeAll();slotCards.revalidate();slotCards.repaint();
+        inspectedSlot=null;selectedSwap=null;selectedSwapBase=null;exitPreview.setVisible(false);
+        itemList.close();
     }
     private void inspectSlot(Slot slot){budgetRestoreSlot=null;if(inspectedSlot==slot&&selectedSwap==null){clearSlot();renderView();return;}inspectSlot(slot,true);}
     private void inspectSlot(Slot slot,boolean allowPriceRequest){
@@ -472,15 +458,11 @@ class TrainingPanel extends PluginPanel {
         var cached=cachedWeaponPlans;boolean futureLevels=budgetView()&&limit>0;
         optimizeWeaponKit.setVisible(slot==Slot.WEAPON);
         inspectedSlot=slot;
-        slotHeading.setText(slot.name()+" alternatives");slotHeading.setVisible(true);
-        slotExplanation.setText("<html>"+GearExplanation.selected(base,slot,snapshot,budgetView()?affordablePurchases:List.of()).replace("\n","<br>")+"<br>"+(full?"Each weapon gets its own optimized kit.":"Compare one slot; other pieces stay fixed.")+"</html>");
-        slotExplanation.setVisible(true);
-        slotCards.add(new JLabel("Comparing…"));slotCards.revalidate();
+        itemList.open(slot.name()+" alternatives",GearExplanation.selected(base,slot,snapshot,budgetView()?affordablePurchases:List.of()).replace("\n","<br>")+"<br>"+(full?"Each weapon gets its own optimized kit.":"Compare one slot; other pieces stay fixed."));
+        itemList.message("Comparing…");
         slotSearch.start(()->full?(cached!=null?SlotAlternatives.fromWeaponPlans(base,cached):SlotAlternatives.optimizedWeapons(base,owned,ids,priced,lv,goal,true,active,scenario,limit,futureLevels)):
                 withCapeRewards(SlotAlternatives.compare(base,slot,owned,ids,priced,lv,goal,true,active,scenario,limit,futureLevels),base,slot,ids,lv,goal,true,active,scenario),
-            ()->{},options->showSlotCards(options,base,slot),ex->{
-                slotCards.removeAll();slotCards.add(new JLabel("<html>"+(full?Text.of("full-kit-search"):"Unable to compare slot.")+"</html>"));slotCards.revalidate();
-            });
+            ()->{},options->showItems(options,base,slot),ex->itemList.message(full?Text.of("full-kit-search"):"Unable to compare slot."));
     }
     private static List<Option> withCapeRewards(List<Option> options,Result base,Slot slot,Set<Integer> ids,Levels lv,Skill goal,boolean shared,double active,Boost boost){
         if(slot!=Slot.CAPE)return options;
@@ -488,55 +470,9 @@ class TrainingPanel extends PluginPanel {
         out.sort(Comparator.comparingDouble((Option o)->o.result.xp).reversed().thenComparingLong(o->o.cost));
         return List.copyOf(out);
     }
-    private void showSlotCards(List<Option> options,Result base,Slot slot){
-        shownOptions=List.copyOf(options);slotBase=base;inspectedSlot=slot;slotLimit=8;
-        slotFilter.setVisible(true);filterSlots();
-    }
-    private void filterSlots(){
-        if(slotBase==null||inspectedSlot==null)return;
-        String query=slotFilter.getText().strip().toLowerCase(Locale.ROOT);
-        var options=shownOptions.stream().filter(o->o.item.entry.name.toLowerCase(Locale.ROOT).contains(query)).collect(Collectors.toList());
-        renderSlotCards(options,slotBase,inspectedSlot);
-    }
-    private void renderSlotCards(List<Option> options,Result base,Slot slot){
-        slotCards.removeAll();
-        if(options.isEmpty()){
-            slotCards.add(new JLabel("No eligible alternatives."));
-        }
-        String query=slotFilter.getText().strip().toLowerCase(Locale.ROOT);
-        if(levels!=null){
-            var shown=new HashSet<String>();
-            for(var o:options)shown.add(o.item.entry.name);
-            for(var g:base.gear)shown.add(g.entry.name);
-            var locked=allQuotes.stream().filter(q->q.actionable()&&q.gear.entry.slot==slot)
-                .filter(q->!levels.permits(q.gear.entry)||questLocks.containsKey(q.gear.entry.id))
-                .sorted(Comparator.comparingInt((Quote q)->q.gear.str).reversed().thenComparingLong(q->q.price))
-                .collect(Collectors.toList());
-            int count=0;
-            for(var q:locked){
-                var e=q.gear.entry;
-                if(!e.name.toLowerCase(Locale.ROOT).contains(query)||shown.contains(e.name))continue;
-                if(query.isEmpty()&&(q.price>dash.budget||questLocks.containsKey(e.id)&&!questGear.isSelected()))continue;
-                if(count==0)slotCards.add(new JLabel("Future equipment (not currently usable)"));
-                String reason=String.join(", ",GearExplanation.missingLevels(e,levels));
-                if(questLocks.containsKey(e.id))reason+=(reason.isEmpty()?"":"; ")+questLocks.get(e.id);
-                var row=Ui.label("<html>"+e.name+"<br>"+reason+"<br>"+rate(q.price)+" GP</html>",EquipmentGrid.LOCKED);slotCards.add(row);shown.add(e.name);
-                if(++count>=4)break;
-            }
-            if(!query.isEmpty()&&options.isEmpty())for(var e:GearCatalog.ITEMS.values()){
-                if(e.slot!=slot||!e.name.toLowerCase(Locale.ROOT).contains(query)||!shown.add(e.name))continue;
-                String why=!levels.permits(e)?"Requires "+String.join(", ",GearExplanation.missingLevels(e,levels)):
-                    questLocks.containsKey(e.id)?questLocks.get(e.id):
-                    quotes.stream().anyMatch(q->q.gear.entry.id==e.id&&q.price>dash.budget)?"Above current budget":
-                    e.styles.stream().noneMatch(st->st.stance.share(goal())>0)&&slot==Slot.WEAPON?"No eligible training stance":
-                    eligibility.getOrDefault(e.id,"No eligible priced or owned candidate; or dominated equivalent.");
-                var unavailable=Ui.label("<html>"+e.name+"<br>"+why+"</html>",EquipmentGrid.LOCKED);slotCards.add(unavailable);
-                if(++count>=8)break;
-            }
-        }
-        if(!options.isEmpty()&&options.stream().noneMatch(o->o.result.xp>base.xp+1e-7))
-            slotCards.add(new JLabel(Text.of("no-listed-alternative")));
-        for(var o:options.subList(0,Math.min(slotLimit,options.size()))){
+    private void showItems(List<Option> options,Result base,Slot slot){
+        var rows=new ArrayList<ItemList.Row>();
+        for(var o:options){
             var e=o.item.entry;boolean craft=o.purchases.stream().anyMatch(q->q.assembly);
             var about=new StringBuilder(o.reward?LOCKED_TEXT+"Not owned · "+rewardFrom(e.id)+"</font>":o.cost>0?PRICE_TEXT+rate(o.cost)+" GP"+(o.fullSetup?" total":"")+"</font>":craft?PRICE_TEXT+"Craft · 0 GP</font>":"Owned");
             if(!futureNotice(o.result).isEmpty())about.append("<br>"+LOCKED_TEXT+"Not usable yet</font>");
@@ -544,21 +480,28 @@ class TrainingPanel extends PluginPanel {
             if(GearCatalog.soulreaper(e))about.append("<br>").append(GearCatalog.soulreaperStacks(levels)).append(" stacks assumed");
             if(GearCatalog.chargedObligator(e))about.append("<br>Thrust uses charges; Smash is free");
             if(GearCatalog.chargedScythe(e))about.append("<br>Charged · upkeep extra");
-            var card=Ui.card(images,e.id,e.name,o.result.xp-base.xp,about.toString(),wornView(),()->use(o,base));
-            card.setName("Preview swap "+e.id);card.setToolTipText("Click for a quick look with only this item changed");
-            card.addMouseListener(new java.awt.event.MouseAdapter(){
-                @Override public void mouseClicked(java.awt.event.MouseEvent event){if(SwingUtilities.isLeftMouseButton(event))previewSwap(o,base);}
-            });
-            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));slotCards.add(card);slotCards.add(Box.createVerticalStrut(2));
+            rows.add(new ItemList.Row(e.id,e.name,o.result.xp-base.xp,about.toString(),"Click for a quick look with only this item changed",()->use(o,base),()->previewSwap(o,base)));
         }
+        var worn=base.gear.stream().map(g->g.entry.name).collect(Collectors.toSet());
+        var locked=allQuotes.stream().filter(q->q.actionable()&&q.gear.entry.slot==slot&&!worn.contains(q.gear.entry.name)&&(!levels.permits(q.gear.entry)||questLocks.containsKey(q.gear.entry.id)))
+            .sorted(Comparator.comparingInt((Quote q)->q.gear.str).reversed().thenComparingLong(q->q.price))
+            .map(q->new ItemList.Locked(q.gear.entry.name,missingFor(q.gear.entry)+"<br>"+rate(q.price)+" GP",q.price>dash.budget||questLocks.containsKey(q.gear.entry.id)&&!questGear.isSelected())).collect(Collectors.toList());
         String hint=quotes.isEmpty()?"Read GE prices for purchase alternatives.":dash.budget==0?"Owned / Free selected.":slot==Slot.WEAPON&&optimizeWeaponKit.isSelected()?"Full kits within total GP budget.":"Swap price only; not a full-set budget.";
-        slotCards.add(new JLabel("<html>"+hint+"</html>"));
-        if(!snapshot.bankScanned)slotCards.add(new JLabel(Text.of("bank-ownership-not")));
-        if(options.size()>slotLimit){
-            JButton more=new JButton("Show more ("+Math.min(slotLimit,options.size())+"/"+options.size()+")");more.setName("More slot alternatives");
-            more.addActionListener(e->{slotLimit+=8;filterSlots();});slotCards.add(more);
-        }
-        Ui.alignLeft(slotCards);slotCards.revalidate();slotCards.repaint();
+        itemList.show(rows,locked,query->unlisted(slot,query),snapshot.bankScanned?new String[]{hint}:new String[]{hint,"Bank ownership not confirmed."});
+    }
+    private String missingFor(GearCatalog.Entry e){
+        String levelsMissing=String.join(", ",GearExplanation.missingLevels(e,levels)),quest=questLocks.getOrDefault(e.id,"");
+        return levelsMissing+(levelsMissing.isEmpty()||quest.isEmpty()?"":"; ")+quest;
+    }
+    /** Why items that match a search aren't in the list. */
+    private List<ItemList.Locked> unlisted(Slot slot,String query){
+        var out=new ArrayList<ItemList.Locked>();
+        for(var e:GearCatalog.ITEMS.values())if(e.slot==slot&&e.name.toLowerCase(Locale.ROOT).contains(query))
+            out.add(new ItemList.Locked(e.name,!levels.permits(e)||questLocks.containsKey(e.id)?"Requires "+missingFor(e):
+                quotes.stream().anyMatch(q->q.gear.entry.id==e.id&&q.price>dash.budget)?"Above current budget":
+                slot==Slot.WEAPON&&e.styles.stream().noneMatch(st->st.stance.share(goal())>0)?"No eligible training stance":
+                eligibility.getOrDefault(e.id,"No eligible priced or owned candidate; or dominated equivalent."),true));
+        return out;
     }
     private void previewSwap(Option option,Result base){
         selectedSwap=option;selectedSwapBase=base;

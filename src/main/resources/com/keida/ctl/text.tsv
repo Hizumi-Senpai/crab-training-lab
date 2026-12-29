@@ -1,5 +1,5 @@
-# Longer sidebar explanations. \n is a line break. A leading or trailing space is deliberate.
 # key	text
+# Longer sidebar explanations. \n is a line break. A leading or trailing space is deliberate.
 what-to-bring	Average use for the kit shown, rounded up. Prayer starts full. The Gemstone Crab hits very little, so food is not listed.
 open-github-issue	Open the GitHub issue tracker. No player or equipment data is sent automatically.
 include-hypothetical-quest	Include hypothetical quest/boss unlocks in budget previews; Budget can also preview missing levels at current combat stats.
@@ -15,7 +15,6 @@ excluded-by-ctl	Excluded by CTL, not a restriction on your character.\n\n
 no-cached-eligible	No cached eligible GE prices yet. Try Read GE prices again.
 full-kit-search	Full-kit search unavailable; reduce budget or turn off full-kit mode.
 no-listed-alternative	<html>No listed alternative improves this setup under these assumptions.</html>
-bank-ownership-not	<html>Bank ownership not confirmed.</html>
 equipped-gear-shown	Equipped gear shown; estimate unavailable (unsupported item or stance).
 charged-thrust-2	<br>Charged Thrust · 2 rolls assumed (live validation pending)
 estimated-xp-hr	Estimated XP/hr for the displayed kit and selected boost scenario, including configured uptime.
@@ -80,13 +79,8 @@ normal-attacks-only	 · Normal attacks only; 3 astral + 2 nature runes per cast
 standard-spell-bonus	 · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost
 unverified	<br><b>Unverified:</b> 
 estimated-incremental-equipment	Estimated incremental equipment acquisition divided by hours saved; excludes supplies, fees, resale and time needed to unlock equipment. Future estimates use current stats.
-not-used-as	<br>Not used as a projectile</html>
-prayer-bonus-extends	<html>Prayer bonus extends active prayer duration; no direct XP gain.</html>
-each-weapon-gets	<html>Each weapon gets its own optimized kit.</html>
-compare-one-slot	<html>Compare one slot; other pieces stay fixed.</html>
 sort-evaluated-single	Sort evaluated single-slot alternatives only; not a global cost optimizer. Unknown costs last; includes ideal selected prayer restoration.
 no-eligible-alternatives	<html>No eligible alternatives within this budget.</html>
-unowned-rewards-are	<html>Unowned rewards are manual previews only. Budget can preview missing skill levels; reward acquisition is not priced.</html>
 selected-kit-flat	<html><b>Selected kit · flat-rate scenario</b><br>Equipment outlay: 
 hr-not-purchase	/hr<br>Not a purchase order or cash-on-hand guarantee.</html>
 with-level-ups	<html><br><b>With level-ups · same kit</b><br>
