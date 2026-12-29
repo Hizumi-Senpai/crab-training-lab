@@ -1,37 +1,45 @@
 package com.keida.ctl;
 
-import java.util.*;
+import com.bestdps.data.Tables;
+import com.keida.ctl.GearCatalog.Levels;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.EquipmentInventorySlot;
 import net.runelite.api.GameState;
-import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
-import net.runelite.api.Quest;
-import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
-import net.runelite.api.WorldType;
 import net.runelite.api.events.AccountHashChanged;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
-import net.runelite.api.gameval.ItemID;
-import net.runelite.api.gameval.VarPlayerID;
-import net.runelite.api.gameval.VarbitID;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.RuneScapeProfileType;
 import net.runelite.client.eventbus.Subscribe;
-import net.runelite.client.game.ItemEquipmentStats;
+import net.runelite.client.events.ProfileChanged;
+import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.ItemManager;
-import net.runelite.client.game.ItemStats;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.util.ImageUtil;
 
+/**
+ * Reads the player's levels, gear and prices, and shows them to the sidebar, which works out the best gear. It never clicks,
+ * equips or buys anything.
+ */
 @PluginDescriptor(
 	name = "Crab Training Lab",
 	internalName = "crab-training-lab",
@@ -40,26 +48,11 @@ import net.runelite.client.util.ImageUtil;
 )
 public class CombatTrainingLabPlugin extends Plugin
 {
-	private static final Map<String, Quest> QUESTS = Map.ofEntries(
-		Map.entry("final_dawn", Quest.THE_FINAL_DAWN),
-		Map.entry("elves", Quest.SONG_OF_THE_ELVES),
-		Map.entry("roving", Quest.ROVING_ELVES),
-		Map.entry("secrets", Quest.SECRETS_OF_THE_NORTH),
-		Map.entry("kingdom", Quest.A_KINGDOM_DIVIDED),
-		Map.entry("monkey2", Quest.MONKEY_MADNESS_II),
-		Map.entry("underground_pass", Quest.UNDERGROUND_PASS),
-		Map.entry("ancient", Quest.DESERT_TREASURE_I),
-		Map.entry("recruitment_drive", Quest.RECRUITMENT_DRIVE),
-		Map.entry("slug_menace", Quest.THE_SLUG_MENACE),
-		Map.entry("dragon_slayer", Quest.DRAGON_SLAYER_I),
-		Map.entry("while_guthix_sleeps", Quest.WHILE_GUTHIX_SLEEPS),
-		Map.entry("haunted_mine", Quest.HAUNTED_MINE),
-		Map.entry("desert_treasure_ii", Quest.DESERT_TREASURE_II__THE_FALLEN_EMPIRE),
-		Map.entry("wanted", Quest.WANTED),
-		Map.entry("legends", Quest.LEGENDS_QUEST),
-		Map.entry("chompy", Quest.BIG_CHOMPY_BIRD_HUNTING),
-		Map.entry("zogre", Quest.ZOGRE_FLESH_EATERS)
-	);
+
+	/** Ticks between looking for newly finished quests, since each one runs a game script. */
+	private static final int RECHECK_TICKS = 10;
+	/** Uncharged and broken gear, and parts. The bank is saved without anything else that isn't gear. */
+	private static final Set<Integer> GEAR_PARTS = Tables.ids("saved-gear-parts");
 
 	@Inject
 	private Client client;
@@ -71,33 +64,43 @@ public class CombatTrainingLabPlugin extends Plugin
 	private ItemManager itemManager;
 
 	@Inject
-	private net.runelite.client.config.ConfigManager configManager;
+	private ConfigManager configManager;
 
-	private String bankProfile;
-	private final SessionPublication uiSession = new SessionPublication();
-	private final AtomicBoolean forgetRequested = new AtomicBoolean();
+	@Inject
+	private Unlocks unlocks;
+
+	@Inject
+	private Containers containers;
+
+	@Inject
+	private GearPrices prices;
+
 	private volatile TrainingPanel panel;
 	private NavigationButton nav;
-	private int[] lastXp, lastLevels;
-	private Map<String, Integer> lastExtraLevels = Map.of();
-	private EquipmentSnapshot equipment = EquipmentSnapshot.empty();
-	private final CraftingLedger.Snapshot materialSnapshot = new CraftingLedger.Snapshot();
-	private Map<Integer, Integer> materialCounts = Map.of();
-	private final BankVisit bankVisit = new BankVisit();
+	private final SessionPublication uiSession = new SessionPublication();
+
+	/** Asked for from the sidebar or by a game event, and dealt with on the next tick. */
 	private final AtomicBoolean pricesRequested = new AtomicBoolean();
-	private List<UpgradePlanner.Quote> quotes = List.of();
-	private Map<Integer, String> priceReasons = Map.of();
-	private Map<Integer, String> lastQuestLocks = Map.of();
-	private int lockPoll;
-	private CrabOptimizer.Boost lastPrayer;
-	private boolean pricesRead;
+	private final AtomicBoolean forgetRequested = new AtomicBoolean();
+	private final AtomicBoolean containersDirty = new AtomicBoolean(true);
+
 	/** The profile, account and mode that were last confirmed to belong together. */
 	private List<?> matched;
-	private Map<Quest, Boolean> finished = new EnumMap<>(Quest.class);
-	private static final long MARKET_AGE = 300_000_000_000L; // five minutes
-	private Map<Integer, Long> marketPrices = Map.of();
-	private long marketRead;
-	private final AtomicBoolean containersDirty = new AtomicBoolean(true);
+	private String bankProfile;
+
+	/** What the sidebar was last told. */
+	private int[] lastXp;
+	private CrabOptimizer.Boost lastPrayer;
+	private Levels lastLevels;
+	private Map<Integer, String> lastQuestLocks = Map.of();
+	private int ticksSinceRecheck;
+
+	private EquipmentSnapshot equipment = EquipmentSnapshot.empty();
+	private final BankVisit bankVisit = new BankVisit();
+	private final CraftingLedger.Snapshot materialSnapshot = new CraftingLedger.Snapshot();
+	private Map<Integer, Integer> materials = Map.of();
+
+	// Turning the plugin on
 
 	@Override
 	protected void startUp()
@@ -106,13 +109,433 @@ public class CombatTrainingLabPlugin extends Plugin
 		SwingUtilities.invokeLater(() ->
 		{
 			panel = new TrainingPanel(() -> pricesRequested.set(true), itemManager);
-			panel.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP, SavedState.PREFS)));
-			panel.setPreferencesSink(prefs -> configManager.setConfiguration(SavedState.GROUP, SavedState.PREFS, prefs.encode()));
-			restoreChoices(panel);
+			restorePreferences(panel);
+			panel.setPreferencesSink(prefs -> save(SavedState.PREFS).accept(prefs.encode()));
 			panel.setForgetBankAction(() -> forgetRequested.set(true));
 			nav = NavigationButton.builder().tooltip("Crab Training Lab").icon(ImageUtil.loadImageResource(getClass(), "icon.png")).panel(panel).build();
 			toolbar.addNavigation(nav);
 		});
+	}
+
+	private void restorePreferences(TrainingPanel p)
+	{
+		p.restorePreferences(SavedState.Preferences.decode(saved(SavedState.PREFS)));
+		p.rememberPins(saved(SavedState.PINS), save(SavedState.PINS));
+		p.rememberBoosts(saved(SavedState.BOOSTS), save(SavedState.BOOSTS));
+	}
+
+	private String saved(String key)
+	{
+		return configManager.getConfiguration(SavedState.GROUP, key);
+	}
+
+	private Consumer<String> save(String key)
+	{
+		return text -> configManager.setConfiguration(SavedState.GROUP, key, text);
+	}
+
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		update(this::restorePreferences);
+	}
+
+	// While playing
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		int id = event.getContainerId();
+		if (id == InventoryID.INV || id == InventoryID.WORN || id == InventoryID.BANK)
+		{
+			containersDirty.set(true);
+		}
+	}
+
+	/** Tells the sidebar what's different since the last tick. */
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (client.getGameState() != GameState.LOGGED_IN || panel == null || !isRightCharacter())
+		{
+			return;
+		}
+		showXp();
+		showPrayer();
+		boolean recheck = ++ticksSinceRecheck >= RECHECK_TICKS;
+		if (recheck)
+		{
+			unlocks.recheck();
+		}
+
+		var levels = unlocks.read(worn(), quiver());
+		var stored = containers.stored(inventory(), quiver());
+		var changes = findChanges(levels, recheck);
+		if (!changes.any())
+		{
+			showStored(stored);
+			return;
+		}
+
+		var ownedBefore = equipment.owned();
+		var materialsBefore = materials;
+		readCarried(stored);
+		String message = "";
+		if (changes.forget)
+		{
+			message = forgetBank();
+		}
+		else if (changes.isBankRead())
+		{
+			readBank(changes.bank);
+		}
+		readMaterials(changes);
+		levels = withMaterials(levels);
+
+		boolean ownsOther = !ownedBefore.equals(equipment.owned()) || !materialsBefore.equals(materials);
+		if (changes.prices || (prices.isRead() && (changes.levels || ownsOther)))
+		{
+			prices.readMelee(levels, equipment.owned());
+			message += "Cached price snapshot read. ";
+		}
+		show(levels, message, changes.prices);
+	}
+
+	/**
+	 * While switching character, RuneLite can briefly report the old profile. Nothing is read or saved until account, profile
+	 * and mode belong together. The check reads every saved profile, so it's only repeated when one changes.
+	 */
+	private boolean isRightCharacter()
+	{
+		String profile = configManager.getRSProfileKey();
+		var type = RuneScapeProfileType.getCurrent(client);
+		long hash = client.getAccountHash();
+		var account = Arrays.asList(profile, hash, type);
+		if (!account.equals(matched) && !SavedState.matchesProfile(configManager.getRSProfiles(), profile, hash, type))
+		{
+			if (bankProfile != null)
+			{
+				reset();
+			}
+			return false;
+		}
+		if (!Objects.equals(profile, bankProfile))
+		{
+			switchTo(profile);
+		}
+		matched = account;
+		return true;
+	}
+
+	private void switchTo(String profile)
+	{
+		if (bankProfile != null)
+		{
+			reset();
+		}
+		bankProfile = profile;
+		update(p -> p.character(profile));
+		var bank = SavedState.loadBank(configManager, profile);
+		if (bank != null)
+		{
+			equipment = equipment.restore(bank);
+		}
+		containersDirty.set(true);
+	}
+
+	private void showXp()
+	{
+		int[] xp = {
+			client.getSkillExperience(Skill.ATTACK),
+			client.getSkillExperience(Skill.STRENGTH),
+			client.getSkillExperience(Skill.DEFENCE),
+			client.getSkillExperience(Skill.RANGED),
+			client.getSkillExperience(Skill.MAGIC),
+		};
+		if (!Arrays.equals(lastXp, xp))
+		{
+			lastXp = xp;
+			update(p -> p.updateXp(xp));
+		}
+	}
+
+	private void showPrayer()
+	{
+		var prayer = unlocks.prayer();
+		if (prayer != lastPrayer)
+		{
+			lastPrayer = prayer;
+			update(p -> p.updateAvailablePrayer(prayer));
+		}
+	}
+
+	/** What's different since the last tick. */
+	private static final class Changes
+	{
+
+		boolean levels, items, prices, forget, locks;
+		BankVisit.Action bank;
+
+		boolean isBankRead()
+		{
+			return bank != BankVisit.Action.NONE;
+		}
+
+		boolean any()
+		{
+			return levels || items || prices || forget || locks || isBankRead();
+		}
+	}
+
+	private Changes findChanges(Levels levels, boolean recheck)
+	{
+		var changes = new Changes();
+		changes.levels = !Levels.same(lastLevels, levels);
+		lastLevels = levels;
+		changes.items = containersDirty.getAndSet(false);
+		changes.prices = pricesRequested.getAndSet(false);
+		changes.forget = forgetRequested.getAndSet(false);
+		changes.bank = bankVisit.tick(isBankOpen(), bank() != null, changes.items, changes.forget);
+		if (changes.any() || recheck)
+		{
+			ticksSinceRecheck = 0;
+			var locks = unlocks.locked(worn());
+			changes.locks = !locks.equals(lastQuestLocks);
+			lastQuestLocks = locks;
+		}
+		return changes;
+	}
+
+	private boolean isBankOpen()
+	{
+		var items = client.getWidget(InterfaceID.Bankmain.ITEMS);
+		return items != null && !items.isHidden();
+	}
+
+	/** Runes and ammunition go down all the time, and don't change what the best gear is. */
+	private void showStored(Map<Integer, Long> stored)
+	{
+		if (!equipment.stored.equals(stored))
+		{
+			equipment = equipment.withStored(stored);
+			update(p -> p.updateStored(stored));
+		}
+	}
+
+	private void readCarried(Map<Integer, Long> stored)
+	{
+		var worn = worn();
+		int ammo = Containers.itemAt(worn, EquipmentInventorySlot.AMMO);
+		equipment = equipment
+			.containers(Containers.ids(worn), containers.owned(inventory()), Containers.wornSlots(worn), ammo, isNeutral(ammo))
+			.withCarriedSupplies(containers.usable(inventory(), worn), inventory() != null && worn != null)
+			.withStored(stored);
+	}
+
+	/** Ammo isn't part of melee. It can only be ignored if it gives no melee bonus. */
+	private boolean isNeutral(int ammo)
+	{
+		var stats = ammo > 0 ? itemManager.getItemStats(ammo) : null;
+		var bonus = stats == null ? null : stats.getEquipment();
+		return bonus != null && bonus.getAstab() == 0 && bonus.getAslash() == 0 && bonus.getAcrush() == 0 && bonus.getStr() == 0;
+	}
+
+	/** @return what to tell the player */
+	private String forgetBank()
+	{
+		if (bankProfile != null)
+		{
+			configManager.unsetConfiguration(SavedState.GROUP, bankProfile, SavedState.BANK);
+		}
+		equipment = equipment.forgetBank();
+		return isBankOpen() ? "Saved bank cleared. Close and reopen your bank to scan again. " : "Saved bank cleared. ";
+	}
+
+	/** Keeps the gear that's in the bank, and nothing else. */
+	private void readBank(BankVisit.Action action)
+	{
+		var ids = containers.owned(bank());
+		ids.removeIf(id -> !isGear(id));
+		if (action == BankVisit.Action.OPEN || !equipment.bankScanned || equipment.rememberedBank || !equipment.bank.equals(ids))
+		{
+			equipment = equipment.bank(ids);
+			SavedState.saveBank(configManager, bankProfile, new SavedState.Bank(equipment.bankTimestamp, ids));
+		}
+	}
+
+	private static boolean isGear(int id)
+	{
+		return (
+			GearCatalog.ITEMS.containsKey(id) ||
+			GearCatalog.DISCOVERED.contains(id) ||
+			OtherStyleOptimizer.ITEMS.containsKey(id) ||
+			OtherStyleOptimizer.THROWN.containsKey(id) ||
+			OtherStyleOptimizer.BLESSINGS.containsKey(id) ||
+			GEAR_PARTS.contains(id)
+		);
+	}
+
+	private void readMaterials(Changes changes)
+	{
+		var banked = changes.isBankRead() ? containers.materials(bank()) : Map.<Integer, Integer>of();
+		materials = CraftingLedger.useful(materialSnapshot.update(banked, containers.materials(inventory()), changes.isBankRead(), changes.forget));
+	}
+
+	/** The searches read materials from the levels, so that remembered results never mix. */
+	private Levels withMaterials(Levels levels)
+	{
+		var extra = new HashMap<>(levels.extra);
+		extra.put(CraftingLedger.ACTIVE, 1);
+		materials.forEach((id, amount) -> extra.put(CraftingLedger.key(id), amount));
+		return levels.with(extra);
+	}
+
+	/** Sends everything to the sidebar, which works out what's best. */
+	private void show(Levels levels, String message, boolean freshPrices)
+	{
+		var usable = new ArrayList<CrabOptimizer.Gear>();
+		var locked = new ArrayList<CrabOptimizer.Gear>();
+		for (int id : equipment.owned())
+		{
+			var entry = GearCatalog.ITEMS.get(id);
+			var gear = entry == null ? null : prices.gear(entry);
+			if (gear != null)
+			{
+				(lastQuestLocks.containsKey(id) ? locked : usable).add(gear);
+			}
+		}
+		var names = wornNames();
+		var locks = lastQuestLocks;
+		var snapshot = equipment;
+		var quotes = prices.quotes();
+		var reasons = prices.reasons();
+		var supplies = prices.supplies();
+		var styles = prices.styles(levels, equipment.owned(), freshPrices);
+		int prayer = unlocks.level(Skill.PRAYER);
+		update(p ->
+		{
+			p.updateSupplyPrices(supplies);
+			p.updateWornNames(names);
+			p.updateEligibility(reasons);
+			p.updateFutureGear(locks, List.copyOf(locked));
+			p.updateEquipment(List.copyOf(usable), levels, message, snapshot, quotes);
+			p.updateOtherStyles(
+				levels,
+				snapshot,
+				styles,
+				prayer,
+				levels.has("ctl_rigour"),
+				levels.has("ctl_augury"),
+				levels.has("ctl_deadeye"),
+				levels.has("ctl_vigour")
+			);
+		});
+	}
+
+	private Map<Integer, String> wornNames()
+	{
+		var out = new HashMap<Integer, String>();
+		for (int id : equipment.modeledWorn())
+		{
+			var composition = itemManager.getItemComposition(id);
+			if (composition != null)
+			{
+				out.put(id, composition.getName());
+			}
+		}
+		return Map.copyOf(out);
+	}
+
+	private ItemContainer worn()
+	{
+		return client.getItemContainer(InventoryID.WORN);
+	}
+
+	private ItemContainer inventory()
+	{
+		return client.getItemContainer(InventoryID.INV);
+	}
+
+	private ItemContainer quiver()
+	{
+		return client.getItemContainer(InventoryID.DIZANAS_QUIVER_AMMO);
+	}
+
+	private ItemContainer bank()
+	{
+		return client.getItemContainer(InventoryID.BANK);
+	}
+
+	/** Runs on the Swing thread, unless the panel or login session has changed. */
+	private void update(Consumer<TrainingPanel> change)
+	{
+		var target = panel;
+		if (target != null)
+		{
+			SwingUtilities.invokeLater(
+				uiSession.guarded(() ->
+				{
+					if (target == panel)
+					{
+						change.accept(target);
+					}
+				})
+			);
+		}
+	}
+
+	// Logging out and turning the plugin off
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		switch (event.getGameState())
+		{
+			case LOGIN_SCREEN:
+			case LOGIN_SCREEN_AUTHENTICATOR:
+			case LOGGING_IN:
+			case HOPPING:
+			case CONNECTION_LOST:
+				reset();
+				break;
+			default:
+				break;
+		}
+	}
+
+	@Subscribe
+	public void onRuneScapeProfileChanged(RuneScapeProfileChanged event)
+	{
+		reset();
+	}
+
+	@Subscribe
+	public void onAccountHashChanged(AccountHashChanged event)
+	{
+		reset();
+	}
+
+	/** Forgets everything about this login. What's saved stays saved. */
+	private void reset()
+	{
+		uiSession.invalidate();
+		bankProfile = null;
+		matched = null;
+		lastXp = null;
+		lastPrayer = null;
+		lastLevels = null;
+		lastQuestLocks = Map.of();
+		ticksSinceRecheck = 0;
+		equipment = EquipmentSnapshot.empty();
+		bankVisit.reset();
+		materialSnapshot.reset();
+		materials = Map.of();
+		unlocks.reset();
+		prices.reset();
+		pricesRequested.set(false);
+		forgetRequested.set(false);
+		containersDirty.set(true);
+		update(TrainingPanel::resetSession);
 	}
 
 	@Override
@@ -132,895 +555,5 @@ public class CombatTrainingLabPlugin extends Plugin
 			panel = null;
 		});
 		reset();
-	}
-
-	@Subscribe
-	public void onItemContainerChanged(ItemContainerChanged event)
-	{
-		int id = event.getContainerId();
-		if (id == InventoryID.INV || id == InventoryID.WORN || id == InventoryID.BANK)
-		{
-			containersDirty.set(true);
-		}
-	}
-
-	@Subscribe
-	public void onGameTick(GameTick event)
-	{
-		if (client.getGameState() != GameState.LOGGED_IN || panel == null)
-		{
-			return;
-		}
-		String profile = configManager.getRSProfileKey();
-		// While switching character, RuneLite can briefly report the old profile. Nothing is read or saved until
-		// account, profile and mode belong together. The check reads every saved profile, so it's only repeated when one
-		// changes.
-		var type = net.runelite.client.config.RuneScapeProfileType.getCurrent(client);
-		long hash = client.getAccountHash();
-		var account = Arrays.asList(profile, hash, type);
-		if (!account.equals(matched))
-		{
-			if (!SavedState.matchesProfile(configManager.getRSProfiles(), profile, hash, type))
-			{
-				if (bankProfile != null || lastXp != null)
-				{
-					reset();
-				}
-				return;
-			}
-		}
-		if (!Objects.equals(profile, bankProfile))
-		{
-			if (bankProfile != null)
-			{
-				reset();
-			}
-			bankProfile = profile;
-			update(p -> p.character(profile));
-			var saved = SavedState.loadBank(configManager, profile);
-			if (saved != null)
-			{
-				equipment = equipment.restore(saved);
-			}
-			containersDirty.set(true);
-		}
-		matched = account;
-		boolean poll = ++lockPoll >= 10;
-		if (poll)
-		{
-			finished.values().removeIf(done -> !done);
-		}
-		int[] xp = {
-			client.getSkillExperience(Skill.ATTACK),
-			client.getSkillExperience(Skill.STRENGTH),
-			client.getSkillExperience(Skill.DEFENCE),
-			client.getSkillExperience(Skill.RANGED),
-			client.getSkillExperience(Skill.MAGIC),
-		};
-		if (!Arrays.equals(lastXp, xp))
-		{
-			lastXp = xp;
-			update(p -> p.updateXp(xp));
-		}
-		int[] levels = { level(Skill.ATTACK), level(Skill.STRENGTH), level(Skill.DEFENCE), level(Skill.RANGED), level(Skill.MAGIC), level(Skill.HITPOINTS) };
-		boolean members = client.getWorldType().contains(WorldType.MEMBERS);
-		boolean waves = client.getVarbitValue(VarbitID.KR_KNIGHTWAVES_STATE) == 8;
-		boolean zeal = on(VarbitID.PRAYER_ZEAL_UNLOCKED);
-		var prayer = AvailableBoosts.prayer(level(Skill.PRAYER), levels[2], levels[0], levels[1], waves, zeal, members);
-		if (prayer != lastPrayer)
-		{
-			lastPrayer = prayer;
-			update(p -> p.updateAvailablePrayer(prayer));
-		}
-		Map<String, Integer> extraLevels = new HashMap<>();
-		for (Skill skill : Skill.values())
-		{
-			if (skill != Skill.OVERALL)
-			{
-				extraLevels.put(skill.name().toLowerCase(Locale.ROOT), level(skill));
-			}
-		}
-		extraLevels.put(
-			"collection_rank",
-			members ? CollectionRank.rank(client.getVarpValue(VarPlayerID.COLLECTION_COUNT), client.getVarpValue(VarPlayerID.COLLECTION_COUNT_MAX)) : 0
-		);
-		extraLevels.put("rfd_equip_stage", kitchenEquipStage());
-		QUESTS.forEach((key, quest) -> extraLevels.put(key, done(quest) ? 1 : 0));
-		extraLevels.put("western_hard", on(VarbitID.WESTERN_DIARY_HARD_COMPLETE) ? 1 : 0);
-		// Finished, or wearing a weapon that needs it. A partly finished miniquest isn't recognised.
-		int actualWeapon = itemAt(worn(), EquipmentInventorySlot.WEAPON);
-		// Do not infer early quest progression from ownership.
-		int offhand = itemAt(worn(), EquipmentInventorySlot.SHIELD);
-		// Combat achievement tiers aren't read yet; wearing the reward proves the tier.
-		extraLevels.put("ghommal_master", offhand == 27550 || offhand == 27552 ? 1 : 0);
-		extraLevels.put("ghommal_grandmaster", offhand == 27552 ? 1 : 0);
-		extraLevels.put(
-			"ward_access",
-			extraLevels.get("dragon_slayer") == 1 || offhand == ItemID.DRAGONFIRE_WARD || offhand == ItemID.DRAGONFIRE_WARD_UNCHARGED ? 1 : 0
-		);
-		var actualEntry = GearCatalog.ITEMS.get(actualWeapon);
-		extraLevels.put(
-			"barbarian_smithing",
-			done(Quest.BARBARIAN_TRAINING) || (actualEntry != null && actualEntry.extra.containsKey("barbarian_smithing")) ? 1 : 0
-		);
-		extraLevels.put("leviathan", client.getVarpValue(VarPlayerID.TOTAL_LEVIATHAN_KILLS) > 0 ? 1 : 0);
-		extraLevels.put("duke", client.getVarpValue(VarPlayerID.TOTAL_DUKE_SUCELLUS_KILLS) > 0 ? 1 : 0);
-		extraLevels.put("fragment_air", on(VarbitID.TFA_MOTE_AIR_UNLOCKED) ? 1 : 0);
-		extraLevels.put("fragment_water", on(VarbitID.TFA_MOTE_WATER_UNLOCKED) ? 1 : 0);
-		extraLevels.put("fragment_earth", on(VarbitID.TFA_MOTE_EARTH_UNLOCKED) ? 1 : 0);
-		extraLevels.put("fragment_fire", on(VarbitID.TFA_MOTE_FIRE_UNLOCKED) ? 1 : 0);
-		extraLevels.put("kandarin_hard", on(VarbitID.KANDARIN_HARD_REWARD) ? 1 : 0);
-		extraLevels.put("ctl_ruby_low_hp", client.getBoostedSkillLevel(Skill.HITPOINTS) < 10 ? 1 : 0);
-		var quiverAmmo = client.getItemContainer(InventoryID.DIZANAS_QUIVER_AMMO);
-		if (quiverAmmo != null)
-		{
-			for (Item item : quiverAmmo.getItems())
-			{
-				if (item != null && item.getId() > 0 && item.getQuantity() > 0 && OtherStyleOptimizer.ITEMS.containsKey(item.getId()))
-				{
-					extraLevels.put("ctl_quiver_ammo_id", item.getId());
-					break;
-				}
-			}
-		}
-		var inv = client.getItemContainer(InventoryID.INV);
-		var liveStock = stored(inv, quiverAmmo);
-		boolean suppliesChanged = !equipment.stored.equals(liveStock);
-		int prayerLevel = level(Skill.PRAYER);
-		boolean rigour = members && on(VarbitID.PRAYER_RIGOUR_UNLOCKED);
-		boolean augury = members && on(VarbitID.PRAYER_AUGURY_UNLOCKED);
-		boolean deadeye = members && on(VarbitID.PRAYER_DEADEYE_UNLOCKED);
-		boolean vigour = members && on(VarbitID.PRAYER_MYSTIC_VIGOUR_UNLOCKED);
-		extraLevels.put("ctl_rigour", rigour ? 1 : 0);
-		extraLevels.put("ctl_augury", augury ? 1 : 0);
-		extraLevels.put("ctl_deadeye", deadeye ? 1 : 0);
-		extraLevels.put("ctl_vigour", vigour ? 1 : 0);
-		boolean changed = !Arrays.equals(lastLevels, levels) || !extraLevels.equals(lastExtraLevels);
-		lastExtraLevels = Map.copyOf(extraLevels);
-		lastLevels = levels;
-		boolean dirty = containersDirty.getAndSet(false);
-		boolean priceScan = pricesRequested.getAndSet(false);
-		boolean forget = forgetRequested.getAndSet(false);
-		var bankWidget = client.getWidget(InterfaceID.Bankmain.ITEMS);
-		ItemContainer bank = client.getItemContainer(InventoryID.BANK);
-		boolean visible = bankWidget != null && !bankWidget.isHidden();
-		var bankAction = bankVisit.tick(visible, bank != null, dirty, forget);
-		boolean checkLocks = dirty || changed || priceScan || forget || bankAction != BankVisit.Action.NONE || poll;
-		boolean lockChanged = false;
-		if (checkLocks)
-		{
-			lockPoll = 0;
-			Map<Integer, String> locks = new HashMap<>();
-			for (var entry : GearCatalog.ITEMS.values())
-			{
-				String reason = questLock(entry);
-				if (reason != null)
-				{
-					locks.put(entry.id, reason);
-				}
-			}
-			lockChanged = !locks.equals(lastQuestLocks);
-			lastQuestLocks = Map.copyOf(locks);
-		}
-		if (!dirty && !changed && !priceScan && !forget && !lockChanged && bankAction == BankVisit.Action.NONE)
-		{
-			if (suppliesChanged)
-			{
-				equipment = equipment.withStored(liveStock);
-				update(p -> p.updateStored(liveStock));
-			}
-			return;
-		}
-		var oldOwned = equipment.owned();
-		boolean ownedUncharged = oldOwned.contains(22486);
-		boolean ownedObligator = equipment.owned().contains(34717);
-		var worn = worn();
-		int ammo = itemAt(worn, EquipmentInventorySlot.AMMO);
-		var ammoStats = ammo > 0 ? itemManager.getItemStats(ammo) : null;
-		// Ammo isn't part of melee. It can only be ignored if it gives no melee bonus.
-		var ammoEquip = ammoStats == null ? null : ammoStats.getEquipment();
-		boolean neutralAmmo =
-			ammoEquip != null && ammoEquip.getAstab() == 0 && ammoEquip.getAslash() == 0 && ammoEquip.getAcrush() == 0 && ammoEquip.getStr() == 0;
-		equipment = equipment
-			.containers(ids(worn), ownedIds(client.getItemContainer(InventoryID.INV)), wornSlots(worn), ammo, neutralAmmo)
-			.withCarriedSupplies(
-				carriedQuantities(client.getItemContainer(InventoryID.INV), worn),
-				client.getItemContainer(InventoryID.INV) != null && worn != null
-			)
-			.withStored(liveStock);
-		String note = "";
-		if (forget)
-		{
-			if (bankProfile != null)
-			{
-				configManager.unsetConfiguration(SavedState.GROUP, bankProfile, SavedState.BANK);
-			}
-			equipment = equipment.forgetBank();
-			note = visible ? "Saved bank cleared. Close and reopen your bank to scan again. " : "Saved bank cleared. ";
-		}
-		else if (bankAction != BankVisit.Action.NONE)
-		{
-			var ids = ownedIds(bank);
-			// Retain equipment candidates only, not supplies, currency or unrelated bank contents.
-			ids.removeIf(
-				id ->
-					!GearCatalog.ITEMS.containsKey(id) &&
-					!GearCatalog.DISCOVERED.contains(id) &&
-					!OtherStyleOptimizer.ITEMS.containsKey(id) &&
-					!OtherStyleOptimizer.THROWN.containsKey(id) &&
-					!OtherStyleOptimizer.BLESSINGS.containsKey(id) &&
-					!Set.of(
-						12924,
-						11908,
-						12900,
-						22481,
-						27277,
-						34727,
-						31115,
-						28583,
-						24511,
-						24514,
-						24517,
-						25859,
-						31109,
-						22552,
-						27662,
-						22547,
-						27652,
-						31577,
-						31581,
-						31585,
-						25862,
-						23997,
-						23985,
-						23989,
-						23973,
-						23977,
-						23981
-					).contains(id) &&
-					id != 22486 &&
-					id != 13280
-			);
-			boolean persist = bankAction == BankVisit.Action.OPEN || !equipment.bankScanned || equipment.rememberedBank || !equipment.bank.equals(ids);
-			if (persist)
-			{
-				equipment = equipment.bank(ids);
-			}
-			if (persist)
-			{
-				SavedState.saveBank(configManager, bankProfile, new SavedState.Bank(equipment.bankTimestamp, ids));
-			}
-		}
-
-		List<CrabOptimizer.Gear> supported = new ArrayList<>();
-		List<CrabOptimizer.Gear> futureOwned = new ArrayList<>();
-		for (int id : equipment.owned())
-		{
-			GearCatalog.Entry e = GearCatalog.ITEMS.get(id);
-			if (e == null)
-			{
-				continue;
-			}
-			boolean questLocked = lastQuestLocks.containsKey(e.id);
-			ItemStats stats = itemManager.getItemStats(id);
-			if (stats == null || stats.getEquipment() == null || !stats.isEquipable())
-			{
-				continue;
-			}
-			var g = stats.getEquipment();
-			(questLocked ? futureOwned : supported).add(gear(e, g));
-		}
-		var previousMaterials = materialCounts;
-		materialCounts = CraftingLedger.useful(
-			materialSnapshot.update(
-				bankAction != BankVisit.Action.NONE ? materialQuantities(bank) : Map.of(),
-				materialQuantities(client.getItemContainer(InventoryID.INV)),
-				bankAction != BankVisit.Action.NONE,
-				forget
-			)
-		);
-		extraLevels.put(CraftingLedger.ACTIVE, 1);
-		materialCounts.forEach((id, qty) -> extraLevels.put(CraftingLedger.key(id), qty));
-		var lv = new GearCatalog.Levels(levels[0], levels[1], levels[2], levels[3], levels[4], levels[5], extraLevels);
-		// Prices are read again only when levels or ownership change what can be bought.
-		if (
-			priceScan ||
-			(pricesRead &&
-				(changed ||
-					!previousMaterials.equals(materialCounts) ||
-					!oldOwned.equals(equipment.owned()) ||
-					ownedUncharged != equipment.owned().contains(22486) ||
-					ownedObligator != equipment.owned().contains(34717)))
-		)
-		{
-			pricesRead = true;
-			Map<Integer, String> reasons = new HashMap<>();
-			{
-				var collected = new ArrayList<UpgradePlanner.Quote>();
-				for (var entry : GearCatalog.ITEMS.values())
-				{
-					// Prices of locked gear are kept to explain them. A charged Scythe costs the uncharged one plus its
-					// first 100 charges.
-					if (GearCatalog.chargedScythe(entry) && entry.id != 22325 && !equipment.owned().contains(GearCatalog.purchaseId(entry)))
-					{
-						continue;
-					}
-					if (entry.id == 23995 || entry.id == 24551 || entry.id == 23987)
-					{
-						// Never sold. Listed so a pinned one keeps its stats.
-						if (lv.has("elves") && (entry.id != 23987 || lv.has("western_hard")))
-						{
-							var stats = itemManager.getItemStats(entry.id);
-							if (stats != null && stats.isEquipable() && stats.getEquipment() != null)
-							{
-								var g = stats.getEquipment();
-								collected.add(new UpgradePlanner.Quote(gear(entry, g), Long.MAX_VALUE, true));
-							}
-						}
-						continue;
-					}
-					int purchaseId = GearCatalog.purchaseId(entry);
-					var composition = itemManager.getItemComposition(purchaseId);
-					if (composition == null)
-					{
-						reasons.put(entry.id, "Item definition unavailable.");
-						continue;
-					}
-					boolean treads = entry.id >= 31091 && entry.id <= 31097;
-					boolean ownedActivation =
-						(GearCatalog.chargedScythe(entry) || GearCatalog.chargedObligator(entry)) && equipment.owned().contains(purchaseId);
-					if (
-						!treads &&
-						!ownedActivation &&
-						(!composition.isGeTradeable() || composition.getNote() != -1 || composition.getPlaceholderTemplateId() != -1)
-					)
-					{
-						reasons.put(entry.id, "No direct GE purchase for this state; acquire or unlock separately.");
-						continue;
-					}
-					long price = itemManager.getItemPrice(purchaseId);
-					if (treads)
-					{
-						price = CraftingLedger.treads(
-							entry.id,
-							equipment.owned(),
-							prices(31088, 31111, 13239, 13237, 13235),
-							lv,
-							CraftingLedger.count(lv, CraftingLedger.TEARS)
-						);
-						if (price == Long.MAX_VALUE)
-						{
-							reasons.put(entry.id, "Missing crafting material quote or requirement.");
-							continue;
-						}
-					}
-					boolean charged = GearCatalog.chargedScythe(entry) || GearCatalog.chargedObligator(entry);
-					if (charged)
-					{
-						var requirements = GearCatalog.chargedScythe(entry) ? Map.of(565, 200, 22446, 1) : Map.of(34669, 1, 561, 60, 560, 60);
-						long charge = StarterCharges.materials(requirements, prices(requirements.keySet().stream().mapToInt(Integer::intValue).toArray()), lv);
-						if (equipment.owned().contains(purchaseId))
-						{
-							price = 0;
-						}
-						else if (price <= 0)
-						{
-							reasons.put(entry.id, "No cached GE price.");
-							continue;
-						}
-						price = CraftingLedger.add(price, charge);
-					}
-					if (price == Long.MAX_VALUE || price < 0 || (price == 0 && !treads && !charged))
-					{
-						reasons.put(entry.id, "Missing cached price or charge materials.");
-						continue;
-					}
-					ItemStats stats = itemManager.getItemStats(entry.id);
-					if (stats == null || stats.getEquipment() == null || !stats.isEquipable())
-					{
-						reasons.put(entry.id, "Equipment stats unavailable.");
-						continue;
-					}
-					var g = stats.getEquipment();
-					collected.add(new UpgradePlanner.Quote(gear(entry, g), price, (treads || charged) && price == 0));
-				}
-				quotes = List.copyOf(collected);
-				priceReasons = Map.copyOf(reasons);
-				note += "Cached price snapshot read. ";
-			}
-		}
-		if (priceScan || marketPrices.isEmpty() || System.nanoTime() - marketRead > MARKET_AGE)
-		{
-			readMarket();
-		}
-		Map<Integer, Long> stylePrices = new HashMap<>(marketPrices);
-		for (int id : List.of(25865, 23971, 23975, 23979))
-		{
-			long cost = StyleAcquisition.crystalAcquisition(id, stylePrices, lv, equipment.owned());
-			if (cost > 0)
-			{
-				stylePrices.put(id, cost);
-			}
-		}
-		for (int id : List.of(24423, 24424, 24425))
-		{
-			long cost = StyleAcquisition.nightmareAcquisition(id, stylePrices, equipment.owned());
-			if (cost >= 0)
-			{
-				stylePrices.put(id, cost);
-			}
-			else
-			{
-				stylePrices.remove(id);
-			}
-		}
-		for (int id = 31091; id <= 31097; id++)
-		{
-			long cost = StyleAcquisition.treadsAcquisition(id, stylePrices, lv, equipment.owned());
-			if (cost > 0)
-			{
-				stylePrices.put(id, cost);
-			}
-		}
-		for (int id : List.of(20714, 25574, 30064))
-		{
-			int base = StyleAcquisition.purchaseId(id);
-			long book = equipment.owned().contains(base) ? 0 : CraftingLedger.buy(stylePrices, base, 1);
-			long cost = CraftingLedger.add(book, StarterCharges.materials(Map.of(OtherStyleOptimizer.tomePage(id), 1), stylePrices, lv));
-			if (cost != Long.MAX_VALUE)
-			{
-				stylePrices.put(id, cost);
-			}
-			else
-			{
-				stylePrices.remove(id);
-			}
-		}
-		// The gauntlets' market price stays; crafting them is compared across the whole kit.
-		for (int id : List.of(12926, 11905, 12899, 22323, 27275, 34725, 31113, 28585, 22555, 27665, 22550, 27655, 28922))
-		{
-			long cost = StarterCharges.quote(id, equipment.owned(), stylePrices, lv);
-			if (cost != Long.MAX_VALUE)
-			{
-				stylePrices.put(id, cost);
-			}
-			else
-			{
-				stylePrices.remove(id);
-			}
-		}
-		for (int id : List.of(12902, 22296))
-		{
-			long cost = StaffRecipes.quote(id, equipment.owned(), stylePrices, lv);
-			if (cost != Long.MAX_VALUE)
-			{
-				stylePrices.put(id, cost);
-			}
-			else
-			{
-				stylePrices.remove(id);
-			}
-		}
-		final var styleQuotes = Map.copyOf(stylePrices);
-		var supplyPrices = new TrainingUpkeep.Prices(
-			itemManager.getItemPrice(12695),
-			itemManager.getItemPrice(23685),
-			itemManager.getItemPrice(2434),
-			itemManager.getItemPrice(565),
-			itemManager.getItemPrice(22446),
-			itemManager.getItemPrice(4151),
-			itemManager.getItemPrice(34669),
-			itemManager.getItemPrice(561),
-			itemManager.getItemPrice(560),
-			itemManager.getItemPrice(21820),
-			prices(23959, 23956, 4207, 25859, 10142, 10143, 10144, 10145, 28837)
-		);
-		final String statusMessage = note;
-		List<CrabOptimizer.Gear> immutable = List.copyOf(supported);
-		var snapshot = equipment;
-		var priced = quotes;
-		var reasons = new HashMap<>(priceReasons);
-		var locks = lastQuestLocks;
-		var future = List.copyOf(futureOwned);
-		final var reasonSnapshot = Map.copyOf(reasons);
-		Map<Integer, String> equippedNames = new HashMap<>();
-		for (int id : snapshot.modeledWorn())
-		{
-			var composition = itemManager.getItemComposition(id);
-			if (composition != null)
-			{
-				equippedNames.put(id, composition.getName());
-			}
-		}
-		final var equippedNameSnapshot = Map.copyOf(equippedNames);
-		update(target ->
-		{
-			target.updateSupplyPrices(supplyPrices);
-			target.updateWornNames(equippedNameSnapshot);
-			target.updateEligibility(reasonSnapshot);
-			target.updateFutureGear(locks, future);
-			target.updateEquipment(immutable, lv, statusMessage, snapshot, priced);
-			target.updateOtherStyles(lv, snapshot, styleQuotes, prayerLevel, rigour, augury, deadeye, vigour);
-		});
-	}
-
-	/** Prices of all Ranged and Magic gear and supplies. They change far less often than the inventory. */
-	private void readMarket()
-	{
-		var market = new HashMap<Integer, Long>();
-		marketRead = System.nanoTime();
-		var styleIds = new HashSet<>(OtherStyleOptimizer.ITEMS.keySet());
-		styleIds.addAll(OtherStyleOptimizer.SUPPLIES);
-		styleIds.addAll(OtherStyleOptimizer.THROWN.keySet());
-		styleIds.addAll(Set.of(23997, 25862, 31088, 31111, 13239, 13237, 13235, 23956, 25859, 20716, 25576, 30066));
-		for (int id : styleIds)
-		{
-			var comp = itemManager.getItemComposition(StyleAcquisition.purchaseId(id));
-			if (comp != null && comp.isGeTradeable())
-			{
-				long price = itemManager.getItemPrice(StyleAcquisition.purchaseId(id));
-				if (price > 0)
-				{
-					market.put(id, price);
-				}
-			}
-		}
-		marketPrices = market;
-	}
-
-	/**
-	 * The number of finished Recipe for Disaster parts, which unlock kitchen weapons. Awowogei isn't counted until the
-	 * final battle is done, since it can be finished in a way that unlocks nothing.
-	 */
-	private int kitchenEquipStage()
-	{
-		if (done(Quest.RECIPE_FOR_DISASTER__CULINAROMANCER))
-		{
-			return 9;
-		}
-		int count = 0;
-		for (Quest q : List.of(
-			Quest.RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,
-			Quest.RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,
-			Quest.RECIPE_FOR_DISASTER__PIRATE_PETE,
-			Quest.RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,
-			Quest.RECIPE_FOR_DISASTER__EVIL_DAVE,
-			Quest.RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,
-			Quest.RECIPE_FOR_DISASTER__SIR_AMIK_VARZE
-		))
-		{
-			if (done(q))
-			{
-				count++;
-			}
-		}
-		return count;
-	}
-
-	private String questLock(GearCatalog.Entry e)
-	{
-		if (e.name.equals("Ultor ring"))
-		{
-			return client.getVarpValue(VarPlayerID.TOTAL_VARDORVIS_KILLS) > 0 || itemAt(worn(), EquipmentInventorySlot.RING) == e.id
-				? null
-				: "Defeat Vardorvis (Desert Treasure II); kill not confirmed";
-		}
-		if (e.name.equals("Bellator ring"))
-		{
-			return client.getVarpValue(VarPlayerID.TOTAL_WHISPERER_KILLS) > 0 || itemAt(worn(), EquipmentInventorySlot.RING) == e.id
-				? null
-				: "Defeat the Whisperer (Desert Treasure II); kill not confirmed";
-		}
-		for (Quest q : GearExplanation.requiredQuests(e))
-		{
-			if (!done(q))
-			{
-				return q.getName();
-			}
-		}
-		return null;
-	}
-
-	private static int itemAt(ItemContainer container, EquipmentInventorySlot slot)
-	{
-		if (container == null)
-		{
-			return 0;
-		}
-		Item item = container.getItem(slot.getSlotIdx());
-		return item == null || item.getId() <= 0 || item.getQuantity() <= 0 ? 0 : item.getId();
-	}
-
-	static Map<GearCatalog.Slot, Integer> wornSlots(ItemContainer container)
-	{
-		Map<GearCatalog.Slot, Integer> result = new EnumMap<>(GearCatalog.Slot.class);
-		for (var slot : GearCatalog.Slot.values())
-		{
-			var source = EquipmentInventorySlot.valueOf(
-				slot == GearCatalog.Slot.NECK ? "AMULET" : slot == GearCatalog.Slot.HANDS ? "GLOVES" : slot == GearCatalog.Slot.FEET ? "BOOTS" : slot.name()
-			);
-			int id = itemAt(container, source);
-			if (id > 0)
-			{
-				result.put(slot, id);
-			}
-		}
-		return result;
-	}
-
-	private static final int[] POUCH_TYPES = {
-		VarbitID.RUNE_POUCH_TYPE_1,
-		VarbitID.RUNE_POUCH_TYPE_2,
-		VarbitID.RUNE_POUCH_TYPE_3,
-		VarbitID.RUNE_POUCH_TYPE_4,
-		VarbitID.RUNE_POUCH_TYPE_5,
-		VarbitID.RUNE_POUCH_TYPE_6,
-	};
-	private static final int[] POUCH_AMOUNTS = {
-		VarbitID.RUNE_POUCH_QUANTITY_1,
-		VarbitID.RUNE_POUCH_QUANTITY_2,
-		VarbitID.RUNE_POUCH_QUANTITY_3,
-		VarbitID.RUNE_POUCH_QUANTITY_4,
-		VarbitID.RUNE_POUCH_QUANTITY_5,
-		VarbitID.RUNE_POUCH_QUANTITY_6,
-	};
-
-	/** What's in the rune pouch and the quiver. */
-	private Map<Integer, Long> stored(ItemContainer inv, ItemContainer quiver)
-	{
-		var out = new HashMap<Integer, Long>();
-		var runes = client.getEnum(net.runelite.api.EnumID.RUNEPOUCH_RUNE);
-		if (
-			inv != null &&
-			runes != null &&
-			Arrays.stream(inv.getItems()).anyMatch(i -> i != null && i.getQuantity() > 0 && Set.of(12791, 24416, 27281, 27509).contains(i.getId()))
-		)
-		{
-			int[] types = Arrays.stream(POUCH_TYPES).map(client::getVarbitValue).toArray(),
-				amounts = Arrays.stream(POUCH_AMOUNTS).map(client::getVarbitValue).toArray();
-			out.putAll(EquipmentSnapshot.runeCounts(types, amounts, runes::getIntValue));
-		}
-		if (quiver != null)
-		{
-			for (var item : quiver.getItems())
-			{
-				if (item != null && item.getId() > 0 && item.getQuantity() > 0)
-				{
-					out.merge(item.getId(), (long) item.getQuantity(), Long::sum);
-				}
-			}
-		}
-		return Map.copyOf(out);
-	}
-
-	private Map<Integer, Long> carriedQuantities(ItemContainer inventory, ItemContainer worn)
-	{
-		var counts = new HashMap<Integer, Long>();
-		for (var container : new ItemContainer[] { inventory, worn })
-		{
-			if (container != null)
-			{
-				for (var item : container.getItems())
-				{
-					if (item != null && item.getId() > 0 && item.getQuantity() > 0)
-					{
-						var composition = itemManager.getItemComposition(item.getId());
-						// Notes and placeholders are not immediately usable supplies.
-						if (composition == null || composition.getNote() != -1 || composition.getPlaceholderTemplateId() != -1)
-						{
-							continue;
-						}
-						counts.merge(item.getId(), (long) item.getQuantity(), Long::sum);
-					}
-				}
-			}
-		}
-		return counts;
-	}
-
-	static Set<Integer> ids(ItemContainer container)
-	{
-		Set<Integer> ids = new HashSet<>();
-		if (container != null)
-		{
-			for (Item item : container.getItems())
-			{
-				if (item != null && item.getId() > 0 && item.getQuantity() > 0)
-				{
-					ids.add(item.getId());
-				}
-			}
-		}
-		return ids;
-	}
-
-	private Map<Integer, Integer> materialQuantities(ItemContainer container)
-	{
-		var out = new HashMap<Integer, Integer>();
-		if (container != null)
-		{
-			for (Item item : container.getItems())
-			{
-				if (item == null || item.getId() <= 0 || item.getQuantity() <= 0)
-				{
-					continue;
-				}
-				var composition = itemManager.getItemComposition(item.getId());
-				if (composition == null || composition.getPlaceholderTemplateId() != -1)
-				{
-					continue;
-				}
-				int id = composition.getNote() != -1 ? composition.getLinkedNoteId() : item.getId();
-				if (CraftingLedger.TRACKED.contains(id))
-				{
-					out.merge(id, item.getQuantity(), (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
-				}
-			}
-		}
-		return out;
-	}
-
-	private Set<Integer> ownedIds(ItemContainer container)
-	{
-		Set<Integer> result = new HashSet<>();
-		for (int id : ids(container))
-		{
-			var composition = itemManager.getItemComposition(id);
-			if (composition == null || composition.getPlaceholderTemplateId() != -1)
-			{
-				continue;
-			}
-			result.add(composition.getNote() != -1 ? composition.getLinkedNoteId() : id);
-		}
-		return result;
-	}
-
-	@Subscribe
-	public void onProfileChanged(net.runelite.client.events.ProfileChanged event)
-	{
-		update(p ->
-		{
-			p.restorePreferences(SavedState.Preferences.decode(configManager.getConfiguration(SavedState.GROUP, SavedState.PREFS)));
-			restoreChoices(p);
-		});
-	}
-
-	private void restoreChoices(TrainingPanel p)
-	{
-		p.rememberPins(saved(SavedState.PINS), save(SavedState.PINS));
-		p.rememberBoosts(saved(SavedState.BOOSTS), save(SavedState.BOOSTS));
-	}
-
-	private String saved(String key)
-	{
-		return configManager.getConfiguration(SavedState.GROUP, key);
-	}
-
-	private java.util.function.Consumer<String> save(String key)
-	{
-		return text -> configManager.setConfiguration(SavedState.GROUP, key, text);
-	}
-
-	@Subscribe
-	public void onRuneScapeProfileChanged(net.runelite.client.events.RuneScapeProfileChanged event)
-	{
-		reset();
-	}
-
-	@Subscribe
-	public void onAccountHashChanged(AccountHashChanged event)
-	{
-		reset();
-	}
-
-	@Subscribe
-	public void onGameStateChanged(GameStateChanged event)
-	{
-		if (
-			event.getGameState() == GameState.LOGIN_SCREEN ||
-			event.getGameState() == GameState.LOGIN_SCREEN_AUTHENTICATOR ||
-			event.getGameState() == GameState.LOGGING_IN ||
-			event.getGameState() == GameState.HOPPING ||
-			event.getGameState() == GameState.CONNECTION_LOST
-		)
-		{
-			reset();
-		}
-	}
-
-	/** Runs on the Swing thread, unless the panel or login session has changed. */
-	private void update(java.util.function.Consumer<TrainingPanel> change)
-	{
-		var target = panel;
-		if (target != null)
-		{
-			SwingUtilities.invokeLater(
-				uiSession.guarded(() ->
-				{
-					if (target == panel)
-					{
-						change.accept(target);
-					}
-				})
-			);
-		}
-	}
-
-	/** Each question runs a game script. Finished quests stay finished; the others are asked again every ten ticks. */
-	private boolean done(Quest quest)
-	{
-		return finished.computeIfAbsent(quest, q -> q.getState(client) == QuestState.FINISHED);
-	}
-
-	private boolean on(int varbit)
-	{
-		return client.getVarbitValue(varbit) > 0;
-	}
-
-	private int level(Skill skill)
-	{
-		return client.getRealSkillLevel(skill);
-	}
-
-	private ItemContainer worn()
-	{
-		return client.getItemContainer(InventoryID.WORN);
-	}
-
-	private long price(int id)
-	{
-		return itemManager.getItemPrice(id);
-	}
-
-	private Map<Integer, Long> prices(int... ids)
-	{
-		var out = new HashMap<Integer, Long>();
-		for (int id : ids)
-		{
-			out.put(id, price(id));
-		}
-		return out;
-	}
-
-	private static CrabOptimizer.Gear gear(GearCatalog.Entry e, ItemEquipmentStats g)
-	{
-		return new CrabOptimizer.Gear(
-			e,
-			g.getAstab(),
-			g.getAslash(),
-			g.getAcrush(),
-			g.getStr(),
-			g.getDstab(),
-			g.getDslash(),
-			g.getDcrush(),
-			g.getDrange(),
-			g.getPrayer()
-		);
-	}
-
-	private void reset()
-	{
-		uiSession.invalidate();
-		bankProfile = null;
-		matched = null;
-		finished = new EnumMap<>(Quest.class);
-		marketPrices = Map.of();
-		forgetRequested.set(false);
-		lastPrayer = null;
-		lastXp = null;
-		lastLevels = null;
-		lastExtraLevels = Map.of();
-		equipment = EquipmentSnapshot.empty();
-		bankVisit.reset();
-		materialSnapshot.reset();
-		materialCounts = Map.of();
-		pricesRequested.set(false);
-		quotes = List.of();
-		pricesRead = false;
-		priceReasons = Map.of();
-		lastQuestLocks = Map.of();
-		lockPoll = 0;
-		containersDirty.set(true);
-		update(TrainingPanel::resetSession);
 	}
 }
