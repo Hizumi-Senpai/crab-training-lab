@@ -192,7 +192,7 @@ final class OtherStyleOptimizer
 			{
 				out.add(h + " Hitpoints");
 			}
-			extra.forEach((key, value) -> out.add(Text.unlock(key) != null ? Text.unlock(key) : value + " " + key));
+			new TreeMap<>(extra).forEach((key, value) -> out.add(Text.unlock(key) != null ? Text.unlock(key) : value + " " + key));
 			return out.isEmpty() ? "No modeled level requirement" : String.join(", ", out);
 		}
 

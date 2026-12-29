@@ -21,7 +21,6 @@ import net.runelite.client.game.ItemManager;
 /** The gear part of the sidebar for Ranged and Magic. */
 final class OtherStylePanel extends JPanel
 {
-
 	private final Dashboard dash;
 	/** Shown in the sidebar's Settings and Costs sections. */
 	final JPanel options = new JPanel(),
@@ -85,6 +84,8 @@ final class OtherStylePanel extends JPanel
 	private int selectedAmmo;
 	private Integer manualBlessing;
 	private Spell selectedSpell;
+
+	// Building it
 
 	/** On its own, with its own top section. */
 	OtherStylePanel(ItemManager images)
@@ -240,175 +241,7 @@ final class OtherStylePanel extends JPanel
 		render();
 	}
 
-	void setFuture(boolean value)
-	{
-		if (future != value)
-		{
-			future = value;
-			schedule();
-		}
-	}
-
-	double estimate()
-	{
-		return displayed == null ? Double.NaN : displayed.xp;
-	}
-
-	private int view()
-	{
-		return dash.view.ordinal();
-	}
-
-	private Levels scenarioLevels()
-	{
-		return scenarioLevels(range, defensive, atlatlBoost.isSelected());
-	}
-
-	private String style()
-	{
-		return range ? "ranged" : "magic";
-	}
-
-	private Set<Integer> searchOwned(boolean range)
-	{
-		return dash.pins.with(snapshot.owned(), range ? "ranged" : "magic");
-	}
-
-	private Levels scenarioLevels(boolean range, boolean defensive, boolean atlatl)
-	{
-		return dash.pins.apply(baseLevels(range, defensive, atlatl), range ? "ranged" : "magic");
-	}
-
-	private Levels baseLevels(boolean range, boolean defensive, boolean atlatl)
-	{
-		return defenceTraining(
-			OtherStyleOptimizer.chinDistance(
-				godScenario(
-					upkeepScenario(
-						skillCapeRecoveryScenario(OtherStyleOptimizer.atlatlBoost(levels, range && atlatl), skillCapeVorkath.isSelected()),
-						new int[] { 0, 72, 80 }[quiverRecovery.getSelectedIndex()],
-						((Number) crystalHits.getValue()).intValue()
-					),
-					godSara.isSelected(),
-					godGuthix.isSelected(),
-					godZam.isSelected(),
-					godCharge.isSelected()
-				),
-				((Number) chinDistance.getValue()).intValue()
-			),
-			defensive
-		);
-	}
-
-	private Levels previewLevels()
-	{
-		return futureLevels(scenarioLevels(), future && view() == 2);
-	}
-
-	private PrayerBonuses boosts(GearCatalog.Levels lv)
-	{
-		return boosts(range, lv, prayer.isSelected());
-	}
-
-	private PrayerBonuses boosts(boolean range, Levels lv, boolean prayer)
-	{
-		return OtherStyleOptimizer.prayers(range, prayerLevel, lv.defence, rigour, augury, deadeye, vigour, prayer);
-	}
-
-	private boolean[] scenario()
-	{
-		return new boolean[] { potion.isSelected(), prayer.isSelected(), atlatlBoost.isSelected() };
-	}
-
-	private void scenario(boolean[] on)
-	{
-		potion.setSelected(on[0]);
-		prayer.setSelected(on[1]);
-		atlatlBoost.setSelected(on[2]);
-	}
-
-	private static final List<List<Boolean>> STYLES = List.of(List.of(true, false), List.of(true, true), List.of(false, false), List.of(false, true));
-
-	/** The potions and prayer of each style as one digit, to save. */
-	String choices()
-	{
-		scenarios.put(List.of(range, defensive), scenario());
-		var out = new StringBuilder();
-		for (var style : STYLES)
-		{
-			var on = scenarios.getOrDefault(style, new boolean[3]);
-			out.append((on[0] ? 1 : 0) + (on[1] ? 2 : 0) + (on[2] ? 4 : 0));
-		}
-		return out.toString();
-	}
-
-	void choices(String saved)
-	{
-		for (int i = 0; i < STYLES.size(); i++)
-		{
-			int on = saved.charAt(i) - '0';
-			scenarios.put(STYLES.get(i), new boolean[] { (on & 1) != 0, (on & 2) != 0, (on & 4) != 0 });
-		}
-		scenario(scenarios.get(List.of(range, defensive)));
-		schedule();
-	}
-
-	/** The same searches this panel would run after switching to a style. */
-	List<StyleQuery> searches(boolean ranged, boolean defence, boolean quest)
-	{
-		if (levels == null)
-		{
-			return List.of();
-		}
-		boolean shown = ranged == range && defence == defensive;
-		var on = shown ? scenario() : scenarios.getOrDefault(List.of(ranged, defence), new boolean[3]);
-		var lv = scenarioLevels(ranged, defence, on[2]);
-		var future = futureLevels(lv, quest);
-		var bonuses = boosts(ranged, lv, on[1]);
-		int ammo = shown ? selectedAmmo : 0;
-		var spell = shown ? selectedSpell : null;
-		return List.of(
-			query(ranged, lv, on[0], bonuses, ammo, spell, false, false),
-			query(ranged, future, on[0], bonuses, ammo, spell, true, true),
-			query(ranged, future, on[0], bonuses, ammo, spell, false, true)
-		);
-	}
-
-	private StyleQuery query(boolean ranged, Levels lv, boolean potion, PrayerBonuses bonuses, int ammo, Spell spell, boolean purchases, boolean preview)
-	{
-		return new StyleQuery(ranged, lv, searchOwned(ranged), prices, purchases, potion, bonuses, uptime, ammo, spell, preview);
-	}
-
-	void showPreloaded()
-	{
-		if (debounce.isRunning() || worker.active())
-		{
-			request(false);
-		}
-		showUpgrades();
-	}
-
-	private void showUpgrades()
-	{
-		if (isVisible() && levels != null)
-		{
-			dash.upgrades(
-				cache.lookup(
-					query(
-						range,
-						futureLevels(scenarioLevels(), future),
-						potion.isSelected(),
-						boosts(range, scenarioLevels(), prayer.isSelected()),
-						selectedAmmo,
-						selectedSpell,
-						true,
-						true
-					),
-					Long.MAX_VALUE
-				)
-			);
-		}
-	}
+	// Choosing a style, boosts and spells
 
 	void mode(boolean ranged)
 	{
@@ -442,24 +275,44 @@ final class OtherStylePanel extends JPanel
 		schedule();
 	}
 
-	void prayerState(int p, boolean r, boolean a, boolean d, boolean v)
+	private boolean[] scenario()
 	{
-		if (prayerLevel == p && rigour == r && augury == a && deadeye == d && vigour == v)
-		{
-			return;
-		}
-		prayerLevel = p;
-		rigour = r;
-		augury = a;
-		deadeye = d;
-		vigour = v;
-		updatePrayerLabel();
-		schedule();
+		return new boolean[] { potion.isSelected(), prayer.isSelected(), atlatlBoost.isSelected() };
 	}
 
-	private boolean spellAvailable(Spell spell)
+	private void scenario(boolean[] on)
 	{
-		return levels != null && spell.unlocked(scenarioLevels());
+		potion.setSelected(on[0]);
+		prayer.setSelected(on[1]);
+		atlatlBoost.setSelected(on[2]);
+	}
+
+	private String style()
+	{
+		return range ? "ranged" : "magic";
+	}
+
+	/** Options for one kind of gear are out of the way until it's owned or shown, or the option was changed. */
+	private void refreshOptions()
+	{
+		var kit = displayed == null ? Map.<GearSlot, Item>of() : displayed.kit;
+		var gear = new ArrayList<>(kit.values());
+		for (int id : snapshot.owned())
+		{
+			if (ITEMS.containsKey(id))
+			{
+				gear.add(ITEMS.get(id));
+			}
+		}
+		var weapon = kit.get(GearSlot.WEAPON);
+		atlatlBoost.setVisible(range && (atlatlBoost.isSelected() || (weapon != null && weapon.atlatl())));
+		quiverRow.setVisible(range && (quiverRecovery.getSelectedIndex() != 0 || gear.stream().anyMatch(OtherStyleOptimizer::quiver)));
+		skillCapeVorkath.setVisible(range && (skillCapeVorkath.isSelected() || gear.stream().anyMatch(OtherStyleOptimizer::skillCapeRecovery)));
+		chinRow.setVisible(range && (Ui.integer(chinDistance) != 1 || (weapon != null && weapon.chin())));
+		crystalRow.setVisible(range && (Ui.integer(crystalHits) != -1 || crystalArmourPieces(kit) > 0));
+		var spells = Map.of(godSara, Spell.SARADOMIN_STRIKE, godGuthix, Spell.CLAWS_OF_GUTHIX, godZam, Spell.FLAMES_OF_ZAMORAK);
+		spells.forEach((check, spell) -> check.setVisible(!range && (check.isSelected() || gear.stream().anyMatch(i -> spell.godStaff(i.id)))));
+		godCharge.setVisible(!range && spells.keySet().stream().anyMatch(JCheckBox::isSelected));
 	}
 
 	private void refreshMagicSpells()
@@ -510,39 +363,52 @@ final class OtherStylePanel extends JPanel
 		editingSpells = false;
 	}
 
-	private void updatePrayerLabel()
+	private boolean spellAvailable(Spell spell)
 	{
-		int d = levels == null ? 0 : levels.defence;
-		String name = range
-			? rigour && prayerLevel >= 74 && d >= 70
-				? "Rigour"
-				: deadeye && prayerLevel >= 62
-					? "Deadeye"
-					: prayerLevel >= 44 && !deadeye
-						? "Eagle Eye"
-						: prayerLevel >= 26
-							? "Hawk Eye"
-							: prayerLevel >= 8
-								? "Sharp Eye"
-								: "No prayer unlocked"
-			: augury && prayerLevel >= 77 && d >= 70
-				? "Augury"
-				: vigour && prayerLevel >= 63
-					? "Mystic Vigour"
-					: prayerLevel >= 45 && !vigour
-						? "Mystic Might"
-						: prayerLevel >= 27
-							? "Mystic Lore"
-							: prayerLevel >= 9
-								? "Mystic Will"
-								: "No prayer unlocked";
-		prayer.setText(name);
+		return levels != null && spell.unlocked(scenarioLevels());
 	}
 
-	void updateStored(Map<Integer, Long> stored)
+	void setFuture(boolean value)
 	{
-		snapshot = snapshot.withStored(stored);
+		if (future != value)
+		{
+			future = value;
+			schedule();
+		}
 	}
+
+	private int view()
+	{
+		return dash.view.ordinal();
+	}
+
+	private static final List<List<Boolean>> STYLES = List.of(List.of(true, false), List.of(true, true), List.of(false, false), List.of(false, true));
+
+	/** The potions and prayer of each style as one digit, to save. */
+	String choices()
+	{
+		scenarios.put(List.of(range, defensive), scenario());
+		var out = new StringBuilder();
+		for (var style : STYLES)
+		{
+			var on = scenarios.getOrDefault(style, new boolean[3]);
+			out.append((on[0] ? 1 : 0) + (on[1] ? 2 : 0) + (on[2] ? 4 : 0));
+		}
+		return out.toString();
+	}
+
+	void choices(String saved)
+	{
+		for (int i = 0; i < STYLES.size(); i++)
+		{
+			int on = saved.charAt(i) - '0';
+			scenarios.put(STYLES.get(i), new boolean[] { (on & 1) != 0, (on & 2) != 0, (on & 4) != 0 });
+		}
+		scenario(scenarios.get(List.of(range, defensive)));
+		schedule();
+	}
+
+	// News from the game
 
 	void snapshot(Levels lv, EquipmentSnapshot snap, Map<Integer, Long> quotes)
 	{
@@ -595,6 +461,72 @@ final class OtherStylePanel extends JPanel
 		}
 	}
 
+	private void clearEconomics()
+	{
+		costs.clear();
+		costs.show(false);
+	}
+
+	void prayerState(int p, boolean r, boolean a, boolean d, boolean v)
+	{
+		if (prayerLevel == p && rigour == r && augury == a && deadeye == d && vigour == v)
+		{
+			return;
+		}
+		prayerLevel = p;
+		rigour = r;
+		augury = a;
+		deadeye = d;
+		vigour = v;
+		updatePrayerLabel();
+		schedule();
+	}
+
+	private void updatePrayerLabel()
+	{
+		int d = levels == null ? 0 : levels.defence;
+		String name = range
+			? rigour && prayerLevel >= 74 && d >= 70
+				? "Rigour"
+				: deadeye && prayerLevel >= 62
+					? "Deadeye"
+					: prayerLevel >= 44 && !deadeye
+						? "Eagle Eye"
+						: prayerLevel >= 26
+							? "Hawk Eye"
+							: prayerLevel >= 8
+								? "Sharp Eye"
+								: "No prayer unlocked"
+			: augury && prayerLevel >= 77 && d >= 70
+				? "Augury"
+				: vigour && prayerLevel >= 63
+					? "Mystic Vigour"
+					: prayerLevel >= 45 && !vigour
+						? "Mystic Might"
+						: prayerLevel >= 27
+							? "Mystic Lore"
+							: prayerLevel >= 9
+								? "Mystic Will"
+								: "No prayer unlocked";
+		prayer.setText(name);
+	}
+
+	void goal(int target, int current, double active)
+	{
+		boolean change = uptime != active;
+		goal = target;
+		xp = current;
+		uptime = active;
+		if (change)
+		{
+			schedule();
+		}
+		else
+		{
+			renderText();
+		}
+	}
+
 	/** Unlocks the player confirmed and supplies they chose for one character don't carry over to another. */
 	void character(String key)
 	{
@@ -620,26 +552,18 @@ final class OtherStylePanel extends JPanel
 		schedule();
 	}
 
-	void goal(int target, int current, double active)
+	void updateStored(Map<Integer, Long> stored)
 	{
-		boolean change = uptime != active;
-		goal = target;
-		xp = current;
-		uptime = active;
-		if (change)
-		{
-			schedule();
-		}
-		else
-		{
-			renderText();
-		}
+		snapshot = snapshot.withStored(stored);
 	}
 
-	private void clearEconomics()
+	// Finding the best gear
+
+	void schedule()
 	{
-		costs.clear();
-		costs.show(false);
+		inputsChanged.run();
+		request(false);
+		showUpgrades();
 	}
 
 	void cancel()
@@ -651,13 +575,6 @@ final class OtherStylePanel extends JPanel
 		grid.stopHints();
 		debounce.stop();
 		worker.cancel();
-	}
-
-	void schedule()
-	{
-		inputsChanged.run();
-		request(false);
-		showUpgrades();
 	}
 
 	private void request(boolean afterDebounce)
@@ -776,138 +693,115 @@ final class OtherStylePanel extends JPanel
 		);
 	}
 
-	private void compareEconomics()
+	private StyleQuery query(boolean ranged, Levels lv, boolean potion, PrayerBonuses bonuses, int ammo, Spell spell, boolean purchases, boolean preview)
 	{
-		if (view() == 0 || basePlan == null || levels == null || worker.active())
-		{
-			return;
-		}
-		var selected = displayed == null ? basePlan : displayed;
-		int currentWeapon = selected.kit.get(GearSlot.WEAPON).id;
-		final int weaponScope = economicWeaponOnly.isSelected() ? currentWeapon : 0;
-		costs.show(true);
-		final boolean r = range,
-			p = potion.isSelected(),
-			preview = view() == 2;
-		final var lv = futureLevels(scenarioLevels(), preview && future);
-		final var owned = searchOwned(r);
-		final var quotes = prices;
-		final long budgetLimit = preview ? dash.budget : 0;
-		final var spell = selectedSpell;
-		final int ammo = selectedAmmo,
-			points = prayerLevel;
-		final double active = uptime;
-		final var boosts = boosts(lv);
-		final int drain = PrayerSupply.styleDrain(r, boosts);
-		final boolean restoreBoost = PrayerSupply.inventoryBoost(snapshot.inventory);
-		costs.compare(
-			() ->
-			{
-				var found = WholeKitWinners.style(
-					r,
-					lv,
-					owned,
-					quotes,
-					budgetLimit,
-					p,
-					boosts,
-					active,
-					ammo,
-					spell,
-					preview,
-					points,
-					drain,
-					false,
-					restoreBoost,
-					weaponScope
-				);
-				return found.complete
-					? found
-					: WholeKitWinners.style(
-							r,
-							lv,
-							owned,
-							quotes,
-							budgetLimit,
-							p,
-							boosts,
-							active,
-							ammo,
-							spell,
-							preview,
-							points,
-							drain,
-							true,
-							restoreBoost,
-							weaponScope
-						);
-			},
-			". Try \"Only with this weapon\" or a smaller budget.",
-			drain > 0,
-			(title, kit) ->
-				costs.add(
-					title,
-					kit.plan.kit.get(GearSlot.WEAPON).gear.getName(),
-					kit.plan.xp,
-					attack(kit.plan),
-					kit.upkeep,
-					ReleaseModelNotes.style(kit.plan),
-					kit.plan.cost,
-					drain > 0 ? kit.prayerMinutes : Double.NaN,
-					() ->
-					{
-						displayed = kit.plan;
-						manualBlessing = null;
-						render();
-					}
-				)
+		return new StyleQuery(ranged, lv, searchOwned(ranged), prices, purchases, potion, bonuses, uptime, ammo, spell, preview);
+	}
+
+	private Set<Integer> searchOwned(boolean range)
+	{
+		return dash.pins.with(snapshot.owned(), range ? "ranged" : "magic");
+	}
+
+	private Levels previewLevels()
+	{
+		return futureLevels(scenarioLevels(), future && view() == 2);
+	}
+
+	private Levels scenarioLevels()
+	{
+		return scenarioLevels(range, defensive, atlatlBoost.isSelected());
+	}
+
+	private Levels scenarioLevels(boolean range, boolean defensive, boolean atlatl)
+	{
+		return dash.pins.apply(baseLevels(range, defensive, atlatl), range ? "ranged" : "magic");
+	}
+
+	private Levels baseLevels(boolean range, boolean defensive, boolean atlatl)
+	{
+		return defenceTraining(
+			OtherStyleOptimizer.chinDistance(
+				godScenario(
+					upkeepScenario(
+						skillCapeRecoveryScenario(OtherStyleOptimizer.atlatlBoost(levels, range && atlatl), skillCapeVorkath.isSelected()),
+						new int[] { 0, 72, 80 }[quiverRecovery.getSelectedIndex()],
+						((Number) crystalHits.getValue()).intValue()
+					),
+					godSara.isSelected(),
+					godGuthix.isSelected(),
+					godZam.isSelected(),
+					godCharge.isSelected()
+				),
+				((Number) chinDistance.getValue()).intValue()
+			),
+			defensive
 		);
 	}
 
-	private String acquisitionText(Item item)
+	private PrayerBonuses boosts(GearCatalog.Levels lv)
 	{
-		long cost = acquisition(item, snapshot.owned(), scenarioPrices(prices, snapshot.owned(), selectedSpell, levels), levels);
-		return cost == Long.MAX_VALUE
-			? "Acquisition price unavailable"
-			: num(cost) + " GP" + (CraftingLedger.recipe(item.id) ? " (standalone; shared materials allocated across kit)" : "");
+		return boosts(range, lv, prayer.isSelected());
 	}
 
-	private String num(double d)
+	private PrayerBonuses boosts(boolean range, Levels lv, boolean prayer)
 	{
-		return String.format(Locale.US, "%,.0f", d);
+		return OtherStyleOptimizer.prayers(range, prayerLevel, lv.defence, rigour, augury, deadeye, vigour, prayer);
 	}
 
-	private int physicalAmmo()
+	/** The same searches this panel would run after switching to a style. */
+	List<StyleQuery> searches(boolean ranged, boolean defence, boolean quest)
 	{
-		if (!freeAmmoSlot(displayed, range))
+		if (levels == null)
 		{
-			return 0;
+			return List.of();
 		}
-		if (manualBlessing != null)
-		{
-			return manualBlessing;
-		}
-		if (view() == 0 && displayed == basePlan)
-		{
-			return snapshot.ammo;
-		}
-		return bestBlessing(snapshot.owned(), snapshot.ammo);
+		boolean shown = ranged == range && defence == defensive;
+		var on = shown ? scenario() : scenarios.getOrDefault(List.of(ranged, defence), new boolean[3]);
+		var lv = scenarioLevels(ranged, defence, on[2]);
+		var future = futureLevels(lv, quest);
+		var bonuses = boosts(ranged, lv, on[1]);
+		int ammo = shown ? selectedAmmo : 0;
+		var spell = shown ? selectedSpell : null;
+		return List.of(
+			query(ranged, lv, on[0], bonuses, ammo, spell, false, false),
+			query(ranged, future, on[0], bonuses, ammo, spell, true, true),
+			query(ranged, future, on[0], bonuses, ammo, spell, false, true)
+		);
 	}
 
-	private String physicalAmmoName(int id)
+	void showPreloaded()
 	{
-		if (id == 30384)
+		if (debounce.isRunning() || worker.active())
 		{
-			return "Crystal blessing (set effect not modeled)";
+			request(false);
 		}
-		return BLESSINGS.getOrDefault(id, "Equipped ammo item " + id);
+		showUpgrades();
 	}
 
-	private String projectileName()
+	private void showUpgrades()
 	{
-		var dart = displayed == null ? null : displayed.kit.get(GearSlot.AMMO);
-		return dart == null ? "Unknown darts" : dart.label();
+		if (isVisible() && levels != null)
+		{
+			dash.upgrades(
+				cache.lookup(
+					query(
+						range,
+						futureLevels(scenarioLevels(), future),
+						potion.isSelected(),
+						boosts(range, scenarioLevels(), prayer.isSelected()),
+						selectedAmmo,
+						selectedSpell,
+						true,
+						true
+					),
+					Long.MAX_VALUE
+				)
+			);
+		}
 	}
+
+	// Showing the gear
 
 	private void render()
 	{
@@ -1061,36 +955,49 @@ final class OtherStylePanel extends JPanel
 		renderSelection();
 	}
 
-	/** Pin an item, or choose the ammunition. The worn view only shows a preview. */
-	private void use(Plan candidate, Item item)
+	private int physicalAmmo()
 	{
-		if (view() == 0)
+		if (!freeAmmoSlot(displayed, range))
 		{
-			displayed = candidate;
-			manualBlessing = null;
-			render();
-			return;
+			return 0;
 		}
-		pinPreview = candidate;
-		if (item.slot == GearSlot.AMMO)
+		if (manualBlessing != null)
 		{
-			selectedAmmo = item.id;
-			schedule();
-			return;
+			return manualBlessing;
 		}
-		selectedSlot = null;
-		dash.pins.pin(item.slot, item.id);
+		if (view() == 0 && displayed == basePlan)
+		{
+			return snapshot.ammo;
+		}
+		return bestBlessing(snapshot.owned(), snapshot.ammo);
 	}
 
-	String missing(int id)
+	private String physicalAmmoName(int id)
 	{
-		var item = ITEMS.get(id);
-		long cost = item == null || levels == null ? Long.MAX_VALUE : acquisition(item, snapshot.owned(), prices, levels);
-		return item != null && item.rewardCape()
-			? " · " + item.capeUnlock().split(";")[0]
-			: cost == Long.MAX_VALUE
-				? ""
-				: " · " + BudgetScale.compact(cost) + " not counted";
+		if (id == 30384)
+		{
+			return "Crystal blessing (set effect not modeled)";
+		}
+		return BLESSINGS.getOrDefault(id, "Equipped ammo item " + id);
+	}
+
+	private String projectileName()
+	{
+		var dart = displayed == null ? null : displayed.kit.get(GearSlot.AMMO);
+		return dart == null ? "Unknown darts" : dart.label();
+	}
+
+	private String acquisitionText(Item item)
+	{
+		long cost = acquisition(item, snapshot.owned(), scenarioPrices(prices, snapshot.owned(), selectedSpell, levels), levels);
+		return cost == Long.MAX_VALUE
+			? "Acquisition price unavailable"
+			: num(cost) + " GP" + (CraftingLedger.recipe(item.id) ? " (standalone; shared materials allocated across kit)" : "");
+	}
+
+	private String num(double d)
+	{
+		return String.format(Locale.US, "%,.0f", d);
 	}
 
 	private void refreshHints()
@@ -1145,75 +1052,6 @@ final class OtherStylePanel extends JPanel
 			}
 		}
 		grid.hints(displayed.kit + " " + displayed.xp, better);
-	}
-
-	private int prayerBonus(Plan p, int blessing)
-	{
-		return (
-			p.kit
-				.values()
-				.stream()
-				.mapToInt(i -> i.gear.getBonuses().getPrayer())
-				.sum() + blessingPrayer(blessing)
-		);
-	}
-
-	private boolean restoreBoost(Plan p)
-	{
-		return (
-			PrayerSupply.inventoryBoost(snapshot.inventory) ||
-			p.kit
-				.values()
-				.stream()
-				.anyMatch(i -> PrayerSupply.equippedBoost(i.id))
-		);
-	}
-
-	private double modeledUpkeep(Plan p, int blessing)
-	{
-		return upkeep(p, blessing).total();
-	}
-
-	private Upkeep upkeep(Plan p, int blessing)
-	{
-		return new Upkeep(
-			TrainingResources.style(p, range, scenarioLevels(), potion.isSelected(), uptime, prices),
-			p.upkeep,
-			prices,
-			prayerLevel,
-			PrayerSupply.styleDrain(range, boosts(levels)),
-			prayerBonus(p, blessing),
-			restoreBoost(p)
-		);
-	}
-
-	/** Options for one kind of gear are out of the way until it's owned or shown, or the option was changed. */
-	private void refreshOptions()
-	{
-		var kit = displayed == null ? Map.<GearSlot, Item>of() : displayed.kit;
-		var gear = new ArrayList<>(kit.values());
-		for (int id : snapshot.owned())
-		{
-			if (ITEMS.containsKey(id))
-			{
-				gear.add(ITEMS.get(id));
-			}
-		}
-		var weapon = kit.get(GearSlot.WEAPON);
-		atlatlBoost.setVisible(range && (atlatlBoost.isSelected() || (weapon != null && weapon.atlatl())));
-		quiverRow.setVisible(range && (quiverRecovery.getSelectedIndex() != 0 || gear.stream().anyMatch(OtherStyleOptimizer::quiver)));
-		skillCapeVorkath.setVisible(range && (skillCapeVorkath.isSelected() || gear.stream().anyMatch(OtherStyleOptimizer::skillCapeRecovery)));
-		chinRow.setVisible(range && (Ui.integer(chinDistance) != 1 || (weapon != null && weapon.chin())));
-		crystalRow.setVisible(range && (Ui.integer(crystalHits) != -1 || crystalArmourPieces(kit) > 0));
-		var spells = Map.of(godSara, Spell.SARADOMIN_STRIKE, godGuthix, Spell.CLAWS_OF_GUTHIX, godZam, Spell.FLAMES_OF_ZAMORAK);
-		spells.forEach((check, spell) -> check.setVisible(!range && (check.isSelected() || gear.stream().anyMatch(i -> spell.godStaff(i.id)))));
-		godCharge.setVisible(!range && spells.keySet().stream().anyMatch(JCheckBox::isSelected));
-	}
-
-	private static String attack(Plan p)
-	{
-		String name = p.attack().replace("ranged ", "");
-		return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
 	}
 
 	private void renderText()
@@ -1319,6 +1157,59 @@ final class OtherStylePanel extends JPanel
 			);
 		}
 	}
+
+	private static String attack(Plan p)
+	{
+		String name = p.attack().replace("ranged ", "");
+		return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
+	}
+
+	double estimate()
+	{
+		return displayed == null ? Double.NaN : displayed.xp;
+	}
+
+	private Upkeep upkeep(Plan p, int blessing)
+	{
+		return new Upkeep(
+			TrainingResources.style(p, range, scenarioLevels(), potion.isSelected(), uptime, prices),
+			p.upkeep,
+			prices,
+			prayerLevel,
+			PrayerSupply.styleDrain(range, boosts(levels)),
+			prayerBonus(p, blessing),
+			restoreBoost(p)
+		);
+	}
+
+	private int prayerBonus(Plan p, int blessing)
+	{
+		return (
+			p.kit
+				.values()
+				.stream()
+				.mapToInt(i -> i.gear.getBonuses().getPrayer())
+				.sum() + blessingPrayer(blessing)
+		);
+	}
+
+	private boolean restoreBoost(Plan p)
+	{
+		return (
+			PrayerSupply.inventoryBoost(snapshot.inventory) ||
+			p.kit
+				.values()
+				.stream()
+				.anyMatch(i -> PrayerSupply.equippedBoost(i.id))
+		);
+	}
+
+	private double modeledUpkeep(Plan p, int blessing)
+	{
+		return upkeep(p, blessing).total();
+	}
+
+	// Clicking a slot
 
 	/** What's below the kit for the clicked slot: the ammo list, and what else could go in the slot. */
 	private void renderSelection()
@@ -1639,5 +1530,127 @@ final class OtherStylePanel extends JPanel
 			}
 		}
 		itemList.show(rows, List.of(), query -> List.of(), "Prayer bonus makes prayer last longer; it adds no XP.");
+	}
+
+	/** Pin an item, or choose the ammunition. The worn view only shows a preview. */
+	private void use(Plan candidate, Item item)
+	{
+		if (view() == 0)
+		{
+			displayed = candidate;
+			manualBlessing = null;
+			render();
+			return;
+		}
+		pinPreview = candidate;
+		if (item.slot == GearSlot.AMMO)
+		{
+			selectedAmmo = item.id;
+			schedule();
+			return;
+		}
+		selectedSlot = null;
+		dash.pins.pin(item.slot, item.id);
+	}
+
+	String missing(int id)
+	{
+		var item = ITEMS.get(id);
+		long cost = item == null || levels == null ? Long.MAX_VALUE : acquisition(item, snapshot.owned(), prices, levels);
+		return item != null && item.rewardCape()
+			? " · " + item.capeUnlock().split(";")[0]
+			: cost == Long.MAX_VALUE
+				? ""
+				: " · " + BudgetScale.compact(cost) + " not counted";
+	}
+
+	// Comparing what kits cost
+
+	private void compareEconomics()
+	{
+		if (view() == 0 || basePlan == null || levels == null || worker.active())
+		{
+			return;
+		}
+		var selected = displayed == null ? basePlan : displayed;
+		int currentWeapon = selected.kit.get(GearSlot.WEAPON).id;
+		final int weaponScope = economicWeaponOnly.isSelected() ? currentWeapon : 0;
+		costs.show(true);
+		final boolean r = range,
+			p = potion.isSelected(),
+			preview = view() == 2;
+		final var lv = futureLevels(scenarioLevels(), preview && future);
+		final var owned = searchOwned(r);
+		final var quotes = prices;
+		final long budgetLimit = preview ? dash.budget : 0;
+		final var spell = selectedSpell;
+		final int ammo = selectedAmmo,
+			points = prayerLevel;
+		final double active = uptime;
+		final var boosts = boosts(lv);
+		final int drain = PrayerSupply.styleDrain(r, boosts);
+		final boolean restoreBoost = PrayerSupply.inventoryBoost(snapshot.inventory);
+		costs.compare(
+			() ->
+			{
+				var found = WholeKitWinners.style(
+					r,
+					lv,
+					owned,
+					quotes,
+					budgetLimit,
+					p,
+					boosts,
+					active,
+					ammo,
+					spell,
+					preview,
+					points,
+					drain,
+					false,
+					restoreBoost,
+					weaponScope
+				);
+				return found.complete
+					? found
+					: WholeKitWinners.style(
+							r,
+							lv,
+							owned,
+							quotes,
+							budgetLimit,
+							p,
+							boosts,
+							active,
+							ammo,
+							spell,
+							preview,
+							points,
+							drain,
+							true,
+							restoreBoost,
+							weaponScope
+						);
+			},
+			". Try \"Only with this weapon\" or a smaller budget.",
+			drain > 0,
+			(title, kit) ->
+				costs.add(
+					title,
+					kit.plan.kit.get(GearSlot.WEAPON).gear.getName(),
+					kit.plan.xp,
+					attack(kit.plan),
+					kit.upkeep,
+					ReleaseModelNotes.style(kit.plan),
+					kit.plan.cost,
+					drain > 0 ? kit.prayerMinutes : Double.NaN,
+					() ->
+					{
+						displayed = kit.plan;
+						manualBlessing = null;
+						render();
+					}
+				)
+		);
 	}
 }

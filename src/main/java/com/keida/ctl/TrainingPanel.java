@@ -107,6 +107,8 @@ class TrainingPanel extends PluginPanel
 	private final GearView gear;
 	private final SearchWorkerSlot<List<Option>> slotSearch = new SearchWorkerSlot<>();
 
+	// Building the sidebar
+
 	TrainingPanel()
 	{
 		this(() -> {}, null);
@@ -360,45 +362,7 @@ class TrainingPanel extends PluginPanel
 		}
 	}
 
-	void setForgetBankAction(Runnable action)
-	{
-		forgetBankAction = action;
-	}
-
-	void setPreferencesSink(Consumer<Preferences> sink)
-	{
-		preferencesSink = sink;
-	}
-
-	Preferences preferences()
-	{
-		return new SavedState.Preferences(
-			goal(),
-			Ui.integer(target),
-			Ui.integer(uptime),
-			(prayer.isSelected() ? Boost.PIETY : Boost.NONE).withPotion(potion.isSelected()),
-			dash.budget,
-			dash.view.name(),
-			optimizeWeaponKit.isSelected(),
-			dash.supplies.choice(),
-			questGear.isSelected()
-		);
-	}
-
-	private void savePreferences()
-	{
-		if (restoringPreferences)
-		{
-			return;
-		}
-		var prefs = preferences();
-		String encoded = prefs.encode();
-		if (!encoded.equals(lastPreferences))
-		{
-			lastPreferences = encoded;
-			preferencesSink.accept(prefs);
-		}
-	}
+	// Loading and saving choices
 
 	void restorePreferences(Preferences prefs)
 	{
@@ -431,122 +395,39 @@ class TrainingPanel extends PluginPanel
 		}
 	}
 
-	void updateAvailablePrayer(Boost available)
+	void setPreferencesSink(Consumer<Preferences> sink)
 	{
-		if (availablePrayer == available)
+		preferencesSink = sink;
+	}
+
+	private void savePreferences()
+	{
+		if (restoringPreferences)
 		{
 			return;
 		}
-		availablePrayer = available;
-		applyAvailableBoost();
-	}
-
-	private void applyAvailableBoost()
-	{
-		prayer.setText(availablePrayer == Boost.NONE ? "Prayer (none unlocked)" : availablePrayer.label);
-		prayer.setToolTipText("Best available melee prayer: " + availablePrayer.label + "; assumes sustained prayer points.");
-		var next = (prayer.isSelected() ? availablePrayer : Boost.NONE).withPotion(potion.isSelected());
-		if (boost.getSelectedItem() != next)
+		var prefs = preferences();
+		String encoded = prefs.encode();
+		if (!encoded.equals(lastPreferences))
 		{
-			boost.setSelectedItem(next);
+			lastPreferences = encoded;
+			preferencesSink.accept(prefs);
 		}
 	}
 
-	void updateEligibility(Map<Integer, String> reasons)
+	Preferences preferences()
 	{
-		eligibility = Map.copyOf(reasons);
-	}
-
-	void updateFutureGear(Map<Integer, String> locks, List<Gear> gear)
-	{
-		futureChanged = !questLocks.equals(locks) || !MeleeQuery.gear(futureOwned).equals(MeleeQuery.gear(gear));
-		questLocks = Map.copyOf(locks);
-		futureOwned = List.copyOf(gear);
-	}
-
-	private List<Quote> filteredQuotes(List<Quote> prices, boolean quest)
-	{
-		return prices
-			.stream()
-			.filter(q -> q.actionable() && (quest || !questLocks.containsKey(q.gear.entry.id)))
-			.collect(Collectors.toList());
-	}
-
-	/** Pinned items take part in every search as if they were owned. */
-	private List<Gear> withPins(List<Gear> gear)
-	{
-		var ids = dash.pins.with(Set.of(), "melee");
-		var out = new ArrayList<>(gear);
-		for (var g : gear)
-		{
-			ids.remove(g.entry.id);
-		}
-		for (var g : futureOwned)
-		{
-			if (ids.remove(g.entry.id))
-			{
-				out.add(g);
-			}
-		}
-		for (var q : allQuotes)
-		{
-			if (ids.remove(q.gear.entry.id))
-			{
-				out.add(q.gear);
-			}
-		}
-		for (int id : ids)
-		{
-			if (SlotAlternatives.reward(id) != null)
-			{
-				out.add(SlotAlternatives.reward(id));
-			}
-		}
-		return out;
-	}
-
-	private Set<Integer> searchOwned()
-	{
-		return dash.pins.with(knownOwned(snapshot), "melee");
-	}
-
-	private void pinsChanged()
-	{
-		levels = dash.pins.apply(levels, "melee");
-		candidates = List.copyOf(withPins(scanned));
-		if (otherMode())
-		{
-			otherStyle.schedule();
-		}
-		else
-		{
-			invalidateSearch();
-			scheduleOwned();
-		}
-	}
-
-	/** Pin an item. The worn view only shows what is worn, so there it is a preview. */
-	private void use(Option option, Result base)
-	{
-		if (wornView())
-		{
-			previewSwap(option, base);
-			return;
-		}
-		pinPreview = option.result;
-		dash.pins.pin(option.item.entry.slot, option.item.entry.id);
-	}
-
-	private String missing(int id)
-	{
-		return SlotAlternatives.reward(id) != null
-			? " · " + rewardFrom(id)
-			: allQuotes
-					.stream()
-					.filter(q -> q.gear.entry.id == id)
-					.map(q -> " · " + BudgetScale.compact(q.price) + " not counted")
-					.findFirst()
-					.orElse("");
+		return new SavedState.Preferences(
+			goal(),
+			Ui.integer(target),
+			Ui.integer(uptime),
+			(prayer.isSelected() ? Boost.PIETY : Boost.NONE).withPotion(potion.isSelected()),
+			dash.budget,
+			dash.view.name(),
+			optimizeWeaponKit.isSelected(),
+			dash.supplies.choice(),
+			questGear.isSelected()
+		);
 	}
 
 	/** Pins from an earlier session, and where to keep them. */
@@ -569,28 +450,110 @@ class TrainingPanel extends PluginPanel
 		potionChosen = keep;
 	}
 
-	private static final String LOCKED_TEXT = "<font color=#d98585>",
-		PRICE_TEXT = "<font color=#d5a64b>";
-
-	private static String rewardFrom(int id)
+	void setForgetBankAction(Runnable action)
 	{
-		return id == 21295 ? "Complete the Inferno" : "Complete the Fight Caves";
+		forgetBankAction = action;
 	}
 
-	private List<Gear> budgetCandidates()
-	{
-		return budgetCandidates(questGear.isSelected());
-	}
+	// News from the game
 
-	private List<Gear> budgetCandidates(boolean quest)
+	void updateXp(int[] xp)
 	{
-		if (!quest)
+		liveXp = xp == null ? null : xp.clone();
+		if (liveXp == null)
 		{
-			return candidates;
+			clearSample();
 		}
-		var out = new ArrayList<>(candidates);
-		out.addAll(futureOwned);
-		return List.copyOf(out);
+		else if (liveXp.length > goal().ordinal())
+		{
+			session.sample(liveXp[goal().ordinal()], System.nanoTime());
+			if (session.started() && !sessionTimer.isRunning())
+			{
+				sessionTimer.start();
+			}
+			else if (!session.started())
+			{
+				sessionTimer.stop();
+			}
+		}
+		refreshGearTime();
+	}
+
+	void updateOtherStyles(
+		Levels lv,
+		EquipmentSnapshot snap,
+		Map<Integer, Long> prices,
+		int prayer,
+		boolean rigour,
+		boolean augury,
+		boolean deadeye,
+		boolean vigour
+	)
+	{
+		preload.refresh();
+		otherStyle.prayerState(prayer, rigour, augury, deadeye, vigour);
+		otherStyle.snapshot(lv, snap, prices);
+	}
+
+	void updateAvailablePrayer(Boost available)
+	{
+		if (availablePrayer == available)
+		{
+			return;
+		}
+		availablePrayer = available;
+		applyAvailableBoost();
+	}
+
+	private void applyAvailableBoost()
+	{
+		prayer.setText(availablePrayer == Boost.NONE ? "Prayer (none unlocked)" : availablePrayer.label);
+		prayer.setToolTipText("Best available melee prayer: " + availablePrayer.label + "; assumes sustained prayer points.");
+		var next = (prayer.isSelected() ? availablePrayer : Boost.NONE).withPotion(potion.isSelected());
+		if (boost.getSelectedItem() != next)
+		{
+			boost.setSelectedItem(next);
+		}
+	}
+
+	void character(String key)
+	{
+		otherStyle.character(key);
+	}
+
+	void updateStored(Map<Integer, Long> stored)
+	{
+		snapshot = snapshot.withStored(stored);
+		otherStyle.updateStored(stored);
+		refreshGearTime();
+	}
+
+	void updateSupplyPrices(TrainingUpkeep.Prices prices)
+	{
+		if (supplyPrices == null || !supplyPrices.same(prices))
+		{
+			meleeCosts.clear();
+		}
+		supplyPrices = prices;
+		refreshUpkeep();
+		meleeCosts.show(!otherMode() && !wornView() && displayed != null && supplyPrices != null);
+	}
+
+	void updateWornNames(Map<Integer, String> names)
+	{
+		wornNames = Map.copyOf(names);
+	}
+
+	void updateEligibility(Map<Integer, String> reasons)
+	{
+		eligibility = Map.copyOf(reasons);
+	}
+
+	void updateFutureGear(Map<Integer, String> locks, List<Gear> gear)
+	{
+		futureChanged = !questLocks.equals(locks) || !MeleeQuery.gear(futureOwned).equals(MeleeQuery.gear(gear));
+		questLocks = Map.copyOf(locks);
+		futureOwned = List.copyOf(gear);
 	}
 
 	void updateEquipment(List<Gear> gear, Levels lv, String message)
@@ -691,6 +654,13 @@ class TrainingPanel extends PluginPanel
 		}
 	}
 
+	private static Set<Integer> knownOwned(EquipmentSnapshot snapshot)
+	{
+		var ids = new HashSet<>(snapshot.owned());
+		ids.retainAll(GearCatalog.ITEMS.keySet());
+		return ids;
+	}
+
 	private void updateSourceNotice(Levels lv, EquipmentSnapshot snap, String message, boolean bankUpdated, boolean ownershipChanged, boolean priceChanged)
 	{
 		equipmentStatus.setToolTipText(snap.bankLabel());
@@ -716,11 +686,6 @@ class TrainingPanel extends PluginPanel
 			equipmentStatus.setVisible(true);
 			sourceNoticeTimer.restart();
 		}
-	}
-
-	void updateWornNames(Map<Integer, String> names)
-	{
-		wornNames = Map.copyOf(names);
 	}
 
 	private void updateWornWarning()
@@ -749,21 +714,194 @@ class TrainingPanel extends PluginPanel
 		unsupportedWarning.setToolTipText(warning);
 	}
 
-	private static Set<Integer> knownOwned(EquipmentSnapshot snapshot)
+	// What the player chooses
+
+	private void switchMode()
 	{
-		var ids = new HashSet<>(snapshot.owned());
-		ids.retainAll(GearCatalog.ITEMS.keySet());
-		return ids;
+		boolean other = otherMode(),
+			defence = goal() == Skill.DEFENCE;
+		boolean range = goal() == Skill.RANGED || (defence && defenceMethod.getSelectedIndex() == 1);
+		// Each style starts free, so that the slider shows its upgrades from the beginning.
+		String mode = goal() + "/" + defenceMethod.getSelectedIndex();
+		if (!mode.equals(shownMode))
+		{
+			dash.budget(0);
+		}
+		shownMode = mode;
+		defenceMethod.setVisible(defence);
+		dash.upgrades(null);
+		pinPreview = null;
+		if (!other)
+		{
+			dash.pins.style("melee");
+		}
+		meleePanel.setVisible(!other);
+		for (var part : new JComponent[] { potion, prayer, meleeCosts.results })
+		{
+			part.setVisible(!other);
+		}
+		if (other)
+		{
+			meleeCosts.button.setVisible(false);
+		}
+		refreshSettings();
+		otherStyle.setVisible(other);
+		otherStyle.options.setVisible(other);
+		otherStyle.tools.setVisible(other);
+		cancelSearch();
+		if (other)
+		{
+			equipmentGrid.stopHints();
+			otherStyle.setFuture(questGear.isSelected());
+			otherStyle.mode(range, defence);
+		}
+		else
+		{
+			otherStyle.cancel();
+			updateWornWarning();
+			invalidateSearch();
+			scheduleOwned();
+		}
+		preload.refresh();
+		revalidate();
 	}
 
-	void dispose()
+	private boolean otherMode()
 	{
-		equipmentGrid.stopHints();
-		otherStyle.cancel();
-		preload.stop();
-		sourceNoticeTimer.stop();
-		clearSample();
+		return (
+			skill.getSelectedItem() == Skill.RANGED ||
+			skill.getSelectedItem() == Skill.MAGIC ||
+			(skill.getSelectedItem() == Skill.DEFENCE && defenceMethod.getSelectedIndex() != 0)
+		);
+	}
+
+	private void selectView()
+	{
+		budgetRestoreSlot = null;
+		pendingSlot = null;
+		clearSlot();
+		renderView();
+		if (budgetView() && affordable == null)
+		{
+			budgetWanted = true;
+			refreshBudgetPreview();
+		}
+		savePreferences();
+	}
+
+	private boolean budgetView()
+	{
+		return dash.view == View.AFFORDABLE;
+	}
+
+	private boolean ownedView()
+	{
+		return dash.view == View.OWNED;
+	}
+
+	private boolean wornView()
+	{
+		return dash.view == View.WORN;
+	}
+
+	private void pinsChanged()
+	{
+		levels = dash.pins.apply(levels, "melee");
+		candidates = List.copyOf(withPins(scanned));
+		if (otherMode())
+		{
+			otherStyle.schedule();
+		}
+		else
+		{
+			invalidateSearch();
+			scheduleOwned();
+		}
+	}
+
+	/** Pinned items take part in every search as if they were owned. */
+	private List<Gear> withPins(List<Gear> gear)
+	{
+		var ids = dash.pins.with(Set.of(), "melee");
+		var out = new ArrayList<>(gear);
+		for (var g : gear)
+		{
+			ids.remove(g.entry.id);
+		}
+		for (var g : futureOwned)
+		{
+			if (ids.remove(g.entry.id))
+			{
+				out.add(g);
+			}
+		}
+		for (var q : allQuotes)
+		{
+			if (ids.remove(q.gear.entry.id))
+			{
+				out.add(q.gear);
+			}
+		}
+		for (int id : ids)
+		{
+			if (SlotAlternatives.reward(id) != null)
+			{
+				out.add(SlotAlternatives.reward(id));
+			}
+		}
+		return out;
+	}
+
+	private Skill goal()
+	{
+		return (Skill) skill.getSelectedItem();
+	}
+
+	private Boost scenario()
+	{
+		return (Boost) boost.getSelectedItem();
+	}
+
+	private double uptime()
+	{
+		return Ui.number(uptime) / 100;
+	}
+
+	// Finding the best gear
+
+	private void scheduleOwned()
+	{
+		preload.refresh();
+		if (otherMode() || levels == null || candidates.isEmpty())
+		{
+			return;
+		}
+		if (results.lookup(ownedQuery(goal()), 0) != null)
+		{
+			runSearch();
+		}
+		else
+		{
+			autoSearch.restart();
+		}
+	}
+
+	private void invalidateSearch()
+	{
+		if (otherMode())
+		{
+			cancelSearch();
+			best = null;
+			displayed = null;
+			return;
+		}
 		cancelSearch();
+		best = null;
+		displayed = null;
+		showGear(null, List.of(), false);
+		dash.estimate(null, " ");
+		clearUpgrades();
+		renderView();
 	}
 
 	void cancelSearch()
@@ -775,21 +913,645 @@ class TrainingPanel extends PluginPanel
 		clearSlot();
 	}
 
-	private void clearSlot()
+	private void runSearch()
 	{
-		meleeCosts.clear();
-		slotSearch.cancel();
-		inspectedSlot = null;
-		leavePreview();
-		itemList.close();
+		if (otherMode())
+		{
+			return;
+		}
+		cancelSearch();
+		best = null;
+		clearUpgrades();
+		if (wornView())
+		{
+			renderView();
+		}
+		else if (pinPreview == null)
+		{
+			displayed = null;
+			showGear(null, List.of(), false);
+			dash.estimate(null, "Calculating…");
+		}
+		if (levels == null || candidates.isEmpty())
+		{
+			return;
+		}
+		var query = ownedQuery(goal());
+		var known = results.lookup(query, 0);
+		if (known != null)
+		{
+			showOwned(known);
+			return;
+		}
+		search.start(
+			() -> query.calculate(0),
+			() -> {},
+			found ->
+			{
+				results.remember(query, found);
+				showOwned(found);
+			},
+			ex -> problem("Unable to calculate this setup.")
+		);
 	}
 
-	private void leavePreview()
+	private MeleeQuery ownedQuery(Skill goal)
 	{
-		selectedSwap = null;
-		selectedSwapBase = null;
-		gear.previewing(false);
+		return CrabOptimizer.ownedQuery(candidates, levels, goal, true, scenario());
 	}
+
+	private Set<Integer> searchOwned()
+	{
+		return dash.pins.with(knownOwned(snapshot), "melee");
+	}
+
+	private void showOwned(SearchResult found)
+	{
+		var ranked = CrabOptimizer.rank(found, levels, goal(), uptime(), scenario());
+		best = ranked.isEmpty() ? null : ranked.get(0);
+		if (best == null)
+		{
+			problem("No weapon here trains this skill at your levels.");
+			return;
+		}
+		forgetUpgrades();
+		renderView();
+		showUpgrades();
+		if (budgetWanted)
+		{
+			refreshBudgetSoon();
+		}
+	}
+
+	private void problem(String text)
+	{
+		problem = text;
+		renderView();
+	}
+
+	/** What's one click away, nearest first: this style, the same with the quest option changed, then the others. */
+	private List<ResultCache.Query<?>> usefulSearches()
+	{
+		var out = new ArrayList<ResultCache.Query<?>>();
+		if (levels == null)
+		{
+			return out;
+		}
+		if (allQuotes.isEmpty() && !pricesAsked)
+		{
+			pricesAsked = true;
+			fetchPrices();
+		}
+		boolean quest = questGear.isSelected();
+		for (boolean option : new boolean[] { quest, !quest })
+		{
+			addSearches(out, goal(), otherMode(), option);
+		}
+		for (boolean option : new boolean[] { quest, !quest })
+		{
+			for (var other : Skill.values())
+			{
+				if (other != goal())
+				{
+					addSearches(out, other, other == Skill.RANGED || other == Skill.MAGIC, option);
+				}
+			}
+		}
+		return out;
+	}
+
+	private void addSearches(List<ResultCache.Query<?>> out, Skill goal, boolean style, boolean quest)
+	{
+		if (style)
+		{
+			out.addAll(
+				otherStyle.searches(goal == Skill.RANGED || (goal == Skill.DEFENCE && defenceMethod.getSelectedIndex() == 1), goal == Skill.DEFENCE, quest)
+			);
+		}
+		else if (!candidates.isEmpty())
+		{
+			out.add(ownedQuery(goal));
+			if (!allQuotes.isEmpty())
+			{
+				out.add(budgetQuery(goal, quest));
+			}
+		}
+	}
+
+	boolean preloading()
+	{
+		return preload.active();
+	}
+
+	int preloaded()
+	{
+		return results.size();
+	}
+
+	private void showPreloaded()
+	{
+		if (otherMode())
+		{
+			otherStyle.showPreloaded();
+			return;
+		}
+		showUpgrades();
+		if (search.active() || autoSearch.isRunning())
+		{
+			if (results.lookup(ownedQuery(goal()), 0) != null)
+			{
+				autoSearch.stop();
+				runSearch();
+			}
+		}
+		else if (budgetWanted && (setSearch.active() || budgetRefresh.isRunning()))
+		{
+			if (results.lookup(budgetQuery(goal(), questGear.isSelected()), dash.budget) != null)
+			{
+				setSearch.cancel();
+				refreshBudgetSoon();
+			}
+		}
+	}
+
+	// Upgrades for a budget
+
+	private void budgetChanged()
+	{
+		if (inspectedSlot != null)
+		{
+			budgetRestoreSlot = inspectedSlot;
+		}
+		else if (pendingSlot != null)
+		{
+			budgetRestoreSlot = pendingSlot;
+		}
+		// Budget edits select the affordable setup so the visible grid updates.
+		dash.show(View.AFFORDABLE);
+		forgetUpgrades();
+		scheduleBudget();
+		savePreferences();
+	}
+
+	private void scheduleBudget()
+	{
+		meleeCosts.clear();
+		budgetWanted = true;
+		preload.refresh();
+		refreshBudgetSoon();
+		showUpgrades();
+	}
+
+	private void showUpgrades()
+	{
+		if (!otherMode() && levels != null)
+		{
+			dash.upgrades(results.lookup(budgetQuery(goal(), questGear.isSelected()), Long.MAX_VALUE));
+		}
+	}
+
+	private final Map<List<?>, MeleeQuery> queries = new HashMap<>();
+
+	private MeleeQuery budgetQuery(Skill goal, boolean quest)
+	{
+		// Comparing whole shops takes longer than drawing the answer, so recent queries are kept.
+		if (queries.size() > 12)
+		{
+			queries.clear();
+		}
+		return queries.computeIfAbsent(List.of(goal, quest, uptime(), scenario(), levels, candidates, futureOwned, allQuotes, questLocks, searchOwned()), k ->
+			new MeleeQuery(budgetCandidates(quest), searchOwned(), filteredQuotes(allQuotes, quest), levels, goal, true, uptime(), scenario(), true)
+		);
+	}
+
+	private List<Quote> filteredQuotes(List<Quote> prices, boolean quest)
+	{
+		return prices
+			.stream()
+			.filter(q -> q.actionable() && (quest || !questLocks.containsKey(q.gear.entry.id)))
+			.collect(Collectors.toList());
+	}
+
+	private List<Gear> budgetCandidates(boolean quest)
+	{
+		if (!quest)
+		{
+			return candidates;
+		}
+		var out = new ArrayList<>(candidates);
+		out.addAll(futureOwned);
+		return List.copyOf(out);
+	}
+
+	private List<Gear> budgetCandidates()
+	{
+		return budgetCandidates(questGear.isSelected());
+	}
+
+	/** At once when the answer is known; otherwise wait until the slider rests. */
+	private void refreshBudgetSoon()
+	{
+		if (best != null && (dash.budget == 0 || (!quotes.isEmpty() && results.lookup(budgetQuery(goal(), questGear.isSelected()), dash.budget) != null)))
+		{
+			budgetRefresh.stop();
+			refreshBudgetPreview();
+		}
+		else
+		{
+			if (budgetView() && affordable == null)
+			{
+				renderView();
+			}
+			budgetRefresh.restart();
+		}
+	}
+
+	private void refreshBudgetPreview()
+	{
+		if (otherMode())
+		{
+			return;
+		}
+		if (best == null || !budgetWanted)
+		{
+			return;
+		}
+		if (dash.budget == 0)
+		{
+			renderView();
+			restoreBudgetSlot();
+			return;
+		}
+		if (quotes.isEmpty())
+		{
+			fetchPrices();
+			return;
+		}
+		if (!setSearch.active())
+		{
+			runSets();
+		}
+	}
+
+	private void fetchPrices()
+	{
+		if (levels == null || pricesPending)
+		{
+			return;
+		}
+		pricesPending = true;
+		requestPrices.run();
+	}
+
+	private void runSets()
+	{
+		if (best == null)
+		{
+			return;
+		}
+		budgetRefresh.stop();
+		budgetWanted = true;
+		forgetUpgrades();
+		if (dash.budget == 0 || quotes.isEmpty())
+		{
+			renderView();
+			if (dash.budget != 0)
+			{
+				fetchPrices();
+			}
+			return;
+		}
+		long limit = dash.budget;
+		var query = budgetQuery(goal(), questGear.isSelected());
+		var known = results.lookup(query, limit);
+		if (known != null)
+		{
+			showSets(known.at(limit));
+			restoreBudgetSlot();
+			return;
+		}
+		renderView();
+		setSearch.start(
+			() -> query.calculate(limit),
+			() -> {},
+			found ->
+			{
+				results.remember(query, found);
+				showSets(found);
+				restoreBudgetSlot();
+			},
+			ex ->
+			{
+				problem(ex instanceof IllegalStateException ? ex.getMessage() : "Unable to calculate this setup.");
+				restoreBudgetSlot();
+			}
+		);
+	}
+
+	private void showSets(SearchResult found)
+	{
+		cachedWeaponPlans = found.weapons;
+		if (found.frontier.isEmpty())
+		{
+			problem("No setup fits this budget.");
+			return;
+		}
+		var fastest = found.frontier.get(found.frontier.size() - 1);
+		affordable = fastest.result;
+		affordableCost = fastest.cost;
+		affordablePurchases = fastest.purchases;
+		if (budgetView())
+		{
+			clearSlot();
+			renderView();
+		}
+	}
+
+	private void restoreBudgetSlot()
+	{
+		var slot = budgetRestoreSlot;
+		budgetRestoreSlot = null;
+		if (slot != null && displayed != null)
+		{
+			inspectSlot(slot, false);
+		}
+	}
+
+	private void forgetUpgrades()
+	{
+		setSearch.cancel();
+		clearSlot();
+		problem = "";
+		affordable = null;
+		affordableCost = 0;
+		affordablePurchases = List.of();
+		cachedWeaponPlans = null;
+	}
+
+	private void clearUpgrades()
+	{
+		boolean wasPreview = selectedSwap != null;
+		forgetUpgrades();
+		if (budgetView() || wasPreview)
+		{
+			renderView();
+		}
+	}
+
+	// Showing the gear
+
+	private void renderView()
+	{
+		Result next = null;
+		String message = "";
+		if (wornView())
+		{
+			if (levels != null && snapshot.missingMeleeFuel() == 0)
+			{
+				next = UpgradePlanner.worn(candidates, snapshot.modeledWorn(), levels, goal(), true, uptime(), scenario()).orElse(null);
+			}
+			message =
+				snapshot.missingMeleeFuel() != 0
+					? "Scorch requires " + ITEMS.get(snapshot.missingMeleeFuel()).gear.getName() + " in the ammo slot."
+					: next == null
+						? Text.of("equipped-gear-shown")
+						: "Worn · best eligible stance" +
+							(snapshot.neutralAmmo && snapshot.ammo != 0
+								? GearCatalog.fuel(next.gear.get(0).entry) != 0
+									? " · tar checked"
+									: " · ammo excluded"
+								: "");
+		}
+		else if (ownedView())
+		{
+			next = best;
+			message = next == null && !problem.isEmpty() ? problem : snapshot.bankScanned ? "Best owned" : "Owned · worn/inventory only";
+		}
+		else
+		{
+			next = dash.budget == 0 ? best : affordable;
+			message =
+				next != null ? "Best within budget" : !problem.isEmpty() ? problem : quotes.isEmpty() ? "Reading GE prices…" : "Calculating budget setup…";
+			if (!snapshot.bankScanned)
+			{
+				message += " · bank not scanned";
+			}
+		}
+		if (next != null || wornView())
+		{
+			pinPreview = null;
+		}
+		else if (pinPreview != null)
+		{
+			next = pinPreview;
+			message = "Working out the rest of the kit…";
+		}
+		if (next == null && best == null && levels != null && !wornView() && !dash.pins.isEmpty() && !search.active() && !autoSearch.isRunning())
+		{
+			message = Text.of("pins-block");
+		}
+		displayed = next;
+		showGear(next, budgetView() ? affordablePurchases : List.of(), wornView());
+		refreshMeleeHints(next);
+		gear.clear();
+		if (next != null)
+		{
+			message = "<b>" + next.style.name + "</b> · " + message;
+			attention(next, budgetView() ? affordablePurchases.size() : 0);
+		}
+		gear.status(message + (next == null ? "" : assumptions(next)));
+		showEstimated(next);
+		refreshSettings();
+		refreshGearTime();
+	}
+
+	/** Fill the gear picture. worn also shows equipped items that the estimate leaves out. */
+	private void showGear(Result kit, List<Quote> purchases, boolean worn)
+	{
+		if (kit == null)
+		{
+			equipmentGrid.stopHints();
+		}
+		for (var slot : Slot.values())
+		{
+			var target = EquipmentGrid.slot(slot);
+			var g =
+				kit == null
+					? null
+					: kit.gear
+							.stream()
+							.filter(x -> x.entry.slot == slot)
+							.findFirst()
+							.orElse(null);
+			int extra = worn ? snapshot.wornSlots.getOrDefault(slot, 0) : 0;
+			if (extra != 0 && (kit == null || kit.gear.stream().noneMatch(x -> x.entry.id == extra)))
+			{
+				equipmentGrid.show(target, extra, EquipmentGrid.UNKNOWN, false, false, "Equipped item " + extra + " (not modeled in this estimate)");
+				continue;
+			}
+			boolean blocked = kit != null && slot == Slot.SHIELD && kit.gear.get(0).entry.twoHanded;
+			if (g == null)
+			{
+				equipmentGrid.show(
+					target,
+					0,
+					EquipmentGrid.QUIET,
+					false,
+					kit != null && !blocked,
+					blocked ? "Two-handed weapon" : slot.name() + " — inspect alternatives"
+				);
+				continue;
+			}
+			int id = g.entry.id;
+			boolean pinned = id == Pins.at(levels, slot);
+			String source = GearExplanation.source(id, snapshot, purchases);
+			boolean locked =
+				questLocks.containsKey(id) ||
+				(levels != null && !levels.permits(g.entry)) ||
+				(pinned && source.startsWith("Unknown") && SlotAlternatives.reward(id) != null);
+			boolean buy = source.startsWith("Purchase") || (pinned && source.startsWith("Unknown"));
+			equipmentGrid.show(
+				target,
+				id,
+				locked ? EquipmentGrid.LOCKED : buy ? EquipmentGrid.PURCHASE : EquipmentGrid.QUIET,
+				pinned,
+				!blocked,
+				GearExplanation.tooltip(g.entry, snapshot, purchases, levels, questLocks)
+			);
+		}
+		if (worn && snapshot.ammo > 0)
+		{
+			equipmentGrid.show(
+				GearSlot.AMMO,
+				snapshot.ammo,
+				EquipmentGrid.QUIET,
+				false,
+				false,
+				snapshot.ammo == 20235 ? Text.of("ancient-blessing-1") : "Equipped ammunition; not part of melee optimization"
+			);
+		}
+		else
+		{
+			equipmentGrid.hide(GearSlot.AMMO);
+		}
+	}
+
+	/** What the estimate takes for granted about this kit. */
+	private String assumptions(Result kit)
+	{
+		var weapon = kit.gear.get(0).entry;
+		return (
+			(kit.style.stance == Stance.CONTROLLED ? "<br>" + Text.of("split-xp") : "") +
+			(GearCatalog.dharok(weapon) ? "<br>Dharok assumed HP: " + GearCatalog.dharokHp(levels) + "/" + levels.hp : "") +
+			(GearCatalog.soulreaper(weapon) ? "<br>Soulreaper: " + GearCatalog.soulreaperStacks(levels) + " stacks assumed." : "") +
+			(GearCatalog.chargedObligator(weapon) && !kit.style.name.equals("Smash") ? Text.of("charged-thrust-2") : "")
+		);
+	}
+
+	private void attention(Result kit, int buy)
+	{
+		for (var g : kit.gear)
+		{
+			if (
+				g.entry.id == Pins.at(levels, g.entry.slot) &&
+				!wornView() &&
+				!knownOwned(snapshot).contains(g.entry.id) &&
+				SlotAlternatives.reward(g.entry.id) == null
+			)
+			{
+				buy++;
+			}
+		}
+		int locked = (int) kit.gear
+			.stream()
+			.filter(
+				g ->
+					questLocks.containsKey(g.entry.id) ||
+					(levels != null && !levels.permits(g.entry)) ||
+					(SlotAlternatives.reward(g.entry.id) != null && !knownOwned(snapshot).contains(g.entry.id))
+			)
+			.count();
+		gear.attention(buy, locked);
+	}
+
+	private void refreshMeleeHints(Result kit)
+	{
+		if (kit == null || levels == null || otherMode())
+		{
+			equipmentGrid.stopHints();
+			return;
+		}
+		var goal = goal();
+		double active = uptime();
+		var scenario = scenario();
+		var available = budgetView() ? budgetCandidates() : candidates;
+		long limit = budgetView() ? dash.budget : 0;
+		var better = new EnumMap<GearSlot, String>(GearSlot.class);
+		for (var slot : List.of(Slot.CAPE, Slot.NECK, Slot.HANDS))
+		{
+			if (Pins.at(levels, slot) != 0 && !wornView())
+			{
+				continue;
+			}
+			var choices = withCapeRewards(
+				SlotAlternatives.compare(
+					kit,
+					slot,
+					available,
+					snapshot.owned(),
+					quotes,
+					levels,
+					goal,
+					true,
+					active,
+					scenario,
+					limit,
+					budgetView() && limit > 0
+				),
+				kit,
+				slot,
+				snapshot.owned(),
+				levels,
+				goal,
+				true,
+				active,
+				scenario
+			);
+			if (choices.stream().anyMatch(o -> Math.round(o.result.xp) > Math.round(kit.xp)))
+			{
+				better.put(EquipmentGrid.slot(slot), "More XP available");
+			}
+		}
+		equipmentGrid.hints(
+			kit.gear
+				.stream()
+				.map(g -> "" + g.entry.id)
+				.collect(Collectors.joining(",")) + kit.xp,
+			better
+		);
+	}
+
+	private void showEstimated(Result result)
+	{
+		meleeCosts.show(!otherMode() && !wornView() && result != null && supplyPrices != null);
+		if (!otherMode())
+		{
+			dash.statsTip(null);
+		}
+		if (!otherMode())
+		{
+			dash.estimate(result == null ? null : result.xp, result == null ? " " : Dashboard.stats(result.maxHit, result.accuracy, result.dps));
+		}
+	}
+
+	private String futureNotice(Result result)
+	{
+		return result != null && result.gear.stream().anyMatch(g -> questLocks.containsKey(g.entry.id) || (levels != null && !levels.permits(g.entry)))
+			? Text.of("future-setup-unlocks")
+			: "";
+	}
+
+	// Clicking a slot
 
 	private void inspectSlot(Slot slot)
 	{
@@ -885,6 +1647,9 @@ class TrainingPanel extends PluginPanel
 		);
 		return List.copyOf(out);
 	}
+
+	private static final String LOCKED_TEXT = "<font color=#d98585>",
+		PRICE_TEXT = "<font color=#d5a64b>";
 
 	private void showItems(List<Option> options, Result base, Slot slot)
 	{
@@ -1019,6 +1784,18 @@ class TrainingPanel extends PluginPanel
 		return out;
 	}
 
+	/** Pin an item. The worn view only shows what is worn, so there it is a preview. */
+	private void use(Option option, Result base)
+	{
+		if (wornView())
+		{
+			previewSwap(option, base);
+			return;
+		}
+		pinPreview = option.result;
+		dash.pins.pin(option.item.entry.slot, option.item.entry.id);
+	}
+
 	private void previewSwap(Option option, Result base)
 	{
 		selectedSwap = option;
@@ -1049,429 +1826,40 @@ class TrainingPanel extends PluginPanel
 		repaint();
 	}
 
-	private boolean otherMode()
+	private static String rewardFrom(int id)
 	{
-		return (
-			skill.getSelectedItem() == Skill.RANGED ||
-			skill.getSelectedItem() == Skill.MAGIC ||
-			(skill.getSelectedItem() == Skill.DEFENCE && defenceMethod.getSelectedIndex() != 0)
-		);
+		return id == 21295 ? "Complete the Inferno" : "Complete the Fight Caves";
 	}
 
-	private void switchMode()
+	private String missing(int id)
 	{
-		boolean other = otherMode(),
-			defence = goal() == Skill.DEFENCE;
-		boolean range = goal() == Skill.RANGED || (defence && defenceMethod.getSelectedIndex() == 1);
-		// Each style starts free, so that the slider shows its upgrades from the beginning.
-		String mode = goal() + "/" + defenceMethod.getSelectedIndex();
-		if (!mode.equals(shownMode))
-		{
-			dash.budget(0);
-		}
-		shownMode = mode;
-		defenceMethod.setVisible(defence);
-		dash.upgrades(null);
-		pinPreview = null;
-		if (!other)
-		{
-			dash.pins.style("melee");
-		}
-		meleePanel.setVisible(!other);
-		for (var part : new JComponent[] { potion, prayer, meleeCosts.results })
-		{
-			part.setVisible(!other);
-		}
-		if (other)
-		{
-			meleeCosts.button.setVisible(false);
-		}
-		refreshSettings();
-		otherStyle.setVisible(other);
-		otherStyle.options.setVisible(other);
-		otherStyle.tools.setVisible(other);
-		cancelSearch();
-		if (other)
-		{
-			equipmentGrid.stopHints();
-			otherStyle.setFuture(questGear.isSelected());
-			otherStyle.mode(range, defence);
-		}
-		else
-		{
-			otherStyle.cancel();
-			updateWornWarning();
-			invalidateSearch();
-			scheduleOwned();
-		}
-		preload.refresh();
-		revalidate();
+		return SlotAlternatives.reward(id) != null
+			? " · " + rewardFrom(id)
+			: allQuotes
+					.stream()
+					.filter(q -> q.gear.entry.id == id)
+					.map(q -> " · " + BudgetScale.compact(q.price) + " not counted")
+					.findFirst()
+					.orElse("");
 	}
 
-	void character(String key)
+	private void clearSlot()
 	{
-		otherStyle.character(key);
+		meleeCosts.clear();
+		slotSearch.cancel();
+		inspectedSlot = null;
+		leavePreview();
+		itemList.close();
 	}
 
-	void updateStored(Map<Integer, Long> stored)
+	private void leavePreview()
 	{
-		snapshot = snapshot.withStored(stored);
-		otherStyle.updateStored(stored);
-		refreshGearTime();
+		selectedSwap = null;
+		selectedSwapBase = null;
+		gear.previewing(false);
 	}
 
-	void updateOtherStyles(
-		Levels lv,
-		EquipmentSnapshot snap,
-		Map<Integer, Long> prices,
-		int prayer,
-		boolean rigour,
-		boolean augury,
-		boolean deadeye,
-		boolean vigour
-	)
-	{
-		preload.refresh();
-		otherStyle.prayerState(prayer, rigour, augury, deadeye, vigour);
-		otherStyle.snapshot(lv, snap, prices);
-	}
-
-	private void scheduleOwned()
-	{
-		preload.refresh();
-		if (otherMode() || levels == null || candidates.isEmpty())
-		{
-			return;
-		}
-		if (results.lookup(ownedQuery(goal()), 0) != null)
-		{
-			runSearch();
-		}
-		else
-		{
-			autoSearch.restart();
-		}
-	}
-
-	private boolean budgetView()
-	{
-		return dash.view == View.AFFORDABLE;
-	}
-
-	private boolean ownedView()
-	{
-		return dash.view == View.OWNED;
-	}
-
-	private boolean wornView()
-	{
-		return dash.view == View.WORN;
-	}
-
-	private void selectView()
-	{
-		budgetRestoreSlot = null;
-		pendingSlot = null;
-		clearSlot();
-		renderView();
-		if (budgetView() && affordable == null)
-		{
-			budgetWanted = true;
-			refreshBudgetPreview();
-		}
-		savePreferences();
-	}
-
-	private void renderView()
-	{
-		Result next = null;
-		String message = "";
-		if (wornView())
-		{
-			if (levels != null && snapshot.missingMeleeFuel() == 0)
-			{
-				next = UpgradePlanner.worn(candidates, snapshot.modeledWorn(), levels, goal(), true, uptime(), scenario()).orElse(null);
-			}
-			message =
-				snapshot.missingMeleeFuel() != 0
-					? "Scorch requires " + ITEMS.get(snapshot.missingMeleeFuel()).gear.getName() + " in the ammo slot."
-					: next == null
-						? Text.of("equipped-gear-shown")
-						: "Worn · best eligible stance" +
-							(snapshot.neutralAmmo && snapshot.ammo != 0
-								? GearCatalog.fuel(next.gear.get(0).entry) != 0
-									? " · tar checked"
-									: " · ammo excluded"
-								: "");
-		}
-		else if (ownedView())
-		{
-			next = best;
-			message = next == null && !problem.isEmpty() ? problem : snapshot.bankScanned ? "Best owned" : "Owned · worn/inventory only";
-		}
-		else
-		{
-			next = dash.budget == 0 ? best : affordable;
-			message =
-				next != null ? "Best within budget" : !problem.isEmpty() ? problem : quotes.isEmpty() ? "Reading GE prices…" : "Calculating budget setup…";
-			if (!snapshot.bankScanned)
-			{
-				message += " · bank not scanned";
-			}
-		}
-		if (next != null || wornView())
-		{
-			pinPreview = null;
-		}
-		else if (pinPreview != null)
-		{
-			next = pinPreview;
-			message = "Working out the rest of the kit…";
-		}
-		if (next == null && best == null && levels != null && !wornView() && !dash.pins.isEmpty() && !search.active() && !autoSearch.isRunning())
-		{
-			message = Text.of("pins-block");
-		}
-		displayed = next;
-		showGear(next, budgetView() ? affordablePurchases : List.of(), wornView());
-		refreshMeleeHints(next);
-		gear.clear();
-		if (next != null)
-		{
-			message = "<b>" + next.style.name + "</b> · " + message;
-			attention(next, budgetView() ? affordablePurchases.size() : 0);
-		}
-		gear.status(message + (next == null ? "" : assumptions(next)));
-		showEstimated(next);
-		refreshSettings();
-		refreshGearTime();
-	}
-
-	private void problem(String text)
-	{
-		problem = text;
-		renderView();
-	}
-
-	/** What the estimate takes for granted about this kit. */
-	private String assumptions(Result kit)
-	{
-		var weapon = kit.gear.get(0).entry;
-		return (
-			(kit.style.stance == Stance.CONTROLLED ? "<br>" + Text.of("split-xp") : "") +
-			(GearCatalog.dharok(weapon) ? "<br>Dharok assumed HP: " + GearCatalog.dharokHp(levels) + "/" + levels.hp : "") +
-			(GearCatalog.soulreaper(weapon) ? "<br>Soulreaper: " + GearCatalog.soulreaperStacks(levels) + " stacks assumed." : "") +
-			(GearCatalog.chargedObligator(weapon) && !kit.style.name.equals("Smash") ? Text.of("charged-thrust-2") : "")
-		);
-	}
-
-	/** Fill the gear picture. worn also shows equipped items that the estimate leaves out. */
-	private void showGear(Result kit, List<Quote> purchases, boolean worn)
-	{
-		if (kit == null)
-		{
-			equipmentGrid.stopHints();
-		}
-		for (var slot : Slot.values())
-		{
-			var target = EquipmentGrid.slot(slot);
-			var g =
-				kit == null
-					? null
-					: kit.gear
-							.stream()
-							.filter(x -> x.entry.slot == slot)
-							.findFirst()
-							.orElse(null);
-			int extra = worn ? snapshot.wornSlots.getOrDefault(slot, 0) : 0;
-			if (extra != 0 && (kit == null || kit.gear.stream().noneMatch(x -> x.entry.id == extra)))
-			{
-				equipmentGrid.show(target, extra, EquipmentGrid.UNKNOWN, false, false, "Equipped item " + extra + " (not modeled in this estimate)");
-				continue;
-			}
-			boolean blocked = kit != null && slot == Slot.SHIELD && kit.gear.get(0).entry.twoHanded;
-			if (g == null)
-			{
-				equipmentGrid.show(
-					target,
-					0,
-					EquipmentGrid.QUIET,
-					false,
-					kit != null && !blocked,
-					blocked ? "Two-handed weapon" : slot.name() + " — inspect alternatives"
-				);
-				continue;
-			}
-			int id = g.entry.id;
-			boolean pinned = id == Pins.at(levels, slot);
-			String source = GearExplanation.source(id, snapshot, purchases);
-			boolean locked =
-				questLocks.containsKey(id) ||
-				(levels != null && !levels.permits(g.entry)) ||
-				(pinned && source.startsWith("Unknown") && SlotAlternatives.reward(id) != null);
-			boolean buy = source.startsWith("Purchase") || (pinned && source.startsWith("Unknown"));
-			equipmentGrid.show(
-				target,
-				id,
-				locked ? EquipmentGrid.LOCKED : buy ? EquipmentGrid.PURCHASE : EquipmentGrid.QUIET,
-				pinned,
-				!blocked,
-				GearExplanation.tooltip(g.entry, snapshot, purchases, levels, questLocks)
-			);
-		}
-		if (worn && snapshot.ammo > 0)
-		{
-			equipmentGrid.show(
-				GearSlot.AMMO,
-				snapshot.ammo,
-				EquipmentGrid.QUIET,
-				false,
-				false,
-				snapshot.ammo == 20235 ? Text.of("ancient-blessing-1") : "Equipped ammunition; not part of melee optimization"
-			);
-		}
-		else
-		{
-			equipmentGrid.hide(GearSlot.AMMO);
-		}
-	}
-
-	private void attention(Result kit, int buy)
-	{
-		for (var g : kit.gear)
-		{
-			if (
-				g.entry.id == Pins.at(levels, g.entry.slot) &&
-				!wornView() &&
-				!knownOwned(snapshot).contains(g.entry.id) &&
-				SlotAlternatives.reward(g.entry.id) == null
-			)
-			{
-				buy++;
-			}
-		}
-		int locked = (int) kit.gear
-			.stream()
-			.filter(
-				g ->
-					questLocks.containsKey(g.entry.id) ||
-					(levels != null && !levels.permits(g.entry)) ||
-					(SlotAlternatives.reward(g.entry.id) != null && !knownOwned(snapshot).contains(g.entry.id))
-			)
-			.count();
-		gear.attention(buy, locked);
-	}
-
-	private void refreshMeleeHints(Result kit)
-	{
-		if (kit == null || levels == null || otherMode())
-		{
-			equipmentGrid.stopHints();
-			return;
-		}
-		var goal = goal();
-		double active = uptime();
-		var scenario = scenario();
-		var available = budgetView() ? budgetCandidates() : candidates;
-		long limit = budgetView() ? dash.budget : 0;
-		var better = new EnumMap<GearSlot, String>(GearSlot.class);
-		for (var slot : List.of(Slot.CAPE, Slot.NECK, Slot.HANDS))
-		{
-			if (Pins.at(levels, slot) != 0 && !wornView())
-			{
-				continue;
-			}
-			var choices = withCapeRewards(
-				SlotAlternatives.compare(
-					kit,
-					slot,
-					available,
-					snapshot.owned(),
-					quotes,
-					levels,
-					goal,
-					true,
-					active,
-					scenario,
-					limit,
-					budgetView() && limit > 0
-				),
-				kit,
-				slot,
-				snapshot.owned(),
-				levels,
-				goal,
-				true,
-				active,
-				scenario
-			);
-			if (choices.stream().anyMatch(o -> Math.round(o.result.xp) > Math.round(kit.xp)))
-			{
-				better.put(EquipmentGrid.slot(slot), "More XP available");
-			}
-		}
-		equipmentGrid.hints(
-			kit.gear
-				.stream()
-				.map(g -> "" + g.entry.id)
-				.collect(Collectors.joining(",")) + kit.xp,
-			better
-		);
-	}
-
-	private void compareMeleeEconomics()
-	{
-		if (otherMode() || wornView() || displayed == null || levels == null || supplyPrices == null)
-		{
-			return;
-		}
-		final var lv = levels;
-		final var goal = goal();
-		final var scenario = scenario();
-		final double active = uptime();
-		final boolean buying = budgetView();
-		final long limit = buying ? dash.budget : 0;
-		final var owned = buying ? budgetCandidates() : candidates;
-		final var ids = dash.pins.with(snapshot.owned(), "melee");
-		final var priced = buying ? quotes : List.<Quote>of();
-		final var p = supplyPrices;
-		final var base = displayed;
-		final boolean restoreBoost = PrayerSupply.inventoryBoost(snapshot.inventory);
-		final double fixed = potionCost(p);
-		meleeCosts.compare(
-			() -> WholeKitWinners.melee(owned, ids, priced, lv, goal, true, active, scenario, limit, buying && limit > 0, p, fixed, true, restoreBoost),
-			". Try a smaller budget.",
-			scenario.prayer(),
-			(title, kit) ->
-			{
-				var plan = kit.plan;
-				var weapon = plan.result.gear.get(0);
-				meleeCosts.add(title, weapon.entry.name, plan.result.xp, plan.result.style.name, kit.upkeep, "", plan.cost, kit.prayerMinutes, () ->
-					previewSwap(new Option(weapon, plan.cost, plan.result, true, plan.purchases), base)
-				);
-			}
-		);
-	}
-
-	private void showEstimated(Result result)
-	{
-		meleeCosts.show(!otherMode() && !wornView() && result != null && supplyPrices != null);
-		if (!otherMode())
-		{
-			dash.statsTip(null);
-		}
-		if (!otherMode())
-		{
-			dash.estimate(result == null ? null : result.xp, result == null ? " " : Dashboard.stats(result.maxHit, result.accuracy, result.dps));
-		}
-	}
-
-	private String futureNotice(Result result)
-	{
-		return result != null && result.gear.stream().anyMatch(g -> questLocks.containsKey(g.entry.id) || (levels != null && !levels.permits(g.entry)))
-			? Text.of("future-setup-unlocks")
-			: "";
-	}
+	// Time to the goal and what it costs
 
 	private void refreshGearTime()
 	{
@@ -1487,6 +1875,23 @@ class TrainingPanel extends PluginPanel
 		refreshComparison(visible, known);
 		refreshSession();
 		refreshUpkeep();
+	}
+
+	/** The kit on screen: a previewed swap, or the suggestion itself. */
+	private Result shown()
+	{
+		return selectedSwap == null ? displayed : selectedSwap.result;
+	}
+
+	private boolean xpKnown()
+	{
+		return liveXp != null;
+	}
+
+	/** In the skill being trained, or -1. */
+	private int xp()
+	{
+		return liveXp != null && liveXp.length > goal().ordinal() ? liveXp[goal().ordinal()] : -1;
 	}
 
 	/** Your real rate, with the session behind it. */
@@ -1525,84 +1930,40 @@ class TrainingPanel extends PluginPanel
 		refreshSession();
 	}
 
-	void updateSupplyPrices(TrainingUpkeep.Prices prices)
+	private void refreshComparison(Result visible, boolean known)
 	{
-		if (supplyPrices == null || !supplyPrices.same(prices))
+		long cost = selectedSwap != null ? TrainingComparison.totalCost(previewPurchases(selectedSwap)) : budgetView() && dash.budget != 0 ? affordableCost : 0;
+		if (best == null || visible == null || (selectedSwap == null && ownedView() && cost == 0 && Math.abs(visible.xp - best.xp) < 1e-7))
 		{
-			meleeCosts.clear();
+			gear.noComparison();
+			return;
 		}
-		supplyPrices = prices;
-		refreshUpkeep();
-		meleeCosts.show(!otherMode() && !wornView() && displayed != null && supplyPrices != null);
-	}
-
-	/** The kit on screen: a previewed swap, or the suggestion itself. */
-	private Result shown()
-	{
-		return selectedSwap == null ? displayed : selectedSwap.result;
-	}
-
-	private boolean xpKnown()
-	{
-		return liveXp != null;
-	}
-
-	/** In the skill being trained, or -1. */
-	private int xp()
-	{
-		return liveXp != null && liveXp.length > goal().ordinal() ? liveXp[goal().ordinal()] : -1;
-	}
-
-	/** One every five minutes. */
-	private static final double COMBAT_DOSES = 12;
-
-	private boolean divine()
-	{
-		return potionType.getSelectedIndex() == 0;
-	}
-
-	private double potionCost(TrainingUpkeep.Prices p)
-	{
-		return potion.isSelected() ? TrainingUpkeep.doses(divine() ? p.divine : p.superCombat, COMBAT_DOSES) : 0;
-	}
-
-	private int blessing(Result kit)
-	{
-		return GearCatalog.fuel(kit.gear.get(0).entry) != 0
-			? 0
-			: blessingPrayer(wornView() && selectedSwap == null ? snapshot.ammo : bestBlessing(snapshot.owned(), 0));
-	}
-
-	private boolean restoreBoost(Result kit)
-	{
-		return PrayerSupply.inventoryBoost(snapshot.inventory) || kit.gear.stream().anyMatch(g -> PrayerSupply.equippedBoost(g.entry.id));
-	}
-
-	private Upkeep upkeep(Result kit)
-	{
-		if (kit == null || supplyPrices == null)
-		{
-			return null;
-		}
-		double active = uptime();
-		return new Upkeep(
-			TrainingResources.melee(kit, active, potion.isSelected(), divine(), COMBAT_DOSES),
-			potionCost(supplyPrices) + TrainingUpkeep.melee(kit, supplyPrices, active),
-			supplyPrices.weaponPrices(),
-			levels == null ? 0 : levels.get("prayer"),
-			PrayerSustain.meleeDrain(scenario()),
-			kit.gear
-				.stream()
-				.mapToInt(g -> g.prayer)
-				.sum() + blessing(kit),
-			restoreBoost(kit)
+		var buys = selectedSwap != null ? previewPurchases(selectedSwap) : budgetView() ? affordablePurchases : List.<Quote>of();
+		gear.compare(
+			best.xp,
+			visible.xp,
+			cost,
+			known ? remaining(xp(), Ui.integer(target)) : -1,
+			(selectedSwap != null && selectedSwap.reward ? "Reward acquisition excluded<br>" : "") +
+				(cost > dash.budget ? "Preview exceeds budget<br>" : "") +
+				(cost == 0 ? "" : !snapshot.bankScanned ? "Bank ownership unconfirmed<br>" : snapshot.rememberedBank ? "Based on your saved bank<br>" : ""),
+			"<br>" +
+				snapshot.bankLabel() +
+				buys
+					.stream()
+					.map(q -> "<br>" + q.gear.entry.name + ": " + rate(q.price) + " GP")
+					.collect(Collectors.joining())
 		);
 	}
 
-	private double running(Result kit)
+	private List<Quote> previewPurchases(Option option)
 	{
-		var u = upkeep(kit);
-		return u == null ? Double.NaN : u.total();
+		return option.fullSetup ? option.purchases : TrainingComparison.swapPurchases(option, budgetView() ? affordablePurchases : List.of());
+	}
+
+	private String rate(double n)
+	{
+		return String.format(Locale.US, "%,.0f", n);
 	}
 
 	private void refreshUpkeep()
@@ -1630,417 +1991,93 @@ class TrainingPanel extends PluginPanel
 		dash.upkeep(upkeep, kit == null ? Double.NaN : kit.xp, projection, snapshot::carriedCount);
 	}
 
-	private List<Quote> previewPurchases(Option option)
-	{
-		return option.fullSetup ? option.purchases : TrainingComparison.swapPurchases(option, budgetView() ? affordablePurchases : List.of());
-	}
+	/** One every five minutes. */
+	private static final double COMBAT_DOSES = 12;
 
-	private void refreshComparison(Result visible, boolean known)
+	private Upkeep upkeep(Result kit)
 	{
-		long cost = selectedSwap != null ? TrainingComparison.totalCost(previewPurchases(selectedSwap)) : budgetView() && dash.budget != 0 ? affordableCost : 0;
-		if (best == null || visible == null || (selectedSwap == null && ownedView() && cost == 0 && Math.abs(visible.xp - best.xp) < 1e-7))
+		if (kit == null || supplyPrices == null)
 		{
-			gear.noComparison();
-			return;
+			return null;
 		}
-		var buys = selectedSwap != null ? previewPurchases(selectedSwap) : budgetView() ? affordablePurchases : List.<Quote>of();
-		gear.compare(
-			best.xp,
-			visible.xp,
-			cost,
-			known ? remaining(xp(), Ui.integer(target)) : -1,
-			(selectedSwap != null && selectedSwap.reward ? "Reward acquisition excluded<br>" : "") +
-				(cost > dash.budget ? "Preview exceeds budget<br>" : "") +
-				(cost == 0 ? "" : !snapshot.bankScanned ? "Bank ownership unconfirmed<br>" : snapshot.rememberedBank ? "Based on your saved bank<br>" : ""),
-			"<br>" +
-				snapshot.bankLabel() +
-				buys
-					.stream()
-					.map(q -> "<br>" + q.gear.entry.name + ": " + rate(q.price) + " GP")
-					.collect(Collectors.joining())
+		double active = uptime();
+		return new Upkeep(
+			TrainingResources.melee(kit, active, potion.isSelected(), divine(), COMBAT_DOSES),
+			potionCost(supplyPrices) + TrainingUpkeep.melee(kit, supplyPrices, active),
+			supplyPrices.weaponPrices(),
+			levels == null ? 0 : levels.get("prayer"),
+			PrayerSustain.meleeDrain(scenario()),
+			kit.gear
+				.stream()
+				.mapToInt(g -> g.prayer)
+				.sum() + blessing(kit),
+			restoreBoost(kit)
 		);
 	}
 
-	private void fetchPrices()
+	private boolean divine()
 	{
-		if (levels == null || pricesPending)
+		return potionType.getSelectedIndex() == 0;
+	}
+
+	private double potionCost(TrainingUpkeep.Prices p)
+	{
+		return potion.isSelected() ? TrainingUpkeep.doses(divine() ? p.divine : p.superCombat, COMBAT_DOSES) : 0;
+	}
+
+	private int blessing(Result kit)
+	{
+		return GearCatalog.fuel(kit.gear.get(0).entry) != 0
+			? 0
+			: blessingPrayer(wornView() && selectedSwap == null ? snapshot.ammo : bestBlessing(snapshot.owned(), 0));
+	}
+
+	private boolean restoreBoost(Result kit)
+	{
+		return PrayerSupply.inventoryBoost(snapshot.inventory) || kit.gear.stream().anyMatch(g -> PrayerSupply.equippedBoost(g.entry.id));
+	}
+
+	private double running(Result kit)
+	{
+		var u = upkeep(kit);
+		return u == null ? Double.NaN : u.total();
+	}
+
+	private void compareMeleeEconomics()
+	{
+		if (otherMode() || wornView() || displayed == null || levels == null || supplyPrices == null)
 		{
 			return;
 		}
-		pricesPending = true;
-		requestPrices.run();
-	}
-
-	private void budgetChanged()
-	{
-		if (inspectedSlot != null)
-		{
-			budgetRestoreSlot = inspectedSlot;
-		}
-		else if (pendingSlot != null)
-		{
-			budgetRestoreSlot = pendingSlot;
-		}
-		// Budget edits select the affordable setup so the visible grid updates.
-		dash.show(View.AFFORDABLE);
-		forgetUpgrades();
-		scheduleBudget();
-		savePreferences();
-	}
-
-	private void restoreBudgetSlot()
-	{
-		var slot = budgetRestoreSlot;
-		budgetRestoreSlot = null;
-		if (slot != null && displayed != null)
-		{
-			inspectSlot(slot, false);
-		}
-	}
-
-	private void scheduleBudget()
-	{
-		meleeCosts.clear();
-		budgetWanted = true;
-		preload.refresh();
-		refreshBudgetSoon();
-		showUpgrades();
-	}
-
-	private void showUpgrades()
-	{
-		if (!otherMode() && levels != null)
-		{
-			dash.upgrades(results.lookup(budgetQuery(goal(), questGear.isSelected()), Long.MAX_VALUE));
-		}
-	}
-
-	/** At once when the answer is known; otherwise wait until the slider rests. */
-	private void refreshBudgetSoon()
-	{
-		if (best != null && (dash.budget == 0 || (!quotes.isEmpty() && results.lookup(budgetQuery(goal(), questGear.isSelected()), dash.budget) != null)))
-		{
-			budgetRefresh.stop();
-			refreshBudgetPreview();
-		}
-		else
-		{
-			if (budgetView() && affordable == null)
+		final var lv = levels;
+		final var goal = goal();
+		final var scenario = scenario();
+		final double active = uptime();
+		final boolean buying = budgetView();
+		final long limit = buying ? dash.budget : 0;
+		final var owned = buying ? budgetCandidates() : candidates;
+		final var ids = dash.pins.with(snapshot.owned(), "melee");
+		final var priced = buying ? quotes : List.<Quote>of();
+		final var p = supplyPrices;
+		final var base = displayed;
+		final boolean restoreBoost = PrayerSupply.inventoryBoost(snapshot.inventory);
+		final double fixed = potionCost(p);
+		meleeCosts.compare(
+			() -> WholeKitWinners.melee(owned, ids, priced, lv, goal, true, active, scenario, limit, buying && limit > 0, p, fixed, true, restoreBoost),
+			". Try a smaller budget.",
+			scenario.prayer(),
+			(title, kit) ->
 			{
-				renderView();
-			}
-			budgetRefresh.restart();
-		}
-	}
-
-	private Skill goal()
-	{
-		return (Skill) skill.getSelectedItem();
-	}
-
-	private Boost scenario()
-	{
-		return (Boost) boost.getSelectedItem();
-	}
-
-	private double uptime()
-	{
-		return Ui.number(uptime) / 100;
-	}
-
-	private MeleeQuery ownedQuery(Skill goal)
-	{
-		return CrabOptimizer.ownedQuery(candidates, levels, goal, true, scenario());
-	}
-
-	private final Map<List<?>, MeleeQuery> queries = new HashMap<>();
-
-	private MeleeQuery budgetQuery(Skill goal, boolean quest)
-	{
-		// Comparing whole shops takes longer than drawing the answer, so recent queries are kept.
-		if (queries.size() > 12)
-		{
-			queries.clear();
-		}
-		return queries.computeIfAbsent(List.of(goal, quest, uptime(), scenario(), levels, candidates, futureOwned, allQuotes, questLocks, searchOwned()), k ->
-			new MeleeQuery(budgetCandidates(quest), searchOwned(), filteredQuotes(allQuotes, quest), levels, goal, true, uptime(), scenario(), true)
-		);
-	}
-
-	/** What's one click away, nearest first: this style, the same with the quest option changed, then the others. */
-	private List<ResultCache.Query<?>> usefulSearches()
-	{
-		var out = new ArrayList<ResultCache.Query<?>>();
-		if (levels == null)
-		{
-			return out;
-		}
-		if (allQuotes.isEmpty() && !pricesAsked)
-		{
-			pricesAsked = true;
-			fetchPrices();
-		}
-		boolean quest = questGear.isSelected();
-		for (boolean option : new boolean[] { quest, !quest })
-		{
-			addSearches(out, goal(), otherMode(), option);
-		}
-		for (boolean option : new boolean[] { quest, !quest })
-		{
-			for (var other : Skill.values())
-			{
-				if (other != goal())
-				{
-					addSearches(out, other, other == Skill.RANGED || other == Skill.MAGIC, option);
-				}
-			}
-		}
-		return out;
-	}
-
-	private void addSearches(List<ResultCache.Query<?>> out, Skill goal, boolean style, boolean quest)
-	{
-		if (style)
-		{
-			out.addAll(
-				otherStyle.searches(goal == Skill.RANGED || (goal == Skill.DEFENCE && defenceMethod.getSelectedIndex() == 1), goal == Skill.DEFENCE, quest)
-			);
-		}
-		else if (!candidates.isEmpty())
-		{
-			out.add(ownedQuery(goal));
-			if (!allQuotes.isEmpty())
-			{
-				out.add(budgetQuery(goal, quest));
-			}
-		}
-	}
-
-	boolean preloading()
-	{
-		return preload.active();
-	}
-
-	int preloaded()
-	{
-		return results.size();
-	}
-
-	private void showPreloaded()
-	{
-		if (otherMode())
-		{
-			otherStyle.showPreloaded();
-			return;
-		}
-		showUpgrades();
-		if (search.active() || autoSearch.isRunning())
-		{
-			if (results.lookup(ownedQuery(goal()), 0) != null)
-			{
-				autoSearch.stop();
-				runSearch();
-			}
-		}
-		else if (budgetWanted && (setSearch.active() || budgetRefresh.isRunning()))
-		{
-			if (results.lookup(budgetQuery(goal(), questGear.isSelected()), dash.budget) != null)
-			{
-				setSearch.cancel();
-				refreshBudgetSoon();
-			}
-		}
-	}
-
-	private void refreshBudgetPreview()
-	{
-		if (otherMode())
-		{
-			return;
-		}
-		if (best == null || !budgetWanted)
-		{
-			return;
-		}
-		if (dash.budget == 0)
-		{
-			renderView();
-			restoreBudgetSlot();
-			return;
-		}
-		if (quotes.isEmpty())
-		{
-			fetchPrices();
-			return;
-		}
-		if (!setSearch.active())
-		{
-			runSets();
-		}
-	}
-
-	private void clearUpgrades()
-	{
-		boolean wasPreview = selectedSwap != null;
-		forgetUpgrades();
-		if (budgetView() || wasPreview)
-		{
-			renderView();
-		}
-	}
-
-	private void forgetUpgrades()
-	{
-		setSearch.cancel();
-		clearSlot();
-		problem = "";
-		affordable = null;
-		affordableCost = 0;
-		affordablePurchases = List.of();
-		cachedWeaponPlans = null;
-	}
-
-	private void runSearch()
-	{
-		if (otherMode())
-		{
-			return;
-		}
-		cancelSearch();
-		best = null;
-		clearUpgrades();
-		if (wornView())
-		{
-			renderView();
-		}
-		else if (pinPreview == null)
-		{
-			displayed = null;
-			showGear(null, List.of(), false);
-			dash.estimate(null, "Calculating…");
-		}
-		if (levels == null || candidates.isEmpty())
-		{
-			return;
-		}
-		var query = ownedQuery(goal());
-		var known = results.lookup(query, 0);
-		if (known != null)
-		{
-			showOwned(known);
-			return;
-		}
-		search.start(
-			() -> query.calculate(0),
-			() -> {},
-			found ->
-			{
-				results.remember(query, found);
-				showOwned(found);
-			},
-			ex -> problem("Unable to calculate this setup.")
-		);
-	}
-
-	private void showOwned(SearchResult found)
-	{
-		var ranked = CrabOptimizer.rank(found, levels, goal(), uptime(), scenario());
-		best = ranked.isEmpty() ? null : ranked.get(0);
-		if (best == null)
-		{
-			problem("No weapon here trains this skill at your levels.");
-			return;
-		}
-		forgetUpgrades();
-		renderView();
-		showUpgrades();
-		if (budgetWanted)
-		{
-			refreshBudgetSoon();
-		}
-	}
-
-	private void runSets()
-	{
-		if (best == null)
-		{
-			return;
-		}
-		budgetRefresh.stop();
-		budgetWanted = true;
-		forgetUpgrades();
-		if (dash.budget == 0 || quotes.isEmpty())
-		{
-			renderView();
-			if (dash.budget != 0)
-			{
-				fetchPrices();
-			}
-			return;
-		}
-		long limit = dash.budget;
-		var query = budgetQuery(goal(), questGear.isSelected());
-		var known = results.lookup(query, limit);
-		if (known != null)
-		{
-			showSets(known.at(limit));
-			restoreBudgetSlot();
-			return;
-		}
-		renderView();
-		setSearch.start(
-			() -> query.calculate(limit),
-			() -> {},
-			found ->
-			{
-				results.remember(query, found);
-				showSets(found);
-				restoreBudgetSlot();
-			},
-			ex ->
-			{
-				problem(ex instanceof IllegalStateException ? ex.getMessage() : "Unable to calculate this setup.");
-				restoreBudgetSlot();
+				var plan = kit.plan;
+				var weapon = plan.result.gear.get(0);
+				meleeCosts.add(title, weapon.entry.name, plan.result.xp, plan.result.style.name, kit.upkeep, "", plan.cost, kit.prayerMinutes, () ->
+					previewSwap(new Option(weapon, plan.cost, plan.result, true, plan.purchases), base)
+				);
 			}
 		);
 	}
 
-	private void showSets(SearchResult found)
-	{
-		cachedWeaponPlans = found.weapons;
-		if (found.frontier.isEmpty())
-		{
-			problem("No setup fits this budget.");
-			return;
-		}
-		var fastest = found.frontier.get(found.frontier.size() - 1);
-		affordable = fastest.result;
-		affordableCost = fastest.cost;
-		affordablePurchases = fastest.purchases;
-		if (budgetView())
-		{
-			clearSlot();
-			renderView();
-		}
-	}
-
-	private void invalidateSearch()
-	{
-		if (otherMode())
-		{
-			cancelSearch();
-			best = null;
-			displayed = null;
-			return;
-		}
-		cancelSearch();
-		best = null;
-		displayed = null;
-		showGear(null, List.of(), false);
-		dash.estimate(null, " ");
-		clearUpgrades();
-		renderView();
-	}
+	// Logging out and closing
 
 	void resetSession()
 	{
@@ -2075,30 +2112,13 @@ class TrainingPanel extends PluginPanel
 		updateEquipment(List.of(), null, "Log in to scan equipment.");
 	}
 
-	void updateXp(int[] xp)
+	void dispose()
 	{
-		liveXp = xp == null ? null : xp.clone();
-		if (liveXp == null)
-		{
-			clearSample();
-		}
-		else if (liveXp.length > goal().ordinal())
-		{
-			session.sample(liveXp[goal().ordinal()], System.nanoTime());
-			if (session.started() && !sessionTimer.isRunning())
-			{
-				sessionTimer.start();
-			}
-			else if (!session.started())
-			{
-				sessionTimer.stop();
-			}
-		}
-		refreshGearTime();
-	}
-
-	private String rate(double n)
-	{
-		return String.format(Locale.US, "%,.0f", n);
+		equipmentGrid.stopHints();
+		otherStyle.cancel();
+		preload.stop();
+		sourceNoticeTimer.stop();
+		clearSample();
+		cancelSearch();
 	}
 }
