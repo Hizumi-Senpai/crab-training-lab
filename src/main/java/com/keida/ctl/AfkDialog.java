@@ -13,15 +13,11 @@ final class AfkDialog {
         if(profiles.isEmpty()){JOptionPane.showMessageDialog(parent,"No legal modeled setup for this scenario.");return;}
         var panel=new JPanel();Ui.column(panel);
         panel.add(new JLabel(Text.of("experimental-compare-interruption")));
-        var reset=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
-        var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
-        var target=new JSpinner(new SpinnerNumberModel(5.0,0.0,10.0,.5));
-        var other=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
-        var confirmed=new JCheckBox("I have checked health, durability and other limits");
-        panel.add(new JLabel("Assumed minutes until crab relocation"));panel.add(reset);
-        panel.add(new JLabel(Text.of("starting-prayer-points")));panel.add(points);
-        panel.add(new JLabel("Desired uninterrupted minutes"));panel.add(target);
-        panel.add(confirmed);panel.add(new JLabel("Minutes until other intervention (enter estimate)"));panel.add(other);
+        var reset=Ui.ask(panel,"Assumed minutes until crab relocation",Ui.decimal(10,0,10,.5));
+        var points=Ui.ask(panel,Text.of("starting-prayer-points"),new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1)));
+        var target=Ui.ask(panel,"Desired uninterrupted minutes",Ui.decimal(5,0,10,.5));
+        var confirmed=new JCheckBox("I have checked health, durability and other limits");panel.add(confirmed);
+        var other=Ui.ask(panel,"Minutes until other intervention (enter estimate)",Ui.decimal(10,0,10,.5));
         var inputs=new LinkedHashMap<String,JSpinner>();
         for(var profile:profiles)for(var line:profile.ledger.readyLines()){
             if(inputs.containsKey(line.key))continue;
@@ -35,11 +31,10 @@ final class AfkDialog {
         var output=new JTextArea(12,36);Ui.readOnly(output);
         panel.add(new JScrollPane(output));
         Runnable refresh=()->{
-            var quantities=new HashMap<String,Long>();inputs.forEach((key,spin)->quantities.put(key,((Number)spin.getValue()).longValue()));
-            var in=new AfkTraining.Inputs(((Number)reset.getValue()).doubleValue(),((Number)points.getValue()).intValue(),
-                ((Number)other.getValue()).doubleValue(),confirmed.isSelected(),quantities);
+            var quantities=new HashMap<String,Long>();inputs.forEach((key,spin)->quantities.put(key,Ui.amount(spin)));
+            var in=new AfkTraining.Inputs(Ui.number(reset),Ui.integer(points),Ui.number(other),confirmed.isSelected(),quantities);
             var results=new ArrayList<AfkTraining.Result>();profiles.forEach(p->results.add(AfkTraining.evaluate(p,in)));
-            output.setText(describe(results,((Number)target.getValue()).doubleValue()));output.setCaretPosition(0);
+            output.setText(describe(results,Ui.number(target)));output.setCaretPosition(0);
         };
         ChangeListener change=e->refresh.run();
         for(var spin:List.of(reset,points,target,other))spin.addChangeListener(change);

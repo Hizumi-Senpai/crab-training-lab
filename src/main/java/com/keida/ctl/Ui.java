@@ -2,10 +2,9 @@ package com.keida.ctl;
 
 import java.awt.*;
 import java.util.Locale;
-import java.util.Optional;
-import java.util.concurrent.*;
-import java.util.function.BiConsumer;
 import javax.swing.*;
+import javax.swing.event.*;
+import javax.swing.text.JTextComponent;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.ColorScheme;
 
@@ -69,25 +68,17 @@ final class Ui {
             if(row.getLayout() instanceof BoxLayout)alignLeft(row);
         }
     }
-    /** Fill a panel with the winners of a finished whole-kit comparison. */
-    static <W> void comparison(JPanel results,SwingWorker<WholeKitWinners<W>,?> task,String advice,String scope,boolean prayer,BiConsumer<String,Optional<W>> add){
-        try{
-            var result=task.get();
-            if(!result.complete)results.add(new JLabel("<html>Comparison stopped: "+result.limitReason+advice+"</html>"));
-            else if(result.empty)results.add(new JLabel("No supported positive-XP kits."));
-            else{
-                results.add(new JLabel("<html><b>Best eligible modeled kits</b><br>"+scope+"</html>"));
-                add.accept("Maximum XP",result.best(TrainingEconomics.Order.XP));
-                add.accept("Lowest known GP/hr",result.best(TrainingEconomics.Order.UPKEEP));
-                add.accept("Lowest known GP/1m XP",result.best(TrainingEconomics.Order.GP_PER_XP));
-                if(prayer)add.accept("Longest prayer duration",result.longestPrayer());
-            }
-        }catch(CancellationException|InterruptedException|ExecutionException ex){results.add(new JLabel(problem(ex,"Comparison failed.")));}
-        results.revalidate();results.repaint();
-    }
-    /** What to show when a search did not finish. */
-    static String problem(Exception ex,String failed){
-        if(ex instanceof InterruptedException){Thread.currentThread().interrupt();return "Interrupted.";}
-        return ex instanceof CancellationException?"Cancelled.":failed;
+    /** A labelled input in a form. */
+    static <C extends JComponent> C ask(JPanel form,String label,C input){form.add(new JLabel(label));form.add(input);return input;}
+    static JSpinner decimal(double value,double least,double most,double step){return new JSpinner(new SpinnerNumberModel(value,least,most,step));}
+    static double number(JSpinner field){return ((Number)field.getValue()).doubleValue();}
+    static int integer(JSpinner field){return ((Number)field.getValue()).intValue();}
+    static long amount(JSpinner field){return ((Number)field.getValue()).longValue();}
+    static void onEdit(JTextComponent text,Runnable changed){
+        text.getDocument().addDocumentListener(new DocumentListener(){
+            @Override public void insertUpdate(DocumentEvent e){changed.run();}
+            @Override public void removeUpdate(DocumentEvent e){changed.run();}
+            @Override public void changedUpdate(DocumentEvent e){changed.run();}
+        });
     }
 }

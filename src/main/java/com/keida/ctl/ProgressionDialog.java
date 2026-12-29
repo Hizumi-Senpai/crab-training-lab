@@ -1,8 +1,7 @@
 package com.keida.ctl;
 
 import com.keida.ctl.ProgressionPreview.Result;
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.Component;
 import java.util.*;
 import javax.swing.*;
 
@@ -23,28 +22,12 @@ final class ProgressionDialog {
         var loaded=new JTextArea(3,32);
         input.add(new JLabel(Text.of("optional-prepaid-loaded")));
         input.add(new JScrollPane(loaded));
-        var scroll=new JScrollPane(input);scroll.setPreferredSize(new Dimension(540,440));
-        if(SessionDialogs.confirm(parent,scroll,"Training progression preview",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
-                final Map<Integer,Double> charges;
+        if(!SessionDialogs.ask(parent,input,"Training progression preview",540,440))return;
+        final Map<Integer,Double> charges;
         try{charges=PrepaidCharges.parse(loaded.getText());}
         catch(IllegalArgumentException ex){JOptionPane.showMessageDialog(parent,"Unsupported, duplicate or invalid charge entry.");return;}
-        long budget=((Number)cash.getValue()).longValue();boolean purchases=buy.isSelected(),carried=credit.isSelected(),resale=sell.isSelected();
-        var dialog=new JDialog(SwingUtilities.getWindowAncestor(parent),"Training progression preview",Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        var text=new JTextArea("Calculating modeled routes…",18,52);Ui.readOnly(text);
-        var button=new JButton("Close");
-        dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(button,BorderLayout.SOUTH);
-        var worker=new SwingWorker<Result,Void>(){
-            protected Result doInBackground(){return calculation.run(budget,purchases,carried,resale,charges);}
-            protected void done(){
-                if(!dialog.isDisplayable())return;
-                try{text.setText(describe(get()));text.setCaretPosition(0);}
-                catch(java.util.concurrent.CancellationException|InterruptedException|java.util.concurrent.ExecutionException e){text.setText(Ui.problem(e,Text.of("unable-calculate-check")));}
-            }
-        };
-        button.addActionListener(e->dialog.dispose());
-        dialog.addWindowListener(new WindowAdapter(){@Override public void windowClosed(WindowEvent e){worker.cancel(true);}});
-        dialog.pack();dialog.setLocationRelativeTo(parent);worker.execute();SessionDialogs.show(parent,dialog,()->worker.cancel(true));
+        long budget=Ui.amount(cash);boolean purchases=buy.isSelected(),carried=credit.isSelected(),resale=sell.isSelected();
+        SessionDialogs.results(parent,"Training progression preview","Calculating modeled routes…",Text.of("unable-calculate-check"),()->describe(calculation.run(budget,purchases,carried,resale,charges)));
     }
     static String describe(Result result){
         var b=new StringBuilder(Text.of("experimental-snapshot-preview"));

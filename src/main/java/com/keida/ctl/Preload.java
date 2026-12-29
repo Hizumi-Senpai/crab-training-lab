@@ -40,19 +40,12 @@ final class Preload {
     private static long range(ResultCache.Query<?> query){return query.purchases()?Long.MAX_VALUE:0;}
     private <T extends ResultCache.Entry> void start(ResultCache.Query<T> query){
         running=query;
-        worker.start(new SwingWorker<>(){
-            T result;
-            @Override protected ResultCache.Entry doInBackground(){
-                var thread=Thread.currentThread();int normal=thread.getPriority();
-                thread.setPriority(Thread.MIN_PRIORITY);
-                try{return result=query.calculate(range(query));}finally{thread.setPriority(normal);}
-            }
-            @Override protected void done(){
-                if(!worker.finish(this))return;
-                // Without a result (too large for one search), each budget is searched when chosen.
-                if(result!=null)cache.remember(query,result);
-                ready.run();next();
-            }
-        });
+        worker.start(()->{
+            var thread=Thread.currentThread();int normal=thread.getPriority();
+            thread.setPriority(Thread.MIN_PRIORITY);
+            try{return query.calculate(range(query));}finally{thread.setPriority(normal);}
+        },()->{},found->{cache.remember(query,found);ready.run();next();},
+            // Too large for one search: each budget is searched when it's chosen.
+            failed->{ready.run();next();});
     }
 }

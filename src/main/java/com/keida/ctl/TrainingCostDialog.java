@@ -1,7 +1,6 @@
 package com.keida.ctl;
 
 import javax.swing.*;
-import javax.swing.event.*;
 import java.awt.Component;
 import java.util.Locale;
 
@@ -51,13 +50,13 @@ final class TrainingCostDialog {
             try{
                 var entered=TrainingCashflow.parseSales(sales.getText());
                 long sale=0,fees=0;for(var s:entered){sale=Math.addExact(sale,s.price);fees=Math.addExact(fees,TrainingCashflow.geFee(s.price,s.exempt));}
-                long count=((Number)doses.getValue()).longValue(),hits=((Number)attacks.getValue()).longValue();
+                long count=Ui.amount(doses),hits=Ui.amount(attacks);
                 double prayerHours=drain==0?Double.POSITIVE_INFINITY:PrayerSupply.hoursFromFullDoses(points,drain,bonus,restoreBoost,count);
                 double fuelHours=TrainingCashflow.attackHours(hits,ticks,uptime);
                 double first=TrainingCashflow.firstKnownLimit(prayerHours,fuelHours);
                 String text="<html>Gross assumed resale: "+gp(sale)+"<br>GE fees: "+gp(fees)+"<br>Net assumed resale: "+gp(sale-fees);
                 if(xpLeft>=0&&capital!=Long.MAX_VALUE){
-                    var flow=TrainingCashflow.project(xpLeft,xp,upkeep,capital,entered,((Number)prepaid.getValue()).longValue());
+                    var flow=TrainingCashflow.project(xpLeft,xp,upkeep,capital,entered,Ui.amount(prepaid));
                     text+="<br>Time to goal: "+time(flow.hours)+"<br>Replacement consumption: "+gp(flow.consumption)+
                         "<br>Capital + replacement consumption: "+gp(flow.grossCash)+"<br>Net before credit, after sales: "+gp(flow.netCash)+
                         "<br>Future cash estimate before sales: "+gp(flow.remainingCash)+
@@ -71,7 +70,7 @@ final class TrainingCostDialog {
                 StringBuilder supply=new StringBuilder("<html>");
                 double duration=xpLeft>=0&&Double.isFinite(xp)&&xp>0?xpLeft/xp:Double.NaN;
                 for(var line:ledger.lines()){
-                    long balance=((Number)resourceInputs.get(line.key).getValue()).longValue();
+                    long balance=Ui.amount(resourceInputs.get(line.key));
                     supply.append(line.label).append(line.physical?" (replacement stock): ":" (loaded): ").append(time(ledger.hours(line,balance)));
                     double needed=ledger.required(line,duration);
                     if(Double.isFinite(needed))supply.append(" · goal ").append(String.format(Locale.US,"%,.0f",needed));
@@ -82,11 +81,7 @@ final class TrainingCostDialog {
             }catch(IllegalArgumentException|ArithmeticException e){result.setText(Text.of("invalid-sale-price"));}
         };
         doses.addChangeListener(e->refresh.run());prepaid.addChangeListener(e->refresh.run());attacks.addChangeListener(e->refresh.run());
-        sales.getDocument().addDocumentListener(new DocumentListener(){
-            public void insertUpdate(DocumentEvent e){refresh.run();}
-            public void removeUpdate(DocumentEvent e){refresh.run();}
-            public void changedUpdate(DocumentEvent e){refresh.run();}
-        });
+        Ui.onEdit(sales,refresh);
         resourceInputs.values().forEach(input->input.addChangeListener(e->refresh.run()));
         refresh.run();
         var scroll=new JScrollPane(panel);scroll.setPreferredSize(new java.awt.Dimension(420,580));

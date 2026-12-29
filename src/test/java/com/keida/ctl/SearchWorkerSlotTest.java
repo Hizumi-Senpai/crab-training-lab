@@ -1,67 +1,41 @@
 package com.keida.ctl;
 
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
-import javax.swing.*;
-import org.junit.Test;
 import static org.junit.Assert.*;
 
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import javax.swing.SwingUtilities;
+import org.junit.Test;
+
 public class SearchWorkerSlotTest {
-    @Test public void cancelledAndReplacedTasksCannotPublishOrClearCurrent() throws Exception {
-        var slot=new SearchWorkerSlot<Integer>();
-        var firstStarted=new CountDownLatch(1);
-        var firstDone=new CountDownLatch(1);
-        var secondDone=new CountDownLatch(1);
-        var firstRelease=new CountDownLatch(1);
-        var secondRelease=new CountDownLatch(1);
-        var published=new AtomicInteger();
-        var first=new SwingWorker<Integer,Void>(){
-            protected Integer doInBackground() throws Exception {firstStarted.countDown();firstRelease.await();return 1;}
-            protected void done(){if(slot.finish(this))published.addAndGet(100);firstDone.countDown();}
-        };
-        var second=new SwingWorker<Integer,Void>(){
-            protected Integer doInBackground() throws Exception {secondRelease.await();return 2;}
-            protected void done(){if(slot.finish(this))published.incrementAndGet();secondDone.countDown();}
-        };
-        try {
-            SwingUtilities.invokeAndWait(()->{slot.start(first);assertTrue(slot.isCurrent(first));});
-            assertTrue(firstStarted.await(5,TimeUnit.SECONDS));
-            SwingUtilities.invokeAndWait(()->{
-                slot.start(second);assertTrue(slot.isCurrent(second));assertFalse(slot.finish(first));
-            });
-            assertTrue(firstDone.await(5,TimeUnit.SECONDS));
-            SwingUtilities.invokeAndWait(()->assertTrue(slot.active()));
-            secondRelease.countDown();
-            assertTrue(secondDone.await(5,TimeUnit.SECONDS));
-            SwingUtilities.invokeAndWait(()->assertFalse(slot.active()));
-            assertEquals(1,published.get());
-        }finally{firstRelease.countDown();secondRelease.countDown();SwingUtilities.invokeAndWait(slot::cancel);}
+    private final SearchWorkerSlot<Integer> slot=new SearchWorkerSlot<>();
+    private final AtomicInteger shown=new AtomicInteger();
+    private final CountDownLatch finished=new CountDownLatch(1);
+
+    private void start(Callable<Integer> work) throws Exception {
+        SwingUtilities.invokeAndWait(()->slot.start(work,shown::incrementAndGet,shown::addAndGet,ex->shown.addAndGet(-100)));
     }
-    @Test public void resetDetachesBeforeCancellationCallback() throws Exception {
-        var slot=new SearchWorkerSlot<Integer>();
+    private void settle() throws Exception {
+        for(int i=0;i<200&&slot.active();i++)Thread.sleep(10);
+        SwingUtilities.invokeAndWait(()->{});
+    }
+    @Test public void aReplacedTaskShowsNothing() throws Exception {
         var started=new CountDownLatch(1);
-        var release=new CountDownLatch(1);
-        var done=new CountDownLatch(1);
-        var published=new AtomicBoolean();
-        var task=new SwingWorker<Integer,Void>(){
-            protected Integer doInBackground() throws Exception {started.countDown();release.await();return 1;}
-            protected void done(){published.set(slot.finish(this));done.countDown();}
-        };
-        try {
-            SwingUtilities.invokeAndWait(()->slot.start(task));
-            assertTrue(started.await(5,TimeUnit.SECONDS));
-            SwingUtilities.invokeAndWait(()->{
-                slot.cancel();slot.cancel();assertFalse(slot.active());assertFalse(slot.isCurrent(task));
-            });
-            assertTrue(done.await(5,TimeUnit.SECONDS));assertFalse(published.get());
-        }finally{release.countDown();SwingUtilities.invokeAndWait(slot::cancel);}
+        start(()->{started.countDown();try{finished.await();}catch(InterruptedException ignored){}return 1000;});
+        assertTrue(started.await(5,TimeUnit.SECONDS));
+        start(()->10);finished.countDown();settle();
+        assertEquals(11,shown.get());assertFalse(slot.active());
     }
-    @Test public void immediateCancellationDoesNotDependOnDoneCallback() throws Exception {
-        var slot=new SearchWorkerSlot<Integer>();
-        SwingUtilities.invokeAndWait(()->{
-            var task=new SwingWorker<Integer,Void>(){protected Integer doInBackground(){return 1;}};
-            slot.start(task);slot.cancel();
-            assertFalse(slot.active());assertFalse(slot.finish(task));
-        });
+    @Test public void aCancelledTaskShowsNothing() throws Exception {
+        start(()->{finished.await();return 1000;});
+        SwingUtilities.invokeAndWait(()->{assertTrue(slot.active());slot.cancel();slot.cancel();assertFalse(slot.active());});
+        finished.countDown();Thread.sleep(50);settle();
+        assertEquals(0,shown.get());
+    }
+    @Test public void aFailureIsReportedOnceWithItsCause() throws Exception {
+        var cause=new AtomicReference<Throwable>();
+        SwingUtilities.invokeAndWait(()->slot.start(()->{throw new IllegalStateException("too large");},shown::incrementAndGet,shown::addAndGet,cause::set));
+        settle();
+        assertEquals("too large",cause.get().getMessage());assertEquals(1,shown.get());
     }
 }

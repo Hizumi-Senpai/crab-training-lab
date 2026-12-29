@@ -1,8 +1,7 @@
 package com.keida.ctl;
 
 import com.keida.ctl.AfkGearSearch.Result;
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.Component;
 import java.util.*;
 import javax.swing.*;
 
@@ -13,44 +12,20 @@ final class AfkGearDialog {
     static void open(Component parent,int prayer,EquipmentSnapshot snapshot,Calculate calculate){
         var panel=new JPanel();Ui.column(panel);
         panel.add(new JLabel(Text.of("experimental-search-afk")+snapshot.bankLabel()+Text.of("currently-legal-gear")));
-        var reset=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
-        var points=new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1));
-        var target=new JSpinner(new SpinnerNumberModel(5.0,.5,10.0,.5));
-        var other=new JSpinner(new SpinnerNumberModel(10.0,0.0,10.0,.5));
-        var budget=Ui.whole(0L,0L,100_000_000_000L,100_000L);
-        panel.add(new JLabel(Text.of("equipment-gp-budget")));panel.add(budget);
-        var confirmed=new JCheckBox("Confirmed other limit for every candidate");
-        panel.add(new JLabel("Minutes until crab relocation (assumed)"));panel.add(reset);
-        panel.add(new JLabel("Starting Prayer points"));panel.add(points);
-        panel.add(new JLabel("Desired uninterrupted minutes"));panel.add(target);
-        panel.add(new JLabel("Health / durability / other limit in minutes"));panel.add(other);panel.add(confirmed);
-        panel.add(new JLabel(Text.of("ready-quantities-one")));
-        var ready=new JTextArea(5,32);panel.add(new JScrollPane(ready));
-        var hint=new JTextArea(observed(snapshot),4,32);Ui.readOnly(hint);
-        panel.add(new JLabel(Text.of("observed-quantities-reference")));panel.add(new JScrollPane(hint));
-        var scroll=new JScrollPane(panel);scroll.setPreferredSize(new Dimension(460,580));
-        if(SessionDialogs.confirm(parent,scroll,"AFK gear search",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
+        var budget=Ui.ask(panel,Text.of("equipment-gp-budget"),Ui.whole(0L,0L,100_000_000_000L,100_000L));
+        var reset=Ui.ask(panel,"Minutes until crab relocation (assumed)",Ui.decimal(10,0,10,.5));
+        var points=Ui.ask(panel,"Starting Prayer points",new JSpinner(new SpinnerNumberModel(Math.max(-1,prayer),-1,99,1)));
+        var target=Ui.ask(panel,"Desired uninterrupted minutes",Ui.decimal(5,.5,10,.5));
+        var other=Ui.ask(panel,"Health / durability / other limit in minutes",Ui.decimal(10,0,10,.5));
+        var confirmed=new JCheckBox("Confirmed other limit for every candidate");panel.add(confirmed);
+        var ready=new JTextArea(5,32);Ui.ask(panel,Text.of("ready-quantities-one"),new JScrollPane(ready));
+        var hint=new JTextArea(observed(snapshot),4,32);Ui.readOnly(hint);Ui.ask(panel,Text.of("observed-quantities-reference"),new JScrollPane(hint));
+        if(!SessionDialogs.ask(parent,panel,"AFK gear search",460,580))return;
         final Map<String,Long> values;
         try{values=parse(ready.getText());}catch(IllegalArgumentException ex){JOptionPane.showMessageDialog(parent,Text.of("invalid-or-duplicate"));return;}
-        var in=new AfkTraining.Inputs(((Number)reset.getValue()).doubleValue(),((Number)points.getValue()).intValue(),
-            ((Number)other.getValue()).doubleValue(),confirmed.isSelected(),values);
-        double goal=((Number)target.getValue()).doubleValue();long cap=((Number)budget.getValue()).longValue();
-        var dialog=new JDialog(SwingUtilities.getWindowAncestor(parent),"AFK gear search",Dialog.ModalityType.APPLICATION_MODAL);
-        var text=new JTextArea("Evaluating bounded equipment combinations…",18,48);
-        Ui.readOnly(text);
-        var close=new JButton("Close");dialog.add(new JScrollPane(text),BorderLayout.CENTER);dialog.add(close,BorderLayout.SOUTH);
-        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        var worker=new SwingWorker<Result,Void>(){
-            protected Result doInBackground(){return calculate.run(in,goal,cap);}
-            protected void done(){
-                if(!dialog.isDisplayable())return;
-                try{text.setText(describe(get()));text.setCaretPosition(0);}
-                catch(java.util.concurrent.CancellationException|InterruptedException|java.util.concurrent.ExecutionException ex){text.setText(Ui.problem(ex,"Search failed; check scenario inputs."));}
-            }
-        };
-        close.addActionListener(e->dialog.dispose());
-        dialog.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){worker.cancel(true);}});
-        dialog.pack();dialog.setLocationRelativeTo(parent);worker.execute();SessionDialogs.show(parent,dialog,()->worker.cancel(true));
+        var in=new AfkTraining.Inputs(Ui.number(reset),Ui.integer(points),Ui.number(other),confirmed.isSelected(),values);
+        double goal=Ui.number(target);long cap=Ui.amount(budget);
+        SessionDialogs.results(parent,"AFK gear search","Evaluating bounded equipment combinations…","Search failed; check scenario inputs.",()->describe(calculate.run(in,goal,cap)));
     }
     static String observed(EquipmentSnapshot snap){
         var lines=new ArrayList<String>();
