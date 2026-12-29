@@ -30,3 +30,6 @@ results. Human review, live QA and data licensing confirmation remain
 outstanding; attribution is bundled. Keep v1.6.0 source and manifest
 untouched unless separately approved. Do not publish secrets, local
 profiles, machine-specific logs or private historical commits.
+
+Fixes and ideas for later, and what was already looked into, are in
+[FUTURE-ADDITIONS.md](FUTURE-ADDITIONS.md).
