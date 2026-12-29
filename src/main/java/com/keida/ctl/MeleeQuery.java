@@ -20,8 +20,8 @@ final class MeleeQuery implements ResultCache.Query<BudgetOptimizer.SearchResult
     private final int hash;
     /** Without prices: the best owned kits. With prices: kits to buy, including future ones. */
     MeleeQuery(List<Gear> owned,Set<Integer> ids,List<Quote> quotes,GearCatalog.Levels levels,Skill skill,boolean shared,double uptime,Boost boost,boolean purchases){
-        this.owned=owned;this.ids=ids;this.quotes=quotes;this.levels=levels;this.skill=skill;this.shared=shared;this.uptime=uptime;this.boost=boost;this.purchases=purchases;
-        key=List.of(gear(owned),ids,prices(quotes),levels.key(),skill,shared,uptime,boost,purchases);
+        this.owned=List.copyOf(owned);this.ids=Set.copyOf(ids);this.quotes=List.copyOf(quotes);this.levels=levels;this.skill=skill;this.shared=shared;this.uptime=uptime;this.boost=boost;this.purchases=purchases;
+        key=List.of(gear(owned),this.ids,prices(quotes),levels.key(),skill,shared,uptime,boost,purchases);
         hash=key.hashCode();
     }
     static Set<List<?>> gear(List<Gear> gear){return gear.stream().map(MeleeQuery::item).collect(Collectors.toSet());}

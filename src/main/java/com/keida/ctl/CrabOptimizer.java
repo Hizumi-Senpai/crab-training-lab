@@ -77,11 +77,10 @@ final class CrabOptimizer {
         return hits==0?0:accuracy>=1?1:-Math.expm1(hits*Math.log1p(-Math.max(0,accuracy)));
     }
 
+    /** The average of the better of two hits from 0 to max, where a 0 still counts as 1. */
     static double bestOfTwo(int max){
-        if(max<=0)return 0;
-        // P(max of two uniform integer rolls = k) = (2k+1)/(max+1)^2.
-        double sum=0;for(int k=0;k<=max;k++)sum+=Math.max(1,k)*(2.0*k+1);
-        return sum/((max+1.0)*(max+1.0));
+        double rolls=max+1.0;
+        return max<=0?0:(max*(4.0*max+5)/6+1/rolls)/rolls;
     }
 
     /** Best owned kit for each weapon, fastest first. */

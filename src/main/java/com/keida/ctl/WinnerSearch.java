@@ -245,7 +245,7 @@ abstract class WinnerSearch<I,W> {
     }
     /** Rounds, so that kits that are really equal count as equal. */
     private static double steady(double v){return Double.isInfinite(v)?v:Math.rint(v*1e6)/1e6;}
-    static boolean near(double a,double b){return a==b||Math.abs(a-b)<=1e-9*Math.max(1,Math.max(Math.abs(a),Math.abs(b)));}
+    static boolean near(double a,double b){return a==b||Double.isFinite(a)&&Double.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.max(Math.abs(a),Math.abs(b)));}
     /** Compare a fully scored kit with the projected winner. */
     static boolean confirms(Goal goal,Best<?> best,double xp,long cost,double upkeep,double minutes){
         var actual=key(goal,xp,cost,Double.isFinite(upkeep)?upkeep:Double.POSITIVE_INFINITY,minutes);
