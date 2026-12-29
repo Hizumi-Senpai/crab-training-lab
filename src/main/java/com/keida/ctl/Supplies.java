@@ -14,7 +14,7 @@ final class Supplies extends JPanel {
     private final JToggleButton[] times=new JToggleButton[HOURS.length];
     private final JLabel title=Ui.label("What to bring",Dashboard.GOLD);
     private final JPanel rows=new JPanel();
-    /** The cost of each part. Shown under More tools. */
+    /** The cost of each part. Shown under Costs. */
     final JLabel breakdown=new JLabel();
     private Upkeep upkeep;
     private IntToLongFunction carried=id->-1;
@@ -33,15 +33,15 @@ final class Supplies extends JPanel {
         }
         Ui.height(pick,22);Ui.column(rows);rows.setOpaque(false);
         add(title);add(Box.createVerticalStrut(4));add(pick);add(Box.createVerticalStrut(4));add(rows);
-        Ui.alignLeft(this);show(null,Double.NaN,null);
+        Ui.alignLeft(this);show(null,Double.NaN,0,null);
     }
     /** 0 is one hour, so that settings saved before this list existed start there. */
     int choice(){return (time+HOURS.length-1)%HOURS.length;}
     void choose(int choice){time=(choice+1)%HOURS.length;times[time].setSelected(true);fill();}
     /** carried is how many the player has on them, or -1 if unknown. */
-    void show(Upkeep next,double toGoal,IntToLongFunction onPlayer){
+    void show(Upkeep next,double toGoal,int level,IntToLongFunction onPlayer){
         upkeep=next;if(onPlayer!=null)carried=onPlayer;
-        setVisible(next!=null);breakdown.setVisible(next!=null);breakdown.setText(next==null?"":next.breakdown(toGoal));
+        setVisible(next!=null);breakdown.setVisible(next!=null);breakdown.setText(next==null?"":next.breakdown(toGoal,level));
         fill();
     }
     private void fill(){

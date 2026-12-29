@@ -208,11 +208,14 @@ Dashboard holds the rate card, the view and the budget for all styles; TrainingP
 ## 2.1 experimental tools removed
 Progression, AFK gear, AFK profiles and Manual casting are gone from this version. Nothing else used them. Their last working code is on the branch `research/experimental-tools`.
 
+## 2.1 settings and costs
+The costs window, training insights, single-item purchase analysis, gear details, the manual DPS calculator, the text guide and `TrainingMethods` are gone, so the older notes above that mention them are history. Their last working code is commit `ea790f2`. `refreshSettings` and `refreshOptions` show an option only when the kit on screen uses it or the user changed it. `EquipmentSnapshot.stored` counts a rune pouch and a quiver as carried.
+
 ## 2.1 one sidebar
 `TrainingPanel` (melee) and `OtherStylePanel` (Ranged and Magic) decide what to show. The shared classes draw it:
 
 - `Dashboard`: XP, GP per hour, view, budget and pins
 - `GearView`: status, `EquipmentGrid`, comparison with the best owned gear, and `ItemList` for the clicked slot
-- `Upkeep`: costs and amounts from one `ResourceLedger`. `Supplies` shows it as "What to bring" and as the breakdown under More tools.
+- `Upkeep`: costs and amounts from one `ResourceLedger`. `Supplies` shows it as "What to bring" and as the breakdown under Costs.
 
 In a ledger, `item` is used from the inventory, `refill` goes into a weapon before training, and `pool` counts the charges.

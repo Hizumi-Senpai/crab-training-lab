@@ -59,6 +59,5 @@ public class LevelCashflowTest {
         var mp=LevelProjection.melee(melee,xpForLevel(70),72,base,Skill.ATTACK,1,CrabOptimizer.Boost.NONE,
             new TrainingUpkeep.Prices(0,0,0,0,0,0),500);
         assertTrue(mp.complete);assertEquals(mp.hours*500,mp.consumption,1e-8);
-        assertEquals(LevelProjection.hours(xpForLevel(70),72,l->LevelProjection.rate(melee,base,Skill.ATTACK,l,1,CrabOptimizer.Boost.NONE)),mp.hours,1e-12);
     }
 }

@@ -3,7 +3,6 @@ package com.keida.ctl;
 import com.keida.ctl.StyleScoring.RangedStance;
 import com.keida.ctl.GearCatalog.Levels;
 import java.util.*;
-import java.util.function.IntToDoubleFunction;
 import static com.keida.ctl.TrainingMath.*;
 
 /** Fixed-kit, fixed-stance projection with level breakpoints in the selected skill only. */
@@ -13,18 +12,6 @@ final class LevelProjection {
     static int levelForXp(int xp){
         if(xp<0||xp>200_000_000)throw new IllegalArgumentException("invalid XP");
         int i=99;while(i>1&&xp<THRESHOLDS[i])i--;return i;
-    }
-    static double hours(int currentXp,int target,IntToDoubleFunction rateAtLevel){
-        long remaining=remaining(currentXp,target);
-        if(remaining==0)return 0;
-        double total=0;int start=levelForXp(currentXp);
-        for(int lv=start;lv<target;lv++){
-            long xp=THRESHOLDS[lv+1]-Math.max(currentXp,THRESHOLDS[lv]);
-            double rate=rateAtLevel.applyAsDouble(lv);
-            if(!Double.isFinite(rate)||rate<=0)return Double.POSITIVE_INFINITY;
-            total+=xp/rate;
-        }
-        return total;
     }
     static Levels at(Levels base,Skill skill,int level){
         Map<String,Integer> extra=new HashMap<>(base.extra);
@@ -85,20 +72,5 @@ final class LevelProjection {
             var r=StyleScoring.score(kit.kit,range,lv,potion,prayer,uptime,kit.spell,kit.cost,prices,false,stance);
             return r==null?null:new Rate(r.xp,r.upkeep+restoration);
         });
-    }
-    static double rate(CrabOptimizer.Result kit,Levels base,Skill skill,int level,double uptime,CrabOptimizer.Boost boost){
-        var levels=at(base,skill,level);
-        if(kit.gear.stream().anyMatch(g->!levels.permits(g.entry)))return 0;
-        return CrabOptimizer.score(kit.gear,kit.style,levels,skill,uptime,boost).xp;
-    }
-    /** Lazily cache each kit's modeled level rate; invalidated when the snapshot changes. */
-    static final class Rates implements IntToDoubleFunction {
-        private final double[] rates=new double[100];
-        private final IntToDoubleFunction calculate;
-        Rates(IntToDoubleFunction calculate){this.calculate=calculate;Arrays.fill(rates,Double.NaN);}
-        public double applyAsDouble(int level){
-            if(Double.isNaN(rates[level]))rates[level]=calculate.applyAsDouble(level);
-            return rates[level];
-        }
     }
 }

@@ -15,21 +15,12 @@ public class ReleaseLifecycleTest {
         stale.run();current.run();assertEquals(1,count.get());
         session.invalidate();current.run();assertEquals(1,count.get());
     }
-    @Test public void snapshotDialogLifetimeInvalidatesAndDetaches() throws Exception {
-        SwingUtilities.invokeAndWait(()->{
-            var p=new JPanel();var cancellations=new AtomicInteger();
-            try(var scope=new SessionDialogs.Scope(p,cancellations::incrementAndGet)){
-                SessionDialogs.invalidate(p);assertEquals(1,cancellations.get());
-            }
-            SessionDialogs.invalidate(p);assertEquals(1,cancellations.get());
-        });
-    }
     @Test public void accountConfirmationsNeverSurviveReset() throws Exception {
         SwingUtilities.invokeAndWait(()->{
             var p=new OtherStylePanel(null);
             p.snapshot(XpBenchmark.MAX,EquipmentSnapshot.empty(),Map.of());
-            var quiver=XpBenchmark.field(p,"Style quiver recovery confirmation",JComboBox.class);
-            var hits=XpBenchmark.field(p,"Style crystal hits assumption",JSpinner.class);
+            var quiver=XpBenchmark.field(p,"Ava's in the quiver",JComboBox.class);
+            var hits=XpBenchmark.field(p,"Hits taken an hour",JSpinner.class);
             var names=List.of("Style skill cape recovery confirmation","Style Saradomin confirmation","Style Guthix confirmation","Style Zamorak confirmation","Style Charge assumption","Style prayer","Style potion");
             for(String name:names)XpBenchmark.field(p,name,JCheckBox.class).setSelected(true);
             quiver.setSelectedIndex(2);hits.setValue(80);

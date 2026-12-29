@@ -1,17 +1,21 @@
 package com.keida.ctl;
 
 import com.keida.ctl.TrainingEconomics.Order;
-import java.util.Locale;
+import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.function.BiConsumer;
 import javax.swing.*;
 
-/** The "Compare kit costs" tool: a button with its options, and up to four winners. W is a winner. */
+/** The "Compare kits" button with its options, and up to four winners. W is a winner. */
 final class KitCosts<W> {
-    final JButton button=new JButton("Compare kit costs");
+    final JButton button=new JButton("Compare kits by cost");
     final JPanel results=new JPanel();
     private final JComponent[] options;
     private final SearchWorkerSlot<WholeKitWinners<W>> worker=new SearchWorkerSlot<>();
+
+    /** Winners by what they say, so a kit that wins twice is listed once. */
+    private final Map<String,JButton> cards=new LinkedHashMap<>();
+    private final Map<String,String> wins=new HashMap<>();
 
     KitCosts(String style,String tip,Runnable compare,JComponent... options){
         this.options=options;
@@ -23,27 +27,32 @@ final class KitCosts<W> {
     private void enable(boolean on){button.setEnabled(on);for(var option:options)option.setEnabled(on);}
     void clear(){worker.cancel();results.removeAll();refresh();enable(true);}
     private void refresh(){results.revalidate();results.repaint();}
-    void compare(Callable<WholeKitWinners<W>> search,String advice,String scope,boolean prayer,BiConsumer<String,W> add){
-        clear();enable(false);results.add(new JLabel("Comparing whole kits…"));refresh();
+    void compare(Callable<WholeKitWinners<W>> search,String advice,boolean prayer,BiConsumer<String,W> add){
+        clear();enable(false);results.add(new JLabel("Comparing kits…"));refresh();
         worker.start(search,()->{enable(true);results.removeAll();refresh();},found->{
             if(!found.complete)results.add(new JLabel("<html>Comparison stopped: "+found.limitReason+advice+"</html>"));
-            else if(found.empty)results.add(new JLabel("No supported positive-XP kits."));
+            else if(found.empty)results.add(new JLabel("No kit to compare."));
             else{
-                results.add(new JLabel("<html><b>Best eligible modeled kits</b><br>"+scope+"</html>"));
-                var titles=new String[]{"Maximum XP","Lowest known GP/hr","Lowest known GP/1m XP","Longest prayer duration"};
+                cards.clear();wins.clear();
+                var titles=new String[]{"Most XP","Cheapest per hour","Cheapest per XP","Longest prayer"};
                 for(int i=0;i<(prayer?4:3);i++){
                     var winner=i<3?found.best(Order.values()[i]):found.longestPrayer();String title=titles[i];
-                    winner.ifPresentOrElse(w->add.accept(title,w),()->results.add(new JLabel(title+": unavailable")));
+                    winner.ifPresentOrElse(w->add.accept(title,w),()->results.add(new JLabel(title+": price missing")));
                 }
             }
         },ex->results.add(new JLabel("Comparison failed.")));
     }
-    /** One winner. Clicking it shows the kit. minutes is how long prayer lasts, NaN to leave it out. */
+    /** One winner. Clicking it shows the kit. minutes is how long full prayer lasts, NaN to leave it out. */
     void add(String title,String weapon,double xp,String attack,double upkeep,String unverified,long cost,double minutes,Runnable preview){
-        String supplies=Double.isFinite(upkeep)?String.format(Locale.US,"%,.0f GP/hr · %,.0f GP/1m XP",upkeep,TrainingEconomics.costPerMillion(xp,upkeep)):"Supply price unavailable";
-        var kit=new JButton(String.format(Locale.US,"<html><b>%s</b><br>%s · %,.0f XP/hr<br>%s<br>%s%s<br>%,d GP equipment%s</html>",title,weapon,xp,attack,supplies,
-            unverified.isEmpty()?"":"<br>Unverified: "+unverified,cost,Double.isFinite(minutes)?String.format(Locale.US," · %.1f min prayer",minutes):""));
-        kit.setHorizontalAlignment(SwingConstants.LEFT);kit.setToolTipText("Preview only; no equipment or gameplay actions.");
-        kit.addActionListener(e->preview.run());results.add(kit);
+        String text=String.format(Locale.US,"<br>%s · %s<br>%,.0f XP/hr<br>",weapon,attack,xp)+
+            (Double.isFinite(upkeep)?BudgetScale.compact(upkeep)+String.format(Locale.US," GP/hr · %.2f GP/XP",upkeep/xp):"Price missing")+
+            (cost>0?"<br>"+BudgetScale.compact(cost)+" GP to buy":"")+(Double.isFinite(minutes)?String.format(Locale.US,"<br>Prayer lasts %.1f min",minutes):"")+
+            (unverified.isEmpty()?"":"<br>Unverified: "+unverified)+"</html>";
+        String won=wins.merge(text,title,(a,b)->a+", "+Character.toLowerCase(b.charAt(0))+b.substring(1));
+        var card=cards.computeIfAbsent(text,t->{
+            var kit=new JButton();kit.setHorizontalAlignment(SwingConstants.LEFT);kit.setToolTipText("Show this kit");
+            kit.addActionListener(e->preview.run());results.add(kit);return kit;
+        });
+        card.setText("<html><body width=170><b>"+won+"</b>"+text);
     }
 }

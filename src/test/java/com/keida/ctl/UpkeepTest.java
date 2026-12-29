@@ -11,10 +11,10 @@ import org.junit.Test;
 public class UpkeepTest {
     private static final Map<Integer, Long> PRICES = Map.of(23685, 12_000L, 892, 100L, 2434, 8_000L);
 
-    private static Upkeep upkeep(int drain, double chosenDoses) {
+    private static Upkeep upkeep(int drain) {
         var ledger = new ResourceLedger().item(23685, "Divine super combat potion(4)", 3).item(892, "Rune arrow", 504)
             .refill(565, "Blood rune", 2_160).pool("weapon", "Weapon charges", 1_080);
-        return new Upkeep(ledger, 36_000 + 50_400 + 1_000, PRICES, 99, drain, 0, false, chosenDoses);
+        return new Upkeep(ledger, 36_000 + 50_400 + 1_000, PRICES, 99, drain, 0, false);
     }
 
     private static String list(Upkeep upkeep, double hours) {
@@ -23,9 +23,9 @@ public class UpkeepTest {
 
     @Test public void bringsPotionsFirstAndLeavesRefillsAtTheBank() {
         // Prayer: 2,400 points an hour less the first 99, at 31 points a dose.
-        assertEquals("Divine super combat potion(4) 3, Prayer potion(4) 19, Rune arrow 550, Weapon charges 1100", list(upkeep(24, 0), 1));
-        assertEquals("Divine super combat potion(4) 2, Rune arrow 300, Weapon charges 550", list(upkeep(0, 0), .5));
-        assertEquals("Divine super combat potion(4) 12, Prayer potion(4) 10, Rune arrow 2100, Weapon charges 4400", list(upkeep(24, 10), 4));
+        assertEquals("Divine super combat potion(4) 3, Prayer potion(4) 19, Rune arrow 550, Weapon charges 1100", list(upkeep(24), 1));
+        assertEquals("Divine super combat potion(4) 2, Rune arrow 300, Weapon charges 550", list(upkeep(0), .5));
+        assertEquals("Divine super combat potion(4) 12, Rune arrow 2100, Weapon charges 4400", list(upkeep(0), 4));
     }
 
     @Test public void amountsAreRoundedUpToEasyNumbers() {
@@ -34,19 +34,19 @@ public class UpkeepTest {
     }
 
     @Test public void breakdownAddsUpAndUnknownIsNeverFree() {
-        var known = upkeep(0, 0);
+        var known = upkeep(0);
         assertEquals(87_400, known.total(), 0);
-        String text = new Upkeep(new ResourceLedger().item(892, "Rune arrow", 504), 51_400, PRICES, 99, 0, 0, false, 0).breakdown(200_000);
-        assertTrue(text, text.contains("51,400 GP/hr") && text.contains("Rune arrow: 50,400") && text.contains("Repairs and fees: 1,000") && text.contains("To your goal: 200,000"));
-        assertTrue(known.breakdown(Double.NaN).contains("Blood rune: price unavailable"));
-        assertTrue(Double.isNaN(new Upkeep(new ResourceLedger(), 0, Map.of(), 99, 24, 0, false, 0).total()));
+        String text = new Upkeep(new ResourceLedger().item(892, "Rune arrow", 504), 51_400, PRICES, 99, 0, 0, false).breakdown(200_000, 99);
+        assertTrue(text, text.contains("51,400 GP/hr") && text.contains("Rune arrow: 50,400") && text.contains("Repairs and fees: 1,000") && text.contains("All the way to level 99: <b>200k GP</b>"));
+        assertTrue(known.breakdown(Double.NaN, 99).contains("Blood rune: price missing") && !known.breakdown(Double.NaN, 99).contains("All the way"));
+        assertTrue(Double.isNaN(new Upkeep(new ResourceLedger(), 0, Map.of(), 99, 24, 0, false).total()));
     }
 
     @Test public void listShowsCountsAndRemembersTheTime() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var list = new Supplies();
             assertFalse(list.isVisible());
-            list.show(upkeep(0, 0), Double.NaN, id -> id == 23685 ? 3 : 0);
+            list.show(upkeep(0), Double.NaN, 99, id -> id == 23685 ? 3 : 0);
             var potions = (JLabel) find(list, "Bring 23685");
             assertEquals("3", potions.getText());
             assertEquals(EquipmentGrid.OWNED, potions.getForeground());
@@ -57,7 +57,7 @@ public class UpkeepTest {
             assertEquals(Color.WHITE, potions.getForeground());
             var other = new Supplies();
             other.choose(list.choice());
-            other.show(upkeep(0, 0), Double.NaN, id -> -1);
+            other.show(upkeep(0), Double.NaN, 99, id -> -1);
             assertEquals("12", ((JLabel) find(other, "Bring 23685")).getText());
         });
     }

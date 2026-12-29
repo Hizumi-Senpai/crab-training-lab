@@ -69,13 +69,14 @@ enum Spell {
     boolean unlocked(Levels lv){return lv.magic>=stats.getMagicLevel()&&(god()==0||lv.has("ctl_god_"+god()))&&(this!=IBAN_BLAST||lv.has("underground_pass"))&&(this!=MAGIC_DART||lv.get("slayer")>=55)&&(!ancient()||lv.has("ancient"))&&(!arceuus()||this==GHOSTLY_GRASP||lv.has("kingdom"));}
     String bookLabel(){return ancient()?"Ancient":arceuus()?"Arceuus":"Standard";}
 
+    boolean godStaff(int id){
+        return (god()==1?Set.of(2415,22296):god()==2?Set.of(2416,8841,24144):Set.of(2417,11791,12902,12904,27788,27679,27785,27676)).contains(id);
+    }
     boolean allowed(Item staff,Levels lv,Map<GearSlot,Item> kit){
         if(!unlocked(lv))return false;
         int id=staff.id;
         if(fireSupply==1&&tomeRune(kit.get(GearSlot.SHIELD))!=554)return false;
-        if(god()==1)return Set.of(2415,22296).contains(id);
-        if(god()==2)return Set.of(2416,8841,24144).contains(id);
-        if(god()==3)return Set.of(2417,11791,12902,12904,27788,27679,27785,27676).contains(id);
+        if(god()!=0)return godStaff(id);
         if(this==IBAN_BLAST)return Set.of(1409,12658,33330,33332).contains(id);
         if(this==MAGIC_DART)return Set.of(4170,21255,11791,12902,12904,22296,24144).contains(id);
         boolean ahrim=barrowsSet(kit,"ahrim's")&&damned(kit);

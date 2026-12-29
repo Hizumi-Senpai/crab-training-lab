@@ -57,7 +57,7 @@ Once it's on the Plugin Hub:
 
 ## Privacy and safety
 
-The plugin only reads and shows information. It never clicks, fights, equips or buys anything, sends no telemetry and makes no network requests of its own. The gear IDs from your last bank visit are saved per character through RuneLite, and you can clear them in **Advanced settings**. Pinned items and your settings are saved through RuneLite too.
+The plugin only reads and shows information. It never clicks, fights, equips or buys anything, sends no telemetry and makes no network requests of its own. The gear IDs from your last bank visit are saved per character through RuneLite, and you can clear them under **Settings**. Pinned items and your settings are saved through RuneLite too.
 
 ## Help
 

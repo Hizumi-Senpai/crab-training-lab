@@ -25,7 +25,9 @@ final class RateLayout {
         long left=TrainingMath.remaining(xp,target);
         if(left==0)return "0.0";
         if(!Double.isFinite(rate)||rate<=0)return "—";
-        double hours=left/rate;
+        return hours(left/rate);
+    }
+    static String hours(double hours){
         return hours>9999?">9,999":String.format(Locale.US,"%.1f",hours);
     }
     static Color actualColor(double actual,double estimated){

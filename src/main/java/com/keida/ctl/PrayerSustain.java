@@ -20,8 +20,4 @@ final class PrayerSustain {
         double rate=pointsPerHour(drain,bonus);
         return rate==0?Double.POSITIVE_INFINITY:60*points/rate;
     }
-    static String describe(int points,int drain,int bonus){
-        if(drain==0)return "Prayer off";
-        return String.format(java.util.Locale.US,"Prayer +%d · %.1f min from full (%d) · %.1f pts/hr",bonus,minutes(points,drain,bonus),points,pointsPerHour(drain,bonus));
-    }
 }

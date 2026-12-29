@@ -30,13 +30,6 @@ final class GearExplanation {
     private static void add(List<String> out,String skill,int required,int actual){
         if(required>actual)out.add(skill.equals("collection_rank")?CollectionRank.requirement(required):skill.equals("western_hard")?"Complete Hard Western Provinces Diary":skill.equals("rfd_equip_stage")?kitchenRequirement(required):skill+" "+required+" (you: "+actual+")");
     }
-    static String catalogReason(String reason){
-        switch(reason){
-            case "missing-requirements":return "Equip requirement data not verified by CTL";
-            case "effect-or-unlock-deferred":return "Special effect or unlock not modeled by CTL";
-            default:return "Not supported by this melee model ("+reason.replace('-',' ')+")";
-        }
-    }
     static String requirements(Entry e){
         List<String> req=new ArrayList<>();
         addReq(req,"Attack",e.a);addReq(req,"Strength",e.s);addReq(req,"Defence",e.d);

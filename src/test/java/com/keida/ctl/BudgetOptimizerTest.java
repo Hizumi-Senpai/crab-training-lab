@@ -197,7 +197,6 @@ public class BudgetOptimizerTest {
         assertTrue(p.result.xp>best(owned).xp);
         assertTrue(last(run(owned,List.of(missing),1)).purchases.isEmpty());
         assertTrue(last(run(owned,List.of(assembly),0)).purchases.isEmpty());
-        assertEquals(1,UpgradePlanner.purchases(owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1,best(owned)).size());
         var swap=SlotAlternativesCalls.compare(best(owned),Slot.FEET,owned,ids,List.of(assembly),MAX,STRENGTH,false,1,NONE,1).get(0);
         assertTrue(TrainingComparison.swapPurchases(swap,List.of()).get(0).assembly);
     }

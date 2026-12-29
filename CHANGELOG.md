@@ -15,6 +15,17 @@
 - Ranged and Magic searches are 4 to 5 times faster and use about a quarter of
   the memory.
 - Melee searches are about 8 times faster and use an eighth of the memory.
+- Settings are one short list. Options for one kind of gear, such as Soulreaper
+  stacks or chinchompa distance, only show up when that gear does. How much of an
+  hour you spend fighting can now be set for every style.
+- "Costs" shows what each part costs per hour and what it adds up to until your
+  target level. "Compare kits by cost" lists a kit that wins twice only once.
+- The hours to your target count the levels you gain on the way.
+- Runes in a rune pouch and ammunition in a quiver count as carried in "What to
+  bring".
+- Removed tools that repeated the rest of the sidebar: the training costs window,
+  training insights, purchase analysis, gear details, the manual DPS calculator
+  and the text guide.
 - Removed the experimental tools: Progression, AFK gear, AFK profiles and
   Manual casting. Their code is kept on the branch research/experimental-tools.
 

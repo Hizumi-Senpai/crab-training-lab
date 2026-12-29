@@ -14,12 +14,15 @@ final class Ui {
     static void column(JComponent c){c.setLayout(new BoxLayout(c,BoxLayout.Y_AXIS));}
     /** Full width, limited height. */
     static void height(JComponent c,int most){c.setMaximumSize(new Dimension(Integer.MAX_VALUE,most));}
-    static void readOnly(JTextArea text){text.setEditable(false);text.setLineWrap(true);text.setWrapStyleWord(true);}
     static JLabel label(String text,java.awt.Color color){var l=new JLabel(text);l.setForeground(color);return l;}
     /** For large amounts. A plain long would get arrows that reject whole numbers. */
     static JSpinner whole(long value,long least,long most,long step){return new JSpinner(new SpinnerNumberModel(Long.valueOf(value),Long.valueOf(least),Long.valueOf(most),Long.valueOf(step)));}
-    /** A button that appears only when its action is possible. */
-    static void tool(JButton b,String name,Runnable action){b.setName(name);b.setVisible(false);b.addActionListener(e->action.run());}
+    /** A setting with its name on the left. */
+    static JPanel row(String label,JComponent field){
+        field.setName(label);
+        var row=new JPanel(new BorderLayout(4,0));row.add(new JLabel(label),BorderLayout.WEST);row.add(field,BorderLayout.EAST);
+        height(row,row.getPreferredSize().height+2);return row;
+    }
     /** A folded part of the sidebar. The title says whether it opens or closes. */
     static JToggleButton section(String title,JComponent body){
         var b=new JToggleButton("+ "+title);b.setName(title);b.setHorizontalAlignment(JButton.LEFT);height(b,30);body.setVisible(false);
@@ -70,7 +73,6 @@ final class Ui {
     }
     static double number(JSpinner field){return ((Number)field.getValue()).doubleValue();}
     static int integer(JSpinner field){return ((Number)field.getValue()).intValue();}
-    static long amount(JSpinner field){return ((Number)field.getValue()).longValue();}
     static void onEdit(JTextComponent text,Runnable changed){
         text.getDocument().addDocumentListener(new DocumentListener(){
             @Override public void insertUpdate(DocumentEvent e){changed.run();}

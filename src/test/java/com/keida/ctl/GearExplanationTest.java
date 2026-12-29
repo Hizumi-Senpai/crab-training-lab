@@ -34,7 +34,6 @@ public class GearExplanationTest {
         assertTrue(text.contains("90,000,000 GP"));assertTrue(text.contains("Unlock needed: Defeat Vardorvis"));
         assertTrue(GearExplanation.requirements(GearCatalog.ITEMS.get(28316)).contains("Whisperer"));
         assertTrue(low.permits(GearCatalog.ITEMS.get(13121)));
-        assertTrue(GearExplanation.catalogReason("missing-requirements").contains("not verified by CTL"));
     }
     @Test public void reviewedAdditionalEquipmentRequirements(){
         var claws=GearCatalog.ITEMS.get(29577);

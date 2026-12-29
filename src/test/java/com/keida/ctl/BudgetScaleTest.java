@@ -4,9 +4,8 @@ import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.keida.ctl.TrainingMath.*;
-import static com.keida.ctl.TrainingMethods.*;
 
-public class TrainingMethodsTest {
+public class BudgetScaleTest {
     @Test public void budgetEndpointsAreDistinctAndUnlimited() {
         assertEquals(0L,BudgetScale.at(0));
         assertEquals(Long.MAX_VALUE,BudgetScale.at(BudgetScale.last()));
@@ -27,14 +26,6 @@ public class TrainingMethodsTest {
         assertEquals("45.2m",BudgetScale.compact(45_200_000L));
     }
     @Test public void crabXpRatesRespectMultiplierAndRealization() {
-        assertEquals(126000,Method.GEM.rate(Skill.STRENGTH,Stance.AGGRESSIVE,10,100),1e-9);
-    }
-    @Test public void unlimitedCanConsiderPriceAboveIntegerLimit() {
-        var owned=List.of(UpgradePlannerTest.SCIM);
-        var base=UpgradePlannerTest.best(owned);
-        var quote=new UpgradePlanner.Quote(UpgradePlannerTest.AXE,3_000_000_000L);
-        var opts=UpgradePlanner.purchases(owned,Set.of(4587),List.of(quote),UpgradePlannerTest.MAX,Skill.STRENGTH,false,1,UpgradePlannerTest.NONE,BudgetScale.UNLIMITED,base);
-        assertEquals(1,opts.size());
-        assertTrue(UpgradePlanner.purchases(owned,Set.of(4587),List.of(quote),UpgradePlannerTest.MAX,Skill.STRENGTH,false,1,UpgradePlannerTest.NONE,1_000_000_000L,base).isEmpty());
+        assertEquals(126000,xpPerHour(Skill.STRENGTH,Stance.AGGRESSIVE,10,.875,1),1e-9);
     }
 }

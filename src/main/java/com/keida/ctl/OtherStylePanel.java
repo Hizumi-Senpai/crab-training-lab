@@ -27,23 +27,20 @@ final class OtherStylePanel extends JPanel {
     private Plan pinPreview;
     private final ItemList itemList;
     private final GearView gear;
-    private final JCheckBox economicExtended=new JCheckBox("Extended economic comparison");
-    private final JCheckBox economicWeaponOnly=new JCheckBox("Compare selected weapon only");
-    private final JButton cashflowButton=new JButton("Training costs & supplies");
-    private final KitCosts<StyleKit> costs=new KitCosts<>("Style",Text.of("exact-bounded-comparison"),this::compareEconomics,economicWeaponOnly,economicExtended);
+    private final JCheckBox economicWeaponOnly=new JCheckBox("Only with this weapon");
+    private final KitCosts<StyleKit> costs=new KitCosts<>("Style",Text.of("exact-bounded-comparison"),this::compareEconomics,economicWeaponOnly);
     private WornEvaluator worn;
     private String failure;
     private Plan basePlan;
     private List<Plan> inspectionPlans=List.of();
     private final JComboBox<Order> alternativeOrder=new JComboBox<>(Order.values());
-    private final JComboBox<String> quiverRecovery=new JComboBox<>(new String[]{"Unconfirmed / none","Accumulator (72%)","Assembler (80%)"});
-    private final JCheckBox skillCapeVorkath=new JCheckBox("Cape has a Vorkath head");
+    private final JComboBox<String> quiverRecovery=new JComboBox<>(new String[]{"None","Accumulator","Assembler"});
+    private final JCheckBox skillCapeVorkath=new JCheckBox("Skill cape with Vorkath head");
     private final JSpinner chinDistance=new JSpinner(new SpinnerNumberModel(1,1,7,1));
     private final JSpinner crystalHits=new JSpinner(new SpinnerNumberModel(-1,-1,1500,1));
-    private final JPanel upkeepScenarios=new JPanel();
-    private final JPanel godScenarios=new JPanel();
-    private final JCheckBox godSara=new JCheckBox("Saradomin Strike unlocked"),godGuthix=new JCheckBox("Claws of Guthix unlocked"),godZam=new JCheckBox("Flames of Zamorak unlocked"),godCharge=new JCheckBox("Maintain Charge (80 Magic)");
-    private final JCheckBox atlatlBoost=new JCheckBox("Divine super combat (atlatl)");
+    private JComponent quiverRow,chinRow,crystalRow;
+    private final JCheckBox godSara=new JCheckBox("Saradomin Strike unlocked"),godGuthix=new JCheckBox("Claws of Guthix unlocked"),godZam=new JCheckBox("Flames of Zamorak unlocked"),godCharge=new JCheckBox("Keep Charge up");
+    private final JCheckBox atlatlBoost=new JCheckBox("Divine super combat too");
     private final JCheckBox potion=new JCheckBox("Divine ranging"),prayer=new JCheckBox("Best available prayer");
     private final EquipmentGrid grid;
     private final JComboBox<String> magicSpells=new JComboBox<>();
@@ -78,24 +75,18 @@ final class OtherStylePanel extends JPanel {
     OtherStylePanel(ItemManager images,ResultCache cache,Runnable inputsChanged,Dashboard dash){
         this.images=images;this.dash=dash;Ui.column(options);Ui.column(tools);this.cache=cache;this.inputsChanged=inputsChanged;setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));setAlignmentX(Component.LEFT_ALIGNMENT);debounce.setRepeats(false);
         potion.setName("Style potion");prayer.setName("Style prayer");options.add(potion);options.add(prayer);atlatlBoost.setName("Strength weapon boost");atlatlBoost.setToolTipText(Text.of("hypothetical-strength-boost"));atlatlBoost.addActionListener(e->schedule());options.add(atlatlBoost);
-        Ui.column(upkeepScenarios);
-        upkeepScenarios.add(new JLabel("Quiver ammo recovery (assumed)"));upkeepScenarios.add(quiverRecovery);
-        upkeepScenarios.add(skillCapeVorkath);skillCapeVorkath.addActionListener(e->schedule());
+        skillCapeVorkath.addActionListener(e->schedule());
         skillCapeVorkath.setName("Style skill cape recovery confirmation");skillCapeVorkath.setToolTipText(Text.of("account-wide-upgrade"));
-        quiverRecovery.setName("Style quiver recovery confirmation");quiverRecovery.setToolTipText(Text.of("select-ava-upgrade"));
-        quiverRecovery.addActionListener(e->schedule());
-        upkeepScenarios.add(new JLabel("Chinchompa distance (tiles)"));upkeepScenarios.add(chinDistance);chinDistance.addChangeListener(e->schedule());chinDistance.setToolTipText(Text.of("single-target-distance"));
-        upkeepScenarios.add(new JLabel("Crystal armour hits/hr (-1 unknown)"));upkeepScenarios.add(crystalHits);
-        crystalHits.setName("Style crystal hits assumption");crystalHits.setToolTipText(Text.of("number-charge-consuming"));
-        crystalHits.addChangeListener(e->schedule());options.add(upkeepScenarios);
-        Ui.column(godScenarios);
-        godScenarios.add(new JLabel("God spell unlocks (confirm manually)"));
+        quiverRecovery.setToolTipText(Text.of("select-ava-upgrade"));quiverRecovery.addActionListener(e->schedule());
+        chinDistance.addChangeListener(e->schedule());chinDistance.setToolTipText(Text.of("single-target-distance"));
+        crystalHits.setToolTipText(Text.of("number-charge-consuming"));crystalHits.addChangeListener(e->schedule());
+        quiverRow=Ui.row("Ava's in the quiver",quiverRecovery);chinRow=Ui.row("Chinchompa distance",chinDistance);crystalRow=Ui.row("Hits taken an hour",crystalHits);
+        for(var row:new JComponent[]{quiverRow,skillCapeVorkath,chinRow,crystalRow})options.add(row);
         godSara.setName("Style Saradomin confirmation");godGuthix.setName("Style Guthix confirmation");godZam.setName("Style Zamorak confirmation");godCharge.setName("Style Charge assumption");
         for(var check:List.of(godSara,godGuthix,godZam,godCharge)){
-            godScenarios.add(check);check.addActionListener(e->{refreshMagicSpells();schedule();});
+            options.add(check);check.addActionListener(e->{refreshMagicSpells();schedule();});
         }
         godCharge.setToolTipText(Text.of("assume-charge-maintained"));
-        godScenarios.setVisible(false);options.add(godScenarios);
         magicSpells.setName("Magic spell selector");magicSpells.setVisible(false);add(magicSpells);
         magicSpells.setToolTipText(Text.of("select-standard-or"));
         magicSpells.addActionListener(e->{
@@ -112,9 +103,7 @@ final class OtherStylePanel extends JPanel {
         grid.darts.addActionListener(e->{grid.seen(GearSlot.WEAPON);dartInspect=!dartInspect;selectedSlot=dartInspect?GearSlot.WEAPON:null;renderSelection();});
         economicWeaponOnly.setName("Style economic weapon scope");
         economicWeaponOnly.setToolTipText(Text.of("keep-currently-displayed"));tools.add(economicWeaponOnly);
-        economicExtended.setName("Style economic extended");
-        economicExtended.setToolTipText(Text.of("allow-larger-search"));tools.add(economicExtended);
-        tools.add(costs.button);tool(cashflowButton,"Style cashflow scenario",this::openCashflow);
+        tools.add(costs.button);
         tools.add(costs.results);
         supplies.setName("Style supply choice");alternativeOrder.setName("Style alternative sorting");
         alternativeOrder.setToolTipText(Text.of("sort-evaluated-single"));alternativeOrder.addActionListener(e->renderSelection());
@@ -126,7 +115,6 @@ final class OtherStylePanel extends JPanel {
         for(var part:new JPanel[]{this,options,tools})Ui.alignLeft(part);
         render();
     }
-    private void tool(JButton button,String name,Runnable action){Ui.tool(button,name,action);tools.add(button);}
     void setFuture(boolean value){if(future!=value){future=value;schedule();}}
     double estimate(){return displayed==null?Double.NaN:displayed.xp;}
     private int view(){return dash.view.ordinal();}
@@ -163,7 +151,7 @@ final class OtherStylePanel extends JPanel {
         if(isVisible()&&levels!=null)dash.upgrades(cache.lookup(query(range,futureLevels(scenarioLevels(),future),potion.isSelected(),boosts(range,scenarioLevels(),prayer.isSelected()),selectedAmmo,selectedSpell,true,true),Long.MAX_VALUE));
     }
     void mode(boolean ranged){mode(ranged,false);}
-    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;pinPreview=null;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;var on=scenarios.getOrDefault(List.of(range,defensive),new boolean[3]);potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}atlatlBoost.setVisible(range);upkeepScenarios.setVisible(range);godScenarios.setVisible(!range);potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();dash.pins.style(style());schedule();}
+    void mode(boolean ranged,boolean defence){if(range!=ranged||defensive!=defence){scenarios.put(List.of(range,defensive),scenario());range=ranged;defensive=defence;pinPreview=null;selectedSlot=null;dartInspect=false;displayed=null;basePlan=null;ownedBest=null;plans=List.of();inspectionPlans=List.of();selectedAmmo=0;selectedSpell=null;var on=scenarios.getOrDefault(List.of(range,defensive),new boolean[3]);potion.setSelected(on[0]);prayer.setSelected(on[1]);atlatlBoost.setSelected(on[2]);}refreshOptions();potion.setText(range?"Divine ranging":"Divine magic");refreshMagicSpells();updatePrayerLabel();dash.pins.style(style());schedule();}
     void prayerState(int p,boolean r,boolean a,boolean d,boolean v){if(prayerLevel==p&&rigour==r&&augury==a&&deadeye==d&&vigour==v)return;prayerLevel=p;rigour=r;augury=a;deadeye=d;vigour=v;updatePrayerLabel();schedule();}
     private boolean spellAvailable(Spell spell){
         return levels!=null&&spell.unlocked(scenarioLevels());
@@ -188,14 +176,14 @@ final class OtherStylePanel extends JPanel {
         prayer.setText(name);
     }
     void directPrices(Map<Integer,Long> quotes){directPrices=Map.copyOf(quotes);}
-    void updateSupplyObservations(SupplyObservations observations){snapshot=snapshot.withObservations(observations);}
+    void updateStored(Map<Integer,Long> stored){snapshot=snapshot.withStored(stored);}
     void snapshot(Levels lv,EquipmentSnapshot snap,Map<Integer,Long> quotes){
         boolean restoreChanged=PrayerSupply.inventoryBoost(snapshot.inventory)!=PrayerSupply.inventoryBoost(snap.inventory);
         boolean changed=!Levels.same(levels,lv)||!StyleQuery.counted(snapshot.owned()).equals(StyleQuery.counted(snap.owned()))||
             view()==0&&(!snapshot.worn.equals(snap.worn)||!snapshot.wornSlots.equals(snap.wornSlots)||snapshot.ammo!=snap.ammo)||!prices.equals(quotes)||snapshot.bankScanned!=snap.bankScanned;
         if(lv==null){
             // The player confirmed these for one character, so they don't carry over to another.
-            levels=null;scenarios.clear();SessionDialogs.invalidate(this);
+            levels=null;scenarios.clear();
             godSara.setSelected(false);godGuthix.setSelected(false);godZam.setSelected(false);godCharge.setSelected(false);
             skillCapeVorkath.setSelected(false);quiverRecovery.setSelectedIndex(0);crystalHits.setValue(-1);
             atlatlBoost.setSelected(false);potion.setSelected(false);prayer.setSelected(false);
@@ -275,9 +263,7 @@ final class OtherStylePanel extends JPanel {
         if(view()==0||basePlan==null||levels==null||worker.active())return;
         var selected=displayed==null?basePlan:displayed;
         int currentWeapon=selected.kit.get(GearSlot.WEAPON).id;
-        final boolean extended=economicExtended.isSelected();
         final int weaponScope=economicWeaponOnly.isSelected()?currentWeapon:0;
-        final String scope="Scope: "+(weaponScope==0?"All eligible weapons":selected.kit.get(GearSlot.WEAPON).gear.getName()+" only")+(extended?" (extended)":"")+Text.of("includes-ideal-prayer");
         costs.show(true);
         final boolean r=range,p=potion.isSelected(),preview=view()==2;
         final var lv=futureLevels(scenarioLevels(),preview&&future);
@@ -288,8 +274,10 @@ final class OtherStylePanel extends JPanel {
         final var boosts=boosts(lv);
         final int drain=PrayerSupply.styleDrain(r,boosts);
         final boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory);
-        costs.compare(()->WholeKitWinners.style(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,extended,restoreBoost,weaponScope),
-            Text.of("try-extended-comparison"),scope,drain>0,(title,kit)->costs.add(title,kit.plan.kit.get(GearSlot.WEAPON).gear.getName(),kit.plan.xp,kit.plan.attack(),
+        costs.compare(()->{
+                var found=WholeKitWinners.style(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,false,restoreBoost,weaponScope);
+                return found.complete?found:WholeKitWinners.style(r,lv,owned,quotes,budgetLimit,p,boosts,active,ammo,spell,preview,points,drain,true,restoreBoost,weaponScope);
+            },". Try \"Only with this weapon\" or a smaller budget.",drain>0,(title,kit)->costs.add(title,kit.plan.kit.get(GearSlot.WEAPON).gear.getName(),kit.plan.xp,attack(kit.plan),
                 kit.upkeep,ReleaseModelNotes.style(kit.plan),kit.plan.cost,drain>0?kit.prayerMinutes:Double.NaN,()->{displayed=kit.plan;manualBlessing=null;render();}));
     }
     private String acquisitionText(Item item){
@@ -402,30 +390,41 @@ final class OtherStylePanel extends JPanel {
     private double modeledUpkeep(Plan p,int blessing){return upkeep(p,blessing).total();}
     private Upkeep upkeep(Plan p,int blessing){
         return new Upkeep(TrainingResources.style(p,range,scenarioLevels(),potion.isSelected(),uptime,prices),p.upkeep,prices,
-            prayerLevel,PrayerSupply.styleDrain(range,boosts(levels)),prayerBonus(p,blessing),restoreBoost(p),0);
+            prayerLevel,PrayerSupply.styleDrain(range,boosts(levels)),prayerBonus(p,blessing),restoreBoost(p));
     }
-    private void openCashflow(){
-        var p=displayed;if(p==null||levels==null)return;
-        var upkeep=upkeep(p,physicalAmmo());
-        var projection=xp<0||manualCape(p,snapshot.owned())?null:LevelProjection.style(p,xp,goal,scenarioLevels(),range,potion.isSelected(),boosts(levels),uptime,prices,upkeep.prayer());
-        TrainingCostDialog.open(this,xp<0?-1:TrainingMath.remaining(xp,goal),p.xp,upkeep,p.cost,p.result.getAttackSpeed(),uptime,snapshot,projection);
+    /** Options for one kind of gear are out of the way until it's owned or shown, or the option was changed. */
+    private void refreshOptions(){
+        var kit=displayed==null?Map.<GearSlot,Item>of():displayed.kit;var gear=new ArrayList<>(kit.values());
+        for(int id:snapshot.owned())if(ITEMS.containsKey(id))gear.add(ITEMS.get(id));
+        var weapon=kit.get(GearSlot.WEAPON);
+        atlatlBoost.setVisible(range&&(atlatlBoost.isSelected()||weapon!=null&&weapon.atlatl()));
+        quiverRow.setVisible(range&&(quiverRecovery.getSelectedIndex()!=0||gear.stream().anyMatch(OtherStyleOptimizer::quiver)));
+        skillCapeVorkath.setVisible(range&&(skillCapeVorkath.isSelected()||gear.stream().anyMatch(OtherStyleOptimizer::skillCapeRecovery)));
+        chinRow.setVisible(range&&(Ui.integer(chinDistance)!=1||weapon!=null&&weapon.chin()));
+        crystalRow.setVisible(range&&(Ui.integer(crystalHits)!=-1||crystalArmourPieces(kit)>0));
+        var spells=Map.of(godSara,Spell.SARADOMIN_STRIKE,godGuthix,Spell.CLAWS_OF_GUTHIX,godZam,Spell.FLAMES_OF_ZAMORAK);
+        spells.forEach((check,spell)->check.setVisible(!range&&(check.isSelected()||gear.stream().anyMatch(i->spell.godStaff(i.id)))));
+        godCharge.setVisible(!range&&spells.keySet().stream().anyMatch(JCheckBox::isSelected));
+    }
+    private static String attack(Plan p){
+        String name=p.attack().replace("ranged ","");return name.substring(0,1).toUpperCase(Locale.ROOT)+name.substring(1);
     }
     private void renderText(){
-
-        cashflowButton.setVisible(displayed!=null&&levels!=null);
+        refreshOptions();
         costs.show(view()!=0&&basePlan!=null&&!worker.active());
         var p=displayed;
         if(isVisible()){
             dash.estimate(p==null?null:p.xp,p==null?" ":Dashboard.stats(p.result.getMaxHit(),p.result.getAccuracy(),p.result.getDps()));
             dash.target(xp,goal,estimate());
-            dash.upkeep(p==null||levels==null?null:upkeep(p,physicalAmmo()),estimate(),xp<0?-1:TrainingMath.remaining(xp,goal),snapshot::carriedCount);
+            var upkeep=p==null||levels==null?null:upkeep(p,physicalAmmo());
+            dash.upkeep(upkeep,estimate(),upkeep==null||xp<0||manualCape(p,snapshot.owned())?null:
+                LevelProjection.style(p,xp,goal,scenarioLevels(),range,potion.isSelected(),boosts(levels),uptime,prices,upkeep.prayer()),snapshot::carriedCount);
             dash.statsTip(p!=null&&(range&&barrowsSet(p.kit,"karil's")&&damned(p.kit)||!range&&p.kit.get(GearSlot.WEAPON).id==30634)?Text.of("total-damage-dps"):null);
         }
         gear.clear();
         if(p==null){gear.status(levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":view()!=0&&!dash.pins.isEmpty()&&!debounce.isRunning()?Text.of("pins-block"):!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
         String modelNote=ReleaseModelNotes.style(p);
-        String attack=p.attack().replace("ranged ","");
-        gear.status("<b>"+attack.substring(0,1).toUpperCase(Locale.ROOT)+attack.substring(1)+"</b> · "+(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view()==0&&worn!=null?worn.description:view()==1?"Best owned":"Best within budget")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":"<br>")+p.kit.get(GearSlot.AMMO).label():"")+
+        gear.status("<b>"+attack(p)+"</b> · "+(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view()==0&&worn!=null?worn.description:view()==1?"Best owned":"Best within budget")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":"<br>")+p.kit.get(GearSlot.AMMO).label():"")+
             (!range&&p.spell!=null&&p.spell.charge(scenarioLevels(),p.kit)?"<br>Charge maintained · matching cape":"")+
             (!range&&p.spell!=null&&p.spell.manualCast(p.kit.get(GearSlot.WEAPON))?"<br>Manual casting required":"")+
             (modelNote.isEmpty()?"":Text.of("unverified")+modelNote)+

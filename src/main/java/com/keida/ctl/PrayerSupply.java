@@ -22,14 +22,6 @@ final class PrayerSupply {
     static double gpPerHour(long price,int level,int drain,int bonus,boolean boost){
         return TrainingUpkeep.doses(price,dosesPerHour(level,drain,bonus,boost));
     }
-    static double hoursFromFullDoses(int level,int drain,int bonus,boolean boost,double doses){
-        if(doses<0||level<1||level>99||!Double.isFinite(doses))return Double.NaN;
-        double rate=PrayerSustain.pointsPerHour(drain,bonus);
-        return rate==0?Double.POSITIVE_INFINITY:(level+doses*Math.min(level,pointsPerDose(level,boost)))/rate;
-    }
-    static int doseCount(int id){
-        switch(id){case 2434:return 4;case 139:return 3;case 141:return 2;case 143:return 1;default:return 0;}
-    }
     static int styleDrain(boolean range,com.bestdps.calc.PrayerBonuses prayers){
         double mult=range?prayers.getRangedAccuracy():prayers.getMagicAccuracy();
         return mult>=1.20?24:PrayerSustain.effect(mult);

@@ -37,11 +37,4 @@ final class ResourceLedger implements TrainingResources.Sink {
     public ResourceLedger unknown(String text){return caveat(text);}
     List<Line> lines(){return List.copyOf(lines.values());}
     Set<String> caveats(){return Collections.unmodifiableSet(caveats);}
-    double hours(Line line,long count){
-        if(count<0||!Double.isFinite(line.rate))return Double.NaN;
-        return line.rate==0?Double.POSITIVE_INFINITY:count/line.rate;
-    }
-    double required(Line line,double hours){
-        return Double.isFinite(hours)&&hours>=0?Math.ceil(line.rate*hours-1e-9):Double.NaN;
-    }
 }

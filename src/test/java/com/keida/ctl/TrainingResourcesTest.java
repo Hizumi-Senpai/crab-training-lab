@@ -81,15 +81,15 @@ public class TrainingResourcesTest {
     @Test public void sharedResourceRatesAndObservedSnapshot(){
         var l=new ResourceLedger().item(554,"Fire",60).item(554,"Fire",30).pool("weapon","Loaded",20);
         assertEquals(90,rate(l,"item:554"),0);
-        var resource=l.lines().get(0);
-        assertEquals(135,l.required(resource,1.5),0);
-        assertEquals(2,l.hours(resource,180),0);
-        assertTrue(Double.isNaN(l.hours(resource,-1)));
         var snap=EquipmentSnapshot.empty().withCarriedSupplies(Map.of(554,180L),true);
         assertEquals(180,snap.carriedCount(554));
         assertEquals(0,snap.carriedCount(565));
         assertEquals(180,snap.bank(Set.of()).carriedCount(554));
         assertEquals(180,snap.forgetBank().carriedCount(554));
         assertEquals(-1,snap.containers(Set.of(),Set.of()).carriedCount(554));
+        var pouch=snap.withStored(EquipmentSnapshot.runeCounts(new int[]{1,0,2,1,3,4},new int[]{100,99,20,25,0,10},x->x==1?554:x==2?560:-1));
+        assertEquals("the rune pouch counts too",305,pouch.carriedCount(554));assertEquals(20,pouch.carriedCount(560));
+        assertEquals("its old contents don't",180,snap.withStored(Map.of()).carriedCount(554));
+        assertEquals("unknown without the inventory",-1,EquipmentSnapshot.empty().withStored(Map.of(554,5L)).carriedCount(554));
     }
 }

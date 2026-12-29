@@ -1,6 +1,5 @@
 package com.keida.ctl;
 
-import com.bestdps.data.GearSlot;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import java.util.Set;
 

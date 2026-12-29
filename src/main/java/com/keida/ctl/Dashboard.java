@@ -37,7 +37,7 @@ final class Dashboard extends JPanel {
         Ui.column(this);
         var card=new JPanel();Ui.column(card);card.setBackground(ColorScheme.DARKER_GRAY_COLOR);
         card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(2,0,0,0,ColorScheme.BRAND_ORANGE),BorderFactory.createEmptyBorder(6,8,6,8)));
-        rate.setToolTipText(Text.of("estimated-xp-hr"));
+        rate.setToolTipText(Text.of("estimated-xp-hr"));hours.setToolTipText(Text.of("integrates-xp-needed"));
         card.add(pair(rate,hours));
         var goal=new JPanel(new BorderLayout(4,0));goal.setOpaque(false);goal.add(new JLabel("hours to"),BorderLayout.WEST);goal.add(level,BorderLayout.EAST);
         level.setName("Target level");level.setToolTipText("The level you are training to");level.setPreferredSize(new Dimension(48,20));
@@ -113,9 +113,11 @@ final class Dashboard extends JPanel {
     static String stats(int maxHit,double accuracy,double dps){
         return String.format(Locale.US,"<html><b>%d</b> max · <b>%.0f%%</b> hit · <b>%.1f</b> DPS</html>",maxHit,accuracy*100,dps);
     }
-    /** What training costs, and what to bring. xpLeft is -1 if unknown. */
-    void upkeep(Upkeep u,double xp,long xpLeft,java.util.function.IntToLongFunction carried){
-        supplies.show(u,xpLeft<0||u==null?Double.NaN:u.total()*xpLeft/xp,carried);
+    /** What training costs, and what to bring. ahead counts the levels gained on the way to the target, null if that's unknown. */
+    void upkeep(Upkeep u,double xp,LevelProjection.Projection ahead,java.util.function.IntToLongFunction carried){
+        boolean known=ahead!=null&&ahead.complete;
+        supplies.show(u,known?ahead.consumption:Double.NaN,Ui.integer(level),carried);
+        if(known)hours.setText(RateLayout.hours(ahead.hours));
         double total=u==null?0:u.total();
         cost.setText(u==null?" ":Double.isNaN(total)?"GP/hr: price missing":total<.5?"No running cost":"Costs "+BudgetScale.compact(total)+" GP/hr");
         perXp.setText(u==null||!(total>=.5)||!(xp>0)?" ":String.format(Locale.US,"%.2f GP/XP",total/xp));

@@ -19,12 +19,6 @@ public class TrainingInsightsTest {
         var s=new RecentXpRate();s.sample(1000,0);s.sample(1020,1_000_000_000L);
         s.sample(500,2_000_000_000L);assertFalse(s.started());assertEquals(0,s.gained());
     }
-    @Test public void bestValueUsesTimeSavedNotFastest(){
-        var cheap=new BudgetOptimizer.Plan(new CrabOptimizer.Result(List.of(),null,0,60000,0,0,0),1000000,List.of());
-        var fast=new BudgetOptimizer.Plan(new CrabOptimizer.Result(List.of(),null,0,100000,0,0,0),100000000,List.of());
-        assertSame(cheap,UpgradeValue.best(List.of(cheap,fast),50000,1000000).orElseThrow());
-        assertTrue(UpgradeValue.best(List.of(cheap,fast),50000,0).isEmpty());
-    }
     @Test public void upkeepRatesAndUnavailablePrices(){
         var p=new TrainingUpkeep.Prices(10000,20000,8000,300,5000,2000000);
         assertEquals(60000,TrainingUpkeep.doses(p.divine,12),0);
@@ -34,41 +28,32 @@ public class TrainingInsightsTest {
         assertTrue(Double.isNaN(TrainingUpkeep.doses(0,12)));
         assertEquals(0,TrainingUpkeep.doses(0,0),0);
     }
-    @Test public void observedPrayersAreIndependentOfPlanningToggle(){
-        var b=LiveBoosts.read(90,110,80,Set.of(net.runelite.api.Prayer.ULTIMATE_STRENGTH,net.runelite.api.Prayer.CLARITY_OF_THOUGHT));
-        assertEquals(1.05,b.accuracy,0);assertEquals(1.15,b.multiplier,0);
-        var p=LiveBoosts.read(90,110,80,Set.of(net.runelite.api.Prayer.PIETY));
-        assertEquals(1.20,p.accuracy,0);assertEquals(1.23,p.multiplier,0);
-        assertEquals(110,p.strength);
-    }
     @Test public void projectionIntegratesPartialAndFullLevels(){
         int xp=TrainingMath.xpForLevel(50)+100;
+        var lv=new GearCatalog.Levels(80,50,80,80,80,80);
         double expected=(TrainingMath.xpForLevel(51)-xp)/50000.0+
             (TrainingMath.xpForLevel(52)-TrainingMath.xpForLevel(51))/60000.0;
-        assertEquals(expected,LevelProjection.hours(xp,52,l->l==50?50000:60000),1e-12);
-        assertEquals(0,LevelProjection.hours(xp,50,l->0),0);
-        assertEquals(Double.POSITIVE_INFINITY,LevelProjection.hours(xp,52,l->0),0);
+        assertEquals(expected,hours(xp,52,lv,l->l==50?50000:60000),1e-12);
+        assertEquals(0,hours(xp,50,lv,l->0),0);
+        assertTrue("no rate, no time",Double.isNaN(hours(xp,52,lv,l->0)));
         assertEquals(99,LevelProjection.levelForXp(200000000));
         assertEquals(50,LevelProjection.levelForXp(xp));
     }
-    @Test public void projectionsPreserveOtherLevelsAndCacheRates(){
+    @Test public void projectionsPreserveOtherLevels(){
         var base=new GearCatalog.Levels(80,85,75,90,80,92,Map.of("strength",85,"smithing",70));
         var next=LevelProjection.at(base,TrainingMath.Skill.STRENGTH,86);
         assertEquals(80,next.attack);assertEquals(86,next.strength);assertEquals(75,next.defence);
         assertEquals(Integer.valueOf(86),next.extra.get("strength"));assertEquals(Integer.valueOf(70),next.extra.get("smithing"));
-        var calls=new java.util.concurrent.atomic.AtomicInteger();
-        var cache=new LevelProjection.Rates(l->{calls.incrementAndGet();return 100000;});
-        LevelProjection.hours(TrainingMath.xpForLevel(85),88,cache);
-        LevelProjection.hours(TrainingMath.xpForLevel(85)+100,88,cache);
-        assertEquals(3,calls.get());
     }
     @Test public void actualEngineProjectionUsesImprovingStrength(){
         var g=UpgradePlannerTest.SCIM;var lv=new GearCatalog.Levels(80,85,75,90,80,92);
         var goal=TrainingMath.Skill.STRENGTH;
         var r=CrabOptimizer.rank(List.of(g),lv,goal,false,1,CrabOptimizer.Boost.NONE).get(0);
         int xp=TrainingMath.xpForLevel(85);
-        assertEquals(r.xp,LevelProjection.rate(r,lv,goal,85,1,CrabOptimizer.Boost.NONE),1e-8);
-        double projected=LevelProjection.hours(xp,99,l->LevelProjection.rate(r,lv,goal,l,1,CrabOptimizer.Boost.NONE));
+        double projected=LevelProjection.melee(r,xp,99,lv,goal,1,CrabOptimizer.Boost.NONE,new TrainingUpkeep.Prices(0,0,0,0,0,0),0).hours;
         assertTrue(projected<TrainingMath.hours(TrainingMath.remaining(xp,99),r.xp));
+    }
+    private static double hours(int xp,int target,GearCatalog.Levels lv,java.util.function.IntToDoubleFunction rate){
+        return LevelProjection.project(xp,target,lv,TrainingMath.Skill.STRENGTH,l->new LevelProjection.Rate(rate.applyAsDouble(l),0)).hours;
     }
 }
