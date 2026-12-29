@@ -297,7 +297,7 @@ public class TrainingPanelTest {
             assertTrue(field(p,"Gear slot CAPE",JButton.class).getToolTipText().contains(UpgradePlannerTest.CAPE.entry.name));
             field(p,"Gear view WORN",JToggleButton.class).doClick();
             assertTrue(label(p,"Gear view status").contains("best eligible stance"));
-            assertEquals("CAPE — inspect alternatives",field(p,"Gear slot CAPE",JButton.class).getToolTipText());
+            assertEquals("CAPE — inspect alternatives · More XP available",field(p,"Gear slot CAPE",JButton.class).getToolTipText());
             field(p,"Gear view OWNED",JToggleButton.class).doClick();
             assertTrue(label(p,"Gear view status").contains("Best owned"));
             var area=field(p,"Purchase results",JTextArea.class);
@@ -351,7 +351,7 @@ public class TrainingPanelTest {
             field(p,"Gear view WORN",JToggleButton.class).doClick();
             assertTrue(field(p,"Gear slot HEAD",JButton.class).getToolTipText().contains("123456"));
             assertTrue(field(p,"Gear slot WEAPON",JButton.class).getToolTipText().contains(Integer.toString(scim.entry.id)));
-            assertTrue(field(p,"Worn ammo",JButton.class).isVisible());
+            assertTrue(field(p,"Gear slot AMMO",JButton.class).isVisible());
             assertEquals("—",label(p,"Gear summary"));
             assertTrue(field(p,"Unsupported worn warning",JLabel.class).isVisible());
             assertTrue(label(p,"Unsupported worn warning").contains("123456"));
@@ -362,7 +362,7 @@ public class TrainingPanelTest {
             assertTrue(label(p,"Gear summary").matches("[0-9,]+"));
             assertTrue(label(p,"Gear view status").contains("ammo excluded"));
             assertFalse(field(p,"Unsupported worn warning",JLabel.class).isVisible());
-            p.resetSession();assertFalse(field(p,"Worn ammo",JButton.class).isVisible());
+            p.resetSession();assertFalse(field(p,"Gear slot AMMO",JButton.class).isVisible());
         });
     }
     @Test public void changingBudgetWithoutBankRequestsPricesAndRefreshes() throws Exception {
@@ -789,7 +789,7 @@ public class TrainingPanelTest {
         SwingUtilities.invokeAndWait(()->{
             var p=holder[0];var weapon=field(p,"Style gear WEAPON",JButton.class);
             var ammo=field(p,"Style gear AMMO",JButton.class);var cape=field(p,"Style gear CAPE",JButton.class);
-            assertEquals(20235,ammo.getClientProperty("physicalAmmoId"));
+            assertEquals(20235,ammo.getClientProperty("item"));
             assertTrue(ammo.getToolTipText().contains("Ancient blessing"));
             assertTrue(weapon.getToolTipText().contains("Loaded darts (assumed)"));
             assertEquals(Boolean.TRUE,cape.getClientProperty("upgradeHint"));
@@ -801,8 +801,8 @@ public class TrainingPanelTest {
             assertTrue(ammo.getToolTipText().contains("Rada's blessing 4"));
             assertEquals(before,label(p,"Gear summary"));
             field(p,"Style exit preview",JButton.class).doClick();
-            assertEquals(20235,ammo.getClientProperty("physicalAmmoId"));
-            var darts=field(p,"Loaded blowpipe darts",JButton.class);
+            assertEquals(20235,ammo.getClientProperty("item"));
+            var darts=field(p,"Style gear DARTS",JButton.class);
             assertTrue(darts.isVisible());assertTrue(darts.getToolTipText().contains("Loaded (assumed)"));
             var grid=darts.getParent();assertEquals(9,grid.getComponentZOrder(darts));
             darts.doClick();

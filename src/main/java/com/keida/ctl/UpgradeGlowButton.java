@@ -24,7 +24,7 @@ final class UpgradeGlowButton extends JButton {
     }
     void item(int id){
         if(id!=item&&item!=0&&id!=0&&isShowing()){flash=8;fade.restart();}
-        item=id;
+        item=id;putClientProperty("item",id);
     }
     /** Marks a slot whose item the user chose. */
     void pinned(boolean on){putClientProperty("pinned",on);repaint();}

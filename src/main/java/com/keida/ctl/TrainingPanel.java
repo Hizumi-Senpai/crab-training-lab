@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.bestdps.data.GearSlot;
 import net.runelite.client.game.ItemManager;
 import static com.keida.ctl.OtherStyleOptimizer.*;
 import com.keida.ctl.WholeKitWinners.MeleeKit;
@@ -159,7 +160,7 @@ class TrainingPanel extends PluginPanel {
     TrainingPanel(Runnable priceScan,ItemManager images) {
         this.images=images;this.requestPrices=priceScan;otherStyle=new OtherStylePanel(images,results,preload::refresh,dash);for(var part:new JComponent[]{otherStyle,otherStyle.options,otherStyle.tools})part.setVisible(false);autoSearch.setRepeats(false);budgetRefresh.setRepeats(false);
         addHierarchyListener(e->{if((e.getChangeFlags()&HierarchyEvent.SHOWING_CHANGED)!=0)preload.refresh();});
-        equipmentGrid=new EquipmentGrid(images,this::inspectSlot);
+        equipmentGrid=new EquipmentGrid("Gear slot ",images,slot->inspectSlot(Slot.valueOf(slot.name())));
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         var header=new JPanel(new BorderLayout());
         header.add(Ui.label("Crab Training Lab",Dashboard.GOLD),BorderLayout.WEST);
@@ -366,7 +367,7 @@ class TrainingPanel extends PluginPanel {
     }
     private Set<Integer> searchOwned(){return dash.pins.with(knownOwned(snapshot),"melee");}
     private void pinsChanged(){
-        levels=dash.pins.apply(levels,"melee");candidates=List.copyOf(withPins(scanned));equipmentGrid.requirements(levels,questLocks);
+        levels=dash.pins.apply(levels,"melee");candidates=List.copyOf(withPins(scanned));
         if(otherMode())otherStyle.schedule();else{invalidateSearch();scheduleOwned();}
     }
     /** Pin an item. The worn view only shows what is worn, so there it is a preview. */
@@ -400,7 +401,7 @@ class TrainingPanel extends PluginPanel {
         boolean ownershipChanged=!knownOwned(snapshot).equals(knownOwned(snap));
         boolean bankRestoredFresh=snapshot.rememberedBank&&!snap.rememberedBank&&snap.bankScanned;
         boolean priceChanged=futureChanged||!MeleeQuery.prices(quotes).equals(MeleeQuery.prices(prices))||snapshot.bankScanned!=snap.bankScanned||!knownOwned(snapshot).equals(knownOwned(snap));
-        candidates=List.copyOf(gear);levels=lv;snapshot=snap;quotes=List.copyOf(prices);futureChanged=false;equipmentGrid.requirements(lv,questLocks);
+        candidates=List.copyOf(gear);levels=lv;snapshot=snap;quotes=List.copyOf(prices);futureChanged=false;
         if(otherMode())return;
         if(restoreChanged){meleeCosts.clear();refreshUpkeep();}
         equipmentAudit.setText("<html>"+message+"</html>");forgetBank.setVisible(snap.bankScanned);
@@ -459,7 +460,7 @@ class TrainingPanel extends PluginPanel {
         slotHeading.setText("Select an equipment slot");slotHeading.setVisible(false);
         slotCards.removeAll();slotCards.revalidate();slotCards.repaint();
     }
-    private void inspectSlot(Slot slot){equipmentGrid.inspectHint(slot);budgetRestoreSlot=null;if(inspectedSlot==slot&&selectedSwap==null){clearSlot();renderView();return;}inspectSlot(slot,true);}
+    private void inspectSlot(Slot slot){budgetRestoreSlot=null;if(inspectedSlot==slot&&selectedSwap==null){clearSlot();renderView();return;}inspectSlot(slot,true);}
     private void inspectSlot(Slot slot,boolean allowPriceRequest){
         if(displayed==null||levels==null)return;
         clearSlot();renderView();
@@ -563,8 +564,8 @@ class TrainingPanel extends PluginPanel {
         selectedSwap=option;selectedSwapBase=base;
         var previewPurchases=previewPurchases(option);
         exitPreview.setVisible(true);
-        equipmentGrid.showKit(option.result,snapshot,previewPurchases);
-        if(option.reward)equipmentGrid.rewardPreview(option.item.entry);
+        showGear(option.result,previewPurchases,false);
+        if(option.reward)equipmentGrid.tip(EquipmentGrid.slot(option.item.entry.slot),option.item.entry.name+" · Unowned reward · "+rewardFrom(option.item.entry.id),EquipmentGrid.LOCKED);
         refreshMeleeHints(option.result);
         showEstimated(option.result);
         RateLayout.setupHeading(viewStatus,futureNotice(option.result)+(GearCatalog.dharok(option.result.gear.get(0).entry)?"Dharok assumed HP: "+GearCatalog.dharokHp(levels)+"/"+levels.hp+"<br>":"")+"Preview · "+(option.fullSetup?"full kit":"single swap")+"<br>"+(option.reward?"Unowned reward · unlock needed":rate(option.cost)+" GP "+(option.fullSetup?"total":"swap"))+
@@ -630,7 +631,7 @@ class TrainingPanel extends PluginPanel {
         if(next!=null||wornView())pinPreview=null;
         else if(pinPreview!=null){next=pinPreview;message="Working out the rest of the kit…";}
         if(next==null&&best==null&&levels!=null&&!wornView()&&!dash.pins.isEmpty()&&!search.active()&&!autoSearch.isRunning())message=Text.of("pins-block");
-        displayed=next;if(wornView())equipmentGrid.showWorn(snapshot,next);else equipmentGrid.showKit(next,snapshot,budgetView()?affordablePurchases:List.of());
+        displayed=next;showGear(next,budgetView()?affordablePurchases:List.of(),wornView());
         refreshMeleeHints(next);
         kitNote.setText("");
         if(next!=null){
@@ -646,6 +647,26 @@ class TrainingPanel extends PluginPanel {
         if(next!=null&&GearCatalog.chargedScythe(next.gear.get(0).entry))RateLayout.setupHeading(viewStatus,message+"<br>Charged Scythe; ongoing charges extra.");
         refreshGearTime();
     }
+    /** Fill the gear picture. worn also shows equipped items that the estimate leaves out. */
+    private void showGear(Result kit,List<Quote> purchases,boolean worn){
+        if(kit==null)equipmentGrid.stopHints();
+        for(var slot:Slot.values()){
+            var target=EquipmentGrid.slot(slot);
+            var g=kit==null?null:kit.gear.stream().filter(x->x.entry.slot==slot).findFirst().orElse(null);
+            int extra=worn?snapshot.wornSlots.getOrDefault(slot,0):0;
+            if(extra!=0&&(kit==null||kit.gear.stream().noneMatch(x->x.entry.id==extra))){
+                equipmentGrid.show(target,extra,EquipmentGrid.UNKNOWN,false,false,"Equipped item "+extra+" (not modeled in this estimate)");continue;
+            }
+            boolean blocked=kit!=null&&slot==Slot.SHIELD&&kit.gear.get(0).entry.twoHanded;
+            if(g==null){equipmentGrid.show(target,0,EquipmentGrid.QUIET,false,kit!=null&&!blocked,blocked?"Two-handed weapon":slot.name()+" — inspect alternatives");continue;}
+            int id=g.entry.id;boolean pinned=id==Pins.at(levels,slot);String source=GearExplanation.source(id,snapshot,purchases);
+            boolean locked=questLocks.containsKey(id)||levels!=null&&!levels.permits(g.entry)||pinned&&source.startsWith("Unknown")&&SlotAlternatives.reward(id)!=null;
+            boolean buy=source.startsWith("Purchase")||pinned&&source.startsWith("Unknown");
+            equipmentGrid.show(target,id,locked?EquipmentGrid.LOCKED:buy?EquipmentGrid.PURCHASE:EquipmentGrid.QUIET,pinned,!blocked,GearExplanation.tooltip(g.entry,snapshot,purchases,levels,questLocks));
+        }
+        if(worn&&snapshot.ammo>0)equipmentGrid.show(GearSlot.AMMO,snapshot.ammo,EquipmentGrid.QUIET,false,false,snapshot.ammo==20235?Text.of("ancient-blessing-1"):"Equipped ammunition; not part of melee optimization");
+        else equipmentGrid.hide(GearSlot.AMMO);
+    }
     private void attention(Result kit,int buy){
         for(var g:kit.gear)if(g.entry.id==Pins.at(levels,g.entry.slot)&&!wornView()&&!knownOwned(snapshot).contains(g.entry.id)&&SlotAlternatives.reward(g.entry.id)==null)buy++;
         int locked=(int)kit.gear.stream().filter(g->questLocks.containsKey(g.entry.id)||levels!=null&&!levels.permits(g.entry)||SlotAlternatives.reward(g.entry.id)!=null&&!knownOwned(snapshot).contains(g.entry.id)).count();
@@ -657,13 +678,13 @@ class TrainingPanel extends PluginPanel {
         var scenario=scenario();
         var available=budgetView()?budgetCandidates():candidates;
         long limit=budgetView()?dash.budget:0;
-        var slots=EnumSet.noneOf(Slot.class);
+        var better=new EnumMap<GearSlot,String>(GearSlot.class);
         for(var slot:List.of(Slot.CAPE,Slot.NECK,Slot.HANDS)){
             if(Pins.at(levels,slot)!=0&&!wornView())continue;
             var choices=withCapeRewards(SlotAlternatives.compare(kit,slot,available,snapshot.owned(),quotes,levels,goal,true,active,scenario,limit,budgetView()&&limit>0),kit,slot,snapshot.owned(),levels,goal,true,active,scenario);
-            if(choices.stream().anyMatch(o->Math.round(o.result.xp)>Math.round(kit.xp)))slots.add(slot);
+            if(choices.stream().anyMatch(o->Math.round(o.result.xp)>Math.round(kit.xp)))better.put(EquipmentGrid.slot(slot),"More XP available");
         }
-        equipmentGrid.hints(kit,slots);
+        equipmentGrid.hints(kit.gear.stream().map(g->""+g.entry.id).collect(Collectors.joining(","))+kit.xp,better);
     }
     private void compareMeleeEconomics(){
         if(otherMode()||wornView()||displayed==null||levels==null||supplyPrices==null)return;
@@ -985,7 +1006,7 @@ class TrainingPanel extends PluginPanel {
         boolean hadEstimate=best!=null;
         cancelSearch();best=null;displayed=null;
         if(hadEstimate){baseline.setValue(0.0);alternative.setValue(0.0);netGp.setValue(0L);}
-        recommendation.setText("");equipmentGrid.showKit(null);dash.estimate(null," ");
+        recommendation.setText("");showGear(null,List.of(),false);dash.estimate(null," ");
         refreshPrices.setEnabled(levels!=null);clearUpgrades();
         optimize.setEnabled(levels!=null && !candidates.isEmpty());renderView();refreshMethods();
     }
@@ -993,7 +1014,7 @@ class TrainingPanel extends PluginPanel {
         if(otherMode())return;
         cancelSearch();best=null;clearUpgrades();
         if(wornView())renderView();
-        else if(pinPreview==null){displayed=null;equipmentGrid.showKit(null);dash.estimate(null,"Calculating…");}
+        else if(pinPreview==null){displayed=null;showGear(null,List.of(),false);dash.estimate(null,"Calculating…");}
         if(levels==null || candidates.isEmpty())return;
         var query=ownedQuery(goal());var known=results.lookup(query,0);
         if(known!=null){showOwned(known);return;}
@@ -1124,7 +1145,7 @@ class TrainingPanel extends PluginPanel {
         preload.stop();results.clear();pricesAsked=false;
         pinPreview=null;scanned=List.of();
         cancelSearch();levels=null;candidates=List.of();best=null;displayed=null;
-        clearUpgrades();equipmentGrid.showKit(null);recommendation.setText("");
+        clearUpgrades();showGear(null,List.of(),false);recommendation.setText("");
         otherStyle.directPrices(Map.of());otherStyle.snapshot(null,EquipmentSnapshot.empty(),Map.of());
         clearSample();projectionCache.clear();projectionLevels=null;projectionStatus.setText("");liveBoosts=null;supplyPrices=null;refreshLiveBoosts();refreshUpkeep();
         budgetWanted=budgetView();pricesPending=false;pendingSlot=null;budgetRestoreSlot=null;budgetRefresh.stop();eligibility=Map.of();questLocks=Map.of();futureOwned=List.of();allQuotes=List.of();rawRecipePrices=Map.of();wornNames=Map.of();updateCatalogAudit(List.of());
