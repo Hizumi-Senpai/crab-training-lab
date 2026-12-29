@@ -19,7 +19,8 @@
   stacks or chinchompa distance, only show up when that gear does. How much of an
   hour you spend fighting can now be set for every style.
 - "Costs" shows what each part costs per hour and what it adds up to until your
-  target level. "Compare kits by cost" lists a kit that wins twice only once.
+  target level. "Compare kits by cost" lists a kit that wins twice only once,
+  and closes when you press it again.
 - The hours to your target count the levels you gain on the way.
 - Runes in a rune pouch and ammunition in a quiver count as carried in "What to
   bring".

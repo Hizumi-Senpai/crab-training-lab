@@ -586,6 +586,12 @@ public class TrainingPanelTest {
             assertTrue(field(p,"Style gear AMMO",JButton.class).getToolTipText().contains("Bronze arrow"));
             field(p,"Style back",JButton.class).doClick();
             assertFalse(field(p,"Style back",JButton.class).isVisible());
+            var button=field(p,"Style economic comparison",JButton.class);
+            assertTrue(button.getText().startsWith("–"));button.doClick();
+            assertEquals("pressing it again closes it",0,results.getComponentCount());assertTrue(button.getText().startsWith("+"));
+            var scope=field(p,"Style economic weapon scope",JCheckBox.class);
+            scope.doClick();assertEquals("nothing opens by itself",0,results.getComponentCount());
+            button.doClick();assertTrue(results.getComponentCount()>0);
             p.dispose();
         });
     }

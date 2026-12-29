@@ -8,27 +8,31 @@ import javax.swing.*;
 
 /** The "Compare kits" button with its options, and up to four winners. W is a winner. */
 final class KitCosts<W> {
-    final JButton button=new JButton("Compare kits by cost");
+    private static final String TITLE="Compare kits by cost";
+    final JButton button=new JButton("+ "+TITLE);
     final JPanel results=new JPanel();
-    private final JComponent[] options;
+    private final JCheckBox[] options;
     private final SearchWorkerSlot<WholeKitWinners<W>> worker=new SearchWorkerSlot<>();
 
     /** Winners by what they say, so a kit that wins twice is listed once. */
     private final Map<String,JButton> cards=new LinkedHashMap<>();
     private final Map<String,String> wins=new HashMap<>();
 
-    KitCosts(String style,String tip,Runnable compare,JComponent... options){
+    KitCosts(String style,String tip,Runnable compare,JCheckBox... options){
         this.options=options;
-        button.setName(style+" economic comparison");button.setToolTipText(tip);button.addActionListener(e->compare.run());
+        button.setName(style+" economic comparison");button.setToolTipText(tip);
+        button.addActionListener(e->{if(open())clear();else compare.run();});
+        for(var option:options)option.addActionListener(e->{if(open())compare.run();});
         results.setName(style+" economic results");Ui.column(results);show(false);
     }
     boolean active(){return worker.active();}
+    private boolean open(){return results.getComponentCount()>0;}
     void show(boolean possible){button.setVisible(possible);for(var option:options)option.setVisible(possible);}
     private void enable(boolean on){button.setEnabled(on);for(var option:options)option.setEnabled(on);}
-    void clear(){worker.cancel();results.removeAll();refresh();enable(true);}
+    void clear(){worker.cancel();results.removeAll();refresh();enable(true);button.setText("+ "+TITLE);}
     private void refresh(){results.revalidate();results.repaint();}
     void compare(Callable<WholeKitWinners<W>> search,String advice,boolean prayer,BiConsumer<String,W> add){
-        clear();enable(false);results.add(new JLabel("Comparing kits…"));refresh();
+        clear();enable(false);button.setText("– "+TITLE);results.add(new JLabel("Comparing kits…"));refresh();
         worker.start(search,()->{enable(true);results.removeAll();refresh();},found->{
             if(!found.complete)results.add(new JLabel("<html>Comparison stopped: "+found.limitReason+advice+"</html>"));
             else if(found.empty)results.add(new JLabel("No kit to compare."));
