@@ -1,7 +1,7 @@
 # Crab Training Lab: what to look at later
 
-Last updated 29 December 2026, for 2.1.0. A list of ideas, not promises. Nothing
-here is broken enough to change the version that's waiting for review. The simple
+Last updated 29 December 2026, for 2.1.0, which is on the Plugin Hub. A list of
+ideas, not promises. The simple
 sidebar and the read-only design stay: no game input, equipping, buying or combat.
 
 Part 1 is about the code we have. Part 2 is about new features.
@@ -33,7 +33,7 @@ gives a wrong answer.
 - How much of an hour is really spent fighting, compared with measured rates.
 
 Also open: whether the data that comes from the OSRS Wiki may be shipped this way.
-See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). A reviewer may ask.
+See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). It was mentioned in the submission, and nobody asked about it.
 
 ## The sidebar: looked into on 29 December 2026
 
