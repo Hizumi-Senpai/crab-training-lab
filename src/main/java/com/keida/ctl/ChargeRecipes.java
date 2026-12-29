@@ -55,7 +55,7 @@ enum ChargeRecipes {
     void emit(TrainingResources.Sink out,double attacks){
         // Kept in this order, so sums round the same way everywhere.
         for(int i=0;i<pairs.length;i+=2)
-            out.item(pairs[i],TrainingResources.runeName(pairs[i]),attacks*pairs[i+1]);
+            out.refill(pairs[i],TrainingResources.runeName(pairs[i]),attacks*pairs[i+1]);
         if(gp>0)out.gp(attacks*gp).caveat("Trident also requires 10 GP per cast.");
     }
 }

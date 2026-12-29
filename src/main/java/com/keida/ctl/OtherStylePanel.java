@@ -21,7 +21,7 @@ final class OtherStylePanel extends JPanel {
     private final Dashboard dash;
     /** Shown in the sidebar's Settings and More tools sections. */
     final JPanel options=new JPanel(),tools=new JPanel();
-    private final JLabel kitNote=new JLabel(),note=new JLabel(),upkeep=new JLabel(),comparison=new JLabel(),selection=new JLabel();
+    private final JLabel kitNote=new JLabel(),note=new JLabel(),comparison=new JLabel(),selection=new JLabel();
     private boolean future;
     /** Shown while the rest of a newly pinned kit is worked out. */
     private Plan pinPreview;
@@ -124,7 +124,6 @@ final class OtherStylePanel extends JPanel {
             }else grid.add(new JPanel());continue;}var b=new UpgradeGlowButton(slot==GearSlot.WEAPON?"Wep":slot==GearSlot.SHIELD?"Off":slot.name().substring(0,1)+slot.name().substring(1).toLowerCase(Locale.ROOT));b.setName("Style gear "+slot);b.addActionListener(e->{dartInspect=false;selectedSlot=selectedSlot==slot?null:slot;inspected.add(slot);hints.remove(slot);applyHints();shownAlternatives=8;renderSelection();});buttons.put(slot,b);grid.add(b);}
         grid.setMaximumSize(new Dimension(180,202));add(RateLayout.centeredGrid(grid));
         kitNote.setName("Style kit note");comparison.setName("Style comparison");add(kitNote);add(comparison);
-        upkeep.setBorder(BorderFactory.createEmptyBorder(5,0,5,0));tools.add(upkeep);
         economicWeaponOnly.setName("Style economic weapon scope");
         economicWeaponOnly.setToolTipText(Text.of("keep-currently-displayed"));tools.add(economicWeaponOnly);
         economicExtended.setName("Style economic extended");
@@ -445,18 +444,16 @@ final class OtherStylePanel extends JPanel {
     private boolean restoreBoost(Plan p){
         return PrayerSupply.inventoryBoost(snapshot.inventory)||p.kit.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.id));
     }
-    private double modeledUpkeep(Plan p,int blessing){
-        var prayers=boosts(levels);
-        return p.upkeep+PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerLevel,PrayerSupply.styleDrain(range,prayers),prayerBonus(p,blessing),restoreBoost(p));
+    private double modeledUpkeep(Plan p,int blessing){return upkeep(p,blessing).total();}
+    private Upkeep upkeep(Plan p,int blessing){
+        return new Upkeep(TrainingResources.style(p,range,scenarioLevels(),potion.isSelected(),uptime,prices),p.upkeep,prices,
+            prayerLevel,PrayerSupply.styleDrain(range,boosts(levels)),prayerBonus(p,blessing),restoreBoost(p),0);
     }
     private void openCashflow(){
         var p=displayed;if(p==null||levels==null)return;
-        var prayers=boosts(levels);
-        int blessing=physicalAmmo();
-        double restoration=PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerLevel,PrayerSupply.styleDrain(range,prayers),prayerBonus(p,blessing),restoreBoost(p));
-        var projection=xp<0||manualCape(p,snapshot.owned())?null:LevelProjection.style(p,xp,goal,scenarioLevels(),range,potion.isSelected(),prayers,uptime,prices,restoration);
-        TrainingCostDialog.open(this,xp<0?-1:TrainingMath.remaining(xp,goal),p.xp,modeledUpkeep(p,blessing),p.cost,
-            prayerLevel,PrayerSupply.styleDrain(range,prayers),prayerBonus(p,blessing),restoreBoost(p),p.result.getAttackSpeed(),uptime,snapshot.inventoryPrayerDoses,TrainingResources.style(p,range,scenarioLevels(),potion.isSelected(),uptime,prices),snapshot,projection);
+        var upkeep=upkeep(p,physicalAmmo());
+        var projection=xp<0||manualCape(p,snapshot.owned())?null:LevelProjection.style(p,xp,goal,scenarioLevels(),range,potion.isSelected(),boosts(levels),uptime,prices,upkeep.prayer());
+        TrainingCostDialog.open(this,xp<0?-1:TrainingMath.remaining(xp,goal),p.xp,upkeep,p.cost,p.result.getAttackSpeed(),uptime,snapshot,projection);
     }
     private void renderText(){
 
@@ -466,10 +463,11 @@ final class OtherStylePanel extends JPanel {
         if(isVisible()){
             dash.estimate(p==null?null:p.xp,p==null?" ":Dashboard.stats(p.result.getMaxHit(),p.result.getAccuracy(),p.result.getDps()));
             dash.target(xp,goal,estimate());
+            dash.upkeep(p==null||levels==null?null:upkeep(p,physicalAmmo()),estimate(),xp<0?-1:TrainingMath.remaining(xp,goal),snapshot::carriedCount);
             dash.statsTip(p!=null&&(range&&barrowsSet(p.kit,"karil's")&&damned(p.kit)||!range&&p.kit.get(GearSlot.WEAPON).id==30634)?Text.of("total-damage-dps"):null);
         }
         kitNote.setText("");
-        if(p==null){comparison.setText("");upkeep.setText("");upkeep.setToolTipText(null);RateLayout.setupHeading(note,levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":view()!=0&&!dash.pins.isEmpty()&&!debounce.isRunning()?Text.of("pins-block"):!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
+        if(p==null){comparison.setText("");RateLayout.setupHeading(note,levels==null?"Log in to scan gear.":failure!=null?failure:worn!=null?worn.description:worker.active()?"Calculating supported setups…":view()!=0&&!dash.pins.isEmpty()&&!debounce.isRunning()?Text.of("pins-block"):!snapshot.bankScanned?"Open bank to scan.":!range&&selectedSpell!=null?"No supported kit for "+selectedSpell.displayName()+" — check autocast staff and budget.":"No supported setup yet.");return;}
         String modelNote=ReleaseModelNotes.style(p);
         String attack=p.attack().replace("ranged ","");
         RateLayout.setupHeading(note,"<b>"+attack.substring(0,1).toUpperCase(Locale.ROOT)+attack.substring(1)+"</b> · "+(p!=basePlan?"Preview"+(p.kit.values().stream().anyMatch(i->i.policy.equals("worn"))?" · partial direct stats only":""):view()==0&&worn!=null?worn.description:view()==1?"Best owned":"Best within budget")+((range||p.kit.get(GearSlot.WEAPON).salamander())&&p.kit.containsKey(GearSlot.AMMO)? (internalAmmo(p)?"<br>Loaded: ":"<br>")+p.kit.get(GearSlot.AMMO).gear.getName():"")+
@@ -477,15 +475,6 @@ final class OtherStylePanel extends JPanel {
             (!range&&p.spell!=null&&p.spell.manualCast(p.kit.get(GearSlot.WEAPON))?"<br>Manual casting required":"")+
             (modelNote.isEmpty()?"":Text.of("unverified")+modelNote)+
             (failure!=null?"<br>"+failure:"")+(!snapshot.bankScanned?"<br>Open bank to scan.":""));
-        var selectedPrayers=boosts(levels);
-        int drain=PrayerSupply.styleDrain(range,selectedPrayers);
-        int prayerBonus=p.kit.values().stream().mapToInt(i->i.gear.getBonuses().getPrayer()).sum();
-        prayerBonus+=blessingPrayer(physicalAmmo());
-        boolean restoreBoost=PrayerSupply.inventoryBoost(snapshot.inventory)||p.kit.values().stream().anyMatch(i->PrayerSupply.equippedBoost(i.id));
-        double restore=PrayerSupply.gpPerHour(prices.getOrDefault(2434,0L),prayerLevel,drain,prayerBonus,restoreBoost);
-        double totalUpkeep=p.upkeep+restore;
-        upkeep.setText("<html><b>Upkeep: "+(Double.isFinite(totalUpkeep)?num(totalUpkeep)+" GP/hr":"Price unavailable")+Text.of("ammo-runes-charges")+(potion.isSelected()?" + potion":"")+"<br>Supply quantities unverified<br>"+(hopperApplies(p.kit)?Text.of("hopper-extra-shot"):"")+PrayerSustain.describe(prayerLevel,drain,prayerBonus)+(drain>0?"<br>Ideal prayer doses/hr: "+hours(PrayerSupply.dosesPerHour(prayerLevel,drain,prayerBonus,restoreBoost))+" · "+(Double.isFinite(restore)?num(restore)+" GP/hr":"price unavailable"):"")+"</html>");
-        upkeep.setToolTipText(null);if(xp>=0&&Double.isFinite(totalUpkeep))upkeep.setToolTipText("Estimated 10-minute cost: "+num(totalUpkeep/6)+" GP; to goal: "+num(TrainingEconomics.consumption(TrainingMath.remaining(xp,goal),p.xp,totalUpkeep))+Text.of("gp-supply-availability"));
         int buy=0,locked=0;
         for(var i:p.kit.values()){
             if(i.slot==GearSlot.AMMO||i.thrown())continue;

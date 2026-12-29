@@ -15,6 +15,9 @@ final class Dashboard extends JPanel {
     private final JLabel rate=named("Gear summary",GOLD,32),hours=named("Gear time to target",Color.WHITE,16);
     final JSpinner level=new JSpinner(new SpinnerNumberModel(99,1,99,1));
     private final JLabel stats=named("Kit stats",Color.WHITE,0),actual=named("Actual XP rate",EquipmentGrid.UNKNOWN,0),actualTime=named("Actual time to target",EquipmentGrid.UNKNOWN,0);
+    private final JLabel cost=named("GP per hour",Color.WHITE,0),perXp=named("GP per XP",EquipmentGrid.UNKNOWN,0);
+    /** Placed below the gear by the sidebar. */
+    final Supplies supplies=new Supplies();
     private final JToggleButton[] views=new JToggleButton[3];
     private final JPanel budgetBox=new JPanel();
     private final JSlider slider=new JSlider(0,BudgetScale.last());
@@ -39,7 +42,7 @@ final class Dashboard extends JPanel {
         var goal=new JPanel(new BorderLayout(4,0));goal.setOpaque(false);goal.add(new JLabel("hours to"),BorderLayout.WEST);goal.add(level,BorderLayout.EAST);
         level.setName("Target level");level.setToolTipText("The level you are training to");level.setPreferredSize(new Dimension(48,20));
         card.add(pair(new JLabel("Est. XP/hr"),goal));
-        card.add(Box.createVerticalStrut(5));card.add(pair(stats,null));card.add(pair(actual,actualTime));
+        card.add(Box.createVerticalStrut(5));card.add(pair(stats,null));card.add(pair(actual,actualTime));card.add(pair(cost,perXp));
         add(card);add(Box.createVerticalStrut(6));
         var row=new JPanel(new GridLayout(1,3,2,0));var group=new ButtonGroup();
         for(var v:View.values()){
@@ -109,6 +112,14 @@ final class Dashboard extends JPanel {
     void estimate(Double xp,String details){rate.setText(xp==null?"—":String.format(Locale.US,"%,.0f",xp));stats.setText(details);}
     static String stats(int maxHit,double accuracy,double dps){
         return String.format(Locale.US,"<html><b>%d</b> max · <b>%.0f%%</b> hit · <b>%.1f</b> DPS</html>",maxHit,accuracy*100,dps);
+    }
+    /** What training costs, and what to bring. xpLeft is -1 if unknown. */
+    void upkeep(Upkeep u,double xp,long xpLeft,java.util.function.IntToLongFunction carried){
+        supplies.show(u,xpLeft<0||u==null?Double.NaN:u.total()*xpLeft/xp,carried);
+        double total=u==null?0:u.total();
+        cost.setText(u==null?" ":Double.isNaN(total)?"GP/hr: price missing":total<.5?"No running cost":"Costs "+BudgetScale.compact(total)+" GP/hr");
+        perXp.setText(u==null||!(total>=.5)||!(xp>0)?" ":String.format(Locale.US,"%.2f GP/XP",total/xp));
+        cost.setToolTipText(u==null?null:supplies.breakdown.getText());
     }
     void target(int xp,int level,double perHour){
         hours.setText(RateLayout.hours(xp,level,perHour));

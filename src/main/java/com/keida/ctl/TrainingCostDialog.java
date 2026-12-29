@@ -9,7 +9,8 @@ final class TrainingCostDialog {
     private TrainingCostDialog(){}
     private static String gp(double value){return Double.isFinite(value)?String.format(Locale.US,"%,.0f GP",value):"Unknown";}
     private static String time(double value){return Double.isNaN(value)?"Unknown":Double.isInfinite(value)?"No limit in this model":String.format(Locale.US,"%.2f hr",value);}
-    static void open(Component parent,long xpLeft,double xp,double upkeep,long capital,int points,int drain,int bonus,boolean restoreBoost,double ticks,double uptime,long observedPrayerDoses,ResourceLedger ledger,EquipmentSnapshot snapshot,LevelProjection.Projection projection){
+    static void open(Component parent,long xpLeft,double xp,Upkeep supplies,long capital,double ticks,double uptime,EquipmentSnapshot snapshot,LevelProjection.Projection projection){
+        var ledger=supplies.ledger;double upkeep=supplies.total();long observedPrayerDoses=snapshot.inventoryPrayerDoses;
         var panel=new JPanel();Ui.column(panel);
         panel.add(new JLabel(Text.of("selected-kit-flat")+(capital==Long.MAX_VALUE?"Unknown":gp(capital))+"<br>Modeled replacement upkeep: "+gp(upkeep)+Text.of("hr-not-purchase")));
         if(projection!=null){
@@ -51,7 +52,7 @@ final class TrainingCostDialog {
                 var entered=TrainingCashflow.parseSales(sales.getText());
                 long sale=0,fees=0;for(var s:entered){sale=Math.addExact(sale,s.price);fees=Math.addExact(fees,TrainingCashflow.geFee(s.price,s.exempt));}
                 long count=Ui.amount(doses),hits=Ui.amount(attacks);
-                double prayerHours=drain==0?Double.POSITIVE_INFINITY:PrayerSupply.hoursFromFullDoses(points,drain,bonus,restoreBoost,count);
+                double prayerHours=supplies.drain==0?Double.POSITIVE_INFINITY:PrayerSupply.hoursFromFullDoses(supplies.points,supplies.drain,supplies.bonus,supplies.boost,count);
                 double fuelHours=TrainingCashflow.attackHours(hits,ticks,uptime);
                 double first=TrainingCashflow.firstKnownLimit(prayerHours,fuelHours);
                 String text="<html>Gross assumed resale: "+gp(sale)+"<br>GE fees: "+gp(fees)+"<br>Net assumed resale: "+gp(sale-fees);

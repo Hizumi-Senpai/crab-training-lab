@@ -1,5 +1,6 @@
 # Longer sidebar explanations. \n is a line break. A leading or trailing space is deliberate.
 # key	text
+what-to-bring	Average use for the kit shown, rounded up. Prayer starts full. The Gemstone Crab hits very little, so food is not listed.
 open-github-issue	Open the GitHub issue tracker. No player or equipment data is sent automatically.
 include-hypothetical-quest	Include hypothetical quest/boss unlocks in budget previews; Budget can also preview missing levels at current combat stats.
 peak-5-15	Peak +5 +15% Attack and Strength. Super attack/strength separately give the same peak; divine maintains it for 5 minutes. Supplies assumed, costs excluded.
@@ -29,9 +30,6 @@ partial-running-costs	Partial running costs: four-dose cached prices, stated dos
 session-average-includes	Session average includes all selected-skill XP and elapsed time, including breaks. Not attributed specifically to the crab.
 recent-selected-skill	<html>Recent selected-skill XP/hr; 60-second half-life.<br>Starts on XP gain; updates every second and decays during breaks.<br>30-second warm-up. Counts all XP in this skill, not only crab XP.<br>Actual is based on worn gameplay, not the displayed preview.
 xp-tracking-starts	<html>XP tracking starts automatically on XP gain.</html>
-scorch-compatible-tar	<br>Scorch: compatible tar required; supply quantity unverified
-partial-estimated-running	<html>Partial estimated running costs for displayed kit, per elapsed hour.<br>Cached supply prices; stated dose rates, modeled charges and NPC repairs.<br>Other costs excluded; no effect on purchase ranking.
-ideal-continuous-prayer	<br>Ideal continuous prayer potion use, no wasted doses or regeneration.
 requires-supported-setup	<html>Requires a supported setup and live skill XP.</html>
 hrs-with-level	 hrs<br>With level-ups: <b>
 best-value-set	<html><b>Best value</b><br>Set a budget to find cost-effective upgrades.</html>
@@ -81,9 +79,6 @@ ruby-proc-60	 · Ruby proc: 60 damage (66 Zaryte), grants Ranged XP, costs playe
 normal-attacks-only	 · Normal attacks only; 3 astral + 2 nature runes per cast
 standard-spell-bonus	 · Standard spell bonus; Bolt/Blast/Wave echo adds damage, no XP or rune cost
 unverified	<br><b>Unverified:</b> 
-ammo-runes-charges	</b><br>• Ammo / runes / charges
-hopper-extra-shot	Hopper extra shot: estimated; XP, rounding / consumption unverified<br>
-gp-supply-availability	 GP. Supply availability not verified. Quiver recovery and crystal incoming hits use the selected assumptions.
 estimated-incremental-equipment	Estimated incremental equipment acquisition divided by hours saved; excludes supplies, fees, resale and time needed to unlock equipment. Future estimates use current stats.
 not-used-as	<br>Not used as a projectile</html>
 prayer-bonus-extends	<html>Prayer bonus extends active prayer duration; no direct XP gain.</html>

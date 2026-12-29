@@ -12,7 +12,7 @@ final class TrainingUpkeep {
         Prices(long s,long d,long p,long b,long v,long w,long a,long n,long de){this(s,d,p,b,v,w,a,n,de,0,Map.of());}
         Prices(long s,long d,long p,long b,long v,long w,long a,long n,long de,long ether,Map<Integer,Long> tar){superCombat=s;divine=d;prayer=p;blood=b;vial=v;whip=w;ascension=a;nature=n;death=de;this.ether=ether;this.tar=Map.copyOf(tar);
             var rates=new HashMap<Integer,Long>(tar);
-            rates.put(565,b);rates.put(22446,v);rates.put(4151,w);rates.put(34669,a);rates.put(561,n);rates.put(560,de);rates.put(21820,ether);
+            rates.put(565,b);rates.put(22446,v);rates.put(4151,w);rates.put(34669,a);rates.put(561,n);rates.put(560,de);rates.put(21820,ether);rates.put(23685,d);rates.put(12695,s);rates.put(Upkeep.PRAYER_POTION,p);
             weaponPrices=Map.copyOf(rates);}
         Map<Integer,Long> weaponPrices(){return weaponPrices;}
         boolean same(Prices o){
