@@ -18,3 +18,6 @@ Bank scan is no longer required for cached-price comparisons. Known worn/invento
 
 ## 0.2.6 per-weapon comparison
 The same budget search can retain the highest XP-rate plan for every eligible weapon family, breaking ties by lower total purchase cost. Reuse cached accessory fronts and existing score cap; do not discard alternatives just because another weapon dominates them globally. The slot UI defaults to full-kit weapon comparisons; fixed-kit mode remains optional.
+
+## 2.1
+Kits are no longer scored one by one. XP is an accuracy part times a damage part, so scoring each total attack and Strength bonus once gives the XP of every combination. Weapons without a rule of their own (`DpsCalculator.hasMeleeRule`) share those results when speed, damage type and stance match. Dual macuahuitl, the full Verac's set and Dinh's bulwark don't split this way and are still scored kit by kit (`BudgetOptimizer.separable`). A set that already misses a piece is dropped as soon as that slot is filled. The limit of 1,000,000 scores is gone, since only a few thousand are needed. `MeleeSearchTest` checks each of these facts for every weapon.
