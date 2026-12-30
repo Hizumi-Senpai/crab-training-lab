@@ -10,6 +10,11 @@
 - **Locked items count as yours.** Capes, void, defenders and other gear locked
   with a trouver parchment weren't recognized, so you were told to buy or earn
   something you already had.
+- **The cape slot only glows when it's worth it.** It also did for a cape you'd
+  still have to earn that gives a handful of XP, such as the next Ardougne cloak.
+  Now that takes at least 1% more XP, or saving ammunition.
+- **A shorter cape list for Ranged and Magic.** Capes you don't have are only
+  listed if they'd help, and "Not owned" is red like in the other styles.
 
 ## 2.1.0 (2026-12-29)
 

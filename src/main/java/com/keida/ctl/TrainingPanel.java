@@ -1529,7 +1529,7 @@ class TrainingPanel extends PluginPanel
 				active,
 				scenario
 			);
-			if (choices.stream().anyMatch(o -> Math.round(o.result.xp) > Math.round(kit.xp)))
+			if (choices.stream().anyMatch(o -> Math.round(o.result.xp) > Math.round(kit.xp * (o.reward ? OtherStyleOptimizer.WORTH_EARNING : 1))))
 			{
 				better.put(EquipmentGrid.slot(slot), "More XP available");
 			}

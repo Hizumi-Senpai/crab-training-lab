@@ -1046,7 +1046,7 @@ final class OtherStylePanel extends JPanel
 				upgrade = choices.stream().anyMatch(q -> capeImproves(displayed, q, range));
 				upgrade |= rewardCapeAlternatives(displayed, range, lv, searchOwned(range), prices, limit, potion.isSelected(), boosts, uptime, view() == 2)
 					.stream()
-					.anyMatch(q -> capeImproves(displayed, q, range));
+					.anyMatch(q -> worthEarning(displayed, q, range));
 			}
 			if (upgrade)
 			{
@@ -1358,7 +1358,12 @@ final class OtherStylePanel extends JPanel
 			return out;
 		}
 		out = new ArrayList<>(out);
-		out.addAll(rewardCapeAlternatives(displayed, range, lv, searchOwned(range), prices, limit, potion.isSelected(), bonuses, uptime, future));
+		// Capes that still have to be earned are only worth a line if they do something.
+		var now = manualCape(displayed, snapshot.owned()) ? basePlan : displayed;
+		rewardCapeAlternatives(displayed, range, lv, searchOwned(range), prices, limit, potion.isSelected(), bonuses, uptime, future)
+			.stream()
+			.filter(q -> capeImproves(now, q, range))
+			.forEach(out::add);
 		out.sort(
 			Comparator.comparingDouble((Plan q) -> q.xp)
 				.reversed()
@@ -1398,7 +1403,7 @@ final class OtherStylePanel extends JPanel
 		var lines = new ArrayList<String>();
 		if (manualCape(candidate, snapshot.owned()))
 		{
-			lines.add("Not owned · " + candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0]);
+			lines.add("<font color=#d98585>Not owned · " + candidate.kit.get(GearSlot.CAPE).capeUnlock().split(";")[0] + "</font>");
 		}
 		else if (slot != GearSlot.AMMO)
 		{

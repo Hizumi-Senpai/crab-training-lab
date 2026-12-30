@@ -81,6 +81,32 @@ public class OwnedCapeTest
 	}
 
 	@Test
+	public void aCapeToEarnOnlyGetsAHintWhenItReallyHelps()
+	{
+		int cloak = 13121;
+		var magic = OtherStyleOptimizerCalls.search(false, LEVELS, Set.of(1381, cloak), Map.of(556, 5L, 555, 5L, 560, 180L), 0, false, PrayerBonuses.NONE, 1).get(0);
+		assertEquals(cloak, cape(magic));
+		var better = OtherStyleOptimizerCalls.rewardCapeAlternatives(magic, false, LEVELS, Set.of(1381, cloak), PRICES, 0, false, PrayerBonuses.NONE, 1);
+		// The next cloak gives a few more XP, which is listed but doesn't glow.
+		var next = better.stream().filter(p -> cape(p) == cloak + 1).findFirst().orElseThrow();
+		assertTrue(OtherStyleOptimizer.capeImproves(magic, next, false));
+		assertFalse(OtherStyleOptimizer.worthEarning(magic, next, false));
+		// In Ranged a cloak does nothing, and an accumulator saves ammunition.
+		var ranged = best(0, LEVELS, SHORTBOW, cloak);
+		for (var plan : OtherStyleOptimizerCalls.rewardCapeAlternatives(ranged, true, LEVELS, Set.of(SHORTBOW, cloak), PRICES, 0, false, PrayerBonuses.NONE, 1))
+		{
+			if (cape(plan) > cloak && cape(plan) <= cloak + 3)
+			{
+				assertFalse(OtherStyleOptimizer.capeImproves(ranged, plan, true));
+			}
+			if (cape(plan) == ACCUMULATOR)
+			{
+				assertTrue(OtherStyleOptimizer.worthEarning(ranged, plan, true));
+			}
+		}
+	}
+
+	@Test
 	public void lockedItemsCountAsTheNormalOnes()
 	{
 		var rows = Tables.rows("locked-items.tsv");
