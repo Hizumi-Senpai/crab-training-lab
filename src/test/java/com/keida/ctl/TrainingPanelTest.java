@@ -501,7 +501,7 @@ public class TrainingPanelTest
 		until(holder[0], "a kit to buy", shows("WEAPON", "Dragon scimitar"));
 		SwingUtilities.invokeAndWait(() ->
 		{
-			assertTrue(label(holder[0], "Gear status").contains("Best within budget"));
+			assertTrue(label(holder[0], "Gear status").contains("Best value in budget"));
 			field(holder[0], "Purchase budget GP", JSpinner.class).setValue(50_000L);
 		});
 		until(holder[0], "too little", p -> label(p, "Gear status").contains("No setup fits this budget"));
@@ -1366,8 +1366,8 @@ public class TrainingPanelTest
 							true
 						)
 							.calculate(BudgetScale.at(position))
-							.frontier;
-						String rate = String.format(java.util.Locale.US, "%,.0f", want.get(want.size() - 1).result.xp);
+							.suggested();
+						String rate = String.format(java.util.Locale.US, "%,.0f", want.result.xp);
 						assertTrue(goal + " at " + position + ": " + rate + " not in " + label(p, "Gear summary"), label(p, "Gear summary").contains(rate));
 					}
 				}

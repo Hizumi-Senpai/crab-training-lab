@@ -104,6 +104,37 @@ final class StyleFrontier implements ResultCache.Entry
 		return lo == 0 ? null : changes.get(lo - 1);
 	}
 
+	/** What to show for a budget: the suggested kit first, then one for each other weapon, most XP first. */
+	List<Plan> suggested(long limit)
+	{
+		check(limit);
+		var kit = worthBuying(global, limit);
+		var result = new ArrayList<Plan>();
+		for (var family : weapons)
+		{
+			var p = family.contains(kit) ? null : worthBuying(family, limit);
+			if (p != null)
+			{
+				result.add(p);
+			}
+		}
+		result.sort(
+			Comparator.comparingDouble((Plan p) -> p.xp)
+				.reversed()
+				.thenComparingLong(p -> p.cost)
+		);
+		if (kit != null)
+		{
+			result.add(0, kit);
+		}
+		return List.copyOf(result);
+	}
+
+	private static Plan worthBuying(List<Plan> steps, long limit)
+	{
+		return BudgetScale.worthBuying(steps, limit, p -> p.cost, p -> p.xp);
+	}
+
 	List<Plan> at(long limit)
 	{
 		check(limit);

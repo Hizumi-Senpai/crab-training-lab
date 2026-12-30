@@ -1261,16 +1261,16 @@ class TrainingPanel extends PluginPanel
 
 	private void showSets(SearchResult found)
 	{
-		cachedWeaponPlans = found.weapons;
-		if (found.frontier.isEmpty())
+		cachedWeaponPlans = found.suggestedWeapons();
+		var suggested = found.suggested();
+		if (suggested == null)
 		{
 			problem("No setup fits this budget.");
 			return;
 		}
-		var fastest = found.frontier.get(found.frontier.size() - 1);
-		affordable = fastest.result;
-		affordableCost = fastest.cost;
-		affordablePurchases = fastest.purchases;
+		affordable = suggested.result;
+		affordableCost = suggested.cost;
+		affordablePurchases = suggested.purchases;
 		if (budgetView())
 		{
 			clearSlot();
@@ -1343,7 +1343,7 @@ class TrainingPanel extends PluginPanel
 		else
 		{
 			next = dash.budget == 0 ? best : affordable;
-			message = next != null ? "Best within budget" : !reason.isEmpty() ? reason : quotes.isEmpty() ? "Reading GE prices…" : "Calculating budget setup…";
+			message = next != null ? "Best value in budget" : !reason.isEmpty() ? reason : quotes.isEmpty() ? "Reading GE prices…" : "Calculating budget setup…";
 			if (!snapshot.bankScanned)
 			{
 				message += " · bank not scanned";
@@ -1529,7 +1529,7 @@ class TrainingPanel extends PluginPanel
 				active,
 				scenario
 			);
-			if (choices.stream().anyMatch(o -> Math.round(o.result.xp) > Math.round(kit.xp * (o.reward ? OtherStyleOptimizer.WORTH_EARNING : 1))))
+			if (choices.stream().anyMatch(o -> Math.round(o.result.xp) > Math.round(kit.xp * (o.reward || o.cost > 0 ? BudgetScale.NOTABLE : 1))))
 			{
 				better.put(EquipmentGrid.slot(slot), "More XP available");
 			}

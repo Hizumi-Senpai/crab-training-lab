@@ -419,14 +419,12 @@ final class OtherStyleOptimizer
 		return collects && recovery(other) < recovery(now) && !skillCapeRecovery(now) && !skillCapeRecovery(other);
 	}
 
-	/** A cape that has to be earned first only gets a hint for at least this much more XP, or for saving ammunition. */
-	static final double WORTH_EARNING = 1.01;
-
+	/** A cape you don't have only gets a hint for a real step up in XP, or for saving ammunition. */
 	static boolean worthEarning(Plan base, Plan candidate, boolean range)
 	{
 		return (
 			capeImproves(base, candidate, range) &&
-			(candidate.xp >= base.xp * WORTH_EARNING ||
+			(candidate.xp >= base.xp * BudgetScale.NOTABLE ||
 				(range && savesAmmo(candidate.kit.get(GearSlot.CAPE)) && !savesAmmo(base.kit.get(GearSlot.CAPE))))
 		);
 	}

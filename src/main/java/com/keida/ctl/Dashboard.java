@@ -17,8 +17,6 @@ final class Dashboard extends JPanel
 	}
 
 	static final Color GOLD = new Color(0xe2b85e);
-	/** A step smaller than this is not worth pointing out. */
-	private static final double NOTABLE = 1.01;
 	private final JLabel rate = named("Gear summary", GOLD, 32),
 		hours = named("Gear time to target", Color.WHITE, 16);
 	final JSpinner level = new JSpinner(new SpinnerNumberModel(99, 1, 99, 1));
@@ -215,26 +213,24 @@ final class Dashboard extends JPanel
 	private void markUpgrades()
 	{
 		dots.values().forEach(dot -> dot.upgrade = false);
-		double marked = steps.length == 0 ? 0 : steps[0][1],
+		double marked = 0,
 			now = 0;
 		int found = -1;
 		for (int i = 0; i < steps.length; i++)
 		{
 			double cost = steps[i][0],
 				xp = steps[i][1];
-			if (xp >= marked * NOTABLE)
+			if (i > 0 && xp < marked * BudgetScale.NOTABLE)
 			{
-				marked = xp;
-				dots.get(BudgetScale.position((long) cost)).upgrade = true;
+				continue;
 			}
-			if (cost <= budget)
-			{
-				now = xp;
-			}
-			else if (found < 0 && xp >= now * NOTABLE)
+			if (cost > budget && found < 0)
 			{
 				found = i;
+				now = marked;
 			}
+			marked = xp;
+			dots.get(BudgetScale.position((long) cost)).upgrade |= i > 0;
 		}
 		next.setVisible(found >= 0);
 		slider.repaint();

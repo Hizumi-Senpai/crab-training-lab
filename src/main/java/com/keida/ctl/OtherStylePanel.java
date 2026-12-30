@@ -620,7 +620,7 @@ final class OtherStylePanel extends JPanel
 		{
 			pinPreview = null;
 			ownedBest = priorOwned.best(0);
-			plans = inspectionPlans = priorInspect.at(inspectBudget);
+			plans = inspectionPlans = priorInspect.suggested(inspectBudget);
 			displayed = basePlan = plans.isEmpty() ? null : plans.get(0);
 			render();
 			return;
@@ -658,7 +658,7 @@ final class OtherStylePanel extends JPanel
 			{
 				var owned = priorOwned == null ? ownedQuery.calculate(0) : priorOwned;
 				var inspect = ownedQuery.equals(inspectQuery) ? owned : priorInspect == null ? inspectQuery.calculate(inspectBudget) : priorInspect;
-				var found = inspect.at(inspectBudget);
+				var found = inspect.suggested(inspectBudget);
 				return () ->
 				{
 					cache.remember(ownedQuery, owned);
@@ -1043,7 +1043,7 @@ final class OtherStylePanel extends JPanel
 			boolean upgrade = improves(displayed, choices);
 			if (slot == GearSlot.CAPE)
 			{
-				upgrade = choices.stream().anyMatch(q -> capeImproves(displayed, q, range));
+				upgrade = choices.stream().anyMatch(q -> q.cost > displayed.cost ? worthEarning(displayed, q, range) : capeImproves(displayed, q, range));
 				upgrade |= rewardCapeAlternatives(displayed, range, lv, searchOwned(range), prices, limit, potion.isSelected(), boosts, uptime, view() == 2)
 					.stream()
 					.anyMatch(q -> worthEarning(displayed, q, range));
@@ -1122,7 +1122,7 @@ final class OtherStylePanel extends JPanel
 						? worn.description
 						: view() == 1
 							? "Best owned"
-							: "Best within budget") +
+							: "Best value in budget") +
 				((range || p.kit.get(GearSlot.WEAPON).salamander()) && p.kit.containsKey(GearSlot.AMMO)
 					? (internalAmmo(p) ? "<br>Loaded: " : "<br>") + p.kit.get(GearSlot.AMMO).label()
 					: "") +

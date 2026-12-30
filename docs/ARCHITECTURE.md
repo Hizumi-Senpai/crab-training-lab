@@ -101,7 +101,7 @@ All in `src/main/java/com/keida/ctl`.
 | `TrainingPanel` | The whole sidebar, and the melee styles |
 | `OtherStylePanel` | The gear part for Ranged and Magic |
 | `Dashboard` | XP per hour, target level, view and budget |
-| `BudgetScale` | The steps of the budget slider |
+| `BudgetScale` | The steps of the budget slider, and when a kit is worth the money |
 | `Pins` | Items the player wants in every kit |
 | `GearView` | The gear part: status, picture, comparison and list |
 | `EquipmentGrid`, `UpgradeGlowButton` | The gear picture and its slots |
@@ -163,7 +163,7 @@ texts. Nothing in them is run. Where the data comes from is in the
 
 **One search answers every budget.** Instead of searching again when the slider
 moves, a search keeps the best kit at each price where something gets better. The
-slider only looks up the answer.
+slider only looks up the answer, and skips steps that give less than 1% more XP.
 
 **A beaten kit is dropped early.** If one half-built kit costs less and has better
 bonuses than another, the other can never win. Kits with special effects, such as

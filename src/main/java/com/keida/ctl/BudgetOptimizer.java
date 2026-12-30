@@ -9,6 +9,7 @@ import com.keida.ctl.UpgradePlanner.Quote;
 import java.util.*;
 import java.util.concurrent.CancellationException;
 import java.util.function.*;
+import java.util.stream.Collectors;
 
 /** Finds the best melee kits for any budget in one search. Kits that are beaten on cost and bonuses are dropped early. */
 final class BudgetOptimizer
@@ -422,6 +423,33 @@ final class BudgetOptimizer
 			);
 			frontier = List.copyOf(overall);
 			weapons = List.copyOf(each);
+		}
+
+		/** The kit to show for this budget, or null if nothing fits. */
+		Plan suggested()
+		{
+			return suggested(steps);
+		}
+
+		/** The same for each weapon, most XP first. */
+		List<Plan> suggestedWeapons()
+		{
+			return families
+				.stream()
+				.map(this::suggested)
+				.filter(Objects::nonNull)
+				.sorted(
+					Comparator.comparingDouble((Plan p) -> p.result.xp)
+						.reversed()
+						.thenComparingLong(p -> p.cost)
+				)
+				.collect(Collectors.toUnmodifiableList());
+		}
+
+		private Plan suggested(List<Step> steps)
+		{
+			var step = BudgetScale.worthBuying(steps, envelope, s -> s.cost, s -> s.xp);
+			return step == null ? null : step.plan(scorer);
 		}
 
 		SearchResult at(long budget)

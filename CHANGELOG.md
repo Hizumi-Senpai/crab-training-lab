@@ -2,6 +2,11 @@
 
 ## Next version
 
+- **The Budget view only spends on a real step up.** It used to take any gain,
+  however small: with a Helm of Neitiznot and an Ardougne cloak it could suggest
+  a Blood Moon helm and a mixed hide cape, 820,000 GP for 0.1% more XP. Now a
+  more expensive kit has to give at least 1% more, the same as the gold marks on
+  the slider. *No budget limit* still shows the best kit there is.
 - **Your Ava's device stays on when you move the budget slider.** From about
   18,000 GP, Ranged swapped it for a mixed hide cape. That gives 10 to 50 more XP
   an hour, but none of your ammunition comes back. The hint on the cape slot
@@ -12,7 +17,7 @@
   something you already had.
 - **The cape slot only glows when it's worth it.** It also did for a cape you'd
   still have to earn that gives a handful of XP, such as the next Ardougne cloak.
-  Now that takes at least 1% more XP, or saving ammunition.
+  Now a cape you don't have takes at least 1% more XP, or saving ammunition.
 - **A shorter cape list for Ranged and Magic.** Capes you don't have are only
   listed if they'd help, and "Not owned" is red like in the other styles.
 

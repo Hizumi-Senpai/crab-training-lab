@@ -58,7 +58,7 @@ final class SlotAlternatives
 		{
 			return List.of();
 		}
-		return fromWeaponPlans(base, BudgetOptimizer.detailed(owned, ownedIds, quotes, levels, skill, shared, uptime, boost, budget, futureLevels).weapons);
+		return fromWeaponPlans(base, BudgetOptimizer.detailed(owned, ownedIds, quotes, levels, skill, shared, uptime, boost, budget, futureLevels).suggestedWeapons());
 	}
 
 	static List<Option> fromWeaponPlans(Result base, List<BudgetOptimizer.Plan> plans)
