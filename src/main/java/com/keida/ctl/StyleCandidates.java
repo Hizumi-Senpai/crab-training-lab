@@ -6,6 +6,7 @@ import static com.keida.ctl.StyleAcquisition.*;
 import com.bestdps.data.GearSlot;
 import com.keida.ctl.OtherStyleOptimizer.Item;
 import java.util.*;
+import net.runelite.api.gameval.ItemID;
 
 /** The items a search may choose from, with their prices. */
 final class StyleCandidates
@@ -75,11 +76,24 @@ final class StyleCandidates
 				row.removeIf(i -> !pinned(i, lv));
 			}
 		}
+		if (range)
+		{
+			keepSavingAmmo(by.getOrDefault(GearSlot.CAPE, List.of()));
+		}
 		if (forced(by, GearSlot.SHIELD, lv) && by.containsKey(GearSlot.WEAPON))
 		{
 			by.get(GearSlot.WEAPON).removeIf(i -> i.gear.isTwoHanded());
 		}
 		return new Candidates(by, unitCosts);
+	}
+
+	/** With an Ava's device at hand, the bit of accuracy on a mixed hide cape isn't worth losing the ammunition. */
+	private static void keepSavingAmmo(List<Item> capes)
+	{
+		if (capes.stream().anyMatch(OtherStyleOptimizer::savesAmmo))
+		{
+			capes.removeIf(i -> i.id == ItemID.HIDE_CAPE);
+		}
 	}
 
 	private static boolean pinned(Item i, GearCatalog.Levels lv)

@@ -395,6 +395,14 @@ final class OtherStyleOptimizer
 		{
 			return false;
 		}
+		Item weapon = base.kit.get(GearSlot.WEAPON),
+			now = base.kit.get(GearSlot.CAPE),
+			other = candidate.kit.get(GearSlot.CAPE);
+		boolean collects = range && collectsAmmo(weapon) && !quiver(now) && !quiver(other);
+		if (collects && savesAmmo(now) != savesAmmo(other))
+		{
+			return savesAmmo(other);
+		}
 		if (Math.round(candidate.xp) > Math.round(base.xp))
 		{
 			return true;
@@ -408,18 +416,23 @@ final class OtherStyleOptimizer
 			return true;
 		}
 		// Even without cached ammo prices, verified recovery can improve running cost.
+		return collects && recovery(other) < recovery(now) && !skillCapeRecovery(now) && !skillCapeRecovery(other);
+	}
+
+	/** Whether a cape can bring back what this weapon fires. */
+	private static boolean collectsAmmo(Item weapon)
+	{
 		return (
-			range &&
-			!base.kit.get(GearSlot.WEAPON).chin() &&
-			!base.kit.get(GearSlot.WEAPON).salamander() &&
-			!base.kit.get(GearSlot.WEAPON).plainName.startsWith("karil's ") &&
-			(!base.kit.get(GearSlot.WEAPON).selfAmmo() || base.kit.get(GearSlot.WEAPON).thrown()) &&
-			recovery(candidate.kit.get(GearSlot.CAPE)) < recovery(base.kit.get(GearSlot.CAPE)) &&
-			!quiver(base.kit.get(GearSlot.CAPE)) &&
-			!quiver(candidate.kit.get(GearSlot.CAPE)) &&
-			!skillCapeRecovery(base.kit.get(GearSlot.CAPE)) &&
-			!skillCapeRecovery(candidate.kit.get(GearSlot.CAPE))
+			!weapon.chin() &&
+			!weapon.salamander() &&
+			!weapon.plainName.startsWith("karil's ") &&
+			(!weapon.selfAmmo() || weapon.thrown())
 		);
+	}
+
+	static boolean savesAmmo(Item cape)
+	{
+		return recovery(cape) < 1;
 	}
 
 	static double recovery(Item cape)

@@ -150,6 +150,11 @@ public class StyleWinnerModelTest
 					owned.add(i.gear.getId());
 				}
 			}
+			if (scenario == 1)
+			{
+				// Next to an Ava's device, a mixed hide cape isn't offered.
+				owned.removeIf(id -> OtherStyleOptimizer.savesAmmo(OtherStyleOptimizer.ITEMS.get(id)));
+			}
 			var search = new StyleWinnerSearch.Query(
 				range,
 				lv,

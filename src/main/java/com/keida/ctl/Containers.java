@@ -1,5 +1,6 @@
 package com.keida.ctl;
 
+import com.bestdps.data.Tables;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -38,6 +39,10 @@ final class Containers
 		VarbitID.RUNE_POUCH_QUANTITY_6,
 	};
 
+	private static final Map<Integer, Integer> LOCKED = Tables.rows("locked-items.tsv")
+		.stream()
+		.collect(Collectors.toMap(row -> Integer.valueOf(row[0]), row -> Integer.valueOf(row[1])));
+
 	private final Client client;
 	private final ItemManager items;
 
@@ -61,14 +66,23 @@ final class Containers
 
 	static Set<Integer> ids(ItemContainer container)
 	{
-		return in(container).stream().map(Item::getId).collect(Collectors.toSet());
+		return in(container)
+			.stream()
+			.map(item -> unlocked(item.getId()))
+			.collect(Collectors.toSet());
+	}
+
+	/** An item locked with a trouver parchment is as good as the normal one. */
+	static int unlocked(int id)
+	{
+		return LOCKED.getOrDefault(id, id);
 	}
 
 	/** What's worn in a slot, or 0. */
 	static int itemAt(ItemContainer worn, EquipmentInventorySlot slot)
 	{
 		Item item = worn == null ? null : worn.getItem(slot.getSlotIdx());
-		return isThere(item) ? item.getId() : 0;
+		return isThere(item) ? unlocked(item.getId()) : 0;
 	}
 
 	static Map<GearCatalog.Slot, Integer> wornSlots(ItemContainer worn)

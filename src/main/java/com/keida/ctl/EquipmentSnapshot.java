@@ -2,6 +2,7 @@ package com.keida.ctl;
 
 import com.keida.ctl.GearCatalog.Slot;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /** Live containers plus optional remembered bank snapshot; no account names. */
 final class EquipmentSnapshot
@@ -154,7 +155,7 @@ final class EquipmentSnapshot
 	EquipmentSnapshot restore(SavedState.Bank saved)
 	{
 		return new EquipmentSnapshot(
-			saved.ids,
+			saved.ids.stream().map(Containers::unlocked).collect(Collectors.toSet()),
 			worn,
 			inventory,
 			true,

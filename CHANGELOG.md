@@ -1,5 +1,16 @@
 # Changelog
 
+## Next version
+
+- **Your Ava's device stays on when you move the budget slider.** From about
+  18,000 GP, Ranged swapped it for a mixed hide cape. That gives 10 to 50 more XP
+  an hour, but none of your ammunition comes back. The hint on the cape slot
+  follows the same rule. Without an Ava's device, the mixed hide cape is still
+  suggested.
+- **Locked items count as yours.** Capes, void, defenders and other gear locked
+  with a trouver parchment weren't recognized, so you were told to buy or earn
+  something you already had.
+
 ## 2.1.0 (2026-12-29)
 
 - GP per hour and GP per XP next to XP per hour.
